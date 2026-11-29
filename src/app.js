@@ -1662,7 +1662,7 @@ function vStaff() {
     ${qbar('assign', 'خطابات التكليف:')}
     ${qbar('receipt', 'بيان استلام الأسئلة:')}
     ${stDefaultsBar()}
-    <div class="stcards">${S.st.map((x, i) => stRow(x, i)).join('') || '<p class="emptyp">لا توجد مواد بعد — اضغط «إضافة مواد الجدول الناقصة».</p>'}</div>
+    ${stFilterNote()}<div class="stcards">${S.st.map((x, i) => stFilt(x.g) ? stRow(x, i) : '').join('') || '<p class="emptyp">لا توجد مواد بعد — اضغط «إضافة مواد الجدول الناقصة».</p>'}</div>
     <div class="acts"><button class="btn sm" data-act="addSt" type="button">إضافة مادة</button><button class="btn sm ghost" data-act="stFromSchedule" type="button">إضافة مواد الجدول الناقصة</button></div>
   </section>
   <section class="card">
@@ -2143,6 +2143,10 @@ function stDefaultsBar() {
     <label class="w4"><span>المطلوب تسليمه</span>${inp('s.stDef.parts', d.parts || '', { ph: ST_PARTS })}</label>
   </div></div>`;
 }
+/* اختيار الصف من أزرار «الأول/الثاني/الثالث» يعرض مكلفي ذلك الصف فقط في البطاقات */
+var STG = [];
+function stFilt(g) { return !STG.length || STG.includes(+g); }
+function stFilterNote() { if (!STG.length) return ''; return `<div class="stfn">يُعرض الآن: <b>${STG.map(g => GNAME[g]).join('، ')}</b> (${S.st.filter(x => stFilt(x.g)).length}) <button type="button" class="lnk" data-act="stgAll">عرض كل الصفوف</button></div>`; }
 function stRow(x, i) {
   const tos = teachersOfSubject(x.sub, x.g), co = x.co || [], d = S.s.stDef || {};
   const pool = tchAll().filter(n => n !== x.t && !co.includes(n)), first = tos.filter(n => pool.includes(n));
@@ -3380,7 +3384,8 @@ document.addEventListener('click', async e => {
     case 'pendKeep': return pendKeep(b.dataset.v);
     case 'pendView': { const p = PENDING[b.dataset.v]; if (p) diffModal(`تعديلات ${p.by || 'الجهاز الآخر'} على «${SYNC_SECS[b.dataset.v]}»`, p.diff, `<button class="btn pri" data-act="pendApply" data-v="${b.dataset.v}" type="button">اعتماد تعديله</button><button class="btn" data-act="pendKeep" data-v="${b.dataset.v}" type="button">الإبقاء على نسختي</button>`); return; }
     case 'hist': return showHistory(b.dataset.v);
-    case 'qG': { const id = b.dataset.form; QG[id] = toggleG(QG[id], b.dataset.v); $$(`.gchips[data-form="${id}"]`).forEach(s => s.outerHTML = gradeChips(QG[id], 'qG', id)); return; }
+    case 'qG': { const id = b.dataset.form; QG[id] = toggleG(QG[id], b.dataset.v); if (id === 'stList' || id === 'assign') { const v = QG[id]; STG = v && v.length && v !== 'all' ? gSel({ g: v }) : []; if (STG.length === G.length) STG = []; QG.stList = QG.assign = v; return re(); } $$(`.gchips[data-form="${id}"]`).forEach(s => s.outerHTML = gradeChips(QG[id], 'qG', id)); return; }
+    case 'stgAll': STG = []; QG.stList = QG.assign = []; return re();
     case 'foG': FO.g = toggleG(FO.g, b.dataset.v); $$('.gchips[data-form=""]').forEach(s => s.outerHTML = gradeChips(FO.g, 'foG', '')); return renderPreview();
     case 'pickOpen': { const s = b.parentElement.querySelector('select'); if (s) openPicker(s); return; }
     case 'sortTeachers': S.teachers = arSort(S.teachers); toast('رُتبت القائمة هجائياً'); return re();
