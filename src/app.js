@@ -2137,7 +2137,8 @@ function stDefaultsBar() {
   ${S.s.deadline ? `<div class="stdue">⏳ ${esc(S.s.deadline)}</div>` : ''}
   <div class="stnum"><div class="stnh">عدد الأوراق المطلوب</div>${G.map(g => `<label style="--gc:${GCOL[g]}"><span>${GNAME[g].replace('الصف ', '')}</span><i>/</i>${inp('s.stN.' + g, (S.s.stN || {})[g] || '', { num: 1, type: 'number', ph: String(gradeTotals()[g] || '') })}</label>`).join('')}<small class="mut">تُكتب في خطابات التكليف وبيان الاستلام — الخانة الفارغة تعني عدد طلاب الصف</small></div>
   <div class="stf">
-    <label><span>الدرجة</span>${inp('s.mark', S.s.mark, { num: 1, type: 'number' })}</label>
+    <label><span>درجة الاختبار</span>${inp('s.mark', S.s.mark, { num: 1, type: 'number' })}</label>
+    <label class="ck stshow"><input type="checkbox" data-k="s.stShowMark"${S.s.stShowMark !== false ? ' checked' : ''}> إظهار الدرجة في الكشف والخطابات</label>
     <label><span>الطريقة</span><select class="in" data-k="s.stDef.mode">${ST_MODES.map(m => `<option${(d.mode || 'ورقياً') === m ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
     <label class="w2"><span>اسم السؤال الآخر</span>${inp('s.stDef.otn', d.otn || '', { ph: 'مثل: مقالي' })}</label>
     <label class="w4"><span>المطلوب تسليمه</span>${inp('s.stDef.parts', d.parts || '', { ph: ST_PARTS })}</label>
@@ -2158,7 +2159,7 @@ function stRow(x, i) {
   <div class="stc-t"><span class="stc-l">المكلف</span>${pickSel(`st.${i}.t`, x.t, tchOpts(tos, 'معلمو المادة في الإسناد'), { ph: '— اختر المعلم —' })}</div>
   <div class="stc-co">${co.map((n, j) => `<span class="pill">${esc(n)}<button type="button" data-act="stCoDel" data-i="${i}" data-j="${j}" title="إزالة">×</button></span>`).join('')}${addSel}</div>
   <div class="stf">
-    <label><span>الدرجة</span>${inp(`st.${i}.mark`, x.mark || '', { num: 1, type: 'number', ph: String(S.s.mark) })}</label>
+    <label><span>الدرجة${x.mark ? ' <em class="stown">خاصة</em>' : ''}</span>${inp(`st.${i}.mark`, x.mark || '', { num: 1, type: 'number', ph: String(S.s.mark) + ' (العامة)' })}</label>
     <label class="w2"><span>موعد التسليم</span><input class="in${due ? '' : ' ph'}" type="date" data-k="st.${i}.due" value="${esc(due)}"></label>
   </div>
   <div class="stf q">${f('mc', 'متعدد', d.mc)}${f('mt', 'مزاوجة', d.mt)}${f('tf', 'صح/خطأ', d.tf)}${f('ot', esc(x.otn || d.otn || 'أخرى'), d.ot)}</div>
@@ -2180,7 +2181,7 @@ function assignPages(o) {
     T([[{ v: `<b style="font-size:14pt">تكليف وضع أسئلة الاختبارات النهائية</b><br>للعام الدراسي ${esc(S.s.yearTxt)} ( الفصل الدراسي ${esc(S.s.sem)} )`, bg: HCOL, cs: 3 }], [L('الأخ المعلم', { w: '22%' }), { v: `<b style="font-size:13.5pt">${esc(tn) || '................................................'}</b>` }, L('وفقه الله', { w: '18%' })]]) + sp(6) +
     `<p class="txt">السلام عليكم ورحمة الله وبركاته</p><p class="txt">نظراً لقرب موعد الاختبارات النهائية للفصل الدراسي ${esc(S.s.sem)}، وبناءً على الصلاحيات الممنوحة لمدير المدرسة، وما تقتضيه مصلحة العمل، واستناداً إلى ما ورد في الدليل التنظيمي للاختبارات النهائية،</p>
     <p class="txt">فقد تم تكليفكم بوضع أسئلة الاختبار الموضحة أدناه بالجدول ( ${esc(mode)} )${others.length ? ` بالمشاركة مع الأستاذ/ ${others.map(esc).join(' والأستاذ/ ')}` : ''} مع مراعاة شروط إعداد أسئلة الاختبارات ووضع نماذج الإجابة، وتسليمها لإدارة المدرسة في موعد أقصاه ${due ? `<b style="white-space:nowrap">${esc(due)}</b>` : '<span style="white-space:nowrap">يوم ..................</span> <span style="white-space:nowrap">الموافق&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;هـ</span>'}، والمطلوب: ( ${esc(parts)} ).</p><p class="txt">وتقبلوا تحياتنا ...</p>` +
-    T([[H('المقرر'), H('الصف'), H('العدد المطلوب'), H('درجة الاختبار')], [Gc(x.g, `<b>${esc(x.sub)}</b>`), GNAME[x.g] ? GNAME[x.g].replace('الصف ', '') : '', `<b>${esc(stCount(x))}</b>`, `<b>${esc(mark)}</b>`]]) + sp(6) +
+    (() => { const sm = S.s.stShowMark !== false; return T([[H('المقرر'), H('الصف'), H('العدد المطلوب'), ...(sm ? [H('درجة الاختبار')] : [])], [Gc(x.g, `<b>${esc(x.sub)}</b>`), GNAME[x.g] ? GNAME[x.g].replace('الصف ', '') : '', `<b>${esc(stCount(x))}</b>`, ...(sm ? [`<b>${esc(mark)}</b>`] : [])]]); })() + sp(6) +
     T([[H('يتم تقسيم درجات الأسئلة وفق التالي :', { cs: 2 })], [v('mc'), 'اختيار من متعدد'], [v('mt'), 'مزاوجة'], [v('tf'), 'صواب وخطأ'], [v('ot'), 'أخرى: ' + (otn ? `<b>${esc(otn)}</b>` : '....................')]]) + sp(12) +
     sigs([['المعلم', tn], ['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]);
     if (!gs.include) return [letter];
@@ -2236,8 +2237,8 @@ function stListPages(o = {}) {
   const D = densOf(), op = S.s.taPrint || {}, out = [];
   const list = S.st.filter(x => gOk(o, x.g) && (x.sub || x.t)).sort((a, b) => a.g - b.g);
   const build = (a, b, last) => {
-    const rows = [[H('م', { w: '5%' }), H('المادة', { w: '22%' }), H('الصف', { w: '9%' }), H('المعلم المكلف بوضع الأسئلة'), H('الدرجة', { w: '9%' }), ...(op.sign !== false ? [H('التوقيع', { w: '17%' })] : [])]];
-    list.slice(a, b).forEach((x, i) => rows.push([a + i + 1, Gc(x.g, `<b>${esc(x.sub)}</b>`), Gc(x.g, GSHORT[x.g]), { v: `<b>${esc([x.t, ...(x.co || [])].filter(Boolean).join('، '))}</b>`, al: 'right' }, esc(x.mark || S.s.mark), ...(op.sign !== false ? [''] : [])]));
+    const rows = [[H('م', { w: '5%' }), H('المادة', { w: '22%' }), H('الصف', { w: '9%' }), H('المعلم المكلف بوضع الأسئلة'), ...(S.s.stShowMark !== false ? [H('الدرجة', { w: '9%' })] : []), ...(op.sign !== false ? [H('التوقيع', { w: '17%' })] : [])]];
+    list.slice(a, b).forEach((x, i) => rows.push([a + i + 1, Gc(x.g, `<b>${esc(x.sub)}</b>`), Gc(x.g, GSHORT[x.g]), { v: `<b>${esc([x.t, ...(x.co || [])].filter(Boolean).join('، '))}</b>`, al: 'right' }, ...(S.s.stShowMark !== false ? [esc(x.mark || S.s.mark)] : []), ...(op.sign !== false ? [''] : [])]));
     return title('معلمو المواد المختبرة (واضعو الأسئلة)', yearLine()) + T(rows, { cls: D.cls }) + (last ? sp(8) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]) : '');
   };
   return chunkFit(list.length, build, false);
