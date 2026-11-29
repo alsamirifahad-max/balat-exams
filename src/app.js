@@ -1268,6 +1268,7 @@ function vSettings() {
       <label>وكيل الشؤون التعليمية ${inp('s.eduDep', s.eduDep)}</label>
       <label>وكيل شؤون الطلاب ${inp('s.stuDep', s.stuDep)}</label>
     </div>
+    <label class="ck benck"><input type="checkbox" data-k="s.benOn"${s.benOn !== false ? ' checked' : ''}> كتابة «بن» في أسماء المعلمين والمكلفين عند الطباعة <small class="mut">مثال: ${esc(benName('عبدالسلام ستر السلمي'))}</small></label>
     <div class="row-label">أعضاء لجنة فتح مظاريف الأسئلة</div>
     <div class="tw"><table class="et"><tr><th>الاسم</th><th>العمل</th><th>الصفة</th><th></th></tr>
     ${s.openMembers.map((m, i) => `<tr><td>${inp(`s.openMembers.${i}.n`, m.n)}</td><td>${inp(`s.openMembers.${i}.w`, m.w)}</td><td>${inp(`s.openMembers.${i}.r`, m.r)}</td><td><button class="x" data-act="delOpen" data-i="${i}" type="button" title="حذف">×</button></td></tr>`).join('')}
@@ -2553,7 +2554,35 @@ function vForms() {
 function deLig(t) { return String(t).replace(/لله/g, 'لل\u200dه'); }
 function deLigHtml(h) { return String(h).replace(/>([^<]+)</g, (m, x) => '>' + deLig(x) + '<'); }
 function deLigDom(root) { if (!root) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(TEXTAREA|OPTION|SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || !/لله/.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); const L = []; let n; while ((n = tw.nextNode())) L.push(n); L.forEach(x => { x.nodeValue = deLig(x.nodeValue); }); }
+/* «بن» في أسماء المعلمين: عبدالسلام ستر السلمي ← عبدالسلام بن ستر السلمي (الطباعة فقط، والبيانات كما هي) */
+function benName(n) {
+  n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || /(^| )(بن|ابن|بنت|ين)( |$)/.test(n)) return n;
+  let t = n.split(' '); const j = [];
+  for (let i = 0; i < t.length; i++) { const w = t[i];
+    if ((w === 'عبد' || w === 'أبو' || w === 'ابو') && t[i + 1]) { j.push(w + ' ' + t[++i]); continue; }
+    if (w === 'آل' && t[i + 1]) { j.push(w + ' ' + t[++i]); continue; } j.push(w); }
+  if (j.length < 3) return n;
+  const last = j.length - 1; return j.slice(0, last).join(' بن ') + ' ' + j[last];
+}
+let BEN_CACHE = null;
+function benMap() {
+  if (S.s.benOn === false) return null;
+  const key = S.teachers.length + '|' + S.st.length + '|' + (S.s.plan ? JSON.stringify(S.s.plan).length : 0);
+  if (BEN_CACHE && BEN_CACHE.k === key) return BEN_CACHE.m;
+  let names = []; try { names = tchAll(); } catch (e) { names = [...S.teachers]; }
+  S.st.forEach(x => [x.t, ...(x.co || [])].forEach(n => n && names.push(n)));
+  try { (planGet().coms || []).forEach(c => c.m.forEach(m => m.n && names.push(m.n))); } catch (e) { }
+  (S.s.openMembers || []).forEach(m => m.n && names.push(m.n));
+  Object.values(S.s.fx || {}).forEach(f => (f.add || []).forEach(x => x.n && names.push(x.n)));
+  [S.s.principal, S.s.eduDep, S.s.stuDep].forEach(n => n && names.push(n));
+  const m = new Map(); [...new Set(names.map(n => String(n).replace(/\s+/g, ' ').trim()))].forEach(n => { const b = benName(n); if (b !== n) m.set(n, b); });
+  const list = [...m.keys()].sort((x, y) => y.length - x.length);
+  const rx = list.length ? new RegExp('(^|[^\\u0621-\\u064A\\u0671-\\u06D3])(' + list.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\u0621-\\u064A\\u064B-\\u0652\\u0671-\\u06D3])', 'g') : null;
+  BEN_CACHE = { k: key, m: rx ? { rx, m } : null }; return BEN_CACHE.m;
+}
+function benHtml(h) { const b = benMap(); if (!b) return h; return String(h).replace(/>([^<]+)</g, (all, txt) => '>' + txt.replace(b.rx, (z, p, n) => p + b.m.get(n)) + '<'); }
 function pageWrap(content, land) {
+  content = benHtml(content);
   return `<div class="page${land ? ' land' : ''}"><img class="brand-hdr phdr" src="${HDR}" alt=""><div class="pbody">${content}</div><img class="brand-ftr pftr" src="${FTR}" alt=""></div>`;
 }
 /* ===== تاريخ النموذج (للنماذج التي تُوزَّع قبل الاختبارات) ===== */
@@ -2895,7 +2924,7 @@ function excelFromGroups(groups, name) {
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
   const tmp = document.createElement('div'); let n = 0;
   groups.forEach(g => g.pages.forEach(p => {
-    tmp.innerHTML = p;
+    tmp.innerHTML = benHtml(p);
     $$('table.t', tmp).forEach(tb => {
       if (n >= 200) return;
       const ws = XLSX.utils.table_to_sheet(tb, { raw: true }); ws['!cols'] = Array(12).fill({ wch: 16 });
