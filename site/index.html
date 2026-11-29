@@ -1462,6 +1462,7 @@ body:not(.simple) .accbar{display:none}
 .simbtn{padding:8px!important}
 }
 .stfn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px;padding:8px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);font-size:.85rem}.stfn .lnk{margin-inline-start:auto}
+@keyframes stflash{0%{box-shadow:0 0 0 3px var(--pri,#0f5a6b)}100%{box-shadow:var(--shadow)}}.stc.flash{animation:stflash 1.6s ease-out}
 </style>
 </head>
 <body>
@@ -4937,7 +4938,9 @@ document.addEventListener('click', async e => {
     case 'stuPrint': return printPages([{ land: false, pages: stuPages() }]);
     case 'stuWord': return wordDoc([{ land: false, pages: stuPages() }], fname(SF.title.trim() || 'كشف الطلاب'));
     case 'stuExcel': return stuExcel();
-    case 'addSt': S.st.push({ sub: '', g: 1, t: '' }); return re();
+    case 'addSt': { const g = STG.length ? STG[0] : 1; S.st.push({ sub: '', g, t: '' }); const n = S.st.length - 1; re();
+      setTimeout(() => { const c = $$('.stc')[$$('.stc').length - 1]; if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('flash'); const f = c.querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } }, 60);
+      return toast(`أُضيفت مادة جديدة لـ ${GNAME[g]} — اختر المادة والمعلم`); }
     case 'delSt': S.st.splice(i, 1); Object.keys(ST_OPEN).forEach(k => delete ST_OPEN[k]); return re();
     case 'fxTog': case 'fxDel': case 'fxReset': case 'fxNone': { const id = b.dataset.fx; S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.rm = f.rm || []; f.add = f.add || [];
       if (a === 'fxTog') { const k = normName(b.dataset.n); f.rm = f.rm.includes(k) ? f.rm.filter(z => z !== k) : f.rm.concat(k); }
@@ -6959,7 +6962,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1795931012';
+var BUILD_ID = '1795931558';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';

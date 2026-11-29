@@ -3338,7 +3338,9 @@ document.addEventListener('click', async e => {
     case 'stuPrint': return printPages([{ land: false, pages: stuPages() }]);
     case 'stuWord': return wordDoc([{ land: false, pages: stuPages() }], fname(SF.title.trim() || 'كشف الطلاب'));
     case 'stuExcel': return stuExcel();
-    case 'addSt': S.st.push({ sub: '', g: 1, t: '' }); return re();
+    case 'addSt': { const g = STG.length ? STG[0] : 1; S.st.push({ sub: '', g, t: '' }); const n = S.st.length - 1; re();
+      setTimeout(() => { const c = $$('.stc')[$$('.stc').length - 1]; if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('flash'); const f = c.querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } }, 60);
+      return toast(`أُضيفت مادة جديدة لـ ${GNAME[g]} — اختر المادة والمعلم`); }
     case 'delSt': S.st.splice(i, 1); Object.keys(ST_OPEN).forEach(k => delete ST_OPEN[k]); return re();
     case 'fxTog': case 'fxDel': case 'fxReset': case 'fxNone': { const id = b.dataset.fx; S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.rm = f.rm || []; f.add = f.add || [];
       if (a === 'fxTog') { const k = normName(b.dataset.n); f.rm = f.rm.includes(k) ? f.rm.filter(z => z !== k) : f.rm.concat(k); }
