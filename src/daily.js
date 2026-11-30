@@ -166,7 +166,7 @@ function ttToTa(T) {
       const key = normName(x.n) + '|' + g + '|' + sub; const r = map.get(key) || { g, sub, sec: '1', t: x.n, prog: '', h: 0 }; r.h++; map.set(key, r); }); }));
   return arSortBy([...map.values()].map(r => Object.assign(r, { h: String(r.h) })));
 }
-function arSortBy(l) { return l.sort((a, b) => a.g - b.g || a.sub.localeCompare(b.sub, 'ar') || a.t.localeCompare(b.t, 'ar')); }
+function arSortBy(l) { return l.sort((a, b) => gi(a.g) - gi(b.g) || a.sub.localeCompare(b.sub, 'ar') || a.t.localeCompare(b.t, 'ar')); }
 function taSig() { return JSON.stringify(S.ta.map(x => [x.g, x.sub, x.sec, x.t, x.h])); }
 /* تلقائي: يُعبّأ إذا كان الإسناد فارغاً أو ما زال كما عبّأه الجدول (دون تعديل يدوي) */
 function taAuto(force) {
@@ -406,7 +406,7 @@ function wView() { const c = D().cfg; if (!c.wv2) { c.wview = 'p'; c.wv2 = 1; } 
 function absGrade(iso, b) { const d = wdOf(iso), c = { 1: 0, 2: 0, 3: 0 }; if (d >= 0 && b.abs) for (let p = 1; p <= 7; p++) if (ttCell(b.abs, d, p) && blkNeeds(b, p)) { const g = secGrade(ttSecs(b.abs, d, p)[0]); if (g) c[g]++; }
   const g = [1, 2, 3].sort((x, y) => c[y] - c[x] || x - y)[0]; return c[g] ? g : (mainGrade(b.abs) || 9); }
 /* ترتيب الغائبين: أول ثانوي ثم ثاني ثم ثالث، وبترتيب التسجيل داخل كل صف */
-function absOrder(iso) { const w = D().wait[iso] || { blocks: [] }; return w.blocks.map((b, bi) => ({ b, bi, g: absGrade(iso, b) })).sort((x, y) => x.g - y.g || x.bi - y.bi); }
+function absOrder(iso) { const w = D().wait[iso] || { blocks: [] }; return w.blocks.map((b, bi) => ({ b, bi, g: absGrade(iso, b) })).sort((x, y) => gi(x.g) - gi(y.g) || x.bi - y.bi); }
 function wSlots(iso) { const d = wdOf(iso), out = [];
   absOrder(iso).forEach(({ b, bi }) => { for (let p = 1; p <= 7; p++) if (b.abs && d >= 0 && ttCell(b.abs, d, p) && blkNeeds(b, p)) out.push({ p, bi, b }); }); return out; }
 const slotT = x => ((x.b.rows || {})[x.p] || {}).t;
