@@ -1805,6 +1805,7 @@ function vStaff() {
     <h2>إقرار إنهاء المنهج</h2>
     <p class="hint">يوقّع كل معلم على إنهاء مقرره قبل الاختبارات. يُبنى من الإسناد تلقائياً — اختر الصف ثم اطبع.</p>
     ${qbar('complete', 'إقرار إنهاء المقرر الدراسي:')}
+    ${taInline('complete')}
   </section>
   <section class="card">
     <h2>المكلفون بوضع الأسئلة</h2>
@@ -1904,17 +1905,28 @@ function vAssign() {
     ${(() => { if (TAF.g == null) TAF.g = innerWidth < 720 ? 1 : 'all'; const tot = S.ta.length, need = S.ta.filter(x => !x.t).length;
       return `<div class="taf"><div class="amode seg">${['all', ...G].map(g => `<button type="button" class="${String(TAF.g) === String(g) ? 'on' : ''}" data-taf="${g}"${g !== 'all' ? ` style="--gc:var(--g${g})"` : ''}>${g === 'all' ? 'كل الصفوف' : GSHORT[g] + ' (' + taByG(g).length + ')'}</button>`).join('')}</div>
       <div class="tafr"><input class="in" type="search" id="tafQ" placeholder="🔎 ابحث بالمعلم أو المادة أو الشعبة…" value="${esc(TAF.q)}" oninput="TAF.q=this.value;taFilter()"><label class="ck"><input type="checkbox" id="tafN"${TAF.need ? ' checked' : ''} onchange="TAF.need=this.checked;taFilter()"> بلا معلم فقط${need ? ` (${need})` : ''}</label></div><small class="mut" id="tafC"></small></div>`; })()}
-    ${G.filter(g => (TAF.g === 'all' || +TAF.g === g) && (TAF.g !== 'all' || !IS_ADULT || !S.ta.length || taByG(g).length)).map(g => { const rows = taByG(g); const have = new Set(rows.map(([x]) => normName(x.sub)));
-      const miss = (+g <= 3 && CURR[g] ? CURR[g][semNo()] : []).filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
-      return `<div class="tagrp"><div class="tagh" style="--gc:${GCOL[g]}"><b>${GNAME[g]}</b><span>${rows.length} سطراً — ${new Set(rows.map(([x]) => x.t)).size} معلماً</span></div>
-      <div class="tw"><table class="et stack tarows"><tr><th style="width:30%">المادة</th><th style="width:8%">الحصص</th><th style="width:22%">الشعب</th><th>المعلم</th><th></th></tr>
-      ${rows.map(([x, i]) => `<tr class="tar${x.t ? '' : ' need'}" style="--sx:${subjColor(x.sub)}" data-tq="${esc(normName(x.sub + ' ' + x.t + ' ' + x.sec))}"><td>${pickSel(`ta.${i}.sub`, x.sub, subOpts(g), { kind: 's', ph: '— اختر المادة —', other: 'كتابة مادة أخرى…' })}</td><td>${hSelect(i, x.h)}</td><td><button type="button" class="secpick" data-act="secPick" data-i="${i}" data-g="${g}" id="sp_ta_${i}">${secChips(x.sec)}</button></td><td>${pickSel(`ta.${i}.t`, x.t, tchOpts(), { ph: '— اختر المعلم —' })}</td><td><button class="x" data-act="delTa" data-i="${i}" type="button" title="حذف السطر">×</button></td></tr>`).join('') || `<tr><td colspan="5" class="hint">لا يوجد إسناد لهذا الصف بعد.</td></tr>`}
-      </table></div>
-      <div class="acts wrap"><button class="btn sm" data-act="addTa" data-g="${g}" type="button">+ إضافة معلم / مادة</button>
-      ${miss.length ? `<span class="hint">مواد في الخطة بلا إسناد:</span>${miss.map(n => `<button type="button" class="chip" data-act="addTa" data-g="${g}" data-sub="${esc(n)}">+ ${esc(n)}</button>`).join('')}` : '<span class="okt">جميع مواد الخطة مُسندة</span>'}</div></div>`; }).join('')}
+    ${G.filter(g => (TAF.g === 'all' || +TAF.g === g) && (TAF.g !== 'all' || !IS_ADULT || !S.ta.length || taByG(g).length)).map(g => taGroup(g)).join('')}
   </section>
   <section class="card linkcard"><h2>قائمة المعلمين</h2><p class="hint">${S.teachers.length} معلماً في القائمة — تُدار من «الملفات الأساسية» (رفع من Excel أو Word أو PDF، أو تعديل يدوي).</p><button class="btn sm" data-tab="files" type="button">فتح قائمة المعلمين ←</button></section>`;
 }
+/* محرر مضمّن: المعلمون والمواد للصفوف المختارة — يظهر تحت النموذج مباشرة */
+var TAI = {};
+function taInline(id) {
+  const sel = gSel({ g: QG[id] }), gs = G.filter(g => sel.includes(g) && (!IS_ADULT || !S.ta.length || S.ta.some(x => +x.g === g) || sel.length <= 3));
+  const n = S.ta.filter(x => sel.includes(+x.g)).length, tn = new Set(S.ta.filter(x => sel.includes(+x.g)).map(x => x.t).filter(Boolean)).size, open = TAI[id] != null ? TAI[id] : (IS_ADULT || sel.length < G.length);
+  return `<details class="tainl"${open ? ' open' : ''} data-tai="${id}"><summary><b>👥 المعلمون والمواد في هذا النموذج</b><span>${n} سطراً · ${tn} معلماً — أضف أو احذف أو عدّل هنا مباشرة، ويتحدث النموذج فوراً</span></summary>
+  ${teacherDatalist()}<div class="taibody">${gs.map(g => taGroup(g, true)).join('') || '<p class="hint">لا يوجد إسناد بعد — ارفع ملف الإسناد أو الجدول المدرسي، أو أضف يدوياً.</p>'}</div></details>`;
+}
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.tai) TAI[d.dataset.tai] = d.open; }, true);
+/* مجموعة إسناد صف واحد (تُستخدم في صفحة الإسناد وداخل إقرار إنهاء المنهج وغيره) — تعديل وإضافة وحذف مباشرة */
+function taGroup(g, compact) { const taByG = g => S.ta.map((x, i) => [x, i]).filter(([x]) => +x.g === g); const rows = taByG(g);
+      const miss = (+g <= 3 && CURR[g] ? CURR[g][semNo()] : []).filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
+      return `<div class="tagrp"><div class="tagh" style="--gc:${GCOL[g]}"><b>${GNAME[g]}</b><span>${rows.length} سطراً — ${new Set(rows.map(([x]) => x.t)).size} معلماً</span></div>
+      <div class="tw"><table class="et stack tarows"><tr><th style="width:30%">المادة</th><th style="width:8%">الحصص</th><th style="width:22%">الشعب</th><th>المعلم</th><th></th></tr>
+      ${rows.map(([x, i]) => `<tr class="tar${x.t ? '' : ' need'}" style="--sx:${subjColor(x.sub)}" data-tq="${esc(normName(x.sub + ' ' + x.t + ' ' + x.sec))}"><td>${pickSel(`ta.${i}.sub`, x.sub, subOpts(g), { kind: 's', ph: '— اختر المادة —', other: 'كتابة مادة أخرى…' })}</td><td>${hSelect(i, x.h)}</td><td><button type="button" class="secpick" data-act="secPick" data-i="${i}" data-g="${g}" id="sp_ta_${i}">${secChips(x.sec)}</button></td><td>${pickSel(`ta.${i}.t`, x.t, tchOpts(), { ph: '— اختر المعلم —', other: 'كتابة اسم معلم آخر…' })}</td><td><button class="x" data-act="delTa" data-i="${i}" type="button" title="حذف السطر">×</button></td></tr>`).join('') || `<tr><td colspan="5" class="hint">لا يوجد إسناد لهذا الصف بعد.</td></tr>`}
+      </table></div>
+      <div class="acts wrap"><button class="btn sm" data-act="addTa" data-g="${g}" type="button">+ إضافة معلم / مادة</button>
+      ${miss.length ? `<span class="hint">مواد في الخطة بلا إسناد:</span>${miss.map(n => `<button type="button" class="chip" data-act="addTa" data-g="${g}" data-sub="${esc(n)}">+ ${esc(n)}</button>`).join('')}` : '<span class="okt">جميع مواد الخطة مُسندة</span>'}</div></div>`; }
 function autoObservers() {
   const ses = sessions(); const load = {}; S.teachers.forEach(t => load[t] = 0);
   if (!S.teachers.length) return false;
@@ -3143,7 +3155,7 @@ function setStore(id) { try { return JSON.parse(localStorage.getItem(LS_KEY + '-
 function setStoreSave(id, d) { try { localStorage.setItem(LS_KEY + '-set-' + id, JSON.stringify(d)); } catch (e) { } }
 function emptySet(id) { return { ta: [], teachers: [], taPrint: clone(DEF_NOW().s.taPrint), up: { ta: null, tch: null }, meta: { n: SET_DEF[id].n, d: SET_DEF[id].d } }; }
 const SET_SEM_DEF = { ta: null, 'ta-agent': 'الثاني', 'ta-shared': null };
-function setMeta(id) { const d = id === ACTIVE ? { meta: S.taMeta } : setStore(id); const m = (d && d.meta) || {}; return { n: m.n || SET_DEF[id].n, d: m.d != null ? m.d : SET_DEF[id].d, sem: m.sem || SET_SEM_DEF[id] || S.s.sem, y: m.y || S.s.yearTxt }; }
+function setMeta(id) { const d = id === ACTIVE ? { meta: S.taMeta } : setStore(id); const m = (d && d.meta) || {}; return { n: IS_ADULT && id === 'ta' && (!m.n || m.n === SET_DEF.ta.n) ? 'أبي محجن' : (m.n || SET_DEF[id].n), d: m.d != null ? m.d : SET_DEF[id].d, sem: m.sem || SET_SEM_DEF[id] || S.s.sem, y: m.y || S.s.yearTxt }; }
 function updSetMeta(id, patch) { if (id === ACTIVE) { S.taMeta = Object.assign({}, setMeta(id), S.taMeta || {}, patch); save(); } else { const d = secData(id); d.meta = Object.assign({}, setMeta(id), d.meta || {}, patch); setStoreSave(id, d); syncSoon(); } }
 const semShort = s => /الثاني|2/.test(s) ? 'ف2' : /الثالث|3/.test(s) ? 'ف3' : 'ف1';
 /* نماذج الإسناد تُطبع بفصل وعام الحفظ الذي بُنيت منه، دون تغيير إعدادات بقية النظام */
@@ -3582,7 +3594,7 @@ document.addEventListener('click', async e => {
     case 'pendKeep': return pendKeep(b.dataset.v);
     case 'pendView': { const p = PENDING[b.dataset.v]; if (p) diffModal(`تعديلات ${p.by || 'الجهاز الآخر'} على «${SYNC_SECS[b.dataset.v]}»`, p.diff, `<button class="btn pri" data-act="pendApply" data-v="${b.dataset.v}" type="button">اعتماد تعديله</button><button class="btn" data-act="pendKeep" data-v="${b.dataset.v}" type="button">الإبقاء على نسختي</button>`); return; }
     case 'hist': return showHistory(b.dataset.v);
-    case 'qG': { const id = b.dataset.form; QG[id] = toggleG(QG[id], b.dataset.v); if (id === 'stList' || id === 'assign') { const v = QG[id]; STG = v && v.length && v !== 'all' ? gSel({ g: v }) : []; if (STG.length === G.length) STG = []; QG.stList = QG.assign = v; return re(); } $$(`.gchips[data-form="${id}"]`).forEach(s => s.outerHTML = gradeChips(QG[id], 'qG', id)); return; }
+    case 'qG': { const id = b.dataset.form; QG[id] = toggleG(QG[id], b.dataset.v); if (id === 'stList' || id === 'assign') { const v = QG[id]; STG = v && v.length && v !== 'all' ? gSel({ g: v }) : []; if (STG.length === G.length) STG = []; QG.stList = QG.assign = v; return re(); } if ($(`.tainl[data-tai="${id}"]`)) return re(); $$(`.gchips[data-form="${id}"]`).forEach(s => s.outerHTML = gradeChips(QG[id], 'qG', id)); return; }
     case 'stgAll': STG = []; QG.stList = QG.assign = []; return re();
     case 'foG': FO.g = toggleG(FO.g, b.dataset.v); $$('.gchips[data-form=""]').forEach(s => s.outerHTML = gradeChips(FO.g, 'foG', '')); return renderPreview();
     case 'pickOpen': { const s = b.parentElement.querySelector('select'); if (s) openPicker(s); return; }
