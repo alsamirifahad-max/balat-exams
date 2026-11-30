@@ -1469,6 +1469,7 @@ body:not(.simple) .accbar{display:none}
 .pfchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
 .pfchip b{font-weight:800}.pfchip small{font-weight:600;opacity:.75;font-size:.72rem}
 body.pf-adult .pfchip{background:#f3c969;color:#3b2a05;border-color:#f3c969}
+.pfchip:disabled{cursor:default;opacity:1;color:#fff}body.pf-adult .pfchip:disabled{color:#3b2a05}
 body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background:#1e2a4a!important}
 .pfhome{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .pfhome button{font:inherit;text-align:right;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
@@ -5182,7 +5183,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV) closeP
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== TAB) go(h); });
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
-  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن</b> <small>⇄ بلاط الشهداء</small>' : '🏫 <b>بلاط الشهداء</b> <small>⇄ أبي محجن</small>'; }
+  { const c = document.getElementById('pfChip'); if (c) { c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن للتعليم المستمر</b>' : '🏫 <b>ثانوية بلاط الشهداء</b>'; c.removeAttribute('data-act'); c.disabled = true; c.title = 'المدرسة الحالية — للانتقال: اختر الدور من الشارة الملوّنة'; } }
   if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
@@ -5196,7 +5197,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
-  { const c = document.getElementById('pfChip'); if (c) c.hidden = !(IS_ADULT || !ROLE || ROLE === 'admin'); }
+  
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });
 document.addEventListener('click', async e => {
@@ -5324,7 +5325,7 @@ function vHome() {
   if (HOME_DAY == null || !S.days[HOME_DAY]) HOME_DAY = pickDay().i;
   const pd = pickDay(); const day = S.days[HOME_DAY];
   const dg = day ? dayGroups(HOME_DAY) : []; const sel = bagSel();
-  return `${pfSwitch()}
+  return `
   <section class="hero">
     <div class="hcards">${cards.map(c => `<button type="button" class="hcard ${c.ok ? 'ok' : 'todo'}" data-tab="${c.tab}"><span class="ht">${c.t}</span><b>${c.v}</b><small>${c.s}</small><i class="hdot" aria-hidden="true"></i></button>`).join('')}</div>
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>
@@ -7103,7 +7104,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796020853';
+var BUILD_ID = '1796021659';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';

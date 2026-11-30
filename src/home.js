@@ -116,7 +116,7 @@ function vHome() {
   if (HOME_DAY == null || !S.days[HOME_DAY]) HOME_DAY = pickDay().i;
   const pd = pickDay(); const day = S.days[HOME_DAY];
   const dg = day ? dayGroups(HOME_DAY) : []; const sel = bagSel();
-  return `${pfSwitch()}
+  return `
   <section class="hero">
     <div class="hcards">${cards.map(c => `<button type="button" class="hcard ${c.ok ? 'ok' : 'todo'}" data-tab="${c.tab}"><span class="ht">${c.t}</span><b>${c.v}</b><small>${c.s}</small><i class="hdot" aria-hidden="true"></i></button>`).join('')}</div>
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>

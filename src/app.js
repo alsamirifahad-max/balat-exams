@@ -3513,7 +3513,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV) closeP
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== TAB) go(h); });
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
-  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن</b> <small>⇄ بلاط الشهداء</small>' : '🏫 <b>بلاط الشهداء</b> <small>⇄ أبي محجن</small>'; }
+  { const c = document.getElementById('pfChip'); if (c) { c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن للتعليم المستمر</b>' : '🏫 <b>ثانوية بلاط الشهداء</b>'; c.removeAttribute('data-act'); c.disabled = true; c.title = 'المدرسة الحالية — للانتقال: اختر الدور من الشارة الملوّنة'; } }
   if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
@@ -3527,7 +3527,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
-  { const c = document.getElementById('pfChip'); if (c) c.hidden = !(IS_ADULT || !ROLE || ROLE === 'admin'); }
+  
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });
 document.addEventListener('click', async e => {
