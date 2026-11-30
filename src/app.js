@@ -1,6 +1,12 @@
 /* ===================== أدوات عامة ===================== */
 const CODE_HASH = '336938924d45a1c0ef5cd782a3662efa90c60c5f02ef6a27f2fcbb66cec5b1ee';
-const LS_KEY = 'balat-exams-v1';
+/* ملفان مستقلان بنفس الأقسام والعناصر: الثانوية (الصباحي) وتعليم الكبار (المسائي) — لكل منهما بياناته ومزامنته */
+const BASE_KEY = 'balat-exams-v1';
+const PROFILE = (() => { try { const q = new URLSearchParams(location.search).get('p'); if (q === 'adult' || q === 'main') localStorage.setItem(BASE_KEY + '-profile', q); return localStorage.getItem(BASE_KEY + '-profile') === 'adult' ? 'adult' : 'main'; } catch (e) { return 'main'; } })();
+const IS_ADULT = PROFILE === 'adult';
+const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' : BASE_KEY;
+function DEF_NOW() { return IS_ADULT ? adultDef() : DEFAULT_STATE; }
+function switchProfile(p) { try { localStorage.setItem(BASE_KEY + '-profile', p); } catch (e) { } location.href = location.pathname + '?p=' + p; }
 const G = [1, 2, 3];
 const GNAME = { 1: 'الصف الأول ثانوي', 2: 'الصف الثاني ثانوي', 3: 'الصف الثالث ثانوي' };
 const GSHORT = { 1: 'أول', 2: 'ثاني', 3: 'ثالث' };
@@ -19,7 +25,8 @@ let S; // الحالة
 function load() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
-  S = saved && saved.v ? deepMerge(clone(DEFAULT_STATE), saved) : clone(DEFAULT_STATE);
+  const DEF = IS_ADULT ? adultDef() : DEFAULT_STATE;
+  S = saved && saved.v ? deepMerge(clone(DEF), saved) : clone(DEF);
   normState(); DH = null; stampDaily();
 }
 function normState() {
@@ -2102,7 +2109,7 @@ const INSTR_TOK1 = 'الحضور للمدرسة قبل موعد الاختبار
 function instrT() { const t = S.s.instrT = S.s.instrT || {}; if (!t.a) t.a = '06:30'; if (!t.e) t.e = '06:45'; return t; }
 function instrMigrate() { if (S.s.instr && S.s.instr.includes(INSTR_DEF1)) S.s.instr = S.s.instr.replace(INSTR_DEF1, INSTR_TOK1); }
 function insT12(v) { const m = String(v || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return v || ''; let h = +m[1]; const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return `${h}:${m[2]} ${ap}`; }
-function examStartMin() { const d = S.days[0], p = d && d.p[0]; const m = p && String(p.t || '').match(/(\d{1,2})(?::(\d{2}))?/); if (!m) return null; let h = +m[1]; if (h < 6) h += 12; return h * 60 + (+m[2] || 0); }
+function examStartMin() { const d = S.days[0], p = d && d.p[0]; const m = p && String(p.t || '').match(/(\d{1,2})(?::(\d{2}))?/); if (!m) return null; let h = +m[1]; if (h < 6) h += 12; if (h < 12 && /^(1[2-9]|2\d)/.test((S.s.instrT || {}).a || '')) h += 12; return h * 60 + (+m[2] || 0); }
 function durTxt(min) { if (min == null || min <= 0) return ''; return ({ 10: 'بعشر دقائق', 15: 'بربع ساعة', 20: 'بعشرين دقيقة', 30: 'بنصف ساعة', 45: 'بثلاثة أرباع الساعة', 60: 'بساعة', 90: 'بساعة ونصف' })[min] || `بـ ${min} دقيقة`; }
 function instrLines() {
   instrMigrate(); const t = instrT(), st = examStartMin(), mm = v => { const m = String(v).match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
@@ -2467,7 +2474,7 @@ function pvNamesBar() {
 }
 function pvRefresh() { if (!PV || !PV.src || !PV.src.rebuild || $('#pvModal').hidden) return; const y = $('#pvBody').scrollTop, g = PV.src.rebuild(); if (!g || !g.length) return; openPreview(g, PV.name); $('#pvBody').scrollTop = y; }
 /* ===== العرض المبسّط: كل قسم بطاقة تُفتح بلمسة — نظرة شاملة على عناوين الصفحة دون ازدحام ===== */
-var ACC = {}; function simpleOn() { try { return localStorage.getItem(LS_KEY + '-simple') !== '0'; } catch (e) { return true; } }
+var ACC = {}; function simpleOn() { try { return localStorage.getItem(BASE_KEY + '-simple') !== '0'; } catch (e) { return true; } }
 function accKey(c) { const h = c.querySelector(':scope > h2'); return TAB + '|' + (h ? h.textContent.replace(/[\d\s؟?]+/g, '').slice(0, 40) : ''); }
 function accApply() {
   document.body.classList.toggle('simple', simpleOn()); if (!simpleOn()) return;
@@ -2557,6 +2564,7 @@ function deLigDom(root) { if (!root) return; const tw = document.createTreeWalke
 /* «بن» في أسماء المعلمين: عبدالسلام ستر السلمي ← عبدالسلام بن ستر السلمي (الطباعة فقط، والبيانات كما هي) */
 function benName(n) {
   n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || /(^| )(بن|ابن|بنت|ين)( |$)/.test(n)) return n;
+  { const m = n.match(/^((?:د|أ|ا|م)\s*[./]\s*|الدكتور |الأستاذ |الاستاذ |المهندس |الشيخ )/); if (m) return m[0] + benName(n.slice(m[0].length)); }
   let t = n.split(' '); const j = [];
   for (let i = 0; i < t.length; i++) { const w = t[i];
     if ((w === 'عبد' || w === 'أبو' || w === 'ابو') && t[i + 1]) { j.push(w + ' ' + t[++i]); continue; }
@@ -2980,7 +2988,7 @@ const isSet = s => TA_SETS.includes(s);
 let ACTIVE = (() => { try { const v = localStorage.getItem(LS_KEY + '-taset'); return TA_SETS.includes(v) ? v : 'ta'; } catch (e) { return 'ta'; } })();
 function setStore(id) { try { return JSON.parse(localStorage.getItem(LS_KEY + '-set-' + id) || 'null'); } catch (e) { return null; } }
 function setStoreSave(id, d) { try { localStorage.setItem(LS_KEY + '-set-' + id, JSON.stringify(d)); } catch (e) { } }
-function emptySet(id) { return { ta: [], teachers: [], taPrint: clone(DEFAULT_STATE.s.taPrint), up: { ta: null, tch: null }, meta: { n: SET_DEF[id].n, d: SET_DEF[id].d } }; }
+function emptySet(id) { return { ta: [], teachers: [], taPrint: clone(DEF_NOW().s.taPrint), up: { ta: null, tch: null }, meta: { n: SET_DEF[id].n, d: SET_DEF[id].d } }; }
 const SET_SEM_DEF = { ta: null, 'ta-agent': 'الثاني', 'ta-shared': null };
 function setMeta(id) { const d = id === ACTIVE ? { meta: S.taMeta } : setStore(id); const m = (d && d.meta) || {}; return { n: m.n || SET_DEF[id].n, d: m.d != null ? m.d : SET_DEF[id].d, sem: m.sem || SET_SEM_DEF[id] || S.s.sem, y: m.y || S.s.yearTxt }; }
 function updSetMeta(id, patch) { if (id === ACTIVE) { S.taMeta = Object.assign({}, setMeta(id), S.taMeta || {}, patch); save(); } else { const d = secData(id); d.meta = Object.assign({}, setMeta(id), d.meta || {}, patch); setStoreSave(id, d); syncSoon(); } }
@@ -3007,10 +3015,10 @@ const freezeHdr = groups => groups.map(g => Object.assign({}, g, { pages: g.page
 
 const SYNC_SECS = new Proxy({ ex: 'الاختبارات', daily: 'الانتظار والمناوبة والجدول المدرسي', act: 'النشاط الطلابي', actimg: 'شواهد النشاط (الصور)' }, { get: (o, k) => isSet(k) ? 'إسناد ' + setMeta(k).n : o[k] });
 let SYNC = (() => { try { return JSON.parse(localStorage.getItem(LS_KEY + '-sync') || '{}'); } catch (e) { return {}; } })();
-let SYNC_CODE = (() => { try { return localStorage.getItem(LS_KEY + '-code') || ''; } catch (e) { return ''; } })();
+let SYNC_CODE = (() => { try { return localStorage.getItem(BASE_KEY + '-code') || ''; } catch (e) { return ''; } })();
 let SYNC_ST = { state: 'idle', err: '' }, syncT = null, syncBusy = false, syncOnline = true;
 function syncSave() { try { localStorage.setItem(LS_KEY + '-sync', JSON.stringify(SYNC)); } catch (e) { } }
-function syncSetCode(c) { SYNC_CODE = c; try { localStorage.setItem(LS_KEY + '-code', c); } catch (e) { } UNLOCKED = true; syncNow(); }
+function syncSetCode(c) { SYNC_CODE = c; try { localStorage.setItem(BASE_KEY + '-code', c); } catch (e) { } UNLOCKED = true; syncNow(); }
 async function verifyCode(c) {
   try {
     const r = await fetch(API + '?check', { method: 'POST', headers: { 'x-code': c }, cache: 'no-store' });
@@ -3042,7 +3050,7 @@ function applySec(sec, d) {
     S.taMeta = d.meta || { n: SET_DEF[sec].n, d: SET_DEF[sec].d };
   } else {
     const keep = secData(ACTIVE), keepDaily = S.daily, keepAct = S.act, keepImg = S.actImg;
-    S = deepMerge(clone(DEFAULT_STATE), d); S.daily = keepDaily; S.act = keepAct; S.actImg = keepImg; delete S.s.act;
+    S = deepMerge(clone(DEF_NOW()), d); S.daily = keepDaily; S.act = keepAct; S.actImg = keepImg; delete S.s.act;
     S.ta = keep.ta; S.teachers = keep.teachers; S.s.taPrint = keep.taPrint; S.uploads = S.uploads || {}; S.uploads.ta = keep.up.ta || undefined; S.uploads.tch = keep.up.tch || undefined; S.taMeta = keep.meta;
   }
   normState();
@@ -3080,16 +3088,17 @@ async function ungz(buf, enc) {
   return await new Response(ds).text();
 }
 /* هل بيانات القسم على هذا الجهاز ما زالت افتراضية (لم يُعمل عليها)؟ تُتجاهل تفضيلات العرض */
-function coreOf(sec) { const d = secData(sec); if (sec === 'act' || sec === 'daily' || sec === 'actimg') return JSON.stringify(d); if (isSet(sec)) return JSON.stringify([d.ta, d.teachers]); const s = {}; Object.keys(DEFAULT_STATE.s).forEach(k => s[k] = d.s[k]); return JSON.stringify([s, d.days, d.com, d.students, d.guide, d.obs, d.st, d.special]); }
-function pristine(sec) { if (sec === 'actimg') return !S.actImg || !Object.keys(S.actImg).length; if (sec === 'act') return !S.act || !S.act.at; if (sec === 'daily') { const d = S.daily || {}; return !d.tt && !Object.keys(d.wait || {}).length && !Object.keys(d.duty || {}).length; } if (isSet(sec) && sec !== 'ta') { const d = secData(sec); return !(d.ta || []).length && !(d.teachers || []).length; } const cur = S; let h; try { S = clone(DEFAULT_STATE); normState(); h = coreOf(sec); } finally { S = cur; } return h === coreOf(sec); }
+function coreOf(sec) { const d = secData(sec); if (sec === 'act' || sec === 'daily' || sec === 'actimg') return JSON.stringify(d); if (isSet(sec)) return JSON.stringify([d.ta, d.teachers]); const s = {}; Object.keys(DEF_NOW().s).forEach(k => s[k] = d.s[k]); return JSON.stringify([s, d.days, d.com, d.students, d.guide, d.obs, d.st, d.special]); }
+function pristine(sec) { if (sec === 'actimg') return !S.actImg || !Object.keys(S.actImg).length; if (sec === 'act') return !S.act || !S.act.at; if (sec === 'daily') { const d = S.daily || {}; return !d.tt && !Object.keys(d.wait || {}).length && !Object.keys(d.duty || {}).length; } if (isSet(sec) && sec !== 'ta') { const d = secData(sec); return !(d.ta || []).length && !(d.teachers || []).length; } const cur = S; let h; try { S = clone(DEF_NOW()); normState(); h = coreOf(sec); } finally { S = cur; } return h === coreOf(sec); }
 function syncDirty(sec) { const s = SYNC[sec] || {}; return hashStr(JSON.stringify(secData(sec))) !== s.h; }
 function syncSoon() { if (!SYNC_CODE) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 1800); syncBadge(); }
-function devName() { try { const n = localStorage.getItem(LS_KEY + '-dev'); if (n) return n; } catch (e) { } return /Mobi|iPhone|Android/i.test(navigator.userAgent) ? 'جوال' : 'كمبيوتر'; }
+function devName() { try { const n = localStorage.getItem(BASE_KEY + '-dev'); if (n) return n; } catch (e) { } return /Mobi|iPhone|Android/i.test(navigator.userAgent) ? 'جوال' : 'كمبيوتر'; }
 function whoAmI() { return encodeURIComponent((ROLE || 'admin') + '|' + devName().slice(0, 24)); }
 function byLabel(b) { b = String(b || ''); if (!b) return ''; if (/^(ta|ex)-[md]$/.test(b)) return b.endsWith('m') ? 'جوال' : 'كمبيوتر'; try { const v = decodeURIComponent(b); if (v.includes('|')) { const [r, n] = v.split('|'); return (PEOPLE[r] ? PEOPLE[r].who + ' — ' : '') + n; } return v; } catch (e) { return b; } }
 async function api(method, q, opt = {}) {
+  if (IS_ADULT) q = q.replace(/sec=([^&]+)/, 'sec=a-$1').replace(/^\?meta$/, '?meta&p=a');
   const r = await fetch(API + q, { method, cache: 'no-store', headers: Object.assign({ 'x-code': SYNC_CODE, 'x-by': whoAmI() }, opt.headers || {}), body: opt.body });
-  if (r.status === 401) { SYNC_CODE = ''; try { localStorage.removeItem(LS_KEY + '-code'); } catch (e) { } throw Object.assign(new Error('auth'), { code: 401 }); }
+  if (r.status === 401) { SYNC_CODE = ''; try { localStorage.removeItem(BASE_KEY + '-code'); } catch (e) { } throw Object.assign(new Error('auth'), { code: 401 }); }
   return r;
 }
 async function pullSec(sec) {
@@ -3318,7 +3327,7 @@ document.addEventListener('change', async e => {
   if (el.dataset.coadd != null) { const x = S.st[+el.dataset.coadd]; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('اسم المعلم المشارك:') || '').trim(); if (!v) { el.value = ''; return; } } (x.co = x.co || []).includes(v) || x.co.push(v); ST_OPEN[+el.dataset.coadd] = 1; save(); render(); return toast('أُضيف ' + v + ' — سيصدر له خطاب مستقل'); }
   if (el.dataset.dl) { S.s.deadlineIso = el.value; S.s.deadline = el.value ? hDate(el.value) : ''; save(); render(); return toast(el.value ? `آخر موعد للتسليم: ${S.s.deadline}` : 'أُزيل الموعد'); }
   if (el.classList.contains('fo')) { FO[el.dataset.o] = el.value; renderPreview(); return; }
-  if (el.id === 'devName') { try { localStorage.setItem(LS_KEY + '-dev', el.value.trim()); } catch (e) { } toast('حُفظ اسم الجهاز — يظهر للأجهزة الأخرى عند وصول تعديلاتك'); return; }
+  if (el.id === 'devName') { try { localStorage.setItem(BASE_KEY + '-dev', el.value.trim()); } catch (e) { } toast('حُفظ اسم الجهاز — يظهر للأجهزة الأخرى عند وصول تعديلاتك'); return; }
   if (el.dataset.mode) { setSyncMode(el.dataset.mode, el.value); toast(el.value === 'ask' ? 'سيُعرض عليك أي تعديل من جهاز آخر قبل تطبيقه' : 'ستُطبَّق تعديلات الأجهزة الأخرى تلقائياً'); if (el.value === 'auto') syncNow({ silent: true }); return; }
   if (el.id === 'obsSel') { OBS_SEL = el.value; SWAP = null; render(); return; }
   const act = el.dataset.actChange;
@@ -3333,7 +3342,7 @@ document.addEventListener('change', async e => {
     if (!(await unlock('استيراد نسخة احتياطية'))) { el.value = ''; return; }
     try { const d = JSON.parse(await el.files[0].text());
       if (d.kind === 'balat-section' && SYNC_SECS[d.sec]) { applySec(d.sec, d.data); save(true); await drawBrand(); toast(`تم استيراد «${SYNC_SECS[d.sec]}»`); render(); el.value = ''; return; }
-      if (!d.v || !d.s) throw 0; S = deepMerge(clone(DEFAULT_STATE), d); S.days.forEach(fixDay); save(true); await drawBrand(); toast('تم استيراد النسخة الاحتياطية'); render(); }
+      if (!d.v || !d.s) throw 0; S = deepMerge(clone(DEF_NOW()), d); S.days.forEach(fixDay); save(true); await drawBrand(); toast('تم استيراد النسخة الاحتياطية'); render(); }
     catch (x) { toast('الملف ليس نسخة احتياطية صالحة', true); }
     el.value = '';
   }
@@ -3381,7 +3390,7 @@ document.addEventListener('click', async e => {
     case 'insAdd': case 'insDel': case 'insMv': case 'insReset': { instrMigrate(); let L = String(S.s.instr || '').split('\n').filter(x => x.trim());
       if (a === 'insAdd') L.push('تعليمة جديدة'); if (a === 'insDel') { if (!confirm('حذف هذه التعليمة؟')) return; L.splice(i, 1); }
       if (a === 'insMv') { const t = i + +b.dataset.d; if (t < 0 || t >= L.length) return; [L[i], L[t]] = [L[t], L[i]]; }
-      if (a === 'insReset') { if (!confirm('استعادة التعليمات الافتراضية؟ ستُستبدل التعليمات الحالية.')) return; L = DEFAULT_STATE.s.instr.split('\n'); L = L.map(x => x === INSTR_DEF1 ? INSTR_TOK1 : x); }
+      if (a === 'insReset') { if (!confirm('استعادة التعليمات الافتراضية؟ ستُستبدل التعليمات الحالية.')) return; L = DEF_NOW().s.instr.split('\n'); L = L.map(x => x === INSTR_DEF1 ? INSTR_TOK1 : x); }
       S.s.instr = L.join('\n'); re(); if (a === 'insAdd') { const l = $$('[data-ins]'); if (l.length) { l[l.length - 1].focus(); l[l.length - 1].select(); } } return; }
     case 'sgAdd': case 'sgDel': case 'sgMv': case 'tsReset': { const id = b.dataset.fx; if (a === 'tsReset') { if (S.s.sg) delete S.s.sg[id]; if (S.s.ttl) delete S.s.ttl[id]; return re(); }
       const L = sgEdit(id); if (a === 'sgAdd') L.push(['', '']); if (a === 'sgDel') L.splice(j, 1); if (a === 'sgMv') { const t = j + +b.dataset.d; if (t >= 0) [L[j], L[t]] = [L[t], L[j]]; } return re(); }
@@ -3447,7 +3456,8 @@ document.addEventListener('click', async e => {
     case 'pvExcel': if (PV) excelFromGroups(PV.groups, PV.name); return;
     case 'pvEdit': { if (!PV || !PV_EDIT[PV.fid]) return; const t = PV_EDIT[PV.fid], fo = PV.fo || {}; if (PV.fid === 'planCom' && fo.pc && typeof PLAN_OPEN !== 'undefined') PLAN_OPEN[fo.pc] = true; closePreview(); go(t); return; }
     case 'accAll': { const v = b.dataset.v === '1'; $$('#main section.card.acc').forEach(c => { ACC[accKey(c)] = v; c.classList.toggle('closed', !v); }); return; }
-    case 'simple': { try { localStorage.setItem(LS_KEY + '-simple', simpleOn() ? '0' : '1'); } catch (e) { } toast(simpleOn() ? 'العرض المبسّط: الأقسام تُفتح بلمسة' : 'العرض الكامل: كل الأقسام مفتوحة'); $$('#main section.card').forEach(c => c.classList.remove('acc', 'closed')); return re(); }
+    case 'simple': { try { localStorage.setItem(BASE_KEY + '-simple', simpleOn() ? '0' : '1'); } catch (e) { } toast(simpleOn() ? 'العرض المبسّط: الأقسام تُفتح بلمسة' : 'العرض الكامل: كل الأقسام مفتوحة'); $$('#main section.card').forEach(c => c.classList.remove('acc', 'closed')); return re(); }
+    case 'profile': { const to = IS_ADULT ? 'main' : 'adult'; save(); toast('جارٍ الانتقال إلى ' + (to === 'adult' ? 'تعليم الكبار' : 'الثانوية (الصباحي)') + '…'); setTimeout(() => switchProfile(to), 150); return; }
     case 'pvCols': PVCOLS = !PVCOLS; return pvColsBar();
     case 'pvNames': PVNAMES = !PVNAMES; return pvNamesBar();
     case 'pvCol': case 'pvColAll': { if (!PV) return; const k = colKey(PV.name); S.s.colsHide = S.s.colsHide || {}; let h = S.s.colsHide[k] || [];
@@ -3472,12 +3482,12 @@ document.addEventListener('click', async e => {
     case 'exportSec': return download(new Blob([JSON.stringify({ kind: 'balat-section', sec: b.dataset.v, at: new Date().toISOString(), data: secData(b.dataset.v) })], { type: 'application/json' }), `${b.dataset.v === 'ta' ? 'قسم الإسناد' : 'قسم الاختبارات'} - ${dateToIso(new Date())}.json`);
     case 'syncNow': await syncNow(); toast(SYNC_ST.state === 'ok' ? 'كل شيء محفوظ ومتزامن ✓' : 'تعذّر الاتصال — ستتم المزامنة تلقائياً عند توفره', SYNC_ST.state !== 'ok'); return render();
     case 'syncOn': if (await askCode('تفعيل الحفظ والمزامنة بين الأجهزة')) { await syncNow(); toast('فُعّلت المزامنة'); render(); } return;
-    case 'syncOff': if (await confirmBox('إيقاف المزامنة على هذا الجهاز؟ تبقى البيانات محفوظة عليه، ولن تصله تحديثات الأجهزة الأخرى.')) { SYNC_CODE = ''; try { localStorage.removeItem(LS_KEY + '-code'); } catch (e) { } syncBadge(); render(); } return;
+    case 'syncOff': if (await confirmBox('إيقاف المزامنة على هذا الجهاز؟ تبقى البيانات محفوظة عليه، ولن تصله تحديثات الأجهزة الأخرى.')) { SYNC_CODE = ''; try { localStorage.removeItem(BASE_KEY + '-code'); } catch (e) { } syncBadge(); render(); } return;
     case 'restoreConf': { const c = JSON.parse(localStorage.getItem(LS_KEY + '-conflict-' + b.dataset.v) || 'null'); if (c && await confirmBox('استعادة هذه النسخة؟ ستحل محل القسم الحالي وتُرفع للسحابة.')) { applySec(b.dataset.v, c.data); localStorage.removeItem(LS_KEY + '-conflict-' + b.dataset.v); save(true); render(); toast('تمت الاستعادة'); } return; }
     case 'dropConf': localStorage.removeItem(LS_KEY + '-conflict-' + b.dataset.v); return render();
     case 'exportJson': return download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `نسخة احتياطية - الاختبارات - ${dateToIso(new Date())}.json`);
     case 'importJson': $('#jsonIn').click(); return;
-    case 'resetAll': if (await askCode('إعادة ضبط كل البيانات')) { S = clone(DEFAULT_STATE); S.days.forEach(fixDay); save(true); await drawBrand(); toast('تمت إعادة الضبط'); render(); } return;
+    case 'resetAll': if (await askCode('إعادة ضبط كل البيانات')) { S = clone(DEF_NOW()); S.days.forEach(fixDay); save(true); await drawBrand(); toast('تمت إعادة الضبط'); render(); } return;
   }
 });
 function nextWorkDay(iso, skip) { let d = isoToDate(iso); do { d = new Date(d.getTime() + 86400000); } while (skip && (d.getUTCDay() === 5 || d.getUTCDay() === 6)); return dateToIso(d); }
@@ -3486,6 +3496,9 @@ window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz =
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV) closePreview(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== TAB) go(h); });
 (async function init() {
+  document.body.classList.toggle('pf-adult', IS_ADULT);
+  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>تعليم الكبار</b> <small>⇄ الثانوية</small>' : '🏫 <b>الثانوية</b> <small>⇄ تعليم الكبار</small>'; }
+  if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
   const h = ALIAS[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some(t => t[0] === h)) TAB = h;

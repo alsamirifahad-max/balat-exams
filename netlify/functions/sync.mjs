@@ -2,7 +2,9 @@
 import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 
-const SECS = ['ta', 'ex', 'ta-agent', 'ta-shared', 'daily', 'act', 'actimg'];
+const BASE_SECS = ['ta', 'ex', 'ta-agent', 'ta-shared', 'daily', 'act', 'actimg'];
+/* قسم تعليم الكبار: نفس الأقسام ببادئة a- (بيانات مستقلة تماماً) */
+const SECS = [...BASE_SECS, ...BASE_SECS.map(s => 'a-' + s)];
 const HIST_MAX = 20;
 const histKey = (sec, at) => 'hist/' + sec + '/' + String(at).replace(/[^0-9TZ]/g, '');
 const MAX_FAILS = 8, WINDOW = 15 * 60 * 1000;
@@ -37,7 +39,8 @@ export async function handle(req, ip, store, env) {
   const enc = req.headers.get('x-enc') === 'json' ? 'json' : 'gzip';
   if (req.method === 'POST' && url.searchParams.has('check')) return json({ ok: true });
   if (req.method === 'GET' && url.searchParams.has('meta')) {
-    const out = {}; for (const s of SECS) out[s] = (await store.get('meta/' + s, { type: 'json' })) || null;
+    const pre = url.searchParams.get('p') === 'a' ? 'a-' : '';
+    const out = {}; for (const s of BASE_SECS) out[s] = (await store.get('meta/' + pre + s, { type: 'json' })) || null;
     return json(out);
   }
   const sec = url.searchParams.get('sec');

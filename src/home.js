@@ -96,6 +96,9 @@ function alerts() {
 }
 
 /* ----- الصفحة ----- */
+function pfSwitch() {
+  return `<div class="pfhome" role="group" aria-label="القسم"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 الثانوية (الصباحي)</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 تعليم الكبار</b><small>${IS_ADULT ? 'أنت هنا — بيانات مستقلة' : 'التعليم المستمر — اضغط للانتقال'}</small></button></div>`;
+}
 function vHome() {
   const gt = gradeTotals(), ct = comTotals(), al = alerts();
   const sched = new Set(); S.days.forEach(d => d.p.forEach(p => G.forEach(g => { if ((p.s[g] || '').trim()) sched.add(g + p.s[g].trim()); })));
@@ -112,7 +115,7 @@ function vHome() {
   if (HOME_DAY == null || !S.days[HOME_DAY]) HOME_DAY = pickDay().i;
   const pd = pickDay(); const day = S.days[HOME_DAY];
   const dg = day ? dayGroups(HOME_DAY) : []; const sel = bagSel();
-  return `
+  return `${pfSwitch()}
   <section class="hero">
     <div class="hcards">${cards.map(c => `<button type="button" class="hcard ${c.ok ? 'ok' : 'todo'}" data-tab="${c.tab}"><span class="ht">${c.t}</span><b>${c.v}</b><small>${c.s}</small><i class="hdot" aria-hidden="true"></i></button>`).join('')}</div>
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>
@@ -231,12 +234,12 @@ var PEOPLE = {
   sup: { n: 'مشرف دور / لجنة', who: 'المشرف', c: '#ca8a04', d: 'شاشة «يوم الاختبار» ومطبوعات اليوم بضغطة واحدة — للاطلاع والطباعة', ic: 'م', set: 'ta', home: 'today' }
 };
 var BOTH_C = '#059669';
-var ROLE = (() => { try { const r = localStorage.getItem(LS_KEY + '-role'); return PEOPLE[r] ? r : ''; } catch (e) { return ''; } })();
+var ROLE = (() => { try { const r = localStorage.getItem(BASE_KEY + '-role'); return PEOPLE[r] ? r : ''; } catch (e) { return ''; } })();
 var ROLE_TABS = { admin: null, agent: ['files', 'assign', 'daily', 'backup', 'settings', 'activity'], sup: ['today', 'daily', 'forms', 'backup', 'activity'], act: ['activity', 'backup'] };
 function roleAllows(k) { if (!ROLE_TABS) return true; const r = ROLE_TABS[ROLE || 'admin']; return !r || r.includes(k); }
 function exReadOnly() { return (!!ROLE && ROLE !== 'admin') || ACTIVE === 'ta-agent'; }
 function setRole(r) {
-  ROLE = r; try { localStorage.setItem(LS_KEY + '-role', r); } catch (e) { }
+  ROLE = r; try { localStorage.setItem(BASE_KEY + '-role', r); } catch (e) { }
   const want = PEOPLE[r].set; if (want !== ACTIVE && r !== 'sup') { try { localStorage.setItem(LS_KEY + '-taset', want); } catch (e) { } setActive(want); }
   TABS = ALL_TABS.filter(x => roleAllows(x[0]));
   go(PEOPLE[r].home);
@@ -409,7 +412,7 @@ function startTour() {
     const below = r.bottom + 14 + 170 < innerHeight; c.style.top = (below ? r.bottom + 14 : Math.max(10, r.top - 14 - c.offsetHeight)) + 'px';
     c.style.left = Math.max(12, Math.min(innerWidth - cw - 12, r.left + r.width / 2 - cw / 2)) + 'px';
   };
-  const end = () => { o.remove(); try { localStorage.setItem(LS_KEY + '-tour', '1'); } catch (e) { } };
+  const end = () => { o.remove(); try { localStorage.setItem(BASE_KEY + '-tour', '1'); } catch (e) { } };
   o.onclick = e => { const b = e.target.closest('[data-tour]'); if (!b) return; if (b.dataset.tour === 'end') return end(); if (b.dataset.tour === 'prev') i--; else i++; if (i >= steps.length) return end(); show(); };
   show();
 }

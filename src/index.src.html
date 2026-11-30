@@ -1465,13 +1465,23 @@ body:not(.simple) .accbar{display:none}
 @keyframes stflash{0%{box-shadow:0 0 0 3px var(--pri,#0f5a6b)}100%{box-shadow:var(--shadow)}}.stc.flash{animation:stflash 1.6s ease-out}
 .stf .stshow{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:.88rem;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.stf .stshow input{width:20px;height:20px;flex:none;margin:0}.stown{font-style:normal;font-size:.68rem;background:var(--pri,#0f5a6b);color:#fff;border-radius:6px;padding:0 5px;margin-inline-start:4px}
 .benck{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-weight:700}.benck small{font-weight:400}
+@media screen{
+.pfchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.pfchip b{font-weight:800}.pfchip small{font-weight:600;opacity:.75;font-size:.72rem}
+body.pf-adult .pfchip{background:#f3c969;color:#3b2a05;border-color:#f3c969}
+body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background:#1e2a4a!important}
+.pfhome{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pfhome button{font:inherit;text-align:right;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.pfhome button b{font-size:.95rem}.pfhome button small{color:var(--muted);font-size:.75rem}
+.pfhome button.on{border:2px solid var(--pri,#0f5a6b);box-shadow:var(--shadow)}body.pf-adult .pfhome button.on{border-color:#1e2a4a}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top"><div class="topin">
     <div><h1>نظام الإسناد واللجان وأعمال الاختبارات</h1><div class="sub" id="topSub">مدرسة بلاط الشهداء الثانوية</div></div>
-    <span class="sp1"></span><button type="button" class="topsrch simbtn" data-act="simple" title="العرض المبسّط / الكامل" aria-label="العرض المبسّط"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg></button><button type="button" class="topsrch" data-act="palette" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> بحث <kbd>Ctrl K</kbd></button><div class="topchips"><span class="wkchip" id="wkChip" hidden></span><button type="button" class="rolechip" id="roleChip" title="دورك على هذا الجهاز — اضغط للتغيير"></button><button type="button" class="setchip" id="setChip" data-tab="assign" title="الإسناد الذي تعمل عليه الآن"></button><button type="button" class="helpbtn themebtn" id="themeBtn" title="المظهر: تلقائي / فاتح / ليلي" aria-label="تغيير المظهر">◐</button><button type="button" class="helpbtn" id="helpBtn" title="جولة تعريفية ومساعدة" aria-label="المساعدة">؟</button><span class="savestate ok" id="saveState">محفوظ على هذا الجهاز</span></div>
+    <span class="sp1"></span><button type="button" class="topsrch simbtn" data-act="simple" title="العرض المبسّط / الكامل" aria-label="العرض المبسّط"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg></button><button type="button" class="topsrch" data-act="palette" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> بحث <kbd>Ctrl K</kbd></button><div class="topchips"><button type="button" class="pfchip" id="pfChip" data-act="profile" title="التبديل بين الثانوية وتعليم الكبار"></button><span class="wkchip" id="wkChip" hidden></span><button type="button" class="rolechip" id="roleChip" title="دورك على هذا الجهاز — اضغط للتغيير"></button><button type="button" class="setchip" id="setChip" data-tab="assign" title="الإسناد الذي تعمل عليه الآن"></button><button type="button" class="helpbtn themebtn" id="themeBtn" title="المظهر: تلقائي / فاتح / ليلي" aria-label="تغيير المظهر">◐</button><button type="button" class="helpbtn" id="helpBtn" title="جولة تعريفية ومساعدة" aria-label="المساعدة">؟</button><span class="savestate ok" id="saveState">محفوظ على هذا الجهاز</span></div>
   </div></header>
   <nav id="nav" aria-label="الأقسام"></nav>
   <main id="main"></main>
