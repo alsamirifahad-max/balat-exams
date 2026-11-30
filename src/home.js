@@ -255,7 +255,10 @@ function roleModal(first) {
   m.innerHTML = `<div class="box rolebox" role="dialog" aria-label="اختيار الدور">
     <h3>${first ? 'أهلاً بك — من أنت؟' : 'تغيير الدور على هذا الجهاز'}</h3>
     <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>
-    <div class="rolegrid">${Object.entries(PEOPLE).map(([k, p]) => `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><b>${p.n}</b><small>${p.d}</small></button>`).join('')}</div>
+    ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
+      const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
+      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}</div></div>
+      <div class="rolesec adult"><div class="rolesh">🌙 مجمع أبي محجن للتعليم المستمر <small>قسم مستقل ببيانات منفصلة</small></div><div class="rolegrid">${card('cont')}</div></div>`; })()}
     <p class="hint rolelegend"><span style="--rc:${PEOPLE.admin.c}">فهد</span><span style="--rc:${PEOPLE.agent.c}">الوكيل</span><span style="--rc:${BOTH_C}">كلاهما (المشاركة)</span><span style="--rc:${PEOPLE.sup.c}">المشرف</span> — هذه الألوان تميّز عمل كل شخص في كل مكان.</p>
     ${first ? '' : '<div class="acts"><button class="btn ghost" data-rclose="1" type="button">إلغاء</button></div>'}</div>`;
   m.hidden = false;

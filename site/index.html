@@ -1480,6 +1480,26 @@ body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background
 .obb{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1fr;gap:6px}.obb .btn{padding:9px 6px!important;font-size:.85rem;justify-content:center}
 @media(max-width:600px){.obb{grid-template-columns:1fr 1fr 1fr}.obb .btn.pri{grid-column:span 2}}}
 @media screen{.pvoff{padding:10px 14px;background:var(--card,#fff);border-bottom:1px solid var(--line,#e5e7eb)}.offp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;align-items:end}.offp>b,.offp>small{grid-column:1/-1}.offp>small{color:var(--muted);font-size:.75rem;margin-top:-6px}.offp label{display:flex;flex-direction:column;gap:3px;font-size:.8rem}@media(max-width:600px){.offp{grid-template-columns:1fr}}}
+/* اختيار الدور: واضح وكبير على الحاسب والجوال */
+#roleModal{background:rgba(4,16,20,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:60;align-items:center}
+#roleModal .box.rolebox{width:min(900px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:26px 28px;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#roleModal h3{font-size:1.45rem;font-weight:800;margin:0 0 4px}
+#roleModal .hint{font-size:.9rem;color:var(--muted)}
+.rolesec{margin-top:16px}.rolesh{font-weight:800;font-size:1rem;color:var(--ink);margin:0 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rolesh small{font-weight:600;color:var(--muted);font-size:.8rem}
+.rolesec.adult{padding-top:14px;border-top:1px dashed var(--line)}
+#roleModal .rolegrid{grid-template-columns:repeat(2,1fr);gap:12px;margin:0}
+#roleModal .rolec{flex-direction:row;align-items:center;gap:14px;padding:16px 18px;min-height:96px;border-width:2px;background:var(--surface)}
+#roleModal .rolec .ric{flex:0 0 52px;width:52px;height:52px;border-radius:14px;font-size:1.35rem}
+#roleModal .rtx{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+#roleModal .rolec b{font-size:1.15rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#roleModal .rolec b em{font-style:normal;font-size:.72rem;font-weight:800;color:#fff;background:var(--rc);border-radius:999px;padding:2px 9px}
+#roleModal .rolec small{font-size:.9rem;line-height:1.65;color:var(--ink);opacity:.78}
+#roleModal .rgo{font-size:1.6rem;color:var(--rc);font-weight:800;opacity:.55}
+#roleModal .rolec:hover .rgo,#roleModal .rolec.on .rgo{opacity:1}
+#roleModal .rolec:hover,#roleModal .rolec.on{background:color-mix(in srgb,var(--rc) 6%,var(--surface))}
+#roleModal .rolesec.adult .rolegrid{grid-template-columns:1fr}
+@media(max-width:640px){#roleModal{padding:10px;align-items:flex-start}#roleModal .box.rolebox{padding:18px 14px;max-height:calc(100dvh - 20px)}#roleModal h3{font-size:1.25rem}#roleModal .rolegrid{grid-template-columns:1fr;gap:10px}#roleModal .rolec{padding:14px;min-height:0}#roleModal .rolec .ric{flex-basis:46px;width:46px;height:46px}#roleModal .rolec b{font-size:1.08rem}#roleModal .rolec small{font-size:.86rem}#roleModal .rolelegend{display:none}}
+body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #toast{visibility:hidden}
 </style>
 </head>
 <body>
@@ -5443,7 +5463,10 @@ function roleModal(first) {
   m.innerHTML = `<div class="box rolebox" role="dialog" aria-label="اختيار الدور">
     <h3>${first ? 'أهلاً بك — من أنت؟' : 'تغيير الدور على هذا الجهاز'}</h3>
     <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>
-    <div class="rolegrid">${Object.entries(PEOPLE).map(([k, p]) => `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><b>${p.n}</b><small>${p.d}</small></button>`).join('')}</div>
+    ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
+      const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
+      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}</div></div>
+      <div class="rolesec adult"><div class="rolesh">🌙 مجمع أبي محجن للتعليم المستمر <small>قسم مستقل ببيانات منفصلة</small></div><div class="rolegrid">${card('cont')}</div></div>`; })()}
     <p class="hint rolelegend"><span style="--rc:${PEOPLE.admin.c}">فهد</span><span style="--rc:${PEOPLE.agent.c}">الوكيل</span><span style="--rc:${BOTH_C}">كلاهما (المشاركة)</span><span style="--rc:${PEOPLE.sup.c}">المشرف</span> — هذه الألوان تميّز عمل كل شخص في كل مكان.</p>
     ${first ? '' : '<div class="acts"><button class="btn ghost" data-rclose="1" type="button">إلغاء</button></div>'}</div>`;
   m.hidden = false;
@@ -7080,7 +7103,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796020551';
+var BUILD_ID = '1796020853';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
