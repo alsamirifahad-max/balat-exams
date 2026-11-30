@@ -4,11 +4,23 @@ const CODE_HASH = '336938924d45a1c0ef5cd782a3662efa90c60c5f02ef6a27f2fcbb66cec5b
 const BASE_KEY = 'balat-exams-v1';
 const PROFILE = (() => { try { const q = new URLSearchParams(location.search).get('p'); if (q === 'adult' || q === 'main') localStorage.setItem(BASE_KEY + '-profile', q); return localStorage.getItem(BASE_KEY + '-profile') === 'adult' ? 'adult' : 'main'; } catch (e) { return 'main'; } })();
 const IS_ADULT = PROFILE === 'adult';
-const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' : BASE_KEY;
-function DEF_NOW() { return IS_ADULT ? adultDef() : DEFAULT_STATE; }
+/* مجمع التعليم المستمر فيه ثلاث مراحل (ابتدائي/متوسط/ثانوي): لكل مرحلة بياناتها (الطلاب والجدول واللجان والإسناد)، وتشترك في المعلمين والجدول المدرسي والمسؤولين */
+const EDU_STAGES = { b: { n: 'الابتدائية', a: 'ابتدائي', k: 'ب', ic: '①' }, m: { n: 'المتوسطة', a: 'متوسط', k: 'م', ic: '②' }, s: { n: 'الثانوية', a: 'ثانوي', k: 'ث', ic: '③' } };
+const STAGE = (() => { if (!IS_ADULT) return 's'; try { const q = new URLSearchParams(location.search).get('st'); if (EDU_STAGES[q]) localStorage.setItem(BASE_KEY + '-adult-stage', q); const v = localStorage.getItem(BASE_KEY + '-adult-stage'); return EDU_STAGES[v] ? v : 's'; } catch (e) { return 's'; } })();
+const STAGE_I = EDU_STAGES[STAGE];
+const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' + (STAGE === 's' ? '' : '-' + STAGE) : BASE_KEY;
+const SHARED_KEY = BASE_KEY + '-adult-shared';
+function stageBar() {
+  const c = document.getElementById('pfChip'); if (!c) return; let w = document.getElementById('stgSw');
+  if (!w) { w = document.createElement('div'); w.id = 'stgSw'; w.className = 'stgsw'; w.setAttribute('role', 'tablist'); w.setAttribute('aria-label', 'المرحلة'); c.after(w); }
+  w.innerHTML = Object.entries(EDU_STAGES).map(([k, v]) => `<button type="button" role="tab" aria-selected="${k === STAGE}" class="${k === STAGE ? 'on' : ''}" data-stage="${k}">${v.a}</button>`).join('');
+  w.onclick = e => { const b = e.target.closest('[data-stage]'); if (b) { if (b.dataset.stage !== STAGE) toast('جارٍ الانتقال إلى المرحلة ' + EDU_STAGES[b.dataset.stage].n + '…'); switchStage(b.dataset.stage); } };
+}
+function switchStage(st) { if (!EDU_STAGES[st] || st === STAGE) return; try { save(true); localStorage.setItem(BASE_KEY + '-adult-stage', st); } catch (e) { } location.href = location.pathname + '?p=adult&st=' + st + location.hash; }
+function DEF_NOW() { return IS_ADULT ? adultDef(STAGE) : DEFAULT_STATE; }
 function switchProfile(p) { try { localStorage.setItem(BASE_KEY + '-profile', p); } catch (e) { } location.href = location.pathname + '?p=' + p; }
 const G = [1, 2, 3];
-const GNAME = { 1: 'الصف الأول ثانوي', 2: 'الصف الثاني ثانوي', 3: 'الصف الثالث ثانوي' };
+const GNAME = { 1: 'الصف الأول ' + STAGE_I.a, 2: 'الصف الثاني ' + STAGE_I.a, 3: 'الصف الثالث ' + STAGE_I.a };
 const GSHORT = { 1: 'أول', 2: 'ثاني', 3: 'ثالث' };
 const GCOL = { 1: '#e2efda', 2: '#fff2cc', 3: '#fce4d6' };
 const HCOL = '#d9e2f3', LCOL = '#eef1f5', EMPTY = '#b4c6e7';
@@ -25,8 +37,9 @@ let S; // الحالة
 function load() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
-  const DEF = IS_ADULT ? adultDef() : DEFAULT_STATE;
+  const DEF = IS_ADULT ? adultDef(STAGE) : DEFAULT_STATE;
   S = saved && saved.v ? deepMerge(clone(DEF), saved) : clone(DEF);
+  if (IS_ADULT) sharedIn();
   normState(); DH = null; stampDaily();
 }
 function normState() {
@@ -65,11 +78,15 @@ function mergeDaily(loc, rem) {
     else { const box = t === 'w' ? 'wait' : t === 'c' ? 'cfg' : 'duty'; out[box] = out[box] || {}; if (v === undefined) delete out[box][key]; else out[box][key] = clone(v); } });
   return { data: out, n };
 }
+/* ما تشترك فيه مراحل التعليم المستمر: قائمة المعلمين والجدول المدرسي والانتظار والمسؤولون */
+const SHARED_S = ['school', 'principal', 'eduDep', 'stuDep', 'offSet', 'l4'];
+function sharedIn() { try { const x = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null'); if (!x) return; if (Array.isArray(x.teachers) && x.teachers.length) S.teachers = x.teachers; if (x.daily) S.daily = x.daily; if (x.s) SHARED_S.forEach(k => { if (x.s[k] !== undefined) S.s[k] = x.s[k]; }); } catch (e) { } }
+function sharedOut() { if (!IS_ADULT) return; try { const s = {}; SHARED_S.forEach(k => s[k] = S.s[k]); localStorage.setItem(SHARED_KEY, JSON.stringify({ teachers: S.teachers, daily: S.daily, s })); } catch (e) { } }
 function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
   const f = () => {
-    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); }
+    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); sharedOut(); setSaved(true); }
     catch (e) { setSaved(false); }
     syncSoon();
   };
@@ -432,7 +449,7 @@ const CURR = {
 };
 const CURR_TRACKS = ['الذكاء الاصطناعي', 'هندسة البرمجيات', 'علم البيانات', 'إنترنت الأشياء', 'الأمن السيبراني', 'التصميم الهندسي', 'مبادئ العلوم الصحية', 'أنظمة جسم الإنسان', 'الرعاية الصحية', 'مبادئ الإدارة', 'مبادئ الاقتصاد', 'المهارات الإدارية', 'التنمية المستدامة', 'مبادئ القانون', 'السلامة والصحة المهنية', 'التفسير', 'التجويد', 'أصول الفقه', 'الفرائض', 'مصطلح الحديث', 'الأدب العربي', 'البلاغة والنقد'];
 function semNo() { const s = (typeof TAB !== 'undefined' && TAB === 'assign' && typeof setMeta === 'function' && typeof ACTIVE !== 'undefined') ? setMeta(ACTIVE).sem : S.s.sem; return /الثاني|2/.test(s) ? 2 : 1; }
-function currList(g) { const a = CURR[g][semNo()], b = CURR[g][semNo() === 1 ? 2 : 1]; return [...a, ...b.filter(x => !a.includes(x)), ...(g > 1 ? CURR_TRACKS : [])]; }
+function currList(g) { if (STAGE !== 's') return [...new Set(S.ta.filter(x => +x.g === +g).map(x => x.sub))]; const a = CURR[g][semNo()], b = CURR[g][semNo() === 1 ? 2 : 1]; return [...a, ...b.filter(x => !a.includes(x)), ...(g > 1 ? CURR_TRACKS : [])]; }
 
 /* ===================== بيان توزيع الدرجات ===================== */
 function gsBuiltin() {
@@ -1133,7 +1150,7 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() { try { const ts = document.getElementById('topSub'); if (ts && ts.textContent !== S.s.school) ts.textContent = S.s.school || ''; } catch (e) { }
+function render() { try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + (IS_ADULT ? ' — المرحلة ' + STAGE_I.n : ''); if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -1798,7 +1815,7 @@ function vAssign() {
       return `<div class="taf"><div class="amode seg">${['all', ...G].map(g => `<button type="button" class="${String(TAF.g) === String(g) ? 'on' : ''}" data-taf="${g}"${g !== 'all' ? ` style="--gc:var(--g${g})"` : ''}>${g === 'all' ? 'كل الصفوف' : GSHORT[g] + ' (' + taByG(g).length + ')'}</button>`).join('')}</div>
       <div class="tafr"><input class="in" type="search" id="tafQ" placeholder="🔎 ابحث بالمعلم أو المادة أو الشعبة…" value="${esc(TAF.q)}" oninput="TAF.q=this.value;taFilter()"><label class="ck"><input type="checkbox" id="tafN"${TAF.need ? ' checked' : ''} onchange="TAF.need=this.checked;taFilter()"> بلا معلم فقط${need ? ` (${need})` : ''}</label></div><small class="mut" id="tafC"></small></div>`; })()}
     ${G.filter(g => TAF.g === 'all' || +TAF.g === g).map(g => { const rows = taByG(g); const have = new Set(rows.map(([x]) => normName(x.sub)));
-      const miss = CURR[g][semNo()].filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
+      const miss = (STAGE === 's' ? CURR[g][semNo()] : []).filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
       return `<div class="tagrp"><div class="tagh" style="--gc:${GCOL[g]}"><b>${GNAME[g]}</b><span>${rows.length} سطراً — ${new Set(rows.map(([x]) => x.t)).size} معلماً</span></div>
       <div class="tw"><table class="et stack tarows"><tr><th style="width:30%">المادة</th><th style="width:8%">الحصص</th><th style="width:22%">الشعب</th><th>المعلم</th><th></th></tr>
       ${rows.map(([x, i]) => `<tr class="tar${x.t ? '' : ' need'}" style="--sx:${subjColor(x.sub)}" data-tq="${esc(normName(x.sub + ' ' + x.t + ' ' + x.sec))}"><td>${pickSel(`ta.${i}.sub`, x.sub, subOpts(g), { kind: 's', ph: '— اختر المادة —', other: 'كتابة مادة أخرى…' })}</td><td>${hSelect(i, x.h)}</td><td><button type="button" class="secpick" data-act="secPick" data-i="${i}" data-g="${g}" id="sp_ta_${i}">${secChips(x.sec)}</button></td><td>${pickSel(`ta.${i}.t`, x.t, tchOpts(), { ph: '— اختر المعلم —' })}</td><td><button class="x" data-act="delTa" data-i="${i}" type="button" title="حذف السطر">×</button></td></tr>`).join('') || `<tr><td colspan="5" class="hint">لا يوجد إسناد لهذا الصف بعد.</td></tr>`}
@@ -1882,7 +1899,7 @@ const OPT = {
 const FORMS = [
   // ===== الجداول
   { id: 'schedule', grp: 'الجداول', t: 'جدول الاختبارات العام', build: () => [
-    title(`جدول الاختبارات العام للمرحلة الثانوية – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: true }) + sp(8) +
+    title(`جدول الاختبارات العام للمرحلة ${STAGE_I.n} – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: true }) + sp(8) +
     `<div class="insbox"><p class="ih">تعليمات مهمة للاختبار</p><ul class="ins">${instrLines().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` + sp(10) +
     `<table class="sg" dir="rtl" border="0" width="100%"><tr><td style="text-align:center;width:33%"><div class="sbox"><b>وكيل الشؤون التعليمية</b><br><br>${esc(S.s.eduDep)}</div></td><td style="text-align:center;width:34%"><b>ختم المدرسة</b><div class="stamp"></div></td><td style="text-align:center;width:33%"><div class="sbox"><b>مدير المدرسة</b><br><br>${esc(S.s.principal)}</div></td></tr></table>`] },
   { id: 'comSchedule', grp: 'الجداول', t: 'جدول اللجنة (يُعلّق على باب كل لجنة)', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c) + sp(8) + scheduleTable()) },
@@ -3138,7 +3155,7 @@ function devName() { try { const n = localStorage.getItem(BASE_KEY + '-dev'); if
 function whoAmI() { return encodeURIComponent((ROLE || 'admin') + '|' + devName().slice(0, 24)); }
 function byLabel(b) { b = String(b || ''); if (!b) return ''; if (/^(ta|ex)-[md]$/.test(b)) return b.endsWith('m') ? 'جوال' : 'كمبيوتر'; try { const v = decodeURIComponent(b); if (v.includes('|')) { const [r, n] = v.split('|'); return (PEOPLE[r] ? PEOPLE[r].who + ' — ' : '') + n; } return v; } catch (e) { return b; } }
 async function api(method, q, opt = {}) {
-  if (IS_ADULT) q = q.replace(/sec=([^&]+)/, 'sec=a-$1').replace(/^\?meta$/, '?meta&p=a');
+  if (IS_ADULT) { const pf = STAGE === 's' ? 'a' : 'a' + STAGE; q = q.replace(/sec=([^&]+)/, (m, s) => 'sec=' + (s === 'daily' ? 'a' : pf) + '-' + s).replace(/^\?meta$/, '?meta&p=' + pf); }
   const r = await fetch(API + q, { method, cache: 'no-store', headers: Object.assign({ 'x-code': SYNC_CODE, 'x-by': whoAmI() }, opt.headers || {}), body: opt.body });
   if (r.status === 401) { SYNC_CODE = ''; try { localStorage.removeItem(BASE_KEY + '-code'); } catch (e) { } throw Object.assign(new Error('auth'), { code: 401 }); }
   return r;
@@ -3485,7 +3502,7 @@ document.addEventListener('click', async e => {
     }
     case 'taFromTt': {
       if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
-      const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً للمرحلة الثانوية في الجدول', !n);
+      const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً لهذه المرحلة في الجدول المدرسي', !n);
     }
     case 'qedit': FORM = b.dataset.form; FO = {}; return go('forms');
     case 'pvOpen': { const g = currentGroups(); return openPreview(g, fname(formDef().t)); }
@@ -3549,7 +3566,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
   { const c = document.getElementById('pfChip'); if (c) { c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن للتعليم المستمر</b>' : '🏫 <b>ثانوية بلاط الشهداء</b>'; c.removeAttribute('data-act'); c.disabled = true; c.title = 'المدرسة الحالية — للانتقال: اختر الدور من الشارة الملوّنة'; } }
-  if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
+  if (IS_ADULT) document.title = 'أبي محجن · ' + STAGE_I.a + ' — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
   const h = ALIAS[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some(t => t[0] === h)) TAB = h;
@@ -3562,6 +3579,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
+  if (IS_ADULT) { stageBar(); try { if (typeof taAuto === 'function' && taAuto()) { save(true); render(); } } catch (e) { } }
   
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });

@@ -103,7 +103,11 @@ const DEFAULT_STATE = {
 /* ===== تعليم الكبار (المسائي): نفس الأقسام، ببيانات افتراضية من ملفات المدرسة — كلها قابلة للتعديل =====
    لا تُحفظ هنا أسماء أو جوالات أو سجلات مدنية: تُرفع من صفحة «الملفات الأساسية» داخل قسم تعليم الكبار */
 let ADULT_DEF_C = null;
-function adultDef() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
+/* المراحل الأخرى (ابتدائي/متوسط): نفس الأيام والفترات بلا مواد — تُقترح المواد من الإسناد المبني على الجدول المدرسي */
+function adultDef(st) { const b = adultBase(); if (!st || st === 's') return b; const d = clone(b);
+  d.days.forEach(day => day.p.forEach(p => { p.s = { 1: '', 2: '', 3: '' }; }));
+  d.s.manualTot = { 1: 0, 2: 0, 3: 0 }; d.com = [{ no: 1, fl: 'الدور الأول', rm: 'المبنى', cap: 0, c: { 1: 0, 2: 0, 3: 0 } }]; d.s.stage = st; return d; }
+function adultBase() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
   const d = clone(DEFAULT_STATE);
   Object.assign(d.s, {
     school: 'مجمع أبي محجن للتعليم المستمر',

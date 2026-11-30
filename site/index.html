@@ -1503,6 +1503,10 @@ body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background
 body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #toast{visibility:hidden}
 @media screen{.ttlk{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.ttlk summary{cursor:pointer;font-weight:800;font-size:.88rem}.ttlk summary em{display:inline-block;white-space:nowrap;font-style:normal;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 8px;font-size:.75rem;margin-inline-start:6px}.ttlk summary i{font-style:normal;color:#15803d;font-size:.78rem;margin-inline-start:6px}
 .ttlkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}.ttlkg label{display:flex;flex-direction:column;gap:3px;font-size:.8rem}.ttlkg label span{font-weight:800}.ttlkg label.need span{color:#b45309}.ttlkg label.need span::before{content:'⚠ '}.ttlk0{margin-top:8px}}
+@media screen{.stgsw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.stgsw button{font:inherit;font-size:.78rem;font-weight:800;border:0;border-radius:999px;padding:4px 12px;background:transparent;color:#e8eef5;cursor:pointer;white-space:nowrap}
+.stgsw button.on{background:#f3c969;color:#3b2a05;box-shadow:0 1px 3px rgba(0,0,0,.25)}.stgsw button:not(.on):hover{background:rgba(255,255,255,.14)}
+@media(max-width:600px){.stgsw button{padding:4px 10px;font-size:.76rem}}}
 </style>
 </head>
 <body>
@@ -1642,7 +1646,11 @@ const DEFAULT_STATE = {
 /* ===== تعليم الكبار (المسائي): نفس الأقسام، ببيانات افتراضية من ملفات المدرسة — كلها قابلة للتعديل =====
    لا تُحفظ هنا أسماء أو جوالات أو سجلات مدنية: تُرفع من صفحة «الملفات الأساسية» داخل قسم تعليم الكبار */
 let ADULT_DEF_C = null;
-function adultDef() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
+/* المراحل الأخرى (ابتدائي/متوسط): نفس الأيام والفترات بلا مواد — تُقترح المواد من الإسناد المبني على الجدول المدرسي */
+function adultDef(st) { const b = adultBase(); if (!st || st === 's') return b; const d = clone(b);
+  d.days.forEach(day => day.p.forEach(p => { p.s = { 1: '', 2: '', 3: '' }; }));
+  d.s.manualTot = { 1: 0, 2: 0, 3: 0 }; d.com = [{ no: 1, fl: 'الدور الأول', rm: 'المبنى', cap: 0, c: { 1: 0, 2: 0, 3: 0 } }]; d.s.stage = st; return d; }
+function adultBase() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
   const d = clone(DEFAULT_STATE);
   Object.assign(d.s, {
     school: 'مجمع أبي محجن للتعليم المستمر',
@@ -1676,11 +1684,23 @@ const CODE_HASH = '336938924d45a1c0ef5cd782a3662efa90c60c5f02ef6a27f2fcbb66cec5b
 const BASE_KEY = 'balat-exams-v1';
 const PROFILE = (() => { try { const q = new URLSearchParams(location.search).get('p'); if (q === 'adult' || q === 'main') localStorage.setItem(BASE_KEY + '-profile', q); return localStorage.getItem(BASE_KEY + '-profile') === 'adult' ? 'adult' : 'main'; } catch (e) { return 'main'; } })();
 const IS_ADULT = PROFILE === 'adult';
-const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' : BASE_KEY;
-function DEF_NOW() { return IS_ADULT ? adultDef() : DEFAULT_STATE; }
+/* مجمع التعليم المستمر فيه ثلاث مراحل (ابتدائي/متوسط/ثانوي): لكل مرحلة بياناتها (الطلاب والجدول واللجان والإسناد)، وتشترك في المعلمين والجدول المدرسي والمسؤولين */
+const EDU_STAGES = { b: { n: 'الابتدائية', a: 'ابتدائي', k: 'ب', ic: '①' }, m: { n: 'المتوسطة', a: 'متوسط', k: 'م', ic: '②' }, s: { n: 'الثانوية', a: 'ثانوي', k: 'ث', ic: '③' } };
+const STAGE = (() => { if (!IS_ADULT) return 's'; try { const q = new URLSearchParams(location.search).get('st'); if (EDU_STAGES[q]) localStorage.setItem(BASE_KEY + '-adult-stage', q); const v = localStorage.getItem(BASE_KEY + '-adult-stage'); return EDU_STAGES[v] ? v : 's'; } catch (e) { return 's'; } })();
+const STAGE_I = EDU_STAGES[STAGE];
+const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' + (STAGE === 's' ? '' : '-' + STAGE) : BASE_KEY;
+const SHARED_KEY = BASE_KEY + '-adult-shared';
+function stageBar() {
+  const c = document.getElementById('pfChip'); if (!c) return; let w = document.getElementById('stgSw');
+  if (!w) { w = document.createElement('div'); w.id = 'stgSw'; w.className = 'stgsw'; w.setAttribute('role', 'tablist'); w.setAttribute('aria-label', 'المرحلة'); c.after(w); }
+  w.innerHTML = Object.entries(EDU_STAGES).map(([k, v]) => `<button type="button" role="tab" aria-selected="${k === STAGE}" class="${k === STAGE ? 'on' : ''}" data-stage="${k}">${v.a}</button>`).join('');
+  w.onclick = e => { const b = e.target.closest('[data-stage]'); if (b) { if (b.dataset.stage !== STAGE) toast('جارٍ الانتقال إلى المرحلة ' + EDU_STAGES[b.dataset.stage].n + '…'); switchStage(b.dataset.stage); } };
+}
+function switchStage(st) { if (!EDU_STAGES[st] || st === STAGE) return; try { save(true); localStorage.setItem(BASE_KEY + '-adult-stage', st); } catch (e) { } location.href = location.pathname + '?p=adult&st=' + st + location.hash; }
+function DEF_NOW() { return IS_ADULT ? adultDef(STAGE) : DEFAULT_STATE; }
 function switchProfile(p) { try { localStorage.setItem(BASE_KEY + '-profile', p); } catch (e) { } location.href = location.pathname + '?p=' + p; }
 const G = [1, 2, 3];
-const GNAME = { 1: 'الصف الأول ثانوي', 2: 'الصف الثاني ثانوي', 3: 'الصف الثالث ثانوي' };
+const GNAME = { 1: 'الصف الأول ' + STAGE_I.a, 2: 'الصف الثاني ' + STAGE_I.a, 3: 'الصف الثالث ' + STAGE_I.a };
 const GSHORT = { 1: 'أول', 2: 'ثاني', 3: 'ثالث' };
 const GCOL = { 1: '#e2efda', 2: '#fff2cc', 3: '#fce4d6' };
 const HCOL = '#d9e2f3', LCOL = '#eef1f5', EMPTY = '#b4c6e7';
@@ -1697,8 +1717,9 @@ let S; // الحالة
 function load() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
-  const DEF = IS_ADULT ? adultDef() : DEFAULT_STATE;
+  const DEF = IS_ADULT ? adultDef(STAGE) : DEFAULT_STATE;
   S = saved && saved.v ? deepMerge(clone(DEF), saved) : clone(DEF);
+  if (IS_ADULT) sharedIn();
   normState(); DH = null; stampDaily();
 }
 function normState() {
@@ -1737,11 +1758,15 @@ function mergeDaily(loc, rem) {
     else { const box = t === 'w' ? 'wait' : t === 'c' ? 'cfg' : 'duty'; out[box] = out[box] || {}; if (v === undefined) delete out[box][key]; else out[box][key] = clone(v); } });
   return { data: out, n };
 }
+/* ما تشترك فيه مراحل التعليم المستمر: قائمة المعلمين والجدول المدرسي والانتظار والمسؤولون */
+const SHARED_S = ['school', 'principal', 'eduDep', 'stuDep', 'offSet', 'l4'];
+function sharedIn() { try { const x = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null'); if (!x) return; if (Array.isArray(x.teachers) && x.teachers.length) S.teachers = x.teachers; if (x.daily) S.daily = x.daily; if (x.s) SHARED_S.forEach(k => { if (x.s[k] !== undefined) S.s[k] = x.s[k]; }); } catch (e) { } }
+function sharedOut() { if (!IS_ADULT) return; try { const s = {}; SHARED_S.forEach(k => s[k] = S.s[k]); localStorage.setItem(SHARED_KEY, JSON.stringify({ teachers: S.teachers, daily: S.daily, s })); } catch (e) { } }
 function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
   const f = () => {
-    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); }
+    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); sharedOut(); setSaved(true); }
     catch (e) { setSaved(false); }
     syncSoon();
   };
@@ -2104,7 +2129,7 @@ const CURR = {
 };
 const CURR_TRACKS = ['الذكاء الاصطناعي', 'هندسة البرمجيات', 'علم البيانات', 'إنترنت الأشياء', 'الأمن السيبراني', 'التصميم الهندسي', 'مبادئ العلوم الصحية', 'أنظمة جسم الإنسان', 'الرعاية الصحية', 'مبادئ الإدارة', 'مبادئ الاقتصاد', 'المهارات الإدارية', 'التنمية المستدامة', 'مبادئ القانون', 'السلامة والصحة المهنية', 'التفسير', 'التجويد', 'أصول الفقه', 'الفرائض', 'مصطلح الحديث', 'الأدب العربي', 'البلاغة والنقد'];
 function semNo() { const s = (typeof TAB !== 'undefined' && TAB === 'assign' && typeof setMeta === 'function' && typeof ACTIVE !== 'undefined') ? setMeta(ACTIVE).sem : S.s.sem; return /الثاني|2/.test(s) ? 2 : 1; }
-function currList(g) { const a = CURR[g][semNo()], b = CURR[g][semNo() === 1 ? 2 : 1]; return [...a, ...b.filter(x => !a.includes(x)), ...(g > 1 ? CURR_TRACKS : [])]; }
+function currList(g) { if (STAGE !== 's') return [...new Set(S.ta.filter(x => +x.g === +g).map(x => x.sub))]; const a = CURR[g][semNo()], b = CURR[g][semNo() === 1 ? 2 : 1]; return [...a, ...b.filter(x => !a.includes(x)), ...(g > 1 ? CURR_TRACKS : [])]; }
 
 /* ===================== بيان توزيع الدرجات ===================== */
 function gsBuiltin() {
@@ -2805,7 +2830,7 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() { try { const ts = document.getElementById('topSub'); if (ts && ts.textContent !== S.s.school) ts.textContent = S.s.school || ''; } catch (e) { }
+function render() { try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + (IS_ADULT ? ' — المرحلة ' + STAGE_I.n : ''); if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -3470,7 +3495,7 @@ function vAssign() {
       return `<div class="taf"><div class="amode seg">${['all', ...G].map(g => `<button type="button" class="${String(TAF.g) === String(g) ? 'on' : ''}" data-taf="${g}"${g !== 'all' ? ` style="--gc:var(--g${g})"` : ''}>${g === 'all' ? 'كل الصفوف' : GSHORT[g] + ' (' + taByG(g).length + ')'}</button>`).join('')}</div>
       <div class="tafr"><input class="in" type="search" id="tafQ" placeholder="🔎 ابحث بالمعلم أو المادة أو الشعبة…" value="${esc(TAF.q)}" oninput="TAF.q=this.value;taFilter()"><label class="ck"><input type="checkbox" id="tafN"${TAF.need ? ' checked' : ''} onchange="TAF.need=this.checked;taFilter()"> بلا معلم فقط${need ? ` (${need})` : ''}</label></div><small class="mut" id="tafC"></small></div>`; })()}
     ${G.filter(g => TAF.g === 'all' || +TAF.g === g).map(g => { const rows = taByG(g); const have = new Set(rows.map(([x]) => normName(x.sub)));
-      const miss = CURR[g][semNo()].filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
+      const miss = (STAGE === 's' ? CURR[g][semNo()] : []).filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
       return `<div class="tagrp"><div class="tagh" style="--gc:${GCOL[g]}"><b>${GNAME[g]}</b><span>${rows.length} سطراً — ${new Set(rows.map(([x]) => x.t)).size} معلماً</span></div>
       <div class="tw"><table class="et stack tarows"><tr><th style="width:30%">المادة</th><th style="width:8%">الحصص</th><th style="width:22%">الشعب</th><th>المعلم</th><th></th></tr>
       ${rows.map(([x, i]) => `<tr class="tar${x.t ? '' : ' need'}" style="--sx:${subjColor(x.sub)}" data-tq="${esc(normName(x.sub + ' ' + x.t + ' ' + x.sec))}"><td>${pickSel(`ta.${i}.sub`, x.sub, subOpts(g), { kind: 's', ph: '— اختر المادة —', other: 'كتابة مادة أخرى…' })}</td><td>${hSelect(i, x.h)}</td><td><button type="button" class="secpick" data-act="secPick" data-i="${i}" data-g="${g}" id="sp_ta_${i}">${secChips(x.sec)}</button></td><td>${pickSel(`ta.${i}.t`, x.t, tchOpts(), { ph: '— اختر المعلم —' })}</td><td><button class="x" data-act="delTa" data-i="${i}" type="button" title="حذف السطر">×</button></td></tr>`).join('') || `<tr><td colspan="5" class="hint">لا يوجد إسناد لهذا الصف بعد.</td></tr>`}
@@ -3554,7 +3579,7 @@ const OPT = {
 const FORMS = [
   // ===== الجداول
   { id: 'schedule', grp: 'الجداول', t: 'جدول الاختبارات العام', build: () => [
-    title(`جدول الاختبارات العام للمرحلة الثانوية – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: true }) + sp(8) +
+    title(`جدول الاختبارات العام للمرحلة ${STAGE_I.n} – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: true }) + sp(8) +
     `<div class="insbox"><p class="ih">تعليمات مهمة للاختبار</p><ul class="ins">${instrLines().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` + sp(10) +
     `<table class="sg" dir="rtl" border="0" width="100%"><tr><td style="text-align:center;width:33%"><div class="sbox"><b>وكيل الشؤون التعليمية</b><br><br>${esc(S.s.eduDep)}</div></td><td style="text-align:center;width:34%"><b>ختم المدرسة</b><div class="stamp"></div></td><td style="text-align:center;width:33%"><div class="sbox"><b>مدير المدرسة</b><br><br>${esc(S.s.principal)}</div></td></tr></table>`] },
   { id: 'comSchedule', grp: 'الجداول', t: 'جدول اللجنة (يُعلّق على باب كل لجنة)', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c) + sp(8) + scheduleTable()) },
@@ -4810,7 +4835,7 @@ function devName() { try { const n = localStorage.getItem(BASE_KEY + '-dev'); if
 function whoAmI() { return encodeURIComponent((ROLE || 'admin') + '|' + devName().slice(0, 24)); }
 function byLabel(b) { b = String(b || ''); if (!b) return ''; if (/^(ta|ex)-[md]$/.test(b)) return b.endsWith('m') ? 'جوال' : 'كمبيوتر'; try { const v = decodeURIComponent(b); if (v.includes('|')) { const [r, n] = v.split('|'); return (PEOPLE[r] ? PEOPLE[r].who + ' — ' : '') + n; } return v; } catch (e) { return b; } }
 async function api(method, q, opt = {}) {
-  if (IS_ADULT) q = q.replace(/sec=([^&]+)/, 'sec=a-$1').replace(/^\?meta$/, '?meta&p=a');
+  if (IS_ADULT) { const pf = STAGE === 's' ? 'a' : 'a' + STAGE; q = q.replace(/sec=([^&]+)/, (m, s) => 'sec=' + (s === 'daily' ? 'a' : pf) + '-' + s).replace(/^\?meta$/, '?meta&p=' + pf); }
   const r = await fetch(API + q, { method, cache: 'no-store', headers: Object.assign({ 'x-code': SYNC_CODE, 'x-by': whoAmI() }, opt.headers || {}), body: opt.body });
   if (r.status === 401) { SYNC_CODE = ''; try { localStorage.removeItem(BASE_KEY + '-code'); } catch (e) { } throw Object.assign(new Error('auth'), { code: 401 }); }
   return r;
@@ -5157,7 +5182,7 @@ document.addEventListener('click', async e => {
     }
     case 'taFromTt': {
       if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
-      const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً للمرحلة الثانوية في الجدول', !n);
+      const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً لهذه المرحلة في الجدول المدرسي', !n);
     }
     case 'qedit': FORM = b.dataset.form; FO = {}; return go('forms');
     case 'pvOpen': { const g = currentGroups(); return openPreview(g, fname(formDef().t)); }
@@ -5221,7 +5246,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
   { const c = document.getElementById('pfChip'); if (c) { c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن للتعليم المستمر</b>' : '🏫 <b>ثانوية بلاط الشهداء</b>'; c.removeAttribute('data-act'); c.disabled = true; c.title = 'المدرسة الحالية — للانتقال: اختر الدور من الشارة الملوّنة'; } }
-  if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
+  if (IS_ADULT) document.title = 'أبي محجن · ' + STAGE_I.a + ' — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
   const h = ALIAS[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some(t => t[0] === h)) TAB = h;
@@ -5234,6 +5259,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
+  if (IS_ADULT) { stageBar(); try { if (typeof taAuto === 'function' && taAuto()) { save(true); render(); } } catch (e) { } }
   
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });
@@ -5835,7 +5861,7 @@ function ttHasSubj(T) { T = T || (S.daily && S.daily.tt); return !!(T && T.teach
 function ttToTa(T) {
   T = T || D().tt; const map = new Map(); if (!T) return [];
   T.teachers.forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { const s0 = (x.s || {})[k]; if (!s0) return;
-    String(v).split('،').forEach(lb => { const m = String(lb).trim().match(/^(\d)\s*([^\d\s]?)$/); if (!m) return; if (m[2] && m[2] !== 'ث') return; const g = +m[1]; if (!G.includes(g)) return;
+    String(v).split('،').forEach(lb => { const m = String(lb).trim().match(/^(\d)\s*([^\d\s]?)$/); if (!m) return; if (m[2] ? m[2] !== STAGE_I.k : STAGE !== 's') return; const g = +m[1]; if (!G.includes(g)) return;
       const k0 = normName(s0).replace(/\s+/g, ''), sub = TT_SUBJ[k0] || TT_SUBJ[normName(s0)] || TT_SUBJ[s0.toLowerCase()] || s0; if (/^نشاط/.test(sub)) return;
       const key = normName(x.n) + '|' + g + '|' + sub; const r = map.get(key) || { g, sub, sec: '1', t: x.n, prog: '', h: 0 }; r.h++; map.set(key, r); }); }));
   return arSortBy([...map.values()].map(r => Object.assign(r, { h: String(r.h) })));
@@ -6026,7 +6052,7 @@ function absGrid(iso) {
     <div class="asrch"><input class="in" type="search" placeholder="🔎 ابحث باسم المعلم…" oninput="const q=normName(this.value),bx=this.closest('.absg');bx.querySelectorAll('.agrp .achip').forEach(e=>e.hidden=!!q&&!normName(e.dataset.n).includes(q));bx.querySelectorAll('.agrp').forEach(g=>g.hidden=!!q&&!g.querySelector('.achip:not([hidden])'))"></div>
     ${nAbs ? `<div class="apick">${bl0.map(x => `<button type="button" class="apk${x.part ? ' part' : ''}" data-act="wAbs" data-n="${esc(x.abs)}" title="إلغاء">${x.part ? '⏱ ' : ''}${esc(x.abs)} <i>✕</i></button>`).join('')}</div>` : ''}
     ${nAbs ? `<button type="button" class="absdone" data-act="absDone">✓ انتهيت من تحديد الغائبين (${nAbs}) — إلى التسديد</button>` : ''}
-    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GSHORT[g] + ' ثانوي' : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}</details>`;
+    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GSHORT[g] + ' ' + STAGE_I.a : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}</details>`;
 }
 var NOW_P = 0, NOW_OPEN = false, RULE_OPEN = false, TT_FOCUS = false;
 function guessP(iso) { if (iso !== todayIso()) return 3; const d = wdOf(iso); return Math.max(1, Math.min(d >= 0 ? lastP(d) : 7, curP())); }
@@ -6041,7 +6067,7 @@ function nowOutPanel(iso) {
   return `<details class="nowout"${NOW_OPEN ? ' open' : ''} ontoggle="NOW_OPEN=this.open"><summary><b>🚶 من خرج الآن؟</b> <span>${nOut ? `${nOut} خارج المدرسة في الحصة ${p}` : iso === todayIso() && curP() <= 7 ? `الآن: الحصة ${curP()} (${esc(pTimeAny(curP()))})` : 'نداء سريع أثناء اليوم'}</span></summary>
     <div class="prow"><span>الحصة الآن</span><div class="wchips">${Array.from({ length: L }, (_, i) => `<button type="button" class="wchip pch tm${p === i + 1 ? ' on' : ''}" data-act="nP" data-p="${i + 1}" title="${esc(pTimeAny(i + 1))}">${i + 1}<small>${t12(bellNow()[23][i][0])}</small></button>`).join('')}</div></div>
     <small class="hint">المس من خرج قبل الحصة ${p} (استأذن أو انصرف) — يُستبعد منها وما بعدها، وتُسدَّد حصصه المتبقية ويُعاد توزيع انتظاره. 🏁 = أنهى حصصه، والرقم = آخر حصة له. المسه ثانية للتراجع.</small>
-    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GSHORT[g] + ' ثانوي' : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}
+    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GSHORT[g] + ' ' + STAGE_I.a : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}
     ${nOut ? `<div class="acts"><button class="btn sm ghost" data-act="nClr" type="button">↺ إلغاء خروج الحصة ${p}</button></div>` : ''}</details>`;
 }
 /* قواعد الخروج الدائمة */
@@ -7139,7 +7165,7 @@ function distOf(g) {
 function distSlices(g) { const d = distOf(g), coms = distComs(g); let at = 0; return d.blocks.map((b, i) => { const last = i === d.blocks.length - 1; const n = last ? Math.max(0, coms.length - at) : Math.max(0, Math.min(+b.n || 0, coms.length - at)); const part = coms.slice(at, at + n); at += n; return { b, i, part }; }); }
 function distCard() {
   const g = DIST_G, d = distOf(g), coms = distComs(g), sl = distSlices(g), set = d.blocks.slice(0, -1).reduce((a, b) => a + (+b.n || 0), 0);
-  const tabs = G.map(x => `<button type="button" class="${x === g ? 'on' : ''}" data-tact="distG" data-v="${x}" style="--gc:${GCOL[x]}">${GSHORT[x]} ثانوي</button>`).join('');
+  const tabs = G.map(x => `<button type="button" class="${x === g ? 'on' : ''}" data-tact="distG" data-v="${x}" style="--gc:${GCOL[x]}">${GSHORT[x]} ${STAGE_I.a}</button>`).join('');
   const rows = sl.map(({ b, i, part }) => { const tot = part.reduce((a, c) => a + (+c.c[g] || 0), 0), last = i === d.blocks.length - 1;
     return `<div class="dsrow" style="--sx:${subjColor(b.sub)}"><div class="dsn">${i + 1}</div>
       <div class="dsf"><label>المادة ${pickSel(`dist.${g}.blocks.${i}.sub`, b.sub, subOpts(g), { kind: 's', ph: '— المادة —', other: 'كتابة مادة أخرى…' })}</label>
@@ -7170,7 +7196,7 @@ function distPages(o) {
         if (i === 0) r.push({ v: `<b>${esc(x.b.t || '')}</b>`, rs: x.part.length, bg: alt });
         rows.push(r); idx++; }); });
     rows.push([{ v: '<b>عدد الطلاب</b>', cs: 5, bg: '#e7e6e6' }, { v: `<b>${total}</b>`, bg: GCOL[g] }]);
-    return `<p class="dt" style="color:${TC[g]}">توزيع طلاب ${GSHORT[g]} ثانوي على لجان الاختبارات</p>` + T(rows, { cls: 'dense nogrow' });
+    return `<p class="dt" style="color:${TC[g]}">توزيع طلاب ${GSHORT[g]} ${STAGE_I.a} على لجان الاختبارات</p>` + T(rows, { cls: 'dense nogrow' });
   });
 }
 document.addEventListener('click', async e => {
@@ -7186,7 +7212,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796024916';
+var BUILD_ID = '1796025496';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -7413,7 +7439,7 @@ function movesCard() {
   const body = MV.m === 'in' ? `<div class="mvf">
       <label class="plf w2">اسم الطالب<input class="in" id="mvN" placeholder="الاسم الرباعي"></label>
       <label class="plf">رقم الطالب (اختياري)<input class="in" id="mvId" inputmode="numeric"></label>
-      <label class="plf">الصف<select class="in" id="mvG" onchange="MV.g=+this.value;render()">${G.map(g => `<option value="${g}"${MV.g === g ? ' selected' : ''}>${GSHORT[g]} ثانوي</option>`).join('')}</select></label>
+      <label class="plf">الصف<select class="in" id="mvG" onchange="MV.g=+this.value;render()">${G.map(g => `<option value="${g}"${MV.g === g ? ' selected' : ''}>${GSHORT[g]} ${STAGE_I.a}</option>`).join('')}</select></label>
       <label class="plf">الشعبة<input class="in" id="mvSec" type="number" min="1" inputmode="numeric"></label>
       ${S.distributed ? `<label class="plf w2">اللجنة${mvComSel('mvCom', 'auto', MV.g, true)}</label>` : ''}
       <button type="button" class="btn pri" data-pact2="mvIn">إضافة${S.distributed ? ` برقم جلوس ${mvNextSeat(MV.g)}` : ''}</button></div>`
@@ -7446,7 +7472,7 @@ document.addEventListener('click', async e => {
   if (a === 'mvIn') {
     const n = ($('#mvN').value || '').trim().replace(/\s+/g, ' '), g = +$('#mvG').value, sec = +$('#mvSec').value || 0, id = ($('#mvId').value || '').trim();
     if (n.split(' ').length < 2) return toast('اكتب اسم الطالب كاملاً', true); if (!sec) return toast('اكتب رقم الشعبة', true);
-    if (S.students.some(x => normName(x.n) === normName(n) && x.g === g) && !(await confirmBox(`يوجد طالب بالاسم نفسه في ${GSHORT[g]} ثانوي. إضافته مرة أخرى؟`))) return;
+    if (S.students.some(x => normName(x.n) === normName(n) && x.g === g) && !(await confirmBox(`يوجد طالب بالاسم نفسه في ${GSHORT[g]} ${STAGE_I.a}. إضافته مرة أخرى؟`))) return;
     const st = { n, id, g, sec, ph: '', com: null, seat: null };
     if (S.distributed) { const sel = $('#mvCom').value, c = sel === 'auto' ? mvAutoCom(g) : mvComOf(+sel); if (!c) return toast('لا توجد لجان', true);
       if (mvFree(c) <= 0 && !(await confirmBox(`لجنة ${c.no} ممتلئة (السعة ${c.cap}). إضافة الطالب فيها مع ذلك؟`))) return;

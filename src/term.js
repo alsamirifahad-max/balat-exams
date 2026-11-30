@@ -663,7 +663,7 @@ function distOf(g) {
 function distSlices(g) { const d = distOf(g), coms = distComs(g); let at = 0; return d.blocks.map((b, i) => { const last = i === d.blocks.length - 1; const n = last ? Math.max(0, coms.length - at) : Math.max(0, Math.min(+b.n || 0, coms.length - at)); const part = coms.slice(at, at + n); at += n; return { b, i, part }; }); }
 function distCard() {
   const g = DIST_G, d = distOf(g), coms = distComs(g), sl = distSlices(g), set = d.blocks.slice(0, -1).reduce((a, b) => a + (+b.n || 0), 0);
-  const tabs = G.map(x => `<button type="button" class="${x === g ? 'on' : ''}" data-tact="distG" data-v="${x}" style="--gc:${GCOL[x]}">${GSHORT[x]} ثانوي</button>`).join('');
+  const tabs = G.map(x => `<button type="button" class="${x === g ? 'on' : ''}" data-tact="distG" data-v="${x}" style="--gc:${GCOL[x]}">${GSHORT[x]} ${STAGE_I.a}</button>`).join('');
   const rows = sl.map(({ b, i, part }) => { const tot = part.reduce((a, c) => a + (+c.c[g] || 0), 0), last = i === d.blocks.length - 1;
     return `<div class="dsrow" style="--sx:${subjColor(b.sub)}"><div class="dsn">${i + 1}</div>
       <div class="dsf"><label>المادة ${pickSel(`dist.${g}.blocks.${i}.sub`, b.sub, subOpts(g), { kind: 's', ph: '— المادة —', other: 'كتابة مادة أخرى…' })}</label>
@@ -694,7 +694,7 @@ function distPages(o) {
         if (i === 0) r.push({ v: `<b>${esc(x.b.t || '')}</b>`, rs: x.part.length, bg: alt });
         rows.push(r); idx++; }); });
     rows.push([{ v: '<b>عدد الطلاب</b>', cs: 5, bg: '#e7e6e6' }, { v: `<b>${total}</b>`, bg: GCOL[g] }]);
-    return `<p class="dt" style="color:${TC[g]}">توزيع طلاب ${GSHORT[g]} ثانوي على لجان الاختبارات</p>` + T(rows, { cls: 'dense nogrow' });
+    return `<p class="dt" style="color:${TC[g]}">توزيع طلاب ${GSHORT[g]} ${STAGE_I.a} على لجان الاختبارات</p>` + T(rows, { cls: 'dense nogrow' });
   });
 }
 document.addEventListener('click', async e => {
