@@ -1501,6 +1501,8 @@ body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background
 #roleModal .rolesec.adult .rolegrid{grid-template-columns:1fr}
 @media(max-width:640px){#roleModal{padding:10px;align-items:flex-start}#roleModal .box.rolebox{padding:18px 14px;max-height:calc(100dvh - 20px)}#roleModal h3{font-size:1.25rem}#roleModal .rolegrid{grid-template-columns:1fr;gap:10px}#roleModal .rolec{padding:14px;min-height:0}#roleModal .rolec .ric{flex-basis:46px;width:46px;height:46px}#roleModal .rolec b{font-size:1.08rem}#roleModal .rolec small{font-size:.86rem}#roleModal .rolelegend{display:none}}
 body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #toast{visibility:hidden}
+@media screen{.ttlk{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.ttlk summary{cursor:pointer;font-weight:800;font-size:.88rem}.ttlk summary em{display:inline-block;white-space:nowrap;font-style:normal;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 8px;font-size:.75rem;margin-inline-start:6px}.ttlk summary i{font-style:normal;color:#15803d;font-size:.78rem;margin-inline-start:6px}
+.ttlkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}.ttlkg label{display:flex;flex-direction:column;gap:3px;font-size:.8rem}.ttlkg label span{font-weight:800}.ttlkg label.need span{color:#b45309}.ttlkg label.need span::before{content:'⚠ '}.ttlk0{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -2255,9 +2257,9 @@ function assignByLines(hl, x, data, labels) {
   if (covered < data.length * 0.6) return null;
   return res;
 }
-function lineSegments(items) {
+function lineSegments(items, gap) { gap = gap || 2.5;
   const arr = items.slice().sort((a, b) => b.x0 + b.w - (a.x0 + a.w)); const segs = [];
-  arr.forEach(it => { const last = segs[segs.length - 1]; if (last && last.x0 - (it.x0 + it.w) < 2.5) { last.s += it.s; last.x0 = Math.min(last.x0, it.x0); } else segs.push({ s: it.s, x0: it.x0, x1: it.x0 + it.w }); });
+  arr.forEach(it => { const last = segs[segs.length - 1]; const gp = last ? last.x0 - (it.x0 + it.w) : 0; if (last && gp < gap) { last.s += (gp > 1.2 && !/\s$/.test(last.s) && !/^\s/.test(it.s) ? ' ' : '') + it.s; last.x0 = Math.min(last.x0, it.x0); } else segs.push({ s: it.s, x0: it.x0, x1: it.x0 + it.w }); });
   segs.forEach(g => { g.s = g.s.replace(/\s+/g, ' ').trim(); g.x = (g.x0 + g.x1) / 2; });
   return segs.filter(g => g.s);
 }
@@ -2553,16 +2555,26 @@ async function pdfTeacherNames(buf) {
     const page = await pdf.getPage(pn); const tc = await page.getTextContent({ disableNormalization: true });
     const items = tc.items.map(it => ({ s: norm(it.str), x0: it.transform[4], w: it.width || 0, y: it.transform[5] })).filter(i => i.s.trim());
     const lines = []; items.slice().sort((a, b) => b.y - a.y).forEach(it => { const l = lines.find(l => Math.abs(l.y - it.y) < 4); if (l) l.items.push(it); else lines.push({ y: it.y, items: [it] }); });
-    lines.sort((a, b) => b.y - a.y).forEach(l => l.segs = lineSegments(l.items));
-    const hl = lines.find(l => l.segs.some(g => isNameHdr(g.s)));
+    lines.sort((a, b) => b.y - a.y).forEach(l => l.segs = lineSegments(l.items, 6));
+    const hls = lines.filter(l => l.segs.some(g => isNameHdr(g.s))), hl = hls.sort((a, b) => b.segs.length - a.segs.length)[0];
     if (!hl) continue;
     const segs = hl.segs.slice().sort((a, b) => a.x - b.x); const hi = segs.findIndex(g => isNameHdr(g.s)); const H = segs[hi];
     const lo = hi > 0 ? (segs[hi - 1].x1 + H.x0) / 2 : -1e9, up = hi < segs.length - 1 ? (H.x1 + segs[hi + 1].x0) / 2 : 1e9;
-    const inCol = it => { const cx = it.x0 + it.w / 2; return cx > lo && cx < up; };
+    /* حدود العمود من بيانات الأعمدة الرقمية المجاورة (هوية/جوال) إن وُجدت — حتى لا تُقص الأسماء الطويلة */
+    let lo2 = lo, up2 = up; { const bodyIt = lines.filter(l => l.y < hl.y - 2).flatMap(l => l.items), numI = bodyIt.filter(it => /\d{5,}/.test(it.s.replace(/[\s_\-]/g, '')));
+      const L = numI.filter(it => it.x0 + it.w / 2 < H.x).map(it => it.x0 + it.w), R = numI.filter(it => it.x0 + it.w / 2 > H.x).map(it => it.x0);
+      if (L.length >= 3) lo2 = Math.max(...L.filter(v => v < H.x)) + 0.5; if (R.length >= 3) up2 = Math.min(...R.filter(v => v > H.x - 1)) - 0.5; }
+    const inCol = it => { const cx = it.x0 + it.w / 2; if (/[؀-ۿ]/.test(it.s) && it.x0 >= lo2 - 0.5 && it.x0 + it.w <= up2 + 0.5 && (lo2 !== lo || up2 !== up)) return true; return cx > lo && cx < up; };
     let rules = []; try { rules = (await pdfHLines(page)).filter(r => r.y < hl.y && r.x0 < H.x + 2 && r.x1 > H.x - 2).map(r => r.y); } catch (e) { rules = []; }
     rules = [...new Set(rules.map(y => Math.round(y)))].sort((a, b) => b - a);
-    const body = lines.filter(l => l.y < hl.y - 2).map(l => ({ y: l.y, num: l.items.some(it => !inCol(it) && /^\d{1,3}$/.test(it.s.trim())), s: lineSegments(l.items.filter(inCol)).map(g => g.s).join(' ').trim() }));
-    if (rules.length >= 2) {
+    const body = lines.filter(l => l.y < hl.y - 2).map(l => ({ y: l.y, num: l.items.some(it => !inCol(it) && /^\d{1,3}$/.test(it.s.trim())), id: l.items.some(it => !inCol(it) && /\d{7,}/.test(it.s.replace(/[\s_\-]/g, ''))), s: lineSegments(l.items.filter(inCol), 6).map(g => g.s).join(' ').trim() }));
+    const anc = body.filter(l => l.id);
+    if (anc.length >= 3 && rules.length < 2) {
+      /* كشوف نور/الموارد البشرية: لكل صف رقم هوية أو جوال — يُنسب كل سطر من الاسم الملتف لأقرب صف */
+      const grp = anc.map(() => []);
+      body.forEach(l => { if (!l.s) return; let bi = 0, bd = 1e9; anc.forEach((a, i) => { const dd = Math.abs(a.y - l.y); if (dd < bd) { bd = dd; bi = i; } }); grp[bi].push(l); });
+      grp.forEach(g => { const t = g.sort((x, y) => y.y - x.y).map(l => l.s).join(' ').trim(); if (t) out.push(t); });
+    } else if (rules.length >= 2) {
       for (let i = 0; i < rules.length - 1; i++) { const cell = body.filter(l => l.s && l.y < rules[i] && l.y > rules[i + 1]).map(l => l.s).join(' '); if (cell) out.push(cell); }
     } else if (body.filter(l => l.num).length >= 3) {
       /* بلا حدود: سطر فيه رقم تسلسلي يبدأ صفاً جديداً، وما بعده بلا رقم تكملة للاسم الملتف */
@@ -2593,7 +2605,7 @@ function fixLamAlef(s) { return String(s).replace(/(^|\s)ا([اأإآ])ل/g, '$1
 function isNameHdr(s) { const v = normName(fixLamAlef(String(s || '').trim())); return /^(اسم المعلم.*|اسم الموظف|الاسم( الرباعي| الثلاثي| الكامل)?|المعلم|اسم منسوب.*|اسم الموظف.*)$/.test(v); }
 const TCH_STOP = /(المملكة|السعودية|وزارة|التعليم|الإدارة|الادارة|العامة|محافظة|مدرسة|المدرسة|الثانوية|المتوسطة|الابتدائية|كشف|أسماء|اسماء|قائمة|المعلمين|منسوبي|العام الدراسي|الفصل الدراسي|الاسم|التخصص|المادة|التوقيع|الجوال|السجل المدني|الهوية|الملاحظات|رقم|المجموع|العدد|الإجمالي|مدير|وكيل|قائد|الشؤون|التعليمية|المرحلة|الصف|الشعبة|النصاب|الحصص|اليوم|التاريخ|هـ$|^م$|^ت$)/;
 function cleanTeacherName(s) {
-  s = toWestern(String(s || '')).normalize('NFKC').replace(/[‎‏‪-‮]/g, '').replace(/\s+/g, ' ').trim();
+  s = toWestern(String(s || '')).normalize('NFKC').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/ھ/g, 'ه').replace(/ۀ/g, 'ة').replace(/\s+[-–_]+\s+/g, ' ').replace(/[‎‏‪-‮]/g, '').replace(/\s+/g, ' ').trim();
   s = fixLamAlef(s).replace(/^[\d\s.\-–_)(/\\]+/, '').replace(/^(الأستاذ|الاستاذ|الأستاذة|المعلم|أ\s*[/.]|أ\s+|م\s*[/.])\s*/, '').replace(/[\d\s.\-–_]+$/, '').trim();
   return s;
 }
@@ -2601,7 +2613,7 @@ function looksLikeName(s) {
   if (!s || s.length < 5 || s.length > 45) return false;
   if (/[0-9@:]/.test(s) || /[A-Za-z]/.test(s)) return false;
   if (!/^[؀-ۿ\s]+$/.test(s)) return false;
-  const w = s.split(' ').filter(Boolean); if (w.length < 2 || w.length > 6) return false;
+  const w = s.split(' ').filter(Boolean); if (w.length < 2 || w.length > 8) return false;
   if (TCH_STOP.test(s)) return false;
   if (w.some(x => x.length === 1 && !/^[وى]$/.test(x))) return false;
   return true;
@@ -3089,9 +3101,20 @@ function fileCard(slot, o) {
 }
 function ttCard(n) {
   const t = S.daily && S.daily.tt, tot = t ? t.teachers.reduce((a, x) => a + Object.keys(x.c).length, 0) : 0;
-  return fileCard('tt', { n, c: '#0e7490', t: 'الجدول المدرسي العام', d: 'جدول حصص المعلمين (الأيام والحصص والشعب) — تُبنى عليه حصص الانتظار والمناوبة ومعرفة المتاحين.', has: !!t, fmt: 'PDF أو Excel أو Word (تصدير aSc أو غيره)', accept: '.pdf,.xlsx,.xls,.csv,.docx,.doc',
+  return fileCard('tt', { n, c: '#0e7490', t: 'الجدول المدرسي العام', d: 'جدول حصص المعلمين (الأيام والحصص والشعب) — تُبنى عليه حصص الانتظار والمناوبة ومعرفة المتاحين.', has: !!t, fmt: 'PDF أو Excel أو Word — تصدير aSc أو الطباعة من البرنامج (Print to PDF)، والأسماء المختصرة تُستكمل من قائمة المعلمين', accept: '.pdf,.xlsx,.xls,.csv,.docx,.doc',
     facts: t ? `<b>${t.teachers.length}</b><span>معلماً</span><em>${tot} حصة أسبوعياً</em>` : '<span class="fnone">لم يُرفع بعد</span>',
-    out: (t ? `<button class="btn sm" data-act="ttOpen" type="button">عرض الجدول</button><button class="btn sm" data-tab="daily" type="button">الانتظار والمناوبة ←</button>` : '') + ttNextBox() });
+    out: (t ? `<button class="btn sm" data-act="ttOpen" type="button">عرض الجدول</button><button class="btn sm" data-tab="daily" type="button">الانتظار والمناوبة ←</button>` + ttLinkBox() : '') + ttNextBox() });
+}
+/* ربط أسماء الجدول (المختصرة غالباً) بأسماء قائمة المعلمين — يدوي ومرن */
+function ttLinkBox() {
+  const t = S.daily && S.daily.tt; if (!t) return ''; const full = tchAll(); if (!full.length) return '<p class="hint ttlk0">💡 أسماء الجدول تُستكمل تلقائياً بالاسم الكامل بعد رفع «قائمة المعلمين».</p>';
+  const inList = n => full.some(f => normName(f) === normName(n));
+  const rows = t.teachers.map((x, i) => ({ x, i })).filter(({ x }) => x.short || !inList(x.n)).sort((a, b) => inList(a.x.n) - inList(b.x.n));
+  if (!rows.length) return '';
+  const used = new Set(t.teachers.map(x => normName(x.n))), miss = rows.filter(({ x }) => !inList(x.n)).length;
+  return `<details class="ttlk"${miss ? ' open' : ''}><summary>🔗 ربط أسماء الجدول بقائمة المعلمين ${miss ? `<em>${miss} بحاجة لربط</em>` : '<i>✓ الكل مربوط</i>'}</summary>
+  <div class="ttlkg">${rows.map(({ x, i }) => `<label class="${inList(x.n) ? 'ok' : 'need'}"><span>${esc(x.short || x.n)}</span><select class="in" data-ttlink="${i}">
+    <option value="">${inList(x.n) ? '— فك الربط —' : '— اختر المعلم —'}</option>${full.map(f => `<option value="${esc(f)}"${normName(f) === normName(x.n) ? ' selected' : ''}${normName(f) !== normName(x.n) && used.has(normName(f)) ? ' disabled' : ''}>${esc(f)}</option>`).join('')}</select></label>`).join('')}</div></details>`;
 }
 function ttNextBox() {
   const d = S.daily || {}, n = d.ttNext, p = d.ttPrev;
@@ -3109,7 +3132,7 @@ function vFiles() {
     ${fileCard('guide', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب وأرقام جوالات أولياء الأمور — يُطابَق بالاسم مع ملف نور.', has: S.guide.length > 0, fmt: 'Excel (‎.xls/.xlsx)', accept: '.xls,.xlsx,.csv',
       facts: S.guide.length ? `<b>${S.guide.length}</b><span>اسماً</span><em>${n ? `طوبق ${gm} مع ملف نور` : 'ارفع ملف نور للمطابقة'}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
       out: S.guide.length ? `<button class="btn sm" data-act="guideExcel" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="phones" type="button">كشف الجوالات</button>` : '' })}
-    ${fileCard('tch', { n: 3, c: '#7c3aed', t: 'قائمة المعلمين', d: 'معلمو المدرسة — تنعكس في الإسناد والملاحظة وكشوف التوقيع. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'Excel أو Word أو PDF — مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt',
+    ${fileCard('tch', { n: 3, c: '#7c3aed', t: 'قائمة المعلمين', d: 'معلمو المدرسة — تنعكس في الإسناد والملاحظة وكشوف التوقيع. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'PDF أو Word أو Excel — كشف نور أو الموارد البشرية أو أي قائمة، مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt',
       facts: S.teachers.length ? `<b>${S.teachers.length}</b><span>معلماً</span><em>${S.ta.length ? (() => { const inTa = sameTeacher(S.ta.map(x => x.t)); const k = S.teachers.filter(inTa).length; return `${k} منهم في الإسناد${S.teachers.length - k ? ` · ${S.teachers.length - k} بلا إسناد` : ''}`; })() : 'لم يُرفع الإسناد بعد'}</em>` : '<span class="fnone">القائمة فارغة</span>',
       out: `<button class="btn sm" data-act="tchTpl" type="button">Excel</button><button class="btn sm" data-act="qpdf" data-form="tList" type="button">PDF</button><button class="btn sm" data-act="qword" data-form="tList" type="button">Word</button><button class="btn sm" data-act="qopen" data-form="tList" type="button">معاينة وطباعة</button>` })}
     ${ttCard(4)}
@@ -3124,7 +3147,7 @@ function vFiles() {
     <div class="acts"><button class="btn sm" data-act="sortTeachers" type="button">ترتيب القائمة هجائياً</button><button class="btn sm ghost" data-act="mergeTeachers" type="button">ضم جميع معلمي الإسناد للقائمة</button></div>
     <details${S.teachers.length ? '' : ' open'}><summary>عرض القائمة وتعديلها (${S.teachers.length})</summary><textarea class="in ta" data-k="teachers" data-lines="1" rows="12" id="f_teachers">${esc(S.teachers.join('\n'))}</textarea></details>
   </section>`;
-  if (agentOnly) return `<div class="fcards">${ttCard(2)}${calCard(3, true)}${bellCard(4)}${fileCard('tch', { n: 1, c: PEOPLE.agent.c, t: 'قائمة المعلمين', d: 'معلمو المدرسة لحفظك — تنعكس في الإسناد. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'Excel أو Word أو PDF — مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt', facts: S.teachers.length ? `<b>${S.teachers.length}</b><span>معلماً</span>` : '<span class="fnone">القائمة فارغة</span>', out: `<button class="btn sm" data-act="tchTpl" type="button">Excel</button><button class="btn sm" data-act="qpdf" data-form="tList" type="button">PDF</button><button class="btn sm" data-act="qword" data-form="tList" type="button">Word</button>` })}</div><div id="upMsg_tch"></div><div id="upMsg_tt"></div>` + tlist;
+  if (agentOnly) return `<div class="fcards">${ttCard(2)}${calCard(3, true)}${bellCard(4)}${fileCard('tch', { n: 1, c: PEOPLE.agent.c, t: 'قائمة المعلمين', d: 'معلمو المدرسة لحفظك — تنعكس في الإسناد. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'PDF أو Word أو Excel — كشف نور أو الموارد البشرية أو أي قائمة، مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt', facts: S.teachers.length ? `<b>${S.teachers.length}</b><span>معلماً</span>` : '<span class="fnone">القائمة فارغة</span>', out: `<button class="btn sm" data-act="tchTpl" type="button">Excel</button><button class="btn sm" data-act="qpdf" data-form="tList" type="button">PDF</button><button class="btn sm" data-act="qword" data-form="tList" type="button">Word</button>` })}</div><div id="upMsg_tch"></div><div id="upMsg_tt"></div>` + tlist;
   return cards + vStudents(true) + tlist;
 }
 function vStudents(noUpload) {
@@ -3173,7 +3196,10 @@ function vStudents(noUpload) {
   </section>
   <section class="card"><h2>حذف بيانات الطلاب</h2><button class="btn danger sm" data-act="clearStudents" type="button">حذف جميع الطلاب من هذا الجهاز</button></section>` : `<section class="card empty"><h2>لا توجد بيانات طلاب بعد</h2><p>ارفع ملف نور لتظهر هنا أعداد كل صف وشعبة، وتصبح كشوف الأسماء وكشوف المناداة وأرقام الجلوس متاحة. إلى حين ذلك تعتمد النماذج على الأعداد اليدوية في الإعدادات.</p></section>`}`;
 }
+/* قبول مرن لكل الصيغ في منتقي الملفات (الآيفون يُخفي ما لا يطابق) — والقراءة تتعرف على الصيغة من محتوى الملف */
+const ACC_DOCS = '.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain', ACC_XLS = '.xls,.xlsx,.xlsm,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
 function dropZone(slot, ttl, desc, accept) {
+  accept = /pdf|docx/.test(accept) && !/image|png|jpe?g/.test(accept) ? ACC_DOCS : /^\.xls/.test(accept) ? ACC_XLS : accept;
   const u = S.uploads[slot];
   const ic = slot === 'tt' || slot === 'ttn' ? '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>' : slot === 'tch' ? '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 6.5a3 3 0 0 1 0 5.6M18 14.5c1.8.7 3 2.6 3 5"/>' : slot === 'ta' ? '<path d="M8 7h8M8 11h8M8 15h5"/><rect x="4" y="3" width="16" height="18" rx="2"/>' : '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>';
   return `<div class="drop${u ? ' done' : ''}" data-slot="${slot}">
@@ -3216,8 +3242,9 @@ async function processSlot(slot, file) {
       const list = await readTimetable(file);
       const tot = list.reduce((a, x) => a + Object.keys(x.c).length, 0);
       if (list.length < 3 || tot < 10) throw new Error('لم أتمكن من قراءة الجدول. تأكد أن الملف هو «الجدول العام للمعلمين» (صف لكل معلم، وأعمدة الأيام والحصص).');
+      const exp = ttExpand(list), shortLeft = list.filter(x => !x.short && x.n.split(' ').length < 3).length;
       const smp = list.slice(0, 3).map(x => `${x.n}: ${Object.keys(x.c).length} حصة`).join('، ');
-      if (!(await choiceBox(`قُرئ ${nxt ? 'جدول الفصل القادم' : 'الجدول'}: ${list.length} معلماً و${tot} حصة أسبوعياً (مثل: ${smp}). ${nxt ? 'حفظه جدولاً للفصل القادم دون التأثير على الجدول الحالي؟' : 'اعتماده جدولاً مدرسياً؟'}`, nxt ? 'حفظ للفصل القادم' : 'اعتماد الجدول', 'إلغاء'))) { toast('أُلغي الرفع'); return; }
+      if (!(await choiceBox(`قُرئ ${nxt ? 'جدول الفصل القادم' : 'الجدول'}: ${list.length} معلماً و${tot} حصة أسبوعياً (مثل: ${smp}).${exp ? ` استُكمل ${exp} اسماً مختصراً بالاسم الكامل من قائمة المعلمين.` : ''}${shortLeft && !S.teachers.length ? ' الأسماء في الجدول مختصرة — ارفع قائمة المعلمين لتُستكمل تلقائياً.' : ''} ${nxt ? 'حفظه جدولاً للفصل القادم دون التأثير على الجدول الحالي؟' : 'اعتماده جدولاً مدرسياً؟'}`, nxt ? 'حفظ للفصل القادم' : 'اعتماد الجدول', 'إلغاء'))) { toast('أُلغي الرفع'); return; }
       if (nxt) { D().ttNext = { teachers: list, src: file.name, at: stamp() }; msg = `حُفظ جدول الفصل القادم (${list.length} معلماً). الجدول الحالي والانتظار لم يتأثرا — اعتمده بضغطة عند بداية الفصل.`; }
       else {
         if (D().tt) D().ttPrev = D().tt;
@@ -3244,6 +3271,7 @@ async function processSlot(slot, file) {
         S.teachers = arSort(S.teachers);
       }
       S.uploads.tch = { name: file.name, at: stamp(), info: `${S.teachers.length} معلماً` };
+      { const T = D().tt; if (T && T.teachers && ttExpand(T.teachers)) TTR.delete(T); const N = D().ttNext; if (N && N.teachers) ttExpand(N.teachers); }
       msg = r.mode === 'replace' ? `اعتُمدت قائمة المعلمين الجديدة: ${S.teachers.length} معلماً (كانت ${before}). القائمة مرتبة هجائياً وتظهر في توزيع الملاحظين وكشوف التوقيع.` : `أُضيف ${S.teachers.length - before} معلماً جديداً — المجموع ${S.teachers.length}.`;
     } else if (slot === 'ta') {
       const list = await readAssignFile(file);
@@ -5006,6 +5034,9 @@ document.addEventListener('change', async e => {
   if (el.dataset.tt) { const id = el.dataset.tt, o = el.dataset.orig; S.s.ttl = S.s.ttl || {}; const m = S.s.ttl[id] = S.s.ttl[id] || {}; const v = el.value.trim(); if (!v || v === o.replace(/<[^>]+>/g, '')) delete m[o]; else m[o] = v; save(); return toast('حُفظ العنوان'); }
   if (el.dataset.sg) { const L = sgEdit(el.dataset.sg); const r = L[+el.dataset.j]; if (r) r[+el.dataset.p] = el.value.trim(); save(); return toast('حُفظت التواقيع'); }
   if (el.dataset.ins != null) { const L = String(S.s.instr || '').split('\n').filter(x => x.trim()); L[+el.dataset.ins] = el.value.replace(/\n/g, ' ').trim(); S.s.instr = L.filter(Boolean).join('\n'); save(); return render(); }
+  if (el.dataset.ttlink != null) { const T = S.daily.tt, x = T.teachers[+el.dataset.ttlink]; if (!x) return; const v = el.value;
+    if (v) { x.short = x.short || x.n; x.n = v; } else if (x.short) { x.n = x.short; delete x.short; }
+    TTR.delete(T); save(); render(); return toast(v ? 'رُبط الاسم' : 'فُك الربط'); }
   if (el.dataset.off) { S.s[el.dataset.off] = el.value.replace(/\s+/g, ' ').trim(); S.s.offSet = 1; save(); toast('حُفظ — يظهر في كل النماذج'); return setTimeout(pvRefresh, 0); }
   if (el.dataset.fxses) { FX_SES[el.dataset.fxses] = el.value; render(); return pvNamesBar(); }
   if (el.dataset.fxadd) { const id = el.dataset.fxadd; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('الاسم:') || '').trim(); if (!v) { el.value = ''; return; } } const w = ($('#fxw_' + id.replace('@', '_')) || {}).value || ''; const [fid, fs] = id.split('@'); S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.add = f.add || []; f.rm = (f.rm || []).filter(z => z !== normName(v)); if (!f.add.some(x => x.n === v) && !fxBase(fid, fs).includes(v)) f.add.push({ n: v, w: w.trim() }); QOPEN[fid] = true; save(); render(); pvRefresh(); return toast('أُضيف ' + v); }
@@ -5718,8 +5749,13 @@ function ttRow(name) { const t = D().tt; if (!t || !name) return null; let m = T
 function ttCell(name, d, p) { const r = ttRow(name); return r && r.c[d + '-' + p] || ''; }
 function ttSecs(name, d, p) { return String(ttCell(name, d, p)).split(/[^0-9]+/).filter(Boolean); }
 function ttDayLoad(name, d) { let n = 0; for (let p = 1; p <= 7; p++) if (ttCell(name, d, p)) n++; return n; }
+/* خطوط «AL-» العربية القديمة (AL-Mateen وأخواتها) في جداول aSc: الحروف مرمّزة في المنطقة الخاصة U+F2xx — نفك ترميزها */
+const AL_PUA = (() => { const m = { 0x17: 'ير', 0x20: ' ', 0x41: 'ا', 0x42: 'ا', 0x43: 'أ', 0x44: 'أ', 0x45: 'إ', 0x46: 'إ', 0x47: 'آ', 0x48: 'آ', 0x65: 'د', 0x66: 'د', 0x67: 'ذ', 0x68: 'ذ', 0x69: 'ر', 0x6a: 'ر', 0x6b: 'ز', 0x6c: 'ز', 0x86: 'لج', 0x87: 'لح', 0x88: 'لخ', 0x8a: 'مح', 0x94: 'ين', 0x9b: 'حم', 0xcb: 'و', 0xcc: 'و' };
+  [[0x49, 'ب'], [0x4d, 'ت'], [0x51, 'ث'], [0x55, 'ج'], [0x59, 'ح'], [0x5d, 'خ'], [0x6d, 'س'], [0x71, 'ش'], [0x75, 'ص'], [0x79, 'ض'], [0x7d, 'ط'], [0x81, 'ظ'], [0xa7, 'ع'], [0xab, 'غ'], [0xaf, 'ف'], [0xb3, 'ق'], [0xb7, 'ك'], [0xbb, 'ل'], [0xbf, 'م'], [0xc3, 'ن'], [0xc7, 'ه'], [0xcd, 'ي']].forEach(([b, l]) => { for (let i = 0; i < 4; i++) m[b + i] = l; });
+  return m; })();
+function alDecode(s) { s = String(s); if (!/[-]/.test(s)) return s; return [...s].filter(ch => /[-]/.test(ch)).reverse().map(ch => AL_PUA[ch.charCodeAt(0) - 0xF200] || '').join('').replace(/\s+/g, ' ').trim(); }
 function ttParsePdfItems(items) {
-  const N = s => toWestern(String(s).normalize('NFKC'));
+  const N = s => toWestern(alDecode(s).normalize('NFKC'));
   const it = items.map(i => ({ s: N(i.str).trim(), x: i.transform[4], y: i.transform[5], w: i.width || 0 })).filter(i => i.s);
   /* صف أرقام الحصص */
   const nums = it.filter(i => /^[1-9]$/.test(i.s)); const byY = {}; nums.forEach(i => { const k = Math.round(i.y); (byY[k] = byY[k] || []).push(i); });
@@ -5730,10 +5766,13 @@ function ttParsePdfItems(items) {
   if (cols.some(c => c.d < 0)) { const srt = cols.slice().sort((a, b) => b.cx - a.cx); srt.forEach((c, i) => c.d = Math.floor(i / 7)); }
   const colW = Math.min(...cols.map(a => Math.min(...cols.filter(b => b !== a).map(b => Math.abs(a.cx - b.cx))))) || 30;
   const maxX = Math.max(...cols.map(c => c.cx)) + colW / 2;
-  const names = it.filter(i => i.y < +hy - 2 && i.x > maxX - 2 && /[؀-ۿ]{2}/.test(i.s) && i.s !== 'ش').sort((a, b) => b.y - a.y);
+  const names = it.filter(i => i.y < +hy - 2 && i.x > maxX - 2 && /[؀-ۿ]{2}/.test(i.s) && i.s !== 'ش' && !/[/:]|يعتمد|مدير|المدرسة|مجموع|aSc/.test(i.s)).sort((a, b) => b.y - a.y);
   const rowGap = names.length > 1 ? Math.min(...names.slice(1).map((n, k) => names[k].y - n.y).filter(v => v > 1)) : 11;
   const T = names.map(n => ({ n: n.s.replace(/\s+/g, ' '), y: n.y, c: {} }));
-  const cells = it.filter(i => i.y < +hy - 2 && i.x < maxX && /^\d{1,2}$/.test(i.s));
+  const STG = /^[مثبتعا]$/;
+  const cells = it.filter(i => i.y < +hy - 2 && i.x < maxX && /^\d{1,2}$/.test(i.s)).map(c => {
+    const lt = it.find(l => STG.test(l.s) && Math.abs(l.y - c.y) < 2 && l.x + l.w <= c.x + 1.5 && c.x - (l.x + l.w) < 4);
+    return lt ? { s: c.s + lt.s, x: lt.x, y: c.y, w: c.x + c.w - lt.x } : c; });
   const shins = it.filter(i => i.s === 'ش');
   cells.forEach(c => {
     const row = T.find(t => Math.abs(t.y - c.y) < rowGap / 2); if (!row) return;
@@ -5765,6 +5804,20 @@ function ttFromRows(rows) {
   rows.slice(pr + 1).forEach(r => { const n = (r[nc] || '').replace(/\s+/g, ' ').trim(); if (!n || !/[؀-ۿ]{2}/.test(n)) return; const c = {};
     Object.entries(colMap).forEach(([j, k]) => { const v = (r[j] || '').match(/\d{1,2}/g); if (v) c[k] = v.join('،'); }); out.push({ n, c }); });
   return out;
+}
+/* جداول aSc تكتب أسماء مختصرة (عسيري، أحمد الزهراني…): تُستكمل بالاسم الكامل من قائمة المعلمين إن كان التطابق وحيداً */
+function ttExpand(list) {
+  const full = (typeof tchAll === 'function' ? tchAll() : S.teachers).filter(Boolean); if (!full.length || !list || !list.length) return 0;
+  const tk = n => normName(n).split(' ').filter(w => w.length > 1);
+  const F = full.map(n => ({ n, t: tk(n) })); const used = new Set(list.map(x => normName(x.n))); let got = 0;
+  for (let pass = 0, ch = true; ch && pass < 4; pass++) { ch = false;
+    list.forEach(x => { if (x.short || F.some(f => normName(f.n) === normName(x.n))) return; const s = tk(x.n); if (!s.length) return;
+      const free = s.length === 1 ? F : F.filter(f => !used.has(normName(f.n))); /* الاسم المفرد لا يُستكمل بالاستبعاد — فقط إن كان وحيداً فعلاً */
+      const pick = arr => arr.length === 1 ? arr[0] : null;
+      const c = s.length === 1 ? (pick(free.filter(f => f.t[0] === s[0] || f.t[f.t.length - 1] === s[0])) || pick(free.filter(f => f.t[0] === s[0])) && !free.some(f => f.t[f.t.length - 1] === s[0]) && pick(free.filter(f => f.t[0] === s[0])))
+        : (pick(free.filter(f => f.t[0] === s[0] && f.t[f.t.length - 1] === s[s.length - 1])) || pick(free.filter(f => s.every(w => f.t.includes(w)))));
+      if (c && !used.has(normName(c.n))) { x.short = x.n; x.n = c.n; used.add(normName(c.n)); got++; ch = true; } }); }
+  return got;
 }
 async function readTimetable(file) {
   const buf = new Uint8Array(await file.arrayBuffer());
@@ -7104,7 +7157,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796021659';
+var BUILD_ID = '1796024107';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';

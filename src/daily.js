@@ -77,8 +77,13 @@ function ttRow(name) { const t = D().tt; if (!t || !name) return null; let m = T
 function ttCell(name, d, p) { const r = ttRow(name); return r && r.c[d + '-' + p] || ''; }
 function ttSecs(name, d, p) { return String(ttCell(name, d, p)).split(/[^0-9]+/).filter(Boolean); }
 function ttDayLoad(name, d) { let n = 0; for (let p = 1; p <= 7; p++) if (ttCell(name, d, p)) n++; return n; }
+/* خطوط «AL-» العربية القديمة (AL-Mateen وأخواتها) في جداول aSc: الحروف مرمّزة في المنطقة الخاصة U+F2xx — نفك ترميزها */
+const AL_PUA = (() => { const m = { 0x17: 'ير', 0x20: ' ', 0x41: 'ا', 0x42: 'ا', 0x43: 'أ', 0x44: 'أ', 0x45: 'إ', 0x46: 'إ', 0x47: 'آ', 0x48: 'آ', 0x65: 'د', 0x66: 'د', 0x67: 'ذ', 0x68: 'ذ', 0x69: 'ر', 0x6a: 'ر', 0x6b: 'ز', 0x6c: 'ز', 0x86: 'لج', 0x87: 'لح', 0x88: 'لخ', 0x8a: 'مح', 0x94: 'ين', 0x9b: 'حم', 0xcb: 'و', 0xcc: 'و' };
+  [[0x49, 'ب'], [0x4d, 'ت'], [0x51, 'ث'], [0x55, 'ج'], [0x59, 'ح'], [0x5d, 'خ'], [0x6d, 'س'], [0x71, 'ش'], [0x75, 'ص'], [0x79, 'ض'], [0x7d, 'ط'], [0x81, 'ظ'], [0xa7, 'ع'], [0xab, 'غ'], [0xaf, 'ف'], [0xb3, 'ق'], [0xb7, 'ك'], [0xbb, 'ل'], [0xbf, 'م'], [0xc3, 'ن'], [0xc7, 'ه'], [0xcd, 'ي']].forEach(([b, l]) => { for (let i = 0; i < 4; i++) m[b + i] = l; });
+  return m; })();
+function alDecode(s) { s = String(s); if (!/[-]/.test(s)) return s; return [...s].filter(ch => /[-]/.test(ch)).reverse().map(ch => AL_PUA[ch.charCodeAt(0) - 0xF200] || '').join('').replace(/\s+/g, ' ').trim(); }
 function ttParsePdfItems(items) {
-  const N = s => toWestern(String(s).normalize('NFKC'));
+  const N = s => toWestern(alDecode(s).normalize('NFKC'));
   const it = items.map(i => ({ s: N(i.str).trim(), x: i.transform[4], y: i.transform[5], w: i.width || 0 })).filter(i => i.s);
   /* صف أرقام الحصص */
   const nums = it.filter(i => /^[1-9]$/.test(i.s)); const byY = {}; nums.forEach(i => { const k = Math.round(i.y); (byY[k] = byY[k] || []).push(i); });
@@ -89,10 +94,13 @@ function ttParsePdfItems(items) {
   if (cols.some(c => c.d < 0)) { const srt = cols.slice().sort((a, b) => b.cx - a.cx); srt.forEach((c, i) => c.d = Math.floor(i / 7)); }
   const colW = Math.min(...cols.map(a => Math.min(...cols.filter(b => b !== a).map(b => Math.abs(a.cx - b.cx))))) || 30;
   const maxX = Math.max(...cols.map(c => c.cx)) + colW / 2;
-  const names = it.filter(i => i.y < +hy - 2 && i.x > maxX - 2 && /[؀-ۿ]{2}/.test(i.s) && i.s !== 'ش').sort((a, b) => b.y - a.y);
+  const names = it.filter(i => i.y < +hy - 2 && i.x > maxX - 2 && /[؀-ۿ]{2}/.test(i.s) && i.s !== 'ش' && !/[/:]|يعتمد|مدير|المدرسة|مجموع|aSc/.test(i.s)).sort((a, b) => b.y - a.y);
   const rowGap = names.length > 1 ? Math.min(...names.slice(1).map((n, k) => names[k].y - n.y).filter(v => v > 1)) : 11;
   const T = names.map(n => ({ n: n.s.replace(/\s+/g, ' '), y: n.y, c: {} }));
-  const cells = it.filter(i => i.y < +hy - 2 && i.x < maxX && /^\d{1,2}$/.test(i.s));
+  const STG = /^[مثبتعا]$/;
+  const cells = it.filter(i => i.y < +hy - 2 && i.x < maxX && /^\d{1,2}$/.test(i.s)).map(c => {
+    const lt = it.find(l => STG.test(l.s) && Math.abs(l.y - c.y) < 2 && l.x + l.w <= c.x + 1.5 && c.x - (l.x + l.w) < 4);
+    return lt ? { s: c.s + lt.s, x: lt.x, y: c.y, w: c.x + c.w - lt.x } : c; });
   const shins = it.filter(i => i.s === 'ش');
   cells.forEach(c => {
     const row = T.find(t => Math.abs(t.y - c.y) < rowGap / 2); if (!row) return;
@@ -124,6 +132,20 @@ function ttFromRows(rows) {
   rows.slice(pr + 1).forEach(r => { const n = (r[nc] || '').replace(/\s+/g, ' ').trim(); if (!n || !/[؀-ۿ]{2}/.test(n)) return; const c = {};
     Object.entries(colMap).forEach(([j, k]) => { const v = (r[j] || '').match(/\d{1,2}/g); if (v) c[k] = v.join('،'); }); out.push({ n, c }); });
   return out;
+}
+/* جداول aSc تكتب أسماء مختصرة (عسيري، أحمد الزهراني…): تُستكمل بالاسم الكامل من قائمة المعلمين إن كان التطابق وحيداً */
+function ttExpand(list) {
+  const full = (typeof tchAll === 'function' ? tchAll() : S.teachers).filter(Boolean); if (!full.length || !list || !list.length) return 0;
+  const tk = n => normName(n).split(' ').filter(w => w.length > 1);
+  const F = full.map(n => ({ n, t: tk(n) })); const used = new Set(list.map(x => normName(x.n))); let got = 0;
+  for (let pass = 0, ch = true; ch && pass < 4; pass++) { ch = false;
+    list.forEach(x => { if (x.short || F.some(f => normName(f.n) === normName(x.n))) return; const s = tk(x.n); if (!s.length) return;
+      const free = s.length === 1 ? F : F.filter(f => !used.has(normName(f.n))); /* الاسم المفرد لا يُستكمل بالاستبعاد — فقط إن كان وحيداً فعلاً */
+      const pick = arr => arr.length === 1 ? arr[0] : null;
+      const c = s.length === 1 ? (pick(free.filter(f => f.t[0] === s[0] || f.t[f.t.length - 1] === s[0])) || pick(free.filter(f => f.t[0] === s[0])) && !free.some(f => f.t[f.t.length - 1] === s[0]) && pick(free.filter(f => f.t[0] === s[0])))
+        : (pick(free.filter(f => f.t[0] === s[0] && f.t[f.t.length - 1] === s[s.length - 1])) || pick(free.filter(f => s.every(w => f.t.includes(w)))));
+      if (c && !used.has(normName(c.n))) { x.short = x.n; x.n = c.n; used.add(normName(c.n)); got++; ch = true; } }); }
+  return got;
 }
 async function readTimetable(file) {
   const buf = new Uint8Array(await file.arrayBuffer());
