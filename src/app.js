@@ -4,25 +4,20 @@ const CODE_HASH = '336938924d45a1c0ef5cd782a3662efa90c60c5f02ef6a27f2fcbb66cec5b
 const BASE_KEY = 'balat-exams-v1';
 const PROFILE = (() => { try { const q = new URLSearchParams(location.search).get('p'); if (q === 'adult' || q === 'main') localStorage.setItem(BASE_KEY + '-profile', q); return localStorage.getItem(BASE_KEY + '-profile') === 'adult' ? 'adult' : 'main'; } catch (e) { return 'main'; } })();
 const IS_ADULT = PROFILE === 'adult';
-/* مجمع التعليم المستمر فيه ثلاث مراحل (ابتدائي/متوسط/ثانوي): لكل مرحلة بياناتها (الطلاب والجدول واللجان والإسناد)، وتشترك في المعلمين والجدول المدرسي والمسؤولين */
-const EDU_STAGES = { b: { n: 'الابتدائية', a: 'ابتدائي', k: 'ب', ic: '①' }, m: { n: 'المتوسطة', a: 'متوسط', k: 'م', ic: '②' }, s: { n: 'الثانوية', a: 'ثانوي', k: 'ث', ic: '③' } };
-const STAGE = (() => { if (!IS_ADULT) return 's'; try { const q = new URLSearchParams(location.search).get('st'); if (EDU_STAGES[q]) localStorage.setItem(BASE_KEY + '-adult-stage', q); const v = localStorage.getItem(BASE_KEY + '-adult-stage'); return EDU_STAGES[v] ? v : 's'; } catch (e) { return 's'; } })();
-const STAGE_I = EDU_STAGES[STAGE];
-const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' + (STAGE === 's' ? '' : '-' + STAGE) : BASE_KEY;
-const SHARED_KEY = BASE_KEY + '-adult-shared';
-function stageBar() {
-  const c = document.getElementById('pfChip'); if (!c) return; let w = document.getElementById('stgSw');
-  if (!w) { w = document.createElement('div'); w.id = 'stgSw'; w.className = 'stgsw'; w.setAttribute('role', 'tablist'); w.setAttribute('aria-label', 'المرحلة'); c.after(w); }
-  w.innerHTML = Object.entries(EDU_STAGES).map(([k, v]) => `<button type="button" role="tab" aria-selected="${k === STAGE}" class="${k === STAGE ? 'on' : ''}" data-stage="${k}">${v.a}</button>`).join('');
-  w.onclick = e => { const b = e.target.closest('[data-stage]'); if (b) { if (b.dataset.stage !== STAGE) toast('جارٍ الانتقال إلى المرحلة ' + EDU_STAGES[b.dataset.stage].n + '…'); switchStage(b.dataset.stage); } };
-}
-function switchStage(st) { if (!EDU_STAGES[st] || st === STAGE) return; try { save(true); localStorage.setItem(BASE_KEY + '-adult-stage', st); } catch (e) { } location.href = location.pathname + '?p=adult&st=' + st + location.hash; }
-function DEF_NOW() { return IS_ADULT ? adultDef(STAGE) : DEFAULT_STATE; }
+/* مجمع التعليم المستمر: ملف واحد لكل المراحل — الصفوف 1–3 ثانوي، 4–6 متوسط، 7–9 ابتدائي (ترتيب العرض: ابتدائي ثم متوسط ثم ثانوي) */
+const EDU_STAGES = { b: { n: 'الابتدائية', a: 'ابتدائي', k: 'ب', base: 6, c: '#0d9488' }, m: { n: 'المتوسطة', a: 'متوسط', k: 'م', base: 3, c: '#2563eb' }, s: { n: 'الثانوية', a: 'ثانوي', k: 'ث', base: 0, c: '#b45309' } };
+const STG_ORDER = IS_ADULT ? ['b', 'm', 's'] : ['s'];
+const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' : BASE_KEY;
+function DEF_NOW() { return IS_ADULT ? adultDef() : DEFAULT_STATE; }
 function switchProfile(p) { try { localStorage.setItem(BASE_KEY + '-profile', p); } catch (e) { } location.href = location.pathname + '?p=' + p; }
-const G = [1, 2, 3];
-const GNAME = { 1: 'الصف الأول ' + STAGE_I.a, 2: 'الصف الثاني ' + STAGE_I.a, 3: 'الصف الثالث ' + STAGE_I.a };
-const GSHORT = { 1: 'أول', 2: 'ثاني', 3: 'ثالث' };
-const GCOL = { 1: '#e2efda', 2: '#fff2cc', 3: '#fce4d6' };
+const G = STG_ORDER.flatMap(s => [1, 2, 3].map(n => EDU_STAGES[s].base + n));
+function G9o(v) { const o = {}; G.forEach(g => o[g] = v); return o; }
+function gStage(g) { return +g > 6 ? 'b' : +g > 3 ? 'm' : 's'; }
+function gNo(g) { return ((+g - 1) % 3) + 1; }
+function stageG(s) { return [1, 2, 3].map(n => EDU_STAGES[s].base + n); }
+const GORD_ = { 1: 'الأول', 2: 'الثاني', 3: 'الثالث' }, GS_ = { 1: 'أول', 2: 'ثاني', 3: 'ثالث' };
+const GNAME = {}, GSHORT = {}, GLONG = {}, GCOL = {};
+G.forEach(g => { const s = EDU_STAGES[gStage(g)]; GNAME[g] = 'الصف ' + GORD_[gNo(g)] + ' ' + s.a; GSHORT[g] = IS_ADULT ? GS_[gNo(g)] + ' ' + s.a : GS_[gNo(g)]; GLONG[g] = GS_[gNo(g)] + ' ' + s.a; GCOL[g] = ['#e2efda', '#fff2cc', '#fce4d6'][gNo(g) - 1]; });
 const HCOL = '#d9e2f3', LCOL = '#eef1f5', EMPTY = '#b4c6e7';
 const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const $ = (s, r = document) => r.querySelector(s);
@@ -37,9 +32,9 @@ let S; // الحالة
 function load() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
-  const DEF = IS_ADULT ? adultDef(STAGE) : DEFAULT_STATE;
+  const DEF = IS_ADULT ? adultDef() : DEFAULT_STATE;
   S = saved && saved.v ? deepMerge(clone(DEF), saved) : clone(DEF);
-  if (IS_ADULT) sharedIn();
+  if (IS_ADULT) adultMigrate();
   normState(); DH = null; stampDaily();
 }
 function normState() {
@@ -78,15 +73,25 @@ function mergeDaily(loc, rem) {
     else { const box = t === 'w' ? 'wait' : t === 'c' ? 'cfg' : 'duty'; out[box] = out[box] || {}; if (v === undefined) delete out[box][key]; else out[box][key] = clone(v); } });
   return { data: out, n };
 }
-/* ما تشترك فيه مراحل التعليم المستمر: قائمة المعلمين والجدول المدرسي والانتظار والمسؤولون */
-const SHARED_S = ['school', 'principal', 'eduDep', 'stuDep', 'offSet', 'l4'];
-function sharedIn() { try { const x = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null'); if (!x) return; if (x.tSpec) S.tSpec = x.tSpec; if (x.tIdH) S.tIdH = x.tIdH; if (Array.isArray(x.teachers) && x.teachers.length) S.teachers = x.teachers; if (x.daily) S.daily = x.daily; if (x.s) SHARED_S.forEach(k => { if (x.s[k] !== undefined) S.s[k] = x.s[k]; }); } catch (e) { } }
-function sharedOut() { if (!IS_ADULT) return; try { const s = {}; SHARED_S.forEach(k => s[k] = S.s[k]); localStorage.setItem(SHARED_KEY, JSON.stringify({ teachers: S.teachers, daily: S.daily, tSpec: S.tSpec || {}, tIdH: S.tIdH || {}, s })); } catch (e) { } }
+/* توحيد مراحل المجمع في ملف واحد: يكمل مفاتيح الصفوف 4–9، ويضم بيانات ملفات المراحل المنفصلة السابقة (إن وُجدت) مرة واحدة */
+function adultMigrate() {
+  const fill = (o, v) => { o = o || {}; G.forEach(g => { if (o[g] === undefined) o[g] = typeof v === 'function' ? v(g) : v; }); return o; };
+  ['gsub', 'codes'].forEach(k => S.s[k] = fill(S.s[k], '')); S.s.secOff = fill(S.s.secOff, 0); S.s.manualTot = fill(S.s.manualTot, 0); S.s.seatStart = fill(S.s.seatStart, g => g * 1000 + 1);
+  S.days.forEach(d => d.p.forEach(p => p.s = fill(p.s, ''))); S.com.forEach(c => c.c = fill(c.c, 0));
+  [['m', 3], ['b', 6]].forEach(([st, off]) => { const k = BASE_KEY + '-adult-' + st; let o = null; try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { } if (!o) return;
+    const mv = g => +g + off;
+    (o.ta || []).forEach(x => { const y = Object.assign({}, x, { g: mv(x.g) }); if (!S.ta.some(z => +z.g === y.g && z.sub === y.sub && z.t === y.t)) S.ta.push(y); });
+    (o.st || []).forEach(x => { const y = Object.assign({}, x, { g: mv(x.g) }); if (!S.st.some(z => +z.g === y.g && z.sub === y.sub)) S.st.push(y); });
+    (o.students || []).forEach(x => S.students.push(Object.assign({}, x, { g: mv(x.g) })));
+    (o.days || []).forEach((d, di) => { const D0 = S.days[di]; if (!D0) return; (d.p || []).forEach((p, pi) => { const P = D0.p[pi]; if (!P) return; [1, 2, 3].forEach(g => { const v = (p.s || {})[g]; if (v && !P.s[mv(g)]) P.s[mv(g)] = v; }); }); });
+    try { localStorage.removeItem(k); } catch (e) { } });
+  try { localStorage.removeItem(BASE_KEY + '-adult-shared'); localStorage.removeItem(BASE_KEY + '-adult-stage'); } catch (e) { }
+}
 function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
   const f = () => {
-    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); sharedOut(); setSaved(true); }
+    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); }
     catch (e) { setSaved(false); }
     syncSoon();
   };
@@ -147,7 +152,7 @@ function sessions() {
   return out;
 }
 function stuTotals() {
-  const t = { 1: 0, 2: 0, 3: 0 };
+  const t = {}; G.forEach(g => t[g] = 0);
   S.students.forEach(x => { if (t[x.g] != null) t[x.g]++; });
   return t;
 }
@@ -155,8 +160,10 @@ function gradeTotals() {
   if (S.students.length) return stuTotals();
   return { 1: +S.s.manualTot[1] || 0, 2: +S.s.manualTot[2] || 0, 3: +S.s.manualTot[3] || 0 };
 }
+/* الصفوف الفعّالة في اللجان (للمجمع متعدد المراحل): فيها طلاب أو مقاعد أو اختبارات — تُخفى أعمدة الصفوف الفارغة */
+function GA() { if (!IS_ADULT) return G; const tot = gradeTotals(), ct = comTotals(); const sch = g => S.days.some(d => d.p.some(p => ((p.s || {})[g] || '').trim())); const a = G.filter(g => (+tot[g] || 0) > 0 || (+ct[g] || 0) > 0 || sch(g)); return a.length ? a : G.filter(g => g <= 3); }
 function comTotals() {
-  const t = { 1: 0, 2: 0, 3: 0, all: 0 };
+  const t = { all: 0 }; G.forEach(g => t[g] = 0);
   S.com.forEach(c => G.forEach(g => { t[g] += +c.c[g] || 0; t.all += +c.c[g] || 0; }));
   return t;
 }
@@ -300,17 +307,27 @@ function sigs(list) {
 function dots(n = 40) { return '.'.repeat(n); }
 
 /* ===================== جدول الاختبارات ===================== */
+/* الصفوف التي لها اختبارات في الجدول (لإخفاء أعمدة الصفوف الفارغة في المجمع متعدد المراحل) */
+function schedGs(gs) { gs = gs || G; if (!IS_ADULT) return gs; const used = gs.filter(g => S.days.some(d => d.p.some(p => (p.s[g] || '').trim()))); return used.length ? used : gs; }
+/* أجزاء طباعة جدول الاختبارات: صفحة لكل مرحلة (أو صفحة واحدة لكل المختار) */
+function schedParts(o) {
+  const sel = gSel(o); if (!IS_ADULT) return [{ t: 'للمرحلة الثانوية', gs: sel }];
+  const st = STG_ORDER.filter(s => stageG(s).some(g => sel.includes(g)));
+  if ((o && o.one) || st.length === 1) { const gs = schedGs(sel); return [{ t: st.length === 1 ? 'للمرحلة ' + EDU_STAGES[st[0]].n : 'لجميع المراحل', gs }]; }
+  return st.map(s => ({ t: 'للمرحلة ' + EDU_STAGES[s].n, gs: stageG(s).filter(g => sel.includes(g)) })).filter(P => P.gs.some(g => S.days.some(d => d.p.some(p => (p.s[g] || '').trim()))) || st.length === 1);
+}
 function scheduleTable(o = {}) {
+  const GG = o.gs || schedGs();
   const head1 = [H('أيام الأسبوع', { w: '15%', rs: 2 }), H('الفترة', { w: '12%', rs: 2 })];
-  G.forEach(g => head1.push({ v: `${GNAME[g]}${S.s.gsub[g] ? `<br><span style="font-size:8pt;color:#1f3864">${esc(S.s.gsub[g])}</span>` : ''}`, bg: GCOL[g], b: true }));
-  const head2 = G.map(g => H('المادة', { fs: '9pt' }));
+  GG.forEach(g => head1.push({ v: `${GNAME[g]}${S.s.gsub[g] ? `<br><span style="font-size:8pt;color:#1f3864">${esc(S.s.gsub[g])}</span>` : ''}`, bg: GCOL[g], b: true }));
+  const head2 = GG.map(g => H('المادة', { fs: '9pt' }));
   const rows = [head1, head2];
   S.days.forEach(d => {
     d.p.forEach((p, pi) => {
       const r = [];
       if (pi === 0) r.push({ v: `<b>${dayName(d)}</b><br><span style="color:#c00000;font-weight:bold">${dateTxt(d)}</span>`, rs: d.p.length, bg: LCOL });
       r.push({ v: `<b>${esc(p.n)}</b><br><span style="font-size:9pt">${esc(p.t)}</span>`, bg: '#f7f9fc' });
-      G.forEach(g => { const s = (p.s[g] || '').trim(); r.push(s ? Gc(g, `<b style="font-size:${o.big ? '13pt' : '11pt'}">${esc(s)}</b>`) : { v: '', bg: EMPTY }); });
+      GG.forEach(g => { const s = (p.s[g] || '').trim(); r.push(s ? Gc(g, `<b style="font-size:${o.big ? '13pt' : '11pt'}">${esc(s)}</b>`) : { v: '', bg: EMPTY }); });
       rows.push(r);
     });
   });
@@ -318,7 +335,7 @@ function scheduleTable(o = {}) {
 }
 function countsMini(c) {
   const rows = [[H('الصف'), H('العدد')]];
-  G.forEach(g => rows.push([Gc(g, `<b>${GSHORT[g]}</b>`), Gc(g, `<b>${+c.c[g] || 0}</b>`)]));
+  GA().forEach(g => rows.push([Gc(g, `<b>${GSHORT[g]}</b>`), Gc(g, `<b>${+c.c[g] || 0}</b>`)]));
   rows.push([L('مجموع الطلاب'), L(comSum(c))]);
   return T(rows, { cls: 'mini' });
 }
@@ -363,8 +380,9 @@ function findCol(header, keys) { return header.findIndex(h => keys.some(k => Str
 function gradeFromCode(v) {
   const s = toWestern(v).trim();
   for (const g of G) if (s === String(S.s.codes[g]).trim()) return g;
-  if (/الأول|الاول|أول|اول/.test(s)) return 1; if (/الثاني|ثاني/.test(s)) return 2; if (/الثالث|ثالث/.test(s)) return 3;
-  return null;
+  const n = /الأول|الاول|أول|اول/.test(s) ? 1 : /الثاني|ثاني/.test(s) ? 2 : /الثالث|ثالث/.test(s) ? 3 : 0; if (!n) return null;
+  if (IS_ADULT) { const st = /ابتدا|ابتدائ/.test(s) ? 'b' : /متوسط/.test(s) ? 'm' : 's'; return EDU_STAGES[st].base + n; }
+  return n;
 }
 function parseSheetRows(rows) {
   // يبحث عن صف العناوين
@@ -449,7 +467,7 @@ const CURR = {
 };
 const CURR_TRACKS = ['الذكاء الاصطناعي', 'هندسة البرمجيات', 'علم البيانات', 'إنترنت الأشياء', 'الأمن السيبراني', 'التصميم الهندسي', 'مبادئ العلوم الصحية', 'أنظمة جسم الإنسان', 'الرعاية الصحية', 'مبادئ الإدارة', 'مبادئ الاقتصاد', 'المهارات الإدارية', 'التنمية المستدامة', 'مبادئ القانون', 'السلامة والصحة المهنية', 'التفسير', 'التجويد', 'أصول الفقه', 'الفرائض', 'مصطلح الحديث', 'الأدب العربي', 'البلاغة والنقد'];
 function semNo() { const s = (typeof TAB !== 'undefined' && TAB === 'assign' && typeof setMeta === 'function' && typeof ACTIVE !== 'undefined') ? setMeta(ACTIVE).sem : S.s.sem; return /الثاني|2/.test(s) ? 2 : 1; }
-function currList(g) { if (STAGE !== 's') return [...new Set(S.ta.filter(x => +x.g === +g).map(x => x.sub))]; const a = CURR[g][semNo()], b = CURR[g][semNo() === 1 ? 2 : 1]; return [...a, ...b.filter(x => !a.includes(x)), ...(g > 1 ? CURR_TRACKS : [])]; }
+function currList(g) { if (+g > 3 || IS_ADULT && !CURR[g]) return [...new Set(S.ta.filter(x => +x.g === +g).map(x => x.sub))]; const a = CURR[g][semNo()], b = CURR[g][semNo() === 1 ? 2 : 1]; return [...a, ...b.filter(x => !a.includes(x)), ...(g > 1 ? CURR_TRACKS : [])]; }
 
 /* ===================== بيان توزيع الدرجات ===================== */
 function gsBuiltin() {
@@ -650,12 +668,12 @@ async function readComFile(file) {
 function applyComList(list) {
   const hasCounts = list.some(x => G.some(g => x.c[g] != null && x.c[g] > 0));
   if (hasCounts) {
-    S.com = list.sort((a, b) => a.no - b.no).map(x => { const c = { 1: x.c[1] || 0, 2: x.c[2] || 0, 3: x.c[3] || 0 }; const old = S.com.find(y => +y.no === x.no); return { no: x.no, fl: x.fl || (old ? old.fl : ''), rm: x.rm || (old ? old.rm : ''), cap: c[1] + c[2] + c[3], c }; });
+    S.com = list.sort((a, b) => a.no - b.no).map(x => { const c = {}; G.forEach(g => c[g] = x.c[g] || 0); const old = S.com.find(y => +y.no === x.no); return { no: x.no, fl: x.fl || (old ? old.fl : ''), rm: x.rm || (old ? old.rm : ''), cap: G.reduce((a, g) => a + c[g], 0), c }; });
     S.distributed = false; S.students.forEach(x => { x.com = null; x.seat = null; });
     return `استُورد ${S.com.length} لجنة بأعدادها (أول ${comTotals()[1]}، ثاني ${comTotals()[2]}، ثالث ${comTotals()[3]}).`;
   }
   let upd = 0, add = 0;
-  list.forEach(x => { const old = S.com.find(y => +y.no === x.no); if (old) { if (x.fl) old.fl = x.fl; if (x.rm) old.rm = x.rm; upd++; } else { S.com.push({ no: x.no, fl: x.fl, rm: x.rm, cap: 30, c: { 1: 0, 2: 0, 3: 0 } }); add++; } });
+  list.forEach(x => { const old = S.com.find(y => +y.no === x.no); if (old) { if (x.fl) old.fl = x.fl; if (x.rm) old.rm = x.rm; upd++; } else { S.com.push({ no: x.no, fl: x.fl, rm: x.rm, cap: 30, c: G9o(0) }); add++; } });
   S.com.sort((a, b) => a.no - b.no);
   return `استُوردت مقرات اللجان: حُدّثت ${upd} لجنة${add ? ` وأضيفت ${add}` : ''} (الأعداد الحالية لم تتغير).`;
 }
@@ -966,23 +984,23 @@ async function staffAssign(file) {
   all.forEach(x => { if (!x.id) return; const h = hashStr(x.id); const old = Object.keys(S.tIdH).find(k => S.tIdH[k] === h); const cur = old && S.teachers.find(y => normName(y) === old);
     if (cur && cur !== x.n) { const keep = normName(x.n).split(' ').length >= normName(cur).split(' ').length ? x.n : cur; if (keep !== cur) renameT(cur, keep); x.n = keep; if (old !== normName(keep)) delete S.tIdH[old]; }
     S.tIdH[normName(x.n)] = h; });
-  const hasSt = all.some(x => x.st), mine = hasSt ? all.filter(x => !x.st || x.st === STAGE) : all;
+  const hasSt = all.some(x => x.st), mine = all;
   /* 1) قائمة المعلمين: يُضاف الجديد ويُستكمل الاسم الأقصر بالأطول */
   const before = S.teachers.length; all.forEach(x => { const i = S.teachers.findIndex(y => normName(y) === normName(x.n) || personKey(y) === personKey(x.n)); if (i < 0) S.teachers.push(x.n); else if (normName(x.n).split(' ').length > normName(S.teachers[i]).split(' ').length) S.teachers[i] = x.n; });
   S.teachers = arSort(S.teachers);
   /* 2) التخصصات (تساعد في ربط أسماء الجدول المختصرة) ومعلمو هذه المرحلة */
   S.tSpec = S.tSpec || {}; all.forEach(x => { if (x.spec && !SPEC_NO.test(x.spec.trim())) S.tSpec[normName(x.n)] = x.spec; });
-  S.stageT = mine.map(x => x.n);
-  const added = S.teachers.length - before, stTxt = hasSt ? ` — منهم ${mine.length} في المرحلة ${STAGE_I.n}` : '';
+  S.tStage = S.tStage || {}; all.forEach(x => { if (x.st) S.tStage[normName(x.n)] = x.st; });
+  const added = S.teachers.length - before, stTxt = hasSt && IS_ADULT ? ' (' + STG_ORDER.map(s => `${EDU_STAGES[s].a} ${all.filter(x => x.st === s).length}`).join('، ') + ')' : '';
   /* 3) الإسناد: من الجدول المدرسي إن وُجد (أدق)، وإلا من التخصص لكل صف */
   if (typeof ttHasSubj === 'function' && ttHasSubj()) {
     const T = D().tt; if (ttExpand(T.teachers)) TTR.delete(T); const n = taAuto(true);
-    return { info: `${all.length} معلماً · ${S.ta.length} إسناداً`, msg: `قُرئ بيان المعلمين: ${all.length} معلماً${stTxt}${added ? `، أُضيف ${added} لقائمة المعلمين` : ''}. وبُني الإسناد من الجدول المدرسي: ${n} سطراً بالمادة والمعلم وعدد الحصص لصفوف المرحلة ${STAGE_I.n}.` };
+    return { info: `${all.length} معلماً · ${S.ta.length} إسناداً`, msg: `قُرئ بيان المعلمين: ${all.length} معلماً${stTxt}${added ? `، أُضيف ${added} لقائمة المعلمين` : ''}. وبُني الإسناد من الجدول المدرسي: ${n} سطراً بالمادة والمعلم وعدد الحصص والمرحلة.` };
   }
-  const L = []; mine.filter(x => x.spec && !SPEC_NO.test(x.spec.trim())).forEach(x => G.forEach(g => L.push({ g, sub: x.spec, sec: '1', t: x.n, prog: '', h: '' })));
+  const L = []; mine.filter(x => x.spec && !SPEC_NO.test(x.spec.trim())).forEach(x => (x.st && IS_ADULT ? stageG(x.st) : G).forEach(g => L.push({ g, sub: x.spec, sec: '1', t: x.n, prog: '', h: '' })));
   if (!L.length) return { info: `${all.length} معلماً`, msg: `قُرئ الملف: ${all.length} معلماً${stTxt}، وحُدّثت قائمة المعلمين. لا يحوي الملف تخصصات، فارفع الجدول المدرسي ليُبنى الإسناد منه تلقائياً.` };
-  S.ta = L; delete S.taAutoSig; try { buildStFromTa(); } catch (e) { }
-  return { info: `${mine.length} معلماً · ${L.length} إسناداً`, msg: `قُرئ بيان المعلمين: ${all.length} معلماً${stTxt}. بُني إسناد مبدئي من التخصص (${L.length} سطراً لكل صفوف المرحلة) — ارفع الجدول المدرسي ليصبح الإسناد دقيقاً بالمادة والصف وعدد الحصص، أو عدّله من «تعديل الإسناد».` };
+  S.ta = L; S.taAutoSig = taSig(); { const keepT = S.teachers.slice(); try { buildStFromTa(); } catch (e) { } S.teachers = keepT; }
+  return { info: `${mine.length} معلماً · ${L.length} إسناداً`, msg: `قُرئ بيان المعلمين: ${all.length} معلماً${stTxt}. بُني إسناد مبدئي من التخصص (${L.length} سطراً: كل معلم في صفوف مرحلته) — ارفع الجدول المدرسي ليصبح الإسناد دقيقاً بالمادة والصف وعدد الحصص، أو عدّله من «تعديل الإسناد».` };
 }
 async function readTeacherFile(file) {
   const buf = new Uint8Array(await file.arrayBuffer());
@@ -1203,7 +1221,7 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() { try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + (IS_ADULT ? ' — المرحلة ' + STAGE_I.n : ''); if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
+function render() { try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -1386,12 +1404,26 @@ function vSettings() {
 /* ----- الجدول ----- */
 /* شريط إخراج مباشر: معاينة وطباعة وكل الصيغ من نفس شاشة الإعداد */
 function outBar(id, title) {
-  const n = (() => { try { return buildForm(FORMS.find(f => f.id === id), {}).length; } catch (e) { return 0; } })();
+  const oo = id === 'schedule' && IS_ADULT && SCHV !== 'all' ? { g: stageG(SCHV) } : null, od = oo ? ` data-o='${JSON.stringify(oo)}'` : '';
+  const n = (() => { try { return buildForm(FORMS.find(f => f.id === id), oo || {}).length; } catch (e) { return 0; } })();
+  if (od) title += ' — المرحلة ' + EDU_STAGES[SCHV].n;
   return `<section class="card outbar"><div class="obh"><b>🖨 ${title}</b><small>${n} ${n === 1 ? 'صفحة' : 'صفحات'} · يتحدث تلقائياً مع كل تعديل</small></div>
-  <div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="${id}">👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="${id}">🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="${id}">PDF</button><button type="button" class="btn" data-act="qword" data-form="${id}">Word</button><button type="button" class="btn" data-act="qxls" data-form="${id}">Excel</button></div></section>`;
+  <div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="${id}"${od}>👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="${id}"${od}>🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="${id}"${od}>PDF</button><button type="button" class="btn" data-act="qword" data-form="${id}"${od}>Word</button><button type="button" class="btn" data-act="qxls" data-form="${id}"${od}>Excel</button></div></section>`;
 }
+/* جدول الاختبارات في المجمع: لكل فترة مصفوفة (المرحلة × الصف) — نظيفة ومرنة، مع عرض مرحلة واحدة أو الكل */
+var SCHV = 'all';
+function schStages() { return SCHV === 'all' ? STG_ORDER : [SCHV]; }
+function schAdultDay(d, di) {
+  return `<div class="pmat">${d.p.map((p, pi) => `<div class="pmrow"><div class="pmh"><label>الفترة ${inp(`days.${di}.p.${pi}.n`, p.n, { style: 'width:6rem' })}</label><label>الوقت ${inp(`days.${di}.p.${pi}.t`, p.t, { style: 'width:7.5rem' })}</label><span class="sp1"></span><button class="x" data-act="delPer" data-i="${di}" data-j="${pi}" type="button" title="حذف الفترة">×</button></div>
+    <div class="tw"><table class="et pmt"><tr><th></th>${[1, 2, 3].map(n => `<th>${GORD_[n]}</th>`).join('')}</tr>${schStages().map(s => `<tr><th class="pms" style="--sc:${EDU_STAGES[s].c}">${EDU_STAGES[s].a}</th>${stageG(s).map(g => `<td class="pg" data-l="${GLONG[g]}" style="--gc:${GCOL[g]}">${pickSel(`days.${di}.p.${pi}.s.${g}`, p.s[g] || '', subOpts(g), { kind: 's', ph: '—', other: 'كتابة مادة أخرى…' })}</td>`).join('')}</tr>`).join('')}</table></div></div>`).join('')}</div>`;
+}
+function schViewBar() {
+  if (!IS_ADULT) return ''; const cnt = s => S.days.reduce((a, d) => a + d.p.reduce((b, p) => b + stageG(s).filter(g => (p.s[g] || '').trim()).length, 0), 0);
+  return `<div class="schv seg" role="tablist" aria-label="عرض المراحل">${['all', ...STG_ORDER].map(s => `<button type="button" class="${SCHV === s ? 'on' : ''}" data-schv="${s}">${s === 'all' ? 'جميع المراحل' : EDU_STAGES[s].a + ` <small>${cnt(s)}</small>`}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-schv]'); if (!b) return; SCHV = b.dataset.schv; render(); });
 function vSchedule() {
-  return `${outBar('schedule', 'جدول الاختبارات العام')}
+  return `${outBar('schedule', 'جدول الاختبارات العام')}${schViewBar()}
   <section class="card">
     <h2>أيام الاختبار والفترات</h2>
     ${typeof examCalBox === 'function' ? examCalBox() : ''}
@@ -1421,11 +1453,11 @@ function vSchedule() {
         <button class="btn sm ghost" data-act="moveDay" data-i="${di}" data-d="1" type="button" title="تحريك لأسفل">↓</button>
         <button class="btn sm danger" data-act="delDay" data-i="${di}" type="button">حذف اليوم</button>
       </div>
-      <div class="tw"><table class="et pertab"><tr><th>الفترة</th><th>الوقت</th>${G.map(g => `<th style="background:${GCOL[g]}">${GNAME[g]}</th>`).join('')}<th></th></tr>
+      ${IS_ADULT ? schAdultDay(d, di) : `<div class="tw"><table class="et pertab"><tr><th>الفترة</th><th>الوقت</th>${G.map(g => `<th style="background:${GCOL[g]}">${GNAME[g]}</th>`).join('')}<th></th></tr>
       ${d.p.map((p, pi) => `<tr><td>${inp(`days.${di}.p.${pi}.n`, p.n, { style: 'width:6rem' })}</td><td>${inp(`days.${di}.p.${pi}.t`, p.t, { style: 'width:7rem' })}</td>
         ${G.map(g => `<td class="pg" data-l="${GSHORT[g]}" style="--gc:${GCOL[g]}">${pickSel(`days.${di}.p.${pi}.s.${g}`, p.s[g] || '', subOpts(g), { kind: 's', ph: '— بدون اختبار —', other: 'كتابة مادة أخرى…' })}</td>`).join('')}
         <td class="pdel"><button class="x" data-act="delPer" data-i="${di}" data-j="${pi}" type="button" title="حذف الفترة">×</button></td></tr>`).join('')}
-      </table></div>
+      </table></div>`}
       <button class="btn sm" data-act="addPer" data-i="${di}" type="button">إضافة فترة</button>
     </section>`;
   }).join('')}
@@ -1449,7 +1481,7 @@ function vCommittees() {
       <div class="drops one">${dropZone('com', 'ملف اللجان', 'Word (‎.docx/.doc) أو PDF أو Excel', '.docx,.doc,.pdf,.xlsx,.xls,.csv')}</div><div id="upMsg"></div>
     </details>
     <div class="stats">${G.map(g => `<div class="stat" style="--gc:${GCOL[g]}"><span>${GNAME[g]}</span><b>${gt[g]}</b><small>في اللجان: ${ct[g]}</small></div>`).join('')}
-      <div class="stat"><span>المجموع</span><b>${gt[1] + gt[2] + gt[3]}</b><small>في اللجان: ${ct.all}</small></div></div>
+      <div class="stat"><span>المجموع</span><b>${G.reduce((a, g) => a + (+gt[g] || 0), 0)}</b><small>في اللجان: ${ct.all}</small></div></div>
     <p class="hint">أعداد الصفوف ${src}. ${warn.length ? `<span class="warnt">يوجد فرق في: ${warn.map(g => GSHORT[g]).join('، ')} – اضغط «توزيع الأعداد تلقائياً».</span>` : '<span class="okt">أعداد اللجان مطابقة لأعداد الطلاب.</span>'}</p>
     <div class="acts wrap">
       <button class="btn sm pri" data-act="autoCounts" type="button">توزيع الأعداد تلقائياً حسب سعة كل لجنة</button>
@@ -1459,11 +1491,11 @@ function vCommittees() {
       <button class="btn sm" data-act="addCom" type="button">إضافة لجنة</button>
     </div>
     ${S.distributed ? '<p class="okt">تم توزيع الطلاب على اللجان وإعطاؤهم أرقام الجلوس. كشوف المناداة وكروكي اللجان أصبحت تحمل الأسماء والأرقام.</p>' : ''}
-    <div class="tw"><table class="et com"><tr><th>رقم اللجنة</th><th>الدور / المبنى</th><th>المقر (الشعبة)</th><th>السعة</th>${G.map(g => `<th style="background:${GCOL[g]}">${GSHORT[g]}</th>`).join('')}<th>المجموع</th><th></th></tr>
+    <div class="tw"><table class="et com"><tr><th>رقم اللجنة</th><th>الدور / المبنى</th><th>المقر (الشعبة)</th><th>السعة</th>${GA().map(g => `<th style="background:${GCOL[g]}">${GSHORT[g]}</th>`).join('')}<th>المجموع</th><th></th></tr>
     ${S.com.map((c, i) => `<tr><td>${inp(`com.${i}.no`, c.no, { num: 1, type: 'number', style: 'width:4.5rem' })}</td><td>${inp(`com.${i}.fl`, c.fl)}</td><td>${inp(`com.${i}.rm`, c.rm)}</td><td>${inp(`com.${i}.cap`, c.cap, { num: 1, type: 'number', style: 'width:4.5rem' })}</td>
-      ${G.map(g => `<td>${inp(`com.${i}.c.${g}`, c.c[g], { num: 1, type: 'number', style: 'width:4.5rem' })}</td>`).join('')}<td class="sum" data-sum="${i}">${comSum(c)}</td>
+      ${GA().map(g => `<td>${inp(`com.${i}.c.${g}`, c.c[g], { num: 1, type: 'number', style: 'width:4.5rem' })}</td>`).join('')}<td class="sum" data-sum="${i}">${comSum(c)}</td>
       <td><button class="x" data-act="delCom" data-i="${i}" type="button" title="حذف اللجنة">×</button></td></tr>`).join('')}
-    <tr class="tot"><td colspan="4">المجموع</td>${G.map(g => `<td>${ct[g]}</td>`).join('')}<td>${ct.all}</td><td></td></tr></table></div>
+    <tr class="tot"><td colspan="4">المجموع</td>${GA().map(g => `<td>${ct[g]}</td>`).join('')}<td>${ct.all}</td><td></td></tr></table></div>
   </section>
   ${typeof movesCard === 'function' ? movesCard() : ''}
   ${typeof distCard === 'function' ? distCard() : ''}`;
@@ -1551,7 +1583,7 @@ function vFiles() {
 function vStudents(noUpload) {
   const t = stuTotals(), n = S.students.length;
   const secs = {}; S.students.forEach(x => { secs[x.g] = secs[x.g] || {}; secs[x.g][x.sec] = (secs[x.g][x.sec] || 0) + 1; });
-  const allSecs = G.map(g => Object.keys(secs[g] || {}).map(Number).sort((a, b) => a - b));
+  const allSecs = {}; G.forEach(g => allSecs[g] = Object.keys(secs[g] || {}).map(Number).sort((a, b) => a - b)); const GS = IS_ADULT ? G.filter(g => (secs[g] && Object.keys(secs[g]).length)) : G;
   return `${noUpload ? '<!--' : ''}
   <section class="card">
     <h2>رفع ملفات الطلاب</h2>
@@ -1564,8 +1596,8 @@ function vStudents(noUpload) {
   </section>${noUpload ? '-->' : ''}
   ${n || S.guide.length ? `<section class="card">
     <h2>حصر أعداد الطلاب</h2>
-    <div class="stats">${G.map(g => `<div class="stat" style="--gc:${GCOL[g]}"><span>${GNAME[g]}</span><b>${t[g]}</b><small>${allSecs[g - 1].length} شعب</small></div>`).join('')}<div class="stat"><span>إجمالي الطلاب</span><b>${n}</b><small>${S.students.filter(x => x.ph).length} لديهم جوال</small></div></div>
-    <div class="tw"><table class="et sm">${G.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th>${allSecs[g - 1].map(sc => `<td><small>ش ${sc}</small><br><b>${secs[g][sc]}</b></td>`).join('')}<td class="sum">${t[g]}</td></tr>`).join('')}</table></div>
+    <div class="stats">${GS.map(g => `<div class="stat" style="--gc:${GCOL[g]}"><span>${GNAME[g]}</span><b>${t[g]}</b><small>${allSecs[g].length} شعب</small></div>`).join('')}<div class="stat"><span>إجمالي الطلاب</span><b>${n}</b><small>${S.students.filter(x => x.ph).length} لديهم جوال</small></div></div>
+    <div class="tw"><table class="et sm">${GS.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th>${allSecs[g].map(sc => `<td><small>ش ${sc}</small><br><b>${secs[g][sc]}</b></td>`).join('')}<td class="sum">${t[g]}</td></tr>`).join('')}</table></div>
     ${S.guide.length ? `<p class="hint">ملف الإرشاد: ${S.guide.length} اسماً، طوبق منها مع ملف نور ${S.guide.filter(x => x.g).length} (يظهر رقمه في عمود «جوال ملف الإرشاد»)، و${S.guide.filter(x => !x.g).length} اسماً غير موجود في ملف نور. <button class="btn sm ghost" data-act="exportUnmatched" type="button">تصدير غير المطابقين إلى Excel</button></p>` : ''}
   </section>
   <section class="card">
@@ -1872,8 +1904,8 @@ function vAssign() {
     ${(() => { if (TAF.g == null) TAF.g = innerWidth < 720 ? 1 : 'all'; const tot = S.ta.length, need = S.ta.filter(x => !x.t).length;
       return `<div class="taf"><div class="amode seg">${['all', ...G].map(g => `<button type="button" class="${String(TAF.g) === String(g) ? 'on' : ''}" data-taf="${g}"${g !== 'all' ? ` style="--gc:var(--g${g})"` : ''}>${g === 'all' ? 'كل الصفوف' : GSHORT[g] + ' (' + taByG(g).length + ')'}</button>`).join('')}</div>
       <div class="tafr"><input class="in" type="search" id="tafQ" placeholder="🔎 ابحث بالمعلم أو المادة أو الشعبة…" value="${esc(TAF.q)}" oninput="TAF.q=this.value;taFilter()"><label class="ck"><input type="checkbox" id="tafN"${TAF.need ? ' checked' : ''} onchange="TAF.need=this.checked;taFilter()"> بلا معلم فقط${need ? ` (${need})` : ''}</label></div><small class="mut" id="tafC"></small></div>`; })()}
-    ${G.filter(g => TAF.g === 'all' || +TAF.g === g).map(g => { const rows = taByG(g); const have = new Set(rows.map(([x]) => normName(x.sub)));
-      const miss = (STAGE === 's' ? CURR[g][semNo()] : []).filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
+    ${G.filter(g => (TAF.g === 'all' || +TAF.g === g) && (TAF.g !== 'all' || !IS_ADULT || !S.ta.length || taByG(g).length)).map(g => { const rows = taByG(g); const have = new Set(rows.map(([x]) => normName(x.sub)));
+      const miss = (+g <= 3 && CURR[g] ? CURR[g][semNo()] : []).filter(n => !rows.some(([x]) => subjMatch(x.sub, n)));
       return `<div class="tagrp"><div class="tagh" style="--gc:${GCOL[g]}"><b>${GNAME[g]}</b><span>${rows.length} سطراً — ${new Set(rows.map(([x]) => x.t)).size} معلماً</span></div>
       <div class="tw"><table class="et stack tarows"><tr><th style="width:30%">المادة</th><th style="width:8%">الحصص</th><th style="width:22%">الشعب</th><th>المعلم</th><th></th></tr>
       ${rows.map(([x, i]) => `<tr class="tar${x.t ? '' : ' need'}" style="--sx:${subjColor(x.sub)}" data-tq="${esc(normName(x.sub + ' ' + x.t + ' ' + x.sec))}"><td>${pickSel(`ta.${i}.sub`, x.sub, subOpts(g), { kind: 's', ph: '— اختر المادة —', other: 'كتابة مادة أخرى…' })}</td><td>${hSelect(i, x.h)}</td><td><button type="button" class="secpick" data-act="secPick" data-i="${i}" data-g="${g}" id="sp_ta_${i}">${secChips(x.sec)}</button></td><td>${pickSel(`ta.${i}.t`, x.t, tchOpts(), { ph: '— اختر المعلم —' })}</td><td><button class="x" data-act="delTa" data-i="${i}" type="button" title="حذف السطر">×</button></td></tr>`).join('') || `<tr><td colspan="5" class="hint">لا يوجد إسناد لهذا الصف بعد.</td></tr>`}
@@ -1956,10 +1988,10 @@ const OPT = {
 };
 const FORMS = [
   // ===== الجداول
-  { id: 'schedule', grp: 'الجداول', t: 'جدول الاختبارات العام', build: () => [
-    title(`جدول الاختبارات العام للمرحلة ${STAGE_I.n} – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: true }) + sp(8) +
+  { id: 'schedule', grp: 'الجداول', t: 'جدول الاختبارات العام', opts: ['grade'], build: o => schedParts(o).map(P => 
+    title(`جدول الاختبارات العام ${P.t} – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: P.gs.length <= 4, gs: P.gs }) + sp(8) +
     `<div class="insbox"><p class="ih">تعليمات مهمة للاختبار</p><ul class="ins">${instrLines().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` + sp(10) +
-    `<table class="sg" dir="rtl" border="0" width="100%"><tr><td style="text-align:center;width:33%"><div class="sbox"><b>وكيل الشؤون التعليمية</b><br><br>${esc(S.s.eduDep)}</div></td><td style="text-align:center;width:34%"><b>ختم المدرسة</b><div class="stamp"></div></td><td style="text-align:center;width:33%"><div class="sbox"><b>مدير المدرسة</b><br><br>${esc(S.s.principal)}</div></td></tr></table>`] },
+    `<table class="sg" dir="rtl" border="0" width="100%"><tr><td style="text-align:center;width:33%"><div class="sbox"><b>وكيل الشؤون التعليمية</b><br><br>${esc(S.s.eduDep)}</div></td><td style="text-align:center;width:34%"><b>ختم المدرسة</b><div class="stamp"></div></td><td style="text-align:center;width:33%"><div class="sbox"><b>مدير المدرسة</b><br><br>${esc(S.s.principal)}</div></td></tr></table>`) },
   { id: 'comSchedule', grp: 'الجداول', t: 'جدول اللجنة (يُعلّق على باب كل لجنة)', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c) + sp(8) + scheduleTable()) },
   { id: 'qFile', grp: 'الجداول', t: 'ملف توزيع الأسئلة ونماذج الإجابة على اللجان', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c, true) + sp(8) + scheduleTable()) },
   // ===== اللجان
@@ -2023,14 +2055,14 @@ function comHead(c, qfile) {
     <td style="vertical-align:top">${countsMini(c)}</td></tr></table>`;
 }
 function comCountsTable() {
-  const rows = [[H('الدور', { rs: 2 }), H('رقم اللجنة', { rs: 2 }), H('المقر', { rs: 2 }), ...G.map(g => Gc(g, `<b>${GSHORT[g]} ث</b>`)), H('المجموع بحسب اللجنة', { rs: 2 })], G.map(g => Gc(g, 'عدد الطلاب', { fs: '8pt' }))];
+  const rows = [[H('الدور', { rs: 2 }), H('رقم اللجنة', { rs: 2 }), H('المقر', { rs: 2 }), ...GA().map(g => Gc(g, `<b>${IS_ADULT ? GSHORT[g] : GSHORT[g] + ' ث'}</b>`)), H('المجموع بحسب اللجنة', { rs: 2 })], GA().map(g => Gc(g, 'عدد الطلاب', { fs: '8pt' }))];
   const grp = groupRuns(S.com, c => c.fl);
   grp.forEach(run => run.items.forEach((c, i) => {
     const r = []; if (i === 0) r.push(L(esc(run.key), { rs: run.items.length }));
-    r.push({ v: `<b>${c.no}</b>` }, { v: esc(c.rm) }, ...G.map(g => Gc(g, +c.c[g] || 0)), { v: `<b>${comSum(c)}</b>` });
+    r.push({ v: `<b>${c.no}</b>` }, { v: esc(c.rm) }, ...GA().map(g => Gc(g, +c.c[g] || 0)), { v: `<b>${comSum(c)}</b>` });
     rows.push(r);
   }));
-  const t = comTotals(); rows.push([L('المجموع', { cs: 3 }), ...G.map(g => L(t[g])), L(t.all)]);
+  const t = comTotals(); rows.push([L('المجموع', { cs: 3 }), ...GA().map(g => L(t[g])), L(t.all)]);
   return T(rows, { cls: 'dense' });
 }
 function comPlacesTable() {
@@ -2071,7 +2103,7 @@ function stickerPage(c, o) {
     idx.forEach((li, j) => { const cnt = man ? (man[li] || 0) : Math.floor(n / k) + (j >= k - n % k ? 1 : 0); counts[li] = cnt; const part = list.slice(st, st + cnt); if (part.length) seats[li] = part.length > 1 ? `${part[0].seat} – ${part[part.length - 1].seat}` : `${part[0].seat}`; st += cnt; });
   });
   // أعلى الصفحة: جدول الأعداد ثم عنوان الكروكي
-  const cnt = T([...G.map(g => [Gc(g, `<b style="font-size:14pt">${GSHORT[g]}</b>`, { w: '45%' }), Gc(g, `<b style="font-size:14pt">${+c.c[g] || 0}</b>`)]), [{ v: '<b style="font-size:14pt">المجموع</b>' }, { v: `<b style="font-size:14pt">${comSum(c)}</b>` }]]);
+  const cnt = T([...GA().filter(g => (+c.c[g] || 0) > 0 || !IS_ADULT).map(g => [Gc(g, `<b style="font-size:14pt">${GSHORT[g]}</b>`, { w: '45%' }), Gc(g, `<b style="font-size:14pt">${+c.c[g] || 0}</b>`)]), [{ v: '<b style="font-size:14pt">المجموع</b>' }, { v: `<b style="font-size:14pt">${comSum(c)}</b>` }]]);
   const center = (html, w) => `<table dir="rtl" border="0" cellspacing="0" cellpadding="0" width="100%"><tr><td style="width:${(100 - w) / 2}%"></td><td style="width:${w}%">${html}</td><td style="width:${(100 - w) / 2}%"></td></tr></table>`;
   const ttl = T([[{ v: '<b style="font-size:26pt;color:#c00000">كروكي اللجان</b>', h: '58px' }]]);
   // الجدول الرئيسي
@@ -2120,14 +2152,14 @@ function deliverPages(size) {
   return out;
 }
 function dailyTable(se) {
-  const subs = G.map(g => (se.per.s[g] || '').trim());
-  const rows = [[H('رقم اللجنة', { rs: 2, w: '11%' }), H('المقر', { rs: 2, w: '17%' }), H('عدد الطلاب', { cs: 3 }), H('العدد الكلي', { rs: 2, w: '12%' }), H('توقيع الملاحظ', { rs: 2, w: '26%' })], G.map(g => Gc(g, `<b>${GSHORT[g]}</b>`))];
-  const t = { 1: 0, 2: 0, 3: 0 };
+  const GG = IS_ADULT ? (G.filter(g => (se.per.s[g] || '').trim()).length ? G.filter(g => (se.per.s[g] || '').trim()) : GA()) : G; const sub = g => (se.per.s[g] || '').trim();
+  const rows = [[H('رقم اللجنة', { rs: 2, w: '11%' }), H('المقر', { rs: 2, w: '17%' }), H('عدد الطلاب', { cs: GG.length }), H('العدد الكلي', { rs: 2, w: '12%' }), H('توقيع الملاحظ', { rs: 2, w: '26%' })], GG.map(g => Gc(g, `<b>${GSHORT[g]}</b>`))];
+  const t = {}; G.forEach(g => t[g] = 0);
   S.com.forEach(c => {
-    const n = G.map(g => subs[g - 1] ? (+c.c[g] || 0) : 0); G.forEach((g, i) => t[g] += n[i]);
-    rows.push([{ v: `<b>${c.no}</b>` }, { v: esc(comPlace(c)), fs: '9.5pt' }, ...G.map((g, i) => Gc(g, subs[g - 1] ? n[i] : '–')), { v: `<b>${n.reduce((a, b) => a + b, 0)}</b>` }, '']);
+    const n = GG.map(g => sub(g) ? (+c.c[g] || 0) : 0); GG.forEach((g, i) => t[g] += n[i]);
+    rows.push([{ v: `<b>${c.no}</b>` }, { v: esc(comPlace(c)), fs: '9.5pt' }, ...GG.map((g, i) => Gc(g, sub(g) ? n[i] : '–')), { v: `<b>${n.reduce((a, b) => a + b, 0)}</b>` }, '']);
   });
-  rows.push([L('المجموع', { cs: 2 }), ...G.map(g => L(t[g])), L(t[1] + t[2] + t[3]), L('')]);
+  rows.push([L('المجموع', { cs: 2 }), ...GG.map(g => L(t[g])), L(GG.reduce((a, g) => a + t[g], 0)), L('')]);
   return T(rows, { cls: 'dense' });
 }
 function obsTablePages(o) {
@@ -2639,13 +2671,17 @@ function gSel(o) { const v = o && o.g; if (v == null || v === '' || v === 'all')
 function gOk(o, g) { return gSel(o).includes(+g); }
 const GORD = { 1: 'الأول', 2: 'الثاني', 3: 'الثالث' };
 function gradeChips(cur, act, id) {
+  if (IS_ADULT) { const sel = cur && cur.length && cur !== 'all' ? gSel({ g: cur }) : [], all = !sel.length || sel.length === G.length;
+    const stOn = s => !all && stageG(s).every(g => sel.includes(g)), one = !all && STG_ORDER.find(s => sel.every(g => stageG(s).includes(g)));
+    return `<span class="gchips" role="group" aria-label="المراحل والصفوف" data-form="${id}"><button type="button" class="gchip all${all ? ' on' : ''}" data-act="${act}" data-v="all" data-form="${id}" aria-pressed="${all}">جميع المراحل</button>${STG_ORDER.map(s => `<button type="button" class="gchip stg${stOn(s) || one === s ? ' on' : ''}" style="--gc:${EDU_STAGES[s].c}22" data-act="${act}" data-v="${s}" data-form="${id}" aria-pressed="${stOn(s)}">${EDU_STAGES[s].a}</button>`).join('')}${one ? `<span class="gsub">${stageG(one).map(g => `<button type="button" class="gchip${sel.includes(g) ? ' on' : ''}" style="--gc:${GCOL[g]}" data-act="${act}" data-v="${g}" data-form="${id}">${GORD_[gNo(g)]}</button>`).join('')}</span>` : ''}</span>`; }
   const sel = cur && cur.length && cur !== 'all' ? gSel({ g: cur }) : [], all = !sel.length || sel.length === G.length;
   return `<span class="gchips" role="group" aria-label="الصفوف المطبوعة" data-form="${id}"><button type="button" class="gchip all${all ? ' on' : ''}" data-act="${act}" data-v="all" data-form="${id}" aria-pressed="${all}">جميع الصفوف</button>${G.map(g => { const on = !all && sel.includes(g); return `<button type="button" class="gchip${on ? ' on' : ''}" style="--gc:${GCOL[g]}" data-act="${act}" data-v="${g}" data-form="${id}" aria-pressed="${on}">${GORD[g]}</button>`; }).join('')}</span>`;
 }
 function toggleG(cur, v) {
   if (v === 'all') return [];
+  if (EDU_STAGES[v]) { let s = cur && cur.length && cur !== 'all' ? gSel({ g: cur }) : []; if (s.length === G.length) s = []; const sg = stageG(v); const has = sg.every(g => s.includes(g)); s = has ? s.filter(g => !sg.includes(g)) : [...new Set([...s, ...sg])]; s.sort((a, b) => a - b); return s.length === G.length ? [] : s; }
   let s = cur && cur.length && cur !== 'all' ? gSel({ g: cur }) : []; if (s.length === G.length) s = [];
-  s = s.includes(+v) ? s.filter(x => x !== +v) : [...s, +v].sort();
+  s = s.includes(+v) ? s.filter(x => x !== +v) : [...s, +v].sort((a, b) => a - b);
   return s.length === G.length ? [] : s;
 }
 function groupsOf(id, o) { const f = FORMS.find(x => x.id === id); const g = [{ land: f.land, pages: buildForm(f, o || {}), t: f.t }]; g.__src = { fid: id, rebuild: () => groupsOf(id, o), ses: o && o.ses && o.ses !== 'all' ? o.ses : '' }; return g; }
@@ -3213,7 +3249,7 @@ function devName() { try { const n = localStorage.getItem(BASE_KEY + '-dev'); if
 function whoAmI() { return encodeURIComponent((ROLE || 'admin') + '|' + devName().slice(0, 24)); }
 function byLabel(b) { b = String(b || ''); if (!b) return ''; if (/^(ta|ex)-[md]$/.test(b)) return b.endsWith('m') ? 'جوال' : 'كمبيوتر'; try { const v = decodeURIComponent(b); if (v.includes('|')) { const [r, n] = v.split('|'); return (PEOPLE[r] ? PEOPLE[r].who + ' — ' : '') + n; } return v; } catch (e) { return b; } }
 async function api(method, q, opt = {}) {
-  if (IS_ADULT) { const pf = STAGE === 's' ? 'a' : 'a' + STAGE; q = q.replace(/sec=([^&]+)/, (m, s) => 'sec=' + (s === 'daily' ? 'a' : pf) + '-' + s).replace(/^\?meta$/, '?meta&p=' + pf); }
+  if (IS_ADULT) q = q.replace(/sec=([^&]+)/, 'sec=a-$1').replace(/^\?meta$/, '?meta&p=a');
   const r = await fetch(API + q, { method, cache: 'no-store', headers: Object.assign({ 'x-code': SYNC_CODE, 'x-by': whoAmI() }, opt.headers || {}), body: opt.body });
   if (r.status === 401) { SYNC_CODE = ''; try { localStorage.removeItem(BASE_KEY + '-code'); } catch (e) { } throw Object.assign(new Error('auth'), { code: 401 }); }
   return r;
@@ -3478,13 +3514,13 @@ document.addEventListener('click', async e => {
     case 'dateMode': S.s.dateMode = b.dataset.v; return re();
     case 'addOpen': S.s.openMembers.push({ n: '', w: 'معلم', r: 'عضواً' }); return re();
     case 'delOpen': S.s.openMembers.splice(i, 1); return re();
-    case 'addDay': { const last = S.days[S.days.length - 1]; const d = { g: last ? nextWorkDay(last.g, true) : dateToIso(new Date()), txt: '', p: [{ n: 'الأولى', t: last && last.p[0] ? last.p[0].t : '', s: { 1: '', 2: '', 3: '' } }] }; fixDay(d); S.days.push(d); return re(); }
+    case 'addDay': { const last = S.days[S.days.length - 1]; const d = { g: last ? nextWorkDay(last.g, true) : dateToIso(new Date()), txt: '', p: [{ n: 'الأولى', t: last && last.p[0] ? last.p[0].t : '', s: G9o('') }] }; fixDay(d); S.days.push(d); return re(); }
     case 'delDay': if (await confirmBox('حذف هذا اليوم وكل فتراته؟')) { S.days.splice(i, 1); re(); } return;
     case 'moveDay': { const k = i + +b.dataset.d; if (k < 0 || k >= S.days.length) return; const [d] = S.days.splice(i, 1); S.days.splice(k, 0, d); return re(); }
-    case 'addPer': S.days[i].p.push({ n: S.days[i].p.length ? 'الثانية' : 'الأولى', t: '', s: { 1: '', 2: '', 3: '' } }); return re();
+    case 'addPer': S.days[i].p.push({ n: S.days[i].p.length ? 'الثانية' : 'الأولى', t: '', s: G9o('') }); return re();
     case 'delPer': S.days[i].p.splice(j, 1); return re();
     case 'genDates': { const st = $('#genStart').value; if (!st) return toast('اختر تاريخ أول يوم', true); const skip = $('#genSkip').checked; let cur = st; if (skip) cur = nextWorkDay(dateToIso(new Date(isoToDate(st).getTime() - 86400000)), true); S.days.forEach((d, k) => { if (k > 0) cur = nextWorkDay(cur, skip); d.g = cur; d.h = toHijri(cur); }); toast('تم ترقيم التواريخ'); return re(); }
-    case 'addCom': { const n = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) + 1 : 1; const l = S.com[S.com.length - 1]; S.com.push({ no: n, fl: l ? l.fl : '', rm: '', cap: l ? l.cap : 30, c: { 1: 0, 2: 0, 3: 0 } }); return re(); }
+    case 'addCom': { const n = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) + 1 : 1; const l = S.com[S.com.length - 1]; S.com.push({ no: n, fl: l ? l.fl : '', rm: '', cap: l ? l.cap : 30, c: G9o(0) }); return re(); }
     case 'delCom': if (await confirmBox('حذف اللجنة رقم ' + S.com[i].no + '؟')) { S.com.splice(i, 1); S.distributed = false; re(); } return;
     case 'autoCounts': autoCounts(); toast('تم توزيع الأعداد على اللجان حسب السعة'); return re();
     case 'distribute': { const r = distributeStudents(); if (!r.ok) toast(r.msg, true); else toast('تم توزيع الطلاب وإعطاء أرقام الجلوس'); return render(); }
@@ -3623,8 +3659,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV) closeP
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== TAB) go(h); });
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
-  { const c = document.getElementById('pfChip'); if (c) { c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن للتعليم المستمر</b>' : '🏫 <b>ثانوية بلاط الشهداء</b>'; c.removeAttribute('data-act'); c.disabled = true; c.title = 'المدرسة الحالية — للانتقال: اختر الدور من الشارة الملوّنة'; } }
-  if (IS_ADULT) document.title = 'أبي محجن · ' + STAGE_I.a + ' — ' + document.title;
+  { const c = document.getElementById('pfChip'); if (c) { c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن</b> <small>· جميع المراحل</small>' : '🏫 <b>ثانوية بلاط الشهداء</b>'; c.removeAttribute('data-act'); c.disabled = true; c.title = 'المدرسة الحالية — للانتقال: اختر الدور من الشارة الملوّنة'; } }
+  if (IS_ADULT) document.title = 'أبي محجن — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
   const h = ALIAS[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some(t => t[0] === h)) TAB = h;
@@ -3637,7 +3673,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
-  if (IS_ADULT) { stageBar(); try { if (typeof taAuto === 'function' && taAuto()) { save(true); render(); } } catch (e) { } }
+  if (IS_ADULT) { try { if (typeof taAuto === 'function' && taAuto()) { save(true); render(); } } catch (e) { } }
   
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });

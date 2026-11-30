@@ -543,7 +543,7 @@ function actPlanPages(o) {
   const build = (s, e, last) => { const per = e - s;
     const T1 = [hd]; let lastG = 0;
     rows.slice(s, s + per).forEach((r, i) => { const c = actCalc(r);
-      const row = [s + i + 1, { v: `<b>${esc(r.t)}</b>`, al: 'right' }, esc(r.sub), `${GSHORT[r.g]} ثانوي`, { v: esc(r.dom), fs: '9pt' }, { v: `<b>${esc(r.prog)}</b>`, bg: actProgColor(r.prog) }, { v: `<b>${+r.n || 0}</b>` }, { v: c.pct == null ? '—' : `${c.pct}% ${c.over ? '⚠' : '✓'}`, color: c.over ? '#c00000' : '', b: c.over }, c.max ? `${c.max} حصة` : '—', { v: esc(actSlotsTxt(r)) || '—', fs: '8.5pt' }];
+      const row = [s + i + 1, { v: `<b>${esc(r.t)}</b>`, al: 'right' }, esc(r.sub), `${GLONG[r.g] || GSHORT[r.g] + ' ثانوي'}`, { v: esc(r.dom), fs: '9pt' }, { v: `<b>${esc(r.prog)}</b>`, bg: actProgColor(r.prog) }, { v: `<b>${+r.n || 0}</b>` }, { v: c.pct == null ? '—' : `${c.pct}% ${c.over ? '⚠' : '✓'}`, color: c.over ? '#c00000' : '', b: c.over }, c.max ? `${c.max} حصة` : '—', { v: esc(actSlotsTxt(r)) || '—', fs: '8.5pt' }];
       if (sign) row.push(''); lastG = r.g; T1.push(row); });
     return (title(`جدول إسناد برامج النشاط للمعلمين بعد احتساب الـ ${a.cfg.pct}% من الحصص الدراسية`, actSemTxt() + (gs.length === 1 ? ' — ' + GNAME[gs[0]] : '')) + (s === 0 ? notice + sp(4) + intro : '') + T(T1, { cls: 'dense' }) + (last ? sp(10) + actSigs() : ''));
   };
@@ -568,7 +568,7 @@ function actLetterPages(o) {
     return title('تكليف بتنفيذ برنامج نشاط طلابي', actSemTxt()) + sp(6) +
       `<p class="txt">المكرم الأستاذ / <b>${esc(r.t)}</b> &nbsp;&nbsp; وفقه الله</p><p class="txt">السلام عليكم ورحمة الله وبركاته، وبعد:</p>` +
       `<p class="txt">${esc(String(a.cfg.intro || ACT_INTRO).replace('{sem}', S.s.sem))}</p>` + sp(4) +
-      T([[L('مادة التدريس', { w: '22%' }), esc(r.sub), L('الصف', { w: '14%' }), `${GSHORT[r.g]} ثانوي`], [L('المجال'), esc(r.dom), L('عدد الحصص'), `<b>${+r.n || 0}</b> حصة`], [L('البرنامج المسند'), { v: `<b>${esc(r.prog)}</b>`, bg: actProgColor(r.prog), cs: 3 }], [L('مواعيد الحصص'), { v: esc(actSlotsTxt(r)) || '................................................', cs: 3 }], [L(`النسبة من حصص المادة`), c.pct == null ? '—' : `${c.pct}%`, L(`الحد الأعلى (${a.cfg.pct}%)`), c.max ? `${c.max} حصة` : '—']], { cls: 'tall' }) + sp(10) +
+      T([[L('مادة التدريس', { w: '22%' }), esc(r.sub), L('الصف', { w: '14%' }), `${GLONG[r.g] || GSHORT[r.g] + ' ثانوي'}`], [L('المجال'), esc(r.dom), L('عدد الحصص'), `<b>${+r.n || 0}</b> حصة`], [L('البرنامج المسند'), { v: `<b>${esc(r.prog)}</b>`, bg: actProgColor(r.prog), cs: 3 }], [L('مواعيد الحصص'), { v: esc(actSlotsTxt(r)) || '................................................', cs: 3 }], [L(`النسبة من حصص المادة`), c.pct == null ? '—' : `${c.pct}%`, L(`الحد الأعلى (${a.cfg.pct}%)`), c.max ? `${c.max} حصة` : '—']], { cls: 'tall' }) + sp(10) +
       `<p class="txt">شاكرين لكم تعاونكم، سائلين الله لكم التوفيق والسداد.</p>` + sp(6) + T([[L('اسم المعلم'), esc(r.t), L('التوقيع', { w: '14%' }), ''], [L('تاريخ الاستلام'), '', L('ملاحظات'), '']], { cls: 'tall' }) + sp(14) + actSigs(); });
 }
 function actSumPages(o) {
@@ -602,7 +602,7 @@ function actTRepPages(o) {
   const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, list = o && o.rid ? a.rows.filter(r => r.id === o.rid) : a.rows.filter(r => actTF(r, o) && gs.includes(+r.g));
   const box = (lbl, h) => T([[{ v: `<b>${lbl}</b>`, al: 'right', bg: LCOL }], [{ v: '&nbsp;', h }]]);
   return list.map(r => title('تقرير تنفيذ برنامج نشاط طلابي', actSemTxt()) +
-    T([[L('اسم المعلم', { w: '18%' }), `<b>${esc(r.t)}</b>`, L('مادة التدريس', { w: '16%' }), esc(r.sub)], [L('الصف'), `${GSHORT[r.g]} ثانوي`, L('المجال'), esc(r.dom)], [L('البرنامج'), { v: `<b>${esc(r.prog)}</b>`, bg: actProgColor(r.prog), cs: 3 }], [L('عدد الحصص المسندة'), `${+r.n || 0} حصة`, L('المنفّذ منها'), `${Math.min(+r.ex || 0, +r.n || 0) || '.......'} حصة`], [L('مواعيد التنفيذ'), { v: esc(actSlotsTxt(r)) || '..............................', cs: 3 }], [L('عدد الطلاب المستفيدين'), '', L('الشعب'), '']], { cls: 'tall' }) + sp(6) +
+    T([[L('اسم المعلم', { w: '18%' }), `<b>${esc(r.t)}</b>`, L('مادة التدريس', { w: '16%' }), esc(r.sub)], [L('الصف'), `${GLONG[r.g] || GSHORT[r.g] + ' ثانوي'}`, L('المجال'), esc(r.dom)], [L('البرنامج'), { v: `<b>${esc(r.prog)}</b>`, bg: actProgColor(r.prog), cs: 3 }], [L('عدد الحصص المسندة'), `${+r.n || 0} حصة`, L('المنفّذ منها'), `${Math.min(+r.ex || 0, +r.n || 0) || '.......'} حصة`], [L('مواعيد التنفيذ'), { v: esc(actSlotsTxt(r)) || '..............................', cs: 3 }], [L('عدد الطلاب المستفيدين'), '', L('الشعب'), '']], { cls: 'tall' }) + sp(6) +
     box('الأهداف التي تحققت', '70px') + sp(4) + box('الأنشطة والفعاليات المنفّذة', '90px') + sp(4) + (actImgs(r.id).length ? T([[{ v: '<b>الشواهد والمرفقات</b>', al: 'right', bg: LCOL, cs: 3 }], [...actImgs(r.id).slice(0, 3).map(x => ({ v: `<img src="${x.d}" style="max-width:100%;max-height:42mm;object-fit:contain">`, w: '33%' })), ...Array(Math.max(0, 3 - actImgs(r.id).length)).fill('')]]) : box('الشواهد والمرفقات (صور، منتجات الطلاب، روابط)', '60px')) + sp(4) + box('الصعوبات والتوصيات', '60px') + sp(8) +
     T([[L('توقيع المعلم', { w: '18%' }), '', L('التاريخ', { w: '14%' }), '']], { cls: 'tall' }) + sp(10) + sigs([['رائد النشاط', a.cfg.lead], ['مدير المدرسة', a.cfg.head || S.s.principal]]));
 }

@@ -161,7 +161,7 @@ function ttHasSubj(T) { T = T || (S.daily && S.daily.tt); return !!(T && T.teach
 function ttToTa(T) {
   T = T || D().tt; const map = new Map(); if (!T) return [];
   T.teachers.forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { const s0 = (x.s || {})[k]; if (!s0) return;
-    String(v).split('،').forEach(lb => { const m = String(lb).trim().match(/^(\d)\s*([^\d\s]?)$/); if (!m) return; if (m[2] ? m[2] !== STAGE_I.k : STAGE !== 's') return; const g = +m[1]; if (!G.includes(g)) return;
+    String(v).split('،').forEach(lb => { const m = String(lb).trim().match(/^(\d)\s*([^\d\s]?)$/); if (!m) return; const sk = m[2] ? Object.keys(EDU_STAGES).find(k => EDU_STAGES[k].k === m[2]) : 's'; if (!sk || (!IS_ADULT && sk !== 's')) return; const g = EDU_STAGES[sk].base + +m[1]; if (!G.includes(g)) return;
       const k0 = normName(s0).replace(/\s+/g, ''), sub = TT_SUBJ[k0] || TT_SUBJ[normName(s0)] || TT_SUBJ[s0.toLowerCase()] || s0; if (/^نشاط/.test(sub)) return;
       const key = normName(x.n) + '|' + g + '|' + sub; const r = map.get(key) || { g, sub, sec: '1', t: x.n, prog: '', h: 0 }; r.h++; map.set(key, r); }); }));
   return arSortBy([...map.values()].map(r => Object.assign(r, { h: String(r.h) })));
@@ -352,7 +352,7 @@ function absGrid(iso) {
     <div class="asrch"><input class="in" type="search" placeholder="🔎 ابحث باسم المعلم…" oninput="const q=normName(this.value),bx=this.closest('.absg');bx.querySelectorAll('.agrp .achip').forEach(e=>e.hidden=!!q&&!normName(e.dataset.n).includes(q));bx.querySelectorAll('.agrp').forEach(g=>g.hidden=!!q&&!g.querySelector('.achip:not([hidden])'))"></div>
     ${nAbs ? `<div class="apick">${bl0.map(x => `<button type="button" class="apk${x.part ? ' part' : ''}" data-act="wAbs" data-n="${esc(x.abs)}" title="إلغاء">${x.part ? '⏱ ' : ''}${esc(x.abs)} <i>✕</i></button>`).join('')}</div>` : ''}
     ${nAbs ? `<button type="button" class="absdone" data-act="absDone">✓ انتهيت من تحديد الغائبين (${nAbs}) — إلى التسديد</button>` : ''}
-    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GSHORT[g] + ' ' + STAGE_I.a : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}</details>`;
+    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GLONG[g] : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}</details>`;
 }
 var NOW_P = 0, NOW_OPEN = false, RULE_OPEN = false, TT_FOCUS = false;
 function guessP(iso) { if (iso !== todayIso()) return 3; const d = wdOf(iso); return Math.max(1, Math.min(d >= 0 ? lastP(d) : 7, curP())); }
@@ -367,7 +367,7 @@ function nowOutPanel(iso) {
   return `<details class="nowout"${NOW_OPEN ? ' open' : ''} ontoggle="NOW_OPEN=this.open"><summary><b>🚶 من خرج الآن؟</b> <span>${nOut ? `${nOut} خارج المدرسة في الحصة ${p}` : iso === todayIso() && curP() <= 7 ? `الآن: الحصة ${curP()} (${esc(pTimeAny(curP()))})` : 'نداء سريع أثناء اليوم'}</span></summary>
     <div class="prow"><span>الحصة الآن</span><div class="wchips">${Array.from({ length: L }, (_, i) => `<button type="button" class="wchip pch tm${p === i + 1 ? ' on' : ''}" data-act="nP" data-p="${i + 1}" title="${esc(pTimeAny(i + 1))}">${i + 1}<small>${t12(bellNow()[23][i][0])}</small></button>`).join('')}</div></div>
     <small class="hint">المس من خرج قبل الحصة ${p} (استأذن أو انصرف) — يُستبعد منها وما بعدها، وتُسدَّد حصصه المتبقية ويُعاد توزيع انتظاره. 🏁 = أنهى حصصه، والرقم = آخر حصة له. المسه ثانية للتراجع.</small>
-    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GSHORT[g] + ' ' + STAGE_I.a : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}
+    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GLONG[g] : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}
     ${nOut ? `<div class="acts"><button class="btn sm ghost" data-act="nClr" type="button">↺ إلغاء خروج الحصة ${p}</button></div>` : ''}</details>`;
 }
 /* قواعد الخروج الدائمة */

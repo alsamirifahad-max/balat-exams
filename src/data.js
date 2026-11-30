@@ -103,18 +103,18 @@ const DEFAULT_STATE = {
 /* ===== تعليم الكبار (المسائي): نفس الأقسام، ببيانات افتراضية من ملفات المدرسة — كلها قابلة للتعديل =====
    لا تُحفظ هنا أسماء أو جوالات أو سجلات مدنية: تُرفع من صفحة «الملفات الأساسية» داخل قسم تعليم الكبار */
 let ADULT_DEF_C = null;
-/* المراحل الأخرى (ابتدائي/متوسط): نفس الأيام والفترات بلا مواد — تُقترح المواد من الإسناد المبني على الجدول المدرسي */
-function adultDef(st) { const b = adultBase(); if (!st || st === 's') return b; const d = clone(b);
-  d.days.forEach(day => day.p.forEach(p => { p.s = { 1: '', 2: '', 3: '' }; }));
-  d.s.manualTot = { 1: 0, 2: 0, 3: 0 }; d.com = [{ no: 1, fl: 'الدور الأول', rm: 'المبنى', cap: 0, c: { 1: 0, 2: 0, 3: 0 } }]; d.s.stage = st; return d; }
+/* مجمع التعليم المستمر: كل المراحل في ملف واحد — الصفوف 1–3 ثانوي، 4–6 متوسط، 7–9 ابتدائي */
+function adultDef() { const b = adultBase(); return b; }
+function G9(v) { const o = {}; for (let g = 1; g <= 9; g++) o[g] = v; return o; }
 function adultBase() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
   const d = clone(DEFAULT_STATE);
   Object.assign(d.s, {
     school: 'مجمع أبي محجن للتعليم المستمر',
     l4: 'قسم التعليم المستمر',
     principal: 'د. محمود عسيري', eduDep: 'سلطان بن عبدالمنعم السلمي', stuDep: '', offSet: 1,
-    gsub: { 1: '', 2: '', 3: '' }, codes: { 1: '', 2: '', 3: '' },
-    manualTot: { 1: 13, 2: 26, 3: 30 },
+    gsub: G9(''), codes: G9(''), secOff: G9(0),
+    seatStart: { 1: 1001, 2: 2001, 3: 3001, 4: 4001, 5: 5001, 6: 6001, 7: 7001, 8: 8001, 9: 9001 },
+    manualTot: Object.assign(G9(0), { 1: 13, 2: 26, 3: 30 }),
     openMembers: [],
     instrT: { a: '18:00', e: '18:15' },
     adult: true
@@ -129,7 +129,8 @@ function adultBase() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() =>
     { h: [1448, 1, 9], txt: '', p: [{ n: 'الأولى', t: P1, s: { 1: 'انجليزي', 2: 'انجليزي', 3: 'انجليزي' } }] }
   ];
   /* اللجان (من ملف توزيع الأسئلة): ثلاث لجان في الدور الأول */
-  d.com = [[5, 8, 10], [4, 9, 10], [4, 9, 10]].map((c, i) => ({ no: i + 1, fl: 'الدور الأول', rm: 'المبنى', cap: c[0] + c[1] + c[2], c: { 1: c[0], 2: c[1], 3: c[2] } }));
+  d.com = [[5, 8, 10], [4, 9, 10], [4, 9, 10]].map((c, i) => ({ no: i + 1, fl: 'الدور الأول', rm: 'المبنى', cap: c[0] + c[1] + c[2], c: Object.assign(G9(0), { 1: c[0], 2: c[1], 3: c[2] }) }));
+  d.days.forEach(day => day.p.forEach(p => { p.s = Object.assign(G9(''), p.s); }));
   d.teachers = []; d.st = []; d.ta = []; d.students = []; d.obs = {}; d.obsN = {};
   d.special = [];
   return d;

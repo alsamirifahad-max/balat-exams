@@ -106,7 +106,7 @@ function vHome() {
   const ses = sessions(); let filled = 0, need = 0; ses.forEach(se => S.com.forEach(c => { need += obsNeed(c.no); filled += Math.min(obsNeed(c.no), obsList(`${se.key}_${c.no}`).filter(Boolean).length); }));
   const noT = S.st.filter(x => !String(x.t || '').trim()).length;
   const cards = [
-    { tab: 'students', t: 'الطلاب', v: S.students.length || gt[1] + gt[2] + gt[3], s: `أول ${gt[1]} · ثاني ${gt[2]} · ثالث ${gt[3]}`, ok: S.students.length > 0 },
+    { tab: 'students', t: 'الطلاب', v: S.students.length || G.reduce((a, g) => a + (+gt[g] || 0), 0), s: IS_ADULT ? STG_ORDER.map(s => `${EDU_STAGES[s].a} ${stageG(s).reduce((a, g) => a + (+gt[g] || 0), 0)}`).join(' · ') : `أول ${gt[1]} · ثاني ${gt[2]} · ثالث ${gt[3]}`, ok: S.students.length > 0 },
     { tab: 'committees', t: 'اللجان', v: S.com.length, s: G.every(g => gt[g] === ct[g]) ? (S.distributed ? 'مطابقة وموزعة بالأسماء' : 'الأعداد مطابقة') : 'الأعداد غير مطابقة', ok: G.every(g => gt[g] === ct[g]) && (S.distributed || !S.students.length) },
     { tab: 'assign', t: 'الإسناد', v: S.ta.length, s: `${new Set(S.ta.map(x => x.t)).size} معلماً`, ok: S.ta.length > 0 },
     { tab: 'staff', t: 'المواد المختبرة', v: sched.size, s: noT ? `${noT} بلا معلم` : 'كل المواد لها معلم', ok: !noT && sched.size > 0 },

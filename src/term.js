@@ -240,7 +240,7 @@ async function examFromCal() {
   let cur = days[days.length - 1];
   for (let i = 0; i < Math.max(n, days.length); i++) {
     let g; if (i < days.length) g = days[i]; else { do { cur = addDays(cur, 1); } while (!isSchoolDay(cur)); g = cur; }
-    if (!S.days[i]) { const last = S.days[i - 1]; S.days.push({ g, txt: '', p: [{ n: 'الأولى', t: last && last.p[0] ? last.p[0].t : '', s: { 1: '', 2: '', 3: '' } }] }); }
+    if (!S.days[i]) { const last = S.days[i - 1]; S.days.push({ g, txt: '', p: [{ n: 'الأولى', t: last && last.p[0] ? last.p[0].t : '', s: G9o('') }] }); }
     S.days[i].g = g; S.days[i].txt = ''; S.days[i].h = toHijri(g); fixDay(S.days[i]);
   }
   save(); render(); toast('اعتُمدت تواريخ أيام الاختبار من التقويم ✓');
@@ -481,7 +481,7 @@ function obsNamesPages(o) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-tact]'); if (!b) return; const a = b.dataset.tact;
   if (a === 'resAuto') resAuto(b.dataset.v);
-  else if (a === 'comAdd') { const l = S.com[S.com.length - 1]; const n = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) + 1 : 1; S.com.push({ no: n, fl: l ? l.fl : '', rm: '', cap: l ? l.cap : 30, c: { 1: 0, 2: 0, 3: 0 } }); S.distributed = false; save(); render(); toast(`أُضيفت اللجنة ${n} — أصبح العدد ${S.com.length}`); }
+  else if (a === 'comAdd') { const l = S.com[S.com.length - 1]; const n = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) + 1 : 1; S.com.push({ no: n, fl: l ? l.fl : '', rm: '', cap: l ? l.cap : 30, c: G9o(0) }); S.distributed = false; save(); render(); toast(`أُضيفت اللجنة ${n} — أصبح العدد ${S.com.length}`); }
   else if (a === 'comDel') { const l = S.com[S.com.length - 1]; if (!l) return; if (!await confirmBox(`حذف آخر لجنة (رقم ${l.no}${comSum(l) ? ` وفيها ${comSum(l)} طالباً` : ''})؟ يُحذف ملاحظوها أيضاً.`)) return; S.com.pop(); Object.keys(S.obs).forEach(k => { if (k.endsWith('_' + l.no)) delete S.obs[k]; }); S.distributed = false; save(); render(); toast(`أصبح عدد اللجان ${S.com.length}`); }
 });
 
@@ -663,7 +663,7 @@ function distOf(g) {
 function distSlices(g) { const d = distOf(g), coms = distComs(g); let at = 0; return d.blocks.map((b, i) => { const last = i === d.blocks.length - 1; const n = last ? Math.max(0, coms.length - at) : Math.max(0, Math.min(+b.n || 0, coms.length - at)); const part = coms.slice(at, at + n); at += n; return { b, i, part }; }); }
 function distCard() {
   const g = DIST_G, d = distOf(g), coms = distComs(g), sl = distSlices(g), set = d.blocks.slice(0, -1).reduce((a, b) => a + (+b.n || 0), 0);
-  const tabs = G.map(x => `<button type="button" class="${x === g ? 'on' : ''}" data-tact="distG" data-v="${x}" style="--gc:${GCOL[x]}">${GSHORT[x]} ${STAGE_I.a}</button>`).join('');
+  const tabs = G.map(x => `<button type="button" class="${x === g ? 'on' : ''}" data-tact="distG" data-v="${x}" style="--gc:${GCOL[x]}">${GLONG[x]}</button>`).join('');
   const rows = sl.map(({ b, i, part }) => { const tot = part.reduce((a, c) => a + (+c.c[g] || 0), 0), last = i === d.blocks.length - 1;
     return `<div class="dsrow" style="--sx:${subjColor(b.sub)}"><div class="dsn">${i + 1}</div>
       <div class="dsf"><label>المادة ${pickSel(`dist.${g}.blocks.${i}.sub`, b.sub, subOpts(g), { kind: 's', ph: '— المادة —', other: 'كتابة مادة أخرى…' })}</label>
@@ -688,13 +688,13 @@ function distPages(o) {
       x.part.forEach((c, i) => { total += +c.c[g] || 0; const r = [];
         if (i === 0) r.push({ v: `<b>${esc(x.b.sub)}</b>`, rs: x.part.length, bg: alt });
         if (idx === 0) r.push({ v: `<b>${esc(d.sec || 'جميع الشعب')}</b>`, rs: coms.length, bg: '#ffffff' });
-        r.push({ v: `<b>${c.no}</b>`, bg: CC[g] });
+        r.push({ v: `<b>${c.no}</b>`, bg: CC[gNo(g)] });
         const p = plc(c), prev = idx > 0 ? plc(coms[idx - 1]) : null; if (p !== prev) { let k = idx; while (k < coms.length && plc(coms[k]) === p) k++; r.push({ v: `<b>${esc(p)}</b>`, rs: k - idx, bg: '#f2f2f2' }); }
         r.push({ v: `<b>${+c.c[g] || 0}</b>`, bg: GCOL[g] });
         if (i === 0) r.push({ v: `<b>${esc(x.b.t || '')}</b>`, rs: x.part.length, bg: alt });
         rows.push(r); idx++; }); });
     rows.push([{ v: '<b>عدد الطلاب</b>', cs: 5, bg: '#e7e6e6' }, { v: `<b>${total}</b>`, bg: GCOL[g] }]);
-    return `<p class="dt" style="color:${TC[g]}">توزيع طلاب ${GSHORT[g]} ${STAGE_I.a} على لجان الاختبارات</p>` + T(rows, { cls: 'dense nogrow' });
+    return `<p class="dt" style="color:${TC[gNo(g)]}">توزيع طلاب ${GLONG[g]} على لجان الاختبارات</p>` + T(rows, { cls: 'dense nogrow' });
   });
 }
 document.addEventListener('click', async e => {

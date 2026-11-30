@@ -199,7 +199,7 @@ function movesCard() {
   const body = MV.m === 'in' ? `<div class="mvf">
       <label class="plf w2">اسم الطالب<input class="in" id="mvN" placeholder="الاسم الرباعي"></label>
       <label class="plf">رقم الطالب (اختياري)<input class="in" id="mvId" inputmode="numeric"></label>
-      <label class="plf">الصف<select class="in" id="mvG" onchange="MV.g=+this.value;render()">${G.map(g => `<option value="${g}"${MV.g === g ? ' selected' : ''}>${GSHORT[g]} ${STAGE_I.a}</option>`).join('')}</select></label>
+      <label class="plf">الصف<select class="in" id="mvG" onchange="MV.g=+this.value;render()">${G.map(g => `<option value="${g}"${MV.g === g ? ' selected' : ''}>${GLONG[g]}</option>`).join('')}</select></label>
       <label class="plf">الشعبة<input class="in" id="mvSec" type="number" min="1" inputmode="numeric"></label>
       ${S.distributed ? `<label class="plf w2">اللجنة${mvComSel('mvCom', 'auto', MV.g, true)}</label>` : ''}
       <button type="button" class="btn pri" data-pact2="mvIn">إضافة${S.distributed ? ` برقم جلوس ${mvNextSeat(MV.g)}` : ''}</button></div>`
@@ -232,7 +232,7 @@ document.addEventListener('click', async e => {
   if (a === 'mvIn') {
     const n = ($('#mvN').value || '').trim().replace(/\s+/g, ' '), g = +$('#mvG').value, sec = +$('#mvSec').value || 0, id = ($('#mvId').value || '').trim();
     if (n.split(' ').length < 2) return toast('اكتب اسم الطالب كاملاً', true); if (!sec) return toast('اكتب رقم الشعبة', true);
-    if (S.students.some(x => normName(x.n) === normName(n) && x.g === g) && !(await confirmBox(`يوجد طالب بالاسم نفسه في ${GSHORT[g]} ${STAGE_I.a}. إضافته مرة أخرى؟`))) return;
+    if (S.students.some(x => normName(x.n) === normName(n) && x.g === g) && !(await confirmBox(`يوجد طالب بالاسم نفسه في ${GLONG[g]}. إضافته مرة أخرى؟`))) return;
     const st = { n, id, g, sec, ph: '', com: null, seat: null };
     if (S.distributed) { const sel = $('#mvCom').value, c = sel === 'auto' ? mvAutoCom(g) : mvComOf(+sel); if (!c) return toast('لا توجد لجان', true);
       if (mvFree(c) <= 0 && !(await confirmBox(`لجنة ${c.no} ممتلئة (السعة ${c.cap}). إضافة الطالب فيها مع ذلك؟`))) return;
