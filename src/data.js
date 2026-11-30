@@ -106,7 +106,7 @@ let ADULT_DEF_C = null;
 function adultDef() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
   const d = clone(DEFAULT_STATE);
   Object.assign(d.s, {
-    school: 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر',
+    school: 'مجمع أبي محجن للتعليم المستمر',
     l4: 'قسم التعليم المستمر',
     principal: 'د. محمود عسيري', eduDep: '', stuDep: '',
     gsub: { 1: '', 2: '', 3: '' }, codes: { 1: '', 2: '', 3: '' },

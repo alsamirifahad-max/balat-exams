@@ -30,6 +30,7 @@ function load() {
   normState(); DH = null; stampDaily();
 }
 function normState() {
+  if (IS_ADULT && S.s.school === 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر') S.s.school = 'مجمع أبي محجن للتعليم المستمر';
   S.days.forEach(fixDay);
   if (!S.m2) { if (S.s.footColor === 'green') S.s.footColor = 'doc'; S.m2 = true; }
   S.guide = S.guide || []; S.uploads = S.uploads || {}; S.obsN = S.obsN || {};
@@ -1302,8 +1303,14 @@ function vSettings() {
 }
 
 /* ----- الجدول ----- */
+/* شريط إخراج مباشر: معاينة وطباعة وكل الصيغ من نفس شاشة الإعداد */
+function outBar(id, title) {
+  const n = (() => { try { return buildForm(FORMS.find(f => f.id === id), {}).length; } catch (e) { return 0; } })();
+  return `<section class="card outbar"><div class="obh"><b>🖨 ${title}</b><small>${n} ${n === 1 ? 'صفحة' : 'صفحات'} · يتحدث تلقائياً مع كل تعديل</small></div>
+  <div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="${id}">👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="${id}">🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="${id}">PDF</button><button type="button" class="btn" data-act="qword" data-form="${id}">Word</button><button type="button" class="btn" data-act="qxls" data-form="${id}">Excel</button></div></section>`;
+}
 function vSchedule() {
-  return `
+  return `${outBar('schedule', 'جدول الاختبارات العام')}
   <section class="card">
     <h2>أيام الاختبار والفترات</h2>
     ${typeof examCalBox === 'function' ? examCalBox() : ''}
@@ -3432,9 +3439,9 @@ document.addEventListener('click', async e => {
     case 'sortTeachers': S.teachers = arSort(S.teachers); toast('رُتبت القائمة هجائياً'); return re();
     case 'mergeTeachers': { const have = new Set(S.teachers.map(normName)); let n = 0; allTeachers().forEach(t => { if (!have.has(normName(t))) { S.teachers.push(t); n++; } }); S.teachers = arSort(S.teachers); toast(n ? `أضيف ${n} معلماً` : 'القائمة مكتملة'); return re(); }
     case 'fdAll': { const id = b.dataset.form; S.s.fdate._all = Object.assign({}, S.s.fdate[id]); Object.keys(S.s.fdate).forEach(k => { if (k !== '_all') delete S.s.fdate[k]; }); save(); render(); toast('اعتُمد هذا التاريخ لكل النماذج ✓'); break; }
-    case 'qprint': case 'qword': case 'qpdf': case 'qopen': {
+    case 'qprint': case 'qword': case 'qpdf': case 'qxls': case 'qopen': {
       const f = b.dataset.form, o = qopts(b), nm = fname(FORMS.find(x => x.id === f).t + (TA_FORMS.includes(f) ? ' - ' + setMeta(ACTIVE).n + ' - الفصل ' + setMeta(ACTIVE).sem : ''));
-      const run = () => { const g0 = groupsOf(f, o), g = a === 'qopen' ? g0 : applyCols(g0, nm); return a === 'qprint' ? printPages(g) : a === 'qword' ? wordDoc(g, nm) : a === 'qpdf' ? downloadPdf(g, nm) : (openPreview(g0, nm), PV && (PV.fid = f, PV.fo = o), pvEditBtn()); };
+      const run = () => { const g0 = groupsOf(f, o), g = a === 'qopen' ? g0 : applyCols(g0, nm); return a === 'qprint' ? printPages(g) : a === 'qword' ? wordDoc(g, nm) : a === 'qpdf' ? downloadPdf(g, nm) : a === 'qxls' ? excelFromGroups(g, nm) : (openPreview(g0, nm), PV && (PV.fid = f, PV.fo = o), pvEditBtn()); };
       return TA_FORMS.includes(f) ? withSetSemAsync(ACTIVE, run) : run();
     }
     case 'qedit': FORM = b.dataset.form; FO = {}; return go('forms');
@@ -3497,7 +3504,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV) closeP
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== TAB) go(h); });
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
-  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>تعليم الكبار</b> <small>⇄ الثانوية</small>' : '🏫 <b>الثانوية</b> <small>⇄ تعليم الكبار</small>'; }
+  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن</b> <small>⇄ بلاط الشهداء</small>' : '🏫 <b>بلاط الشهداء</b> <small>⇄ أبي محجن</small>'; }
   if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
@@ -3511,6 +3518,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
+  { const c = document.getElementById('pfChip'); if (c) c.hidden = !(IS_ADULT || !ROLE || ROLE === 'admin'); }
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });
 document.addEventListener('click', async e => {

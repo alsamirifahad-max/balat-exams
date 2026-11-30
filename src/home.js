@@ -97,7 +97,8 @@ function alerts() {
 
 /* ----- الصفحة ----- */
 function pfSwitch() {
-  return `<div class="pfhome" role="group" aria-label="القسم"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 الثانوية (الصباحي)</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 تعليم الكبار</b><small>${IS_ADULT ? 'أنت هنا — بيانات مستقلة' : 'التعليم المستمر — اضغط للانتقال'}</small></button></div>`;
+  if (!(IS_ADULT || !ROLE || ROLE === 'admin')) return '';
+  return `<div class="pfhome" role="group" aria-label="المدرسة"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 بلاط الشهداء الثانوية</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا — مسؤول الاختبارات'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 مجمع أبي محجن للتعليم المستمر</b><small>${IS_ADULT ? 'أنت هنا — مسؤول التعليم المستمر' : 'قسم مستقل — اضغط للانتقال'}</small></button></div>`;
 }
 function vHome() {
   const gt = gradeTotals(), ct = comTotals(), al = alerts();
@@ -231,14 +232,19 @@ var PEOPLE = {
   admin: { n: 'مسؤول الاختبارات', who: 'فهد', c: '#2563eb', d: 'كل مراحل العمل: الملفات والإسناد والجدول واللجان والتكليفات والمطبوعات', ic: 'ف', set: 'ta', home: 'files' },
   agent: { n: 'وكيل شؤون المعلمين', who: 'الوكيل', c: '#ea580c', d: 'المعلمون والإسناد بحفظه الخاص، وحصص الانتظار والمناوبة اليومية — دون المساس بالاختبارات', ic: 'و', set: 'ta-agent', home: 'daily' },
   act: { n: 'رائد النشاط', who: 'رائد النشاط', c: '#16a34a', d: 'نافذة النشاط الطلابي: إسناد البرامج للمعلمين وحسبة 10% ومواعيد الحصص وجداولها المطبوعة', ic: 'ن', set: 'ta', home: 'activity' },
+  cont: { n: 'مسؤول التعليم المستمر', who: 'التعليم المستمر', c: '#1e2a4a', d: 'قسم مستقل تماماً: مجمع أبي محجن للتعليم المستمر — كل أعمال الاختبارات والمطبوعات ببيانات منفصلة', ic: 'ت', set: 'ta', home: 'files' },
   sup: { n: 'مشرف دور / لجنة', who: 'المشرف', c: '#ca8a04', d: 'شاشة «يوم الاختبار» ومطبوعات اليوم بضغطة واحدة — للاطلاع والطباعة', ic: 'م', set: 'ta', home: 'today' }
 };
 var BOTH_C = '#059669';
-var ROLE = (() => { try { const r = localStorage.getItem(BASE_KEY + '-role'); return PEOPLE[r] ? r : ''; } catch (e) { return ''; } })();
-var ROLE_TABS = { admin: null, agent: ['files', 'assign', 'daily', 'backup', 'settings', 'activity'], sup: ['today', 'daily', 'forms', 'backup', 'activity'], act: ['activity', 'backup'] };
+/* التعليم المستمر قسم مستقل: دوره «مسؤول التعليم المستمر» يعمل دائماً في ملف تعليم الكبار، وبقية الأدوار في الثانوية */
+var ROLE = (() => { if (IS_ADULT) return 'cont'; try { const r = localStorage.getItem(BASE_KEY + '-role'); return PEOPLE[r] && r !== 'cont' ? r : ''; } catch (e) { return ''; } })();
+var ROLE_TABS = { admin: null, cont: null, agent: ['files', 'assign', 'daily', 'backup', 'settings', 'activity'], sup: ['today', 'daily', 'forms', 'backup', 'activity'], act: ['activity', 'backup'] };
 function roleAllows(k) { if (!ROLE_TABS) return true; const r = ROLE_TABS[ROLE || 'admin']; return !r || r.includes(k); }
-function exReadOnly() { return (!!ROLE && ROLE !== 'admin') || ACTIVE === 'ta-agent'; }
+function exReadOnly() { return (!!ROLE && ROLE !== 'admin' && ROLE !== 'cont') || ACTIVE === 'ta-agent'; }
 function setRole(r) {
+  if (r === 'cont' && !IS_ADULT) { save(); return switchProfile('adult'); }
+  if (r !== 'cont' && IS_ADULT) { try { localStorage.setItem(BASE_KEY + '-role', r); } catch (e) { } save(); return switchProfile('main'); }
+  if (r === 'cont') { ROLE = r; TABS = ALL_TABS.filter(x => roleAllows(x[0])); go(PEOPLE[r].home); updRoleChip(); return; }
   ROLE = r; try { localStorage.setItem(BASE_KEY + '-role', r); } catch (e) { }
   const want = PEOPLE[r].set; if (want !== ACTIVE && r !== 'sup') { try { localStorage.setItem(LS_KEY + '-taset', want); } catch (e) { } setActive(want); }
   TABS = ALL_TABS.filter(x => roleAllows(x[0]));

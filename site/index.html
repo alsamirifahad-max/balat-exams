@@ -1475,6 +1475,10 @@ body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background
 .pfhome button b{font-size:.95rem}.pfhome button small{color:var(--muted);font-size:.75rem}
 .pfhome button.on{border:2px solid var(--pri,#0f5a6b);box-shadow:var(--shadow)}body.pf-adult .pfhome button.on{border-color:#1e2a4a}
 }
+@media screen{.outbar{padding:12px 14px!important;border-inline-start:4px solid var(--pri,#0f5a6b)!important}
+.obh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.obh b{font-size:1rem}.obh small{color:var(--muted);font-size:.76rem}
+.obb{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1fr;gap:6px}.obb .btn{padding:9px 6px!important;font-size:.85rem;justify-content:center}
+@media(max-width:600px){.obb{grid-template-columns:1fr 1fr 1fr}.obb .btn.pri{grid-column:span 2}}}
 </style>
 </head>
 <body>
@@ -1616,7 +1620,7 @@ let ADULT_DEF_C = null;
 function adultDef() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => {
   const d = clone(DEFAULT_STATE);
   Object.assign(d.s, {
-    school: 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر',
+    school: 'مجمع أبي محجن للتعليم المستمر',
     l4: 'قسم التعليم المستمر',
     principal: 'د. محمود عسيري', eduDep: '', stuDep: '',
     gsub: { 1: '', 2: '', 3: '' }, codes: { 1: '', 2: '', 3: '' },
@@ -1673,6 +1677,7 @@ function load() {
   normState(); DH = null; stampDaily();
 }
 function normState() {
+  if (IS_ADULT && S.s.school === 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر') S.s.school = 'مجمع أبي محجن للتعليم المستمر';
   S.days.forEach(fixDay);
   if (!S.m2) { if (S.s.footColor === 'green') S.s.footColor = 'doc'; S.m2 = true; }
   S.guide = S.guide || []; S.uploads = S.uploads || {}; S.obsN = S.obsN || {};
@@ -2945,8 +2950,14 @@ function vSettings() {
 }
 
 /* ----- الجدول ----- */
+/* شريط إخراج مباشر: معاينة وطباعة وكل الصيغ من نفس شاشة الإعداد */
+function outBar(id, title) {
+  const n = (() => { try { return buildForm(FORMS.find(f => f.id === id), {}).length; } catch (e) { return 0; } })();
+  return `<section class="card outbar"><div class="obh"><b>🖨 ${title}</b><small>${n} ${n === 1 ? 'صفحة' : 'صفحات'} · يتحدث تلقائياً مع كل تعديل</small></div>
+  <div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="${id}">👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="${id}">🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="${id}">PDF</button><button type="button" class="btn" data-act="qword" data-form="${id}">Word</button><button type="button" class="btn" data-act="qxls" data-form="${id}">Excel</button></div></section>`;
+}
 function vSchedule() {
-  return `
+  return `${outBar('schedule', 'جدول الاختبارات العام')}
   <section class="card">
     <h2>أيام الاختبار والفترات</h2>
     ${typeof examCalBox === 'function' ? examCalBox() : ''}
@@ -5075,9 +5086,9 @@ document.addEventListener('click', async e => {
     case 'sortTeachers': S.teachers = arSort(S.teachers); toast('رُتبت القائمة هجائياً'); return re();
     case 'mergeTeachers': { const have = new Set(S.teachers.map(normName)); let n = 0; allTeachers().forEach(t => { if (!have.has(normName(t))) { S.teachers.push(t); n++; } }); S.teachers = arSort(S.teachers); toast(n ? `أضيف ${n} معلماً` : 'القائمة مكتملة'); return re(); }
     case 'fdAll': { const id = b.dataset.form; S.s.fdate._all = Object.assign({}, S.s.fdate[id]); Object.keys(S.s.fdate).forEach(k => { if (k !== '_all') delete S.s.fdate[k]; }); save(); render(); toast('اعتُمد هذا التاريخ لكل النماذج ✓'); break; }
-    case 'qprint': case 'qword': case 'qpdf': case 'qopen': {
+    case 'qprint': case 'qword': case 'qpdf': case 'qxls': case 'qopen': {
       const f = b.dataset.form, o = qopts(b), nm = fname(FORMS.find(x => x.id === f).t + (TA_FORMS.includes(f) ? ' - ' + setMeta(ACTIVE).n + ' - الفصل ' + setMeta(ACTIVE).sem : ''));
-      const run = () => { const g0 = groupsOf(f, o), g = a === 'qopen' ? g0 : applyCols(g0, nm); return a === 'qprint' ? printPages(g) : a === 'qword' ? wordDoc(g, nm) : a === 'qpdf' ? downloadPdf(g, nm) : (openPreview(g0, nm), PV && (PV.fid = f, PV.fo = o), pvEditBtn()); };
+      const run = () => { const g0 = groupsOf(f, o), g = a === 'qopen' ? g0 : applyCols(g0, nm); return a === 'qprint' ? printPages(g) : a === 'qword' ? wordDoc(g, nm) : a === 'qpdf' ? downloadPdf(g, nm) : a === 'qxls' ? excelFromGroups(g, nm) : (openPreview(g0, nm), PV && (PV.fid = f, PV.fo = o), pvEditBtn()); };
       return TA_FORMS.includes(f) ? withSetSemAsync(ACTIVE, run) : run();
     }
     case 'qedit': FORM = b.dataset.form; FO = {}; return go('forms');
@@ -5140,7 +5151,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV) closeP
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== TAB) go(h); });
 (async function init() {
   document.body.classList.toggle('pf-adult', IS_ADULT);
-  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>تعليم الكبار</b> <small>⇄ الثانوية</small>' : '🏫 <b>الثانوية</b> <small>⇄ تعليم الكبار</small>'; }
+  { const c = document.getElementById('pfChip'); if (c) c.innerHTML = IS_ADULT ? '🌙 <b>مجمع أبي محجن</b> <small>⇄ بلاط الشهداء</small>' : '🏫 <b>بلاط الشهداء</b> <small>⇄ أبي محجن</small>'; }
   if (IS_ADULT) document.title = 'تعليم الكبار — ' + document.title;
   load();
   try { const f = localStorage.getItem(LS_KEY + '-form'); if (f) FORM = f; } catch (e) { }
@@ -5154,6 +5165,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
+  { const c = document.getElementById('pfChip'); if (c) c.hidden = !(IS_ADULT || !ROLE || ROLE === 'admin'); }
 })();
 document.addEventListener('click', e => { const j = e.target.closest && e.target.closest('[data-jump]'); if (!j) return; const el = document.getElementById(j.dataset.jump); if (el) { const y = el.getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); } });
 document.addEventListener('click', async e => {
@@ -5262,7 +5274,8 @@ function alerts() {
 
 /* ----- الصفحة ----- */
 function pfSwitch() {
-  return `<div class="pfhome" role="group" aria-label="القسم"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 الثانوية (الصباحي)</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 تعليم الكبار</b><small>${IS_ADULT ? 'أنت هنا — بيانات مستقلة' : 'التعليم المستمر — اضغط للانتقال'}</small></button></div>`;
+  if (!(IS_ADULT || !ROLE || ROLE === 'admin')) return '';
+  return `<div class="pfhome" role="group" aria-label="المدرسة"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 بلاط الشهداء الثانوية</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا — مسؤول الاختبارات'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 مجمع أبي محجن للتعليم المستمر</b><small>${IS_ADULT ? 'أنت هنا — مسؤول التعليم المستمر' : 'قسم مستقل — اضغط للانتقال'}</small></button></div>`;
 }
 function vHome() {
   const gt = gradeTotals(), ct = comTotals(), al = alerts();
@@ -5396,14 +5409,19 @@ var PEOPLE = {
   admin: { n: 'مسؤول الاختبارات', who: 'فهد', c: '#2563eb', d: 'كل مراحل العمل: الملفات والإسناد والجدول واللجان والتكليفات والمطبوعات', ic: 'ف', set: 'ta', home: 'files' },
   agent: { n: 'وكيل شؤون المعلمين', who: 'الوكيل', c: '#ea580c', d: 'المعلمون والإسناد بحفظه الخاص، وحصص الانتظار والمناوبة اليومية — دون المساس بالاختبارات', ic: 'و', set: 'ta-agent', home: 'daily' },
   act: { n: 'رائد النشاط', who: 'رائد النشاط', c: '#16a34a', d: 'نافذة النشاط الطلابي: إسناد البرامج للمعلمين وحسبة 10% ومواعيد الحصص وجداولها المطبوعة', ic: 'ن', set: 'ta', home: 'activity' },
+  cont: { n: 'مسؤول التعليم المستمر', who: 'التعليم المستمر', c: '#1e2a4a', d: 'قسم مستقل تماماً: مجمع أبي محجن للتعليم المستمر — كل أعمال الاختبارات والمطبوعات ببيانات منفصلة', ic: 'ت', set: 'ta', home: 'files' },
   sup: { n: 'مشرف دور / لجنة', who: 'المشرف', c: '#ca8a04', d: 'شاشة «يوم الاختبار» ومطبوعات اليوم بضغطة واحدة — للاطلاع والطباعة', ic: 'م', set: 'ta', home: 'today' }
 };
 var BOTH_C = '#059669';
-var ROLE = (() => { try { const r = localStorage.getItem(BASE_KEY + '-role'); return PEOPLE[r] ? r : ''; } catch (e) { return ''; } })();
-var ROLE_TABS = { admin: null, agent: ['files', 'assign', 'daily', 'backup', 'settings', 'activity'], sup: ['today', 'daily', 'forms', 'backup', 'activity'], act: ['activity', 'backup'] };
+/* التعليم المستمر قسم مستقل: دوره «مسؤول التعليم المستمر» يعمل دائماً في ملف تعليم الكبار، وبقية الأدوار في الثانوية */
+var ROLE = (() => { if (IS_ADULT) return 'cont'; try { const r = localStorage.getItem(BASE_KEY + '-role'); return PEOPLE[r] && r !== 'cont' ? r : ''; } catch (e) { return ''; } })();
+var ROLE_TABS = { admin: null, cont: null, agent: ['files', 'assign', 'daily', 'backup', 'settings', 'activity'], sup: ['today', 'daily', 'forms', 'backup', 'activity'], act: ['activity', 'backup'] };
 function roleAllows(k) { if (!ROLE_TABS) return true; const r = ROLE_TABS[ROLE || 'admin']; return !r || r.includes(k); }
-function exReadOnly() { return (!!ROLE && ROLE !== 'admin') || ACTIVE === 'ta-agent'; }
+function exReadOnly() { return (!!ROLE && ROLE !== 'admin' && ROLE !== 'cont') || ACTIVE === 'ta-agent'; }
 function setRole(r) {
+  if (r === 'cont' && !IS_ADULT) { save(); return switchProfile('adult'); }
+  if (r !== 'cont' && IS_ADULT) { try { localStorage.setItem(BASE_KEY + '-role', r); } catch (e) { } save(); return switchProfile('main'); }
+  if (r === 'cont') { ROLE = r; TABS = ALL_TABS.filter(x => roleAllows(x[0])); go(PEOPLE[r].home); updRoleChip(); return; }
   ROLE = r; try { localStorage.setItem(BASE_KEY + '-role', r); } catch (e) { }
   const want = PEOPLE[r].set; if (want !== ACTIVE && r !== 'sup') { try { localStorage.setItem(LS_KEY + '-taset', want); } catch (e) { } setActive(want); }
   TABS = ALL_TABS.filter(x => roleAllows(x[0]));
@@ -6348,7 +6366,7 @@ function daysTo(iso) { return Math.round((isoToDate(iso) - isoToDate(todayIso())
 const WDN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 function calTxt(iso) { if (!iso) return '—'; const d = isoToDate(iso); return `${WDN[d.getUTCDay()]} ${hijriOf(iso)}\u00A0هـ (${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}م)`; }
 function inT2() { return /الثاني|2/.test(S.s.sem || ''); }
-function isAdmin() { return !ROLE || ROLE === 'admin'; }
+function isAdmin() { return !ROLE || ROLE === 'admin' || ROLE === 'cont'; }
 
 /* ----- رفع التقويم: صورة أو PDF أو Word أو Excel ----- */
 /* قراءة ملف (صورة / PDF / Word / Excel) إلى صور ونص */
@@ -7051,7 +7069,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796018872';
+var BUILD_ID = '1796019954';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';

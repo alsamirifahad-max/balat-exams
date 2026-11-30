@@ -7,7 +7,7 @@ function daysTo(iso) { return Math.round((isoToDate(iso) - isoToDate(todayIso())
 const WDN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 function calTxt(iso) { if (!iso) return '—'; const d = isoToDate(iso); return `${WDN[d.getUTCDay()]} ${hijriOf(iso)}\u00A0هـ (${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}م)`; }
 function inT2() { return /الثاني|2/.test(S.s.sem || ''); }
-function isAdmin() { return !ROLE || ROLE === 'admin'; }
+function isAdmin() { return !ROLE || ROLE === 'admin' || ROLE === 'cont'; }
 
 /* ----- رفع التقويم: صورة أو PDF أو Word أو Excel ----- */
 /* قراءة ملف (صورة / PDF / Word / Excel) إلى صور ونص */
