@@ -137,6 +137,9 @@ function ttFromRows(rows) {
     Object.entries(colMap).forEach(([j, k]) => { const v = (r[j] || '').match(/\d{1,2}/g); if (v) c[k] = v.join('،'); }); out.push({ n, c }); });
   return out;
 }
+/* توافق التخصص مع مواد المعلم في الجدول — يحسم الأسماء المختصرة المتشابهة (عسيري/القرني…) */
+const SPEC_G = [[/دين|اسلام|شرعي|قران|قرءان/, /اسلام|تفسير|توحيد|فقه|حديث|قران|قانون/], [/عربي/, /لغتي|كفايات|ادبي|بلاغ|بحث|نحو|عربي/], [/انجليزي|انقليزي|english/i, /^e$|انجليزي/i], [/رياضيات/, /رياضيات|احصاء/], [/علوم|احيا|كيميا|فيزيا/, /علوم|احيا|كيميا|فيزيا|بيئ/], [/حاسب|تقني/, /رقمي|حاسب|تقني/], [/اجتماع|تاريخ|جغراف|وطني/, /اجتماع|جغراف|تاريخ|وطني/], [/فني/, /فني/], [/بدني/, /بدني/], [/اداره|اقتصاد|محاسب|تسويق|مالي/, /اداره|مالي|صناع|مقدم|تخطيط|فعاليات|اقتصاد/]];
+function specFit(spec, subs) { const a = normName(spec || ''); if (!a) return false; return SPEC_G.some(([p, q]) => p.test(a) && subs.some(s => q.test(normName(s)))); }
 /* جداول aSc تكتب أسماء مختصرة (عسيري، أحمد الزهراني…): تُستكمل بالاسم الكامل من قائمة المعلمين إن كان التطابق وحيداً */
 function ttExpand(list) {
   const full = (S.teachers || []).filter(Boolean); if (!full.length || !list || !list.length) return 0;
@@ -145,7 +148,8 @@ function ttExpand(list) {
   for (let pass = 0, ch = true; ch && pass < 4; pass++) { ch = false;
     list.forEach(x => { if (x.short || F.some(f => normName(f.n) === normName(x.n))) return; const s = tk(x.n); if (!s.length) return;
       const free = s.length === 1 ? F : F.filter(f => !used.has(normName(f.n))); /* الاسم المفرد لا يُستكمل بالاستبعاد — فقط إن كان وحيداً فعلاً */
-      const pick = arr => arr.length === 1 ? arr[0] : null;
+      const subs = Object.values(x.s || {}), sp = f => (S.tSpec || {})[normName(f.n)] || '';
+      const pick = arr => arr.length === 1 ? arr[0] : arr.length > 1 && subs.length ? ((a2 => a2.length === 1 ? a2[0] : null)(arr.filter(f => specFit(sp(f), subs)))) : null;
       const c = s.length === 1 ? (pick(free.filter(f => f.t[0] === s[0] || f.t[f.t.length - 1] === s[0])) || pick(free.filter(f => f.t[0] === s[0])) && !free.some(f => f.t[f.t.length - 1] === s[0]) && pick(free.filter(f => f.t[0] === s[0])))
         : (pick(free.filter(f => f.t[0] === s[0] && f.t[f.t.length - 1] === s[s.length - 1])) || pick(free.filter(f => s.every(w => f.t.includes(w)))));
       if (c && !used.has(normName(c.n))) { x.short = x.n; x.n = c.n; used.add(normName(c.n)); got++; ch = true; } }); }

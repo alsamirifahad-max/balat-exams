@@ -80,8 +80,8 @@ function mergeDaily(loc, rem) {
 }
 /* ما تشترك فيه مراحل التعليم المستمر: قائمة المعلمين والجدول المدرسي والانتظار والمسؤولون */
 const SHARED_S = ['school', 'principal', 'eduDep', 'stuDep', 'offSet', 'l4'];
-function sharedIn() { try { const x = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null'); if (!x) return; if (Array.isArray(x.teachers) && x.teachers.length) S.teachers = x.teachers; if (x.daily) S.daily = x.daily; if (x.s) SHARED_S.forEach(k => { if (x.s[k] !== undefined) S.s[k] = x.s[k]; }); } catch (e) { } }
-function sharedOut() { if (!IS_ADULT) return; try { const s = {}; SHARED_S.forEach(k => s[k] = S.s[k]); localStorage.setItem(SHARED_KEY, JSON.stringify({ teachers: S.teachers, daily: S.daily, s })); } catch (e) { } }
+function sharedIn() { try { const x = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null'); if (!x) return; if (x.tSpec) S.tSpec = x.tSpec; if (x.tIdH) S.tIdH = x.tIdH; if (Array.isArray(x.teachers) && x.teachers.length) S.teachers = x.teachers; if (x.daily) S.daily = x.daily; if (x.s) SHARED_S.forEach(k => { if (x.s[k] !== undefined) S.s[k] = x.s[k]; }); } catch (e) { } }
+function sharedOut() { if (!IS_ADULT) return; try { const s = {}; SHARED_S.forEach(k => s[k] = S.s[k]); localStorage.setItem(SHARED_KEY, JSON.stringify({ teachers: S.teachers, daily: S.daily, tSpec: S.tSpec || {}, tIdH: S.tIdH || {}, s })); } catch (e) { } }
 function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
@@ -912,13 +912,15 @@ async function pdfTeacherNames(buf) {
     const inCol = it => { const cx = it.x0 + it.w / 2; if (/[؀-ۿ]/.test(it.s) && it.x0 >= lo2 - 0.5 && it.x0 + it.w <= up2 + 0.5 && (lo2 !== lo || up2 !== up)) return true; return cx > lo && cx < up; };
     let rules = []; try { rules = (await pdfHLines(page)).filter(r => r.y < hl.y && r.x0 < H.x + 2 && r.x1 > H.x - 2).map(r => r.y); } catch (e) { rules = []; }
     rules = [...new Set(rules.map(y => Math.round(y)))].sort((a, b) => b - a);
-    const body = lines.filter(l => l.y < hl.y - 2).map(l => ({ y: l.y, num: l.items.some(it => !inCol(it) && /^\d{1,3}$/.test(it.s.trim())), id: l.items.some(it => !inCol(it) && /\d{7,}/.test(it.s.replace(/[\s_\-]/g, ''))), s: lineSegments(l.items.filter(inCol), 6).map(g => g.s).join(' ').trim() }));
+    const body = lines.filter(l => l.y < hl.y - 2).map(l => ({ y: l.y, num: l.items.some(it => !inCol(it) && /^\d{1,3}$/.test(it.s.trim())), id: l.items.some(it => !inCol(it) && /\d{7,}/.test(it.s.replace(/[\s_\-]/g, ''))), oth: lineSegments(l.items.filter(it => !inCol(it)), 6).sort((a, b) => b.x - a.x).map(g => g.s), s: lineSegments(l.items.filter(inCol), 6).map(g => g.s).join(' ').trim() }));
     const anc = body.filter(l => l.id);
-    if (anc.length >= 3 && rules.length < 2) {
+    if (anc.length >= 3) {
       /* كشوف نور/الموارد البشرية: لكل صف رقم هوية أو جوال — يُنسب كل سطر من الاسم الملتف لأقرب صف */
       const grp = anc.map(() => []);
       body.forEach(l => { if (!l.s) return; let bi = 0, bd = 1e9; anc.forEach((a, i) => { const dd = Math.abs(a.y - l.y); if (dd < bd) { bd = dd; bi = i; } }); grp[bi].push(l); });
-      grp.forEach(g => { const t = g.sort((x, y) => y.y - x.y).map(l => l.s).join(' ').trim(); if (t) out.push(t); });
+      grp.forEach((g, gi) => { const t = g.sort((x, y) => y.y - x.y).map(l => l.s).join(' ').trim(); if (!t) return; out.push(t);
+        const o = anc[gi].oth || [], id = (o.join(' ').match(/(?:^|\D)([12]\d{9})(?!\d)/) || [])[1] || '', sp = o.filter(s => !/\d/.test(s) && !/^(معلم|معلمه|معلمة|اداري|إداري|وكيل|مدير|محضر|مرشد)$/.test(s.trim()))[0] || '';
+        (out.info = out.info || [])[out.length - 1] = { id, sp }; });
     } else if (rules.length >= 2) {
       for (let i = 0; i < rules.length - 1; i++) { const cell = body.filter(l => l.s && l.y < rules[i] && l.y > rules[i + 1]).map(l => l.s).join(' '); if (cell) out.push(cell); }
     } else if (body.filter(l => l.num).length >= 3) {
@@ -930,6 +932,57 @@ async function pdfTeacherNames(buf) {
     }
   }
   return out;
+}
+/* ===== بيان المعلمين (الاسم/التخصص/المرحلة) من أي صيغة — يُبنى منه الإسناد ويُفرز حسب المرحلة ===== */
+function stageOf(s) { s = normName(s || ''); return /ابتداي/.test(s) ? 'b' : /متوسط/.test(s) ? 'm' : /ثانوي/.test(s) ? 's' : ''; }
+const SPEC_NO = /^(لا ?يدرس|=+|-+|—|غير محدد)$/;
+async function staffRead(file) {
+  const buf = new Uint8Array(await file.arrayBuffer()), isPdf = buf[0] === 0x25 && buf[1] === 0x50, isZip = buf[0] === 0x50 && buf[1] === 0x4b;
+  const JOB = /^(معلم|معلمه|معلمة|اداري|إداري|وكيل|مدير|محضر|مرشد|موجه)/;
+  if (isPdf) {
+    const raw = await pdfTeacherNames(buf.slice()), inf = raw.info || [];
+    const fromAnc = raw.map((n, i) => ({ n: cleanTeacherName(n), spec: cleanTeacherName((inf[i] || {}).sp || ''), id: (inf[i] || {}).id || '', st: '' })).filter(x => looksLikeName(x.n));
+    if (inf.length) return fromAnc;
+    const names = fromAnc.map(x => x.n);
+    let specs = []; try { const rows = await pdfLineRows(buf.slice()); specs = rows.filter(r => r.some(c => /^[12]\d{9}$|_\d{10}$/.test(String(c).trim()))).map(r => { const i = r.findIndex(c => /^\+?9665\d{8}$/.test(String(c).trim())), id = (String(r.find(c => /^[12]\d{9}$|_\d{10}$/.test(String(c).trim())) || '').match(/\d{10}/) || [''])[0]; return { id, sp: (i >= 0 ? r.slice(i + 1) : r).map(c => cleanTeacherName(c)).filter(c => c && !JOB.test(c) && !/\d/.test(c))[0] || '' }; }); } catch (e) { }
+    const ok = specs.length === names.length; return names.map((n, i) => ({ n, spec: ok ? specs[i].sp : '', id: ok ? specs[i].id : '', st: '' }));
+  }
+  let rows;
+  if (buf[0] === 0xD0 && buf[1] === 0xCF && /\.doc$/i.test(file.name)) rows = docBinaryRows(buf);
+  else if (/\.docx$/i.test(file.name) || (isZip && !/\.(xlsx|xlsm|xls|csv)$/i.test(file.name))) rows = docxRows(buf);
+  else { const wb = XLSX.read(buf, { type: 'array' }); rows = []; wb.SheetNames.forEach(n => { rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })); }); }
+  const N = c => normName(fixLamAlef(String(c || '').trim()));
+  const hi = rows.findIndex(r => r.some(c => isNameHdr(c) || /^(الاسم|اسم)$/.test(N(c)))); if (hi < 0) return [];
+  const H = rows[hi].map(N), nc = H.findIndex((c, i) => isNameHdr(rows[hi][i]) || /^(الاسم|اسم)$/.test(c));
+  const sc = (() => { let i = H.findIndex(c => /مجال التدريس|الماده|المقرر/.test(c)); if (i < 0) i = H.findIndex(c => /تخصص/.test(c)); return i; })(), gc = H.findIndex(c => /المرحله|المدرسه/.test(c)), ic = H.findIndex(c => /السجل|الهويه|اسم المستخدم/.test(c));
+  return rows.slice(hi + 1).map(r => ({ n: cleanTeacherName(r[nc]), spec: sc >= 0 ? cleanTeacherName(r[sc]) : '', st: gc >= 0 ? stageOf(r[gc]) : '', id: ic >= 0 ? (toWestern(String(r[ic] || '')).match(/\d{10}/) || [''])[0] : '' })).filter(x => looksLikeName(x.n));
+}
+async function staffAssign(file) {
+  const raw = await staffRead(file); if (!raw.length) return null;
+  /* بصمة رقم الهوية (لا يُحفظ الرقم نفسه) — تدمج اختلاف كتابة الاسم بين الملفات (الاسم الثلاثي والرباعي…) */
+  S.tIdH = S.tIdH || {}; const seen = new Map(); raw.forEach(x => { const k = x.id ? 'i' + hashStr(x.id) : 'n' + normName(x.n); const o = seen.get(k); if (!o) seen.set(k, x); else { if (normName(x.n).split(' ').length > normName(o.n).split(' ').length) o.n = x.n; if (!o.spec) o.spec = x.spec; if (!o.st) o.st = x.st; } });
+  const all = [...seen.values()];
+  const renameT = (from, to) => { if (from === to) return; S.teachers = S.teachers.map(y => y === from ? to : y); const T = S.daily && S.daily.tt; if (T) T.teachers.forEach(r => { if (r.n === from) r.n = to; }); S.ta.forEach(r => { if (r.t === from) r.t = to; }); if (S.tSpec && S.tSpec[normName(from)]) { S.tSpec[normName(to)] = S.tSpec[normName(from)]; } };
+  all.forEach(x => { if (!x.id) return; const h = hashStr(x.id); const old = Object.keys(S.tIdH).find(k => S.tIdH[k] === h); const cur = old && S.teachers.find(y => normName(y) === old);
+    if (cur && cur !== x.n) { const keep = normName(x.n).split(' ').length >= normName(cur).split(' ').length ? x.n : cur; if (keep !== cur) renameT(cur, keep); x.n = keep; if (old !== normName(keep)) delete S.tIdH[old]; }
+    S.tIdH[normName(x.n)] = h; });
+  const hasSt = all.some(x => x.st), mine = hasSt ? all.filter(x => !x.st || x.st === STAGE) : all;
+  /* 1) قائمة المعلمين: يُضاف الجديد ويُستكمل الاسم الأقصر بالأطول */
+  const before = S.teachers.length; all.forEach(x => { const i = S.teachers.findIndex(y => normName(y) === normName(x.n) || personKey(y) === personKey(x.n)); if (i < 0) S.teachers.push(x.n); else if (normName(x.n).split(' ').length > normName(S.teachers[i]).split(' ').length) S.teachers[i] = x.n; });
+  S.teachers = arSort(S.teachers);
+  /* 2) التخصصات (تساعد في ربط أسماء الجدول المختصرة) ومعلمو هذه المرحلة */
+  S.tSpec = S.tSpec || {}; all.forEach(x => { if (x.spec && !SPEC_NO.test(x.spec.trim())) S.tSpec[normName(x.n)] = x.spec; });
+  S.stageT = mine.map(x => x.n);
+  const added = S.teachers.length - before, stTxt = hasSt ? ` — منهم ${mine.length} في المرحلة ${STAGE_I.n}` : '';
+  /* 3) الإسناد: من الجدول المدرسي إن وُجد (أدق)، وإلا من التخصص لكل صف */
+  if (typeof ttHasSubj === 'function' && ttHasSubj()) {
+    const T = D().tt; if (ttExpand(T.teachers)) TTR.delete(T); const n = taAuto(true);
+    return { info: `${all.length} معلماً · ${S.ta.length} إسناداً`, msg: `قُرئ بيان المعلمين: ${all.length} معلماً${stTxt}${added ? `، أُضيف ${added} لقائمة المعلمين` : ''}. وبُني الإسناد من الجدول المدرسي: ${n} سطراً بالمادة والمعلم وعدد الحصص لصفوف المرحلة ${STAGE_I.n}.` };
+  }
+  const L = []; mine.filter(x => x.spec && !SPEC_NO.test(x.spec.trim())).forEach(x => G.forEach(g => L.push({ g, sub: x.spec, sec: '1', t: x.n, prog: '', h: '' })));
+  if (!L.length) return { info: `${all.length} معلماً`, msg: `قُرئ الملف: ${all.length} معلماً${stTxt}، وحُدّثت قائمة المعلمين. لا يحوي الملف تخصصات، فارفع الجدول المدرسي ليُبنى الإسناد منه تلقائياً.` };
+  S.ta = L; delete S.taAutoSig; try { buildStFromTa(); } catch (e) { }
+  return { info: `${mine.length} معلماً · ${L.length} إسناداً`, msg: `قُرئ بيان المعلمين: ${all.length} معلماً${stTxt}. بُني إسناد مبدئي من التخصص (${L.length} سطراً لكل صفوف المرحلة) — ارفع الجدول المدرسي ليصبح الإسناد دقيقاً بالمادة والصف وعدد الحصص، أو عدّله من «تعديل الإسناد».` };
 }
 async function readTeacherFile(file) {
   const buf = new Uint8Array(await file.arrayBuffer());
@@ -1617,15 +1670,20 @@ async function processSlot(slot, file) {
         S.teachers = arSort(S.teachers);
       }
       S.uploads.tch = { name: file.name, at: stamp(), info: `${S.teachers.length} معلماً` };
+      try { const raw = await staffRead(file); S.tSpec = S.tSpec || {}; S.tIdH = S.tIdH || {}; raw.forEach(x => { if (x.spec && !SPEC_NO.test(x.spec.trim())) S.tSpec[normName(x.n)] = x.spec; if (x.id) S.tIdH[normName(x.n)] = hashStr(x.id); }); } catch (e) { }
       { const T = D().tt; if (T && T.teachers && ttExpand(T.teachers)) { TTR.delete(T); taAuto(); } const N = D().ttNext; if (N && N.teachers) ttExpand(N.teachers); }
       msg = r.mode === 'replace' ? `اعتُمدت قائمة المعلمين الجديدة: ${S.teachers.length} معلماً (كانت ${before}). القائمة مرتبة هجائياً وتظهر في توزيع الملاحظين وكشوف التوقيع.` : `أُضيف ${S.teachers.length - before} معلماً جديداً — المجموع ${S.teachers.length}.`;
     } else if (slot === 'ta') {
-      const list = await readAssignFile(file);
-      if (!list.length) throw new Error('لم يُعثر على جدول فيه أعمدة «المعلم» و«المادة». نزّل القالب واملأه ثم ارفعه.');
+      let list = []; try { list = await readAssignFile(file); } catch (e) { list = []; }
+      if (!list.length) { /* ليس كشف إسناد تقليدياً: نجرّب قراءته كبيان معلمين (الاسم/التخصص/المرحلة) ونبني منه الإسناد بذكاء */
+        const r = await staffAssign(file); if (!r) throw new Error('لم أتعرف على محتوى الملف. يُقبل: كشف إسناد (المعلم/المادة/الشعبة) أو بيان معلمين (الاسم والتخصص) أو الجدول المدرسي.');
+        S.uploads.ta = { name: file.name, at: stamp(), info: r.info }; msg = r.msg; list = null; }
+      if (list) {
       S.ta = list; const b = buildStFromTa();
       const tc = new Set(list.map(x => x.t)).size;
       S.uploads.ta = { name: file.name, at: stamp(), info: `${list.length} إسناداً لـ ${tc} معلماً` };
       msg = `تم رفع الإسناد: ${list.length} سطراً لـ ${tc} معلماً. رُبطت ${b.total - b.miss.length} من ${b.total} مادة في الجدول بمعلميها${b.miss.length ? `؛ لم يُعثر على معلم لـ: ${b.miss.join('، ')} — اختره يدوياً من الجدول أدناه` : ''}.`;
+      }
     }
   } catch (e) { ok = false; msg = `${file.name}: ${e.message || e}`; }
   save(true); render();
@@ -1802,7 +1860,7 @@ function vAssign() {
   <section class="card">
     <h2>ملف الإسناد</h2>
     <p class="hint">الإسناد هو الأساس الذي تُبنى عليه: تكليفات وضع الأسئلة، بيان استلام الأسئلة، محضر فتح المظاريف، محضر اتفاقية التصحيح، إقرار إنهاء المقرر، وتوزيع التصحيح. يقبل الموقع ملف PDF أو Word (‎.docx و‎.doc) أو Excel، وتُتجاوز تلقائياً إسنادات العوق البصري والتربية الفكرية وحصص النشاط.</p>
-    <div class="drops one">${dropZone('ta', 'ملف إسناد المعلمين', `PDF أو Word أو Excel — الإسناد الحالي: ${S.ta.length} سطراً لـ ${tcount} معلماً`, '.xlsx,.xls,.csv,.docx,.doc,.pdf')}</div>
+    <div class="drops one">${dropZone('ta', 'ملف إسناد المعلمين', `أي صيغة (PDF · Word · Excel): كشف إسناد، أو بيان المعلمين بالتخصص والمرحلة — الإسناد الحالي: ${S.ta.length} سطراً لـ ${tcount} معلماً`, '.xlsx,.xls,.csv,.docx,.doc,.pdf')}</div>
     <div class="acts wrap">${S.ta.length ? '<button class="btn sm" data-act="qopen" data-form="srcTA" type="button">👁 معاينة وطباعة الإسناد</button>' : ''}<button class="btn sm ghost" data-act="exportTa" type="button">تنزيل الإسناد كملف Excel</button><button class="btn sm" data-act="buildSt" type="button">ربط مواد الجدول بمعلميها من الإسناد</button>${typeof ttHasSubj === 'function' && ttHasSubj() ? '<button class="btn sm pri" data-act="taFromTt" type="button">⟳ تعبئة الإسناد من الجدول المدرسي</button>' : ''}</div>
     ${typeof ttHasSubj === 'function' && ttHasSubj() ? `<p class="hint tafrom">${S.taAutoSig && S.taAutoSig === taSig() ? '✓ الإسناد الحالي معبّأ تلقائياً من الجدول المدرسي ويتحدث معه (عند رفع جدول جديد أو ربط الأسماء). أي تعديل يدوي يُحفظ ويوقف التحديث التلقائي.' : 'يمكن تعبئة الإسناد تلقائياً من الجدول المدرسي: المادة والمعلم وعدد الحصص لكل صف.'}</p>` : ''}
     <div id="upMsg"></div>
