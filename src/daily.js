@@ -102,6 +102,7 @@ function ttParsePdfItems(items) {
     const lt = it.find(l => STG.test(l.s) && Math.abs(l.y - c.y) < 2 && l.x + l.w <= c.x + 1.5 && c.x - (l.x + l.w) < 4);
     return lt ? { s: c.s + lt.s, x: lt.x, y: c.y, w: c.x + c.w - lt.x } : c; });
   const shins = it.filter(i => i.s === 'ش');
+  const subs = it.filter(i => i.y < +hy - 2 && i.x < maxX && (/[؀-ۿ]{2}/.test(i.s) || /^[A-Za-z]{1,12}$/.test(i.s) || /^[ت]$/.test(i.s)) && !/^\d/.test(i.s));
   cells.forEach(c => {
     const row = T.find(t => Math.abs(t.y - c.y) < rowGap / 2); if (!row) return;
     const sh = shins.filter(s => Math.abs(s.y - c.y) < 2 && s.x >= c.x + c.w - 2 && s.x < c.x + c.w + 6).sort((a, b) => a.x - b.x)[0];
@@ -109,6 +110,9 @@ function ttParsePdfItems(items) {
     let best = null, bd = 1e9; cols.forEach(k => { const dd = Math.abs(k.cx - cx); if (dd < bd) { bd = dd; best = k; } });
     if (!best || bd > colW * 0.7) return; const key = best.d + '-' + best.p;
     row.c[key] = row.c[key] ? row.c[key] + '،' + c.s : c.s;
+    /* اسم المادة فوق رمز الفصل في نفس الخلية (جداول aSc الكاملة) — يُستفاد منه في تعبئة الإسناد تلقائياً */
+    const sb = subs.filter(i => Math.abs(i.x + i.w / 2 - best.cx) < colW * 0.6 && i.y > c.y + 1 && i.y < c.y + rowGap * 0.95).sort((a, b) => b.y - a.y);
+    if (sb.length) { const nm = sb.reduce((a, i) => a + (i.s.length <= 2 && a ? '' : (a ? ' ' : '')) + i.s, '').replace(/\s+/g, ' ').trim(); if (nm) { row.s = row.s || {}; if (!row.s[key]) row.s[key] = nm; } }
   });
   T.forEach(t => delete t.y);
   return T.filter(t => t.n.length > 2);
@@ -135,7 +139,7 @@ function ttFromRows(rows) {
 }
 /* جداول aSc تكتب أسماء مختصرة (عسيري، أحمد الزهراني…): تُستكمل بالاسم الكامل من قائمة المعلمين إن كان التطابق وحيداً */
 function ttExpand(list) {
-  const full = (typeof tchAll === 'function' ? tchAll() : S.teachers).filter(Boolean); if (!full.length || !list || !list.length) return 0;
+  const full = (S.teachers || []).filter(Boolean); if (!full.length || !list || !list.length) return 0;
   const tk = n => normName(n).split(' ').filter(w => w.length > 1);
   const F = full.map(n => ({ n, t: tk(n) })); const used = new Set(list.map(x => normName(x.n))); let got = 0;
   for (let pass = 0, ch = true; ch && pass < 4; pass++) { ch = false;
@@ -146,6 +150,25 @@ function ttExpand(list) {
         : (pick(free.filter(f => f.t[0] === s[0] && f.t[f.t.length - 1] === s[s.length - 1])) || pick(free.filter(f => s.every(w => f.t.includes(w)))));
       if (c && !used.has(normName(c.n))) { x.short = x.n; x.n = c.n; used.add(normName(c.n)); got++; ch = true; } }); }
   return got;
+}
+/* ===== تعبئة الإسناد تلقائياً من الجدول المدرسي (حين يحوي الجدول أسماء المواد — جداول aSc الكاملة) ===== */
+const TT_SUBJ = { 'e': 'اللغة الإنجليزية', 'انجليزي': 'اللغة الإنجليزية', 'اسلاميه': 'الدراسات الإسلامية', 'كفايات': 'الكفايات اللغوية', 'رقميه': 'التقنية الرقمية', 'بدنيه': 'التربية البدنية', 'البدنيه': 'التربية البدنية', 'فنيه': 'التربية الفنية', 'حياتيه': 'المهارات الحياتية', 'تفكير': 'التفكير الناقد', 'قانون': 'مبادئ القانون', 'ماليه': 'المعرفة المالية', 'صناعه': 'صناعة القرار في الأعمال', 'مقدمه': 'مقدمة في الأعمال', 'تخطيط': 'تخطيط الحملات التسويقية', 'فعاليات': 'إدارة الفعاليات', 'بحث': 'البحث ومصادر المعلومات', 'ادبيه': 'الدراسات الأدبية', 'اجتماعيات': 'الدراسات الاجتماعية', 'جغرافيا': 'الجغرافيا', 'الاحصاء': 'الإحصاء', 'احصاء': 'الإحصاء', 'الاحياء': 'الأحياء', 'الكيمياء': 'الكيمياء', 'ادارة': 'الإدارة', 'اداره': 'الإدارة' };
+function ttHasSubj(T) { T = T || (S.daily && S.daily.tt); return !!(T && T.teachers && T.teachers.some(x => x.s && Object.keys(x.s).length)); }
+function ttToTa(T) {
+  T = T || D().tt; const map = new Map(); if (!T) return [];
+  T.teachers.forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { const s0 = (x.s || {})[k]; if (!s0) return;
+    String(v).split('،').forEach(lb => { const m = String(lb).trim().match(/^(\d)\s*([^\d\s]?)$/); if (!m) return; if (m[2] && m[2] !== 'ث') return; const g = +m[1]; if (!G.includes(g)) return;
+      const k0 = normName(s0).replace(/\s+/g, ''), sub = TT_SUBJ[k0] || TT_SUBJ[normName(s0)] || TT_SUBJ[s0.toLowerCase()] || s0; if (/^نشاط/.test(sub)) return;
+      const key = normName(x.n) + '|' + g + '|' + sub; const r = map.get(key) || { g, sub, sec: '1', t: x.n, prog: '', h: 0 }; r.h++; map.set(key, r); }); }));
+  return arSortBy([...map.values()].map(r => Object.assign(r, { h: String(r.h) })));
+}
+function arSortBy(l) { return l.sort((a, b) => a.g - b.g || a.sub.localeCompare(b.sub, 'ar') || a.t.localeCompare(b.t, 'ar')); }
+function taSig() { return JSON.stringify(S.ta.map(x => [x.g, x.sub, x.sec, x.t, x.h])); }
+/* تلقائي: يُعبّأ إذا كان الإسناد فارغاً أو ما زال كما عبّأه الجدول (دون تعديل يدوي) */
+function taAuto(force) {
+  if (!ttHasSubj()) return 0; if (!force && S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig())) return 0;
+  const l = ttToTa(); if (!l.length) return 0; S.ta = l; S.taAutoSig = taSig();
+  const keepT = S.teachers.slice(); try { if (typeof buildStFromTa === 'function') buildStFromTa(); } catch (e) { } S.teachers = keepT; return l.length;
 }
 async function readTimetable(file) {
   const buf = new Uint8Array(await file.arrayBuffer());

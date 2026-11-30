@@ -1133,7 +1133,7 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() {
+function render() { try { const ts = document.getElementById('topSub'); if (ts && ts.textContent !== S.s.school) ts.textContent = S.s.school || ''; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -1435,7 +1435,7 @@ function ttCard(n) {
 }
 /* ربط أسماء الجدول (المختصرة غالباً) بأسماء قائمة المعلمين — يدوي ومرن */
 function ttLinkBox() {
-  const t = S.daily && S.daily.tt; if (!t) return ''; const full = tchAll(); if (!full.length) return '<p class="hint ttlk0">💡 أسماء الجدول تُستكمل تلقائياً بالاسم الكامل بعد رفع «قائمة المعلمين».</p>';
+  const t = S.daily && S.daily.tt; if (!t) return ''; const full = S.teachers.slice(); if (!full.length) return '<p class="hint ttlk0">💡 أسماء الجدول تُستكمل تلقائياً بالاسم الكامل بعد رفع «قائمة المعلمين».</p>';
   const inList = n => full.some(f => normName(f) === normName(n));
   const rows = t.teachers.map((x, i) => ({ x, i })).filter(({ x }) => x.short || !inList(x.n)).sort((a, b) => inList(a.x.n) - inList(b.x.n));
   if (!rows.length) return '';
@@ -1578,7 +1578,8 @@ async function processSlot(slot, file) {
         if (D().tt) D().ttPrev = D().tt;
         D().tt = { teachers: list, src: file.name, at: stamp() };
         S.uploads.tt = { name: file.name, at: stamp(), info: `${list.length} معلماً` };
-        msg = `اعتُمد الجدول المدرسي العام: ${list.length} معلماً و${tot} حصة. تظهر الآن الحصص والمتاحون في «الانتظار والمناوبة».`;
+        const na = taAuto();
+        msg = `اعتُمد الجدول المدرسي العام: ${list.length} معلماً و${tot} حصة. تظهر الآن الحصص والمتاحون في «الانتظار والمناوبة».${na ? ` وعُبّئ الإسناد تلقائياً من الجدول: ${na} سطراً (مادة/معلم/عدد الحصص) — وتظهر الأسماء في إقرار إنهاء المنهج والتكليفات وبقية النماذج.` : ''}`;
       }
     } else if (slot === 'cal') {
       msg = await calUpload(file);
@@ -1599,7 +1600,7 @@ async function processSlot(slot, file) {
         S.teachers = arSort(S.teachers);
       }
       S.uploads.tch = { name: file.name, at: stamp(), info: `${S.teachers.length} معلماً` };
-      { const T = D().tt; if (T && T.teachers && ttExpand(T.teachers)) TTR.delete(T); const N = D().ttNext; if (N && N.teachers) ttExpand(N.teachers); }
+      { const T = D().tt; if (T && T.teachers && ttExpand(T.teachers)) { TTR.delete(T); taAuto(); } const N = D().ttNext; if (N && N.teachers) ttExpand(N.teachers); }
       msg = r.mode === 'replace' ? `اعتُمدت قائمة المعلمين الجديدة: ${S.teachers.length} معلماً (كانت ${before}). القائمة مرتبة هجائياً وتظهر في توزيع الملاحظين وكشوف التوقيع.` : `أُضيف ${S.teachers.length - before} معلماً جديداً — المجموع ${S.teachers.length}.`;
     } else if (slot === 'ta') {
       const list = await readAssignFile(file);
@@ -1785,7 +1786,8 @@ function vAssign() {
     <h2>ملف الإسناد</h2>
     <p class="hint">الإسناد هو الأساس الذي تُبنى عليه: تكليفات وضع الأسئلة، بيان استلام الأسئلة، محضر فتح المظاريف، محضر اتفاقية التصحيح، إقرار إنهاء المقرر، وتوزيع التصحيح. يقبل الموقع ملف PDF أو Word (‎.docx و‎.doc) أو Excel، وتُتجاوز تلقائياً إسنادات العوق البصري والتربية الفكرية وحصص النشاط.</p>
     <div class="drops one">${dropZone('ta', 'ملف إسناد المعلمين', `PDF أو Word أو Excel — الإسناد الحالي: ${S.ta.length} سطراً لـ ${tcount} معلماً`, '.xlsx,.xls,.csv,.docx,.doc,.pdf')}</div>
-    <div class="acts wrap">${S.ta.length ? '<button class="btn sm" data-act="qopen" data-form="srcTA" type="button">👁 معاينة وطباعة الإسناد</button>' : ''}<button class="btn sm ghost" data-act="exportTa" type="button">تنزيل الإسناد كملف Excel</button><button class="btn sm" data-act="buildSt" type="button">ربط مواد الجدول بمعلميها من الإسناد</button></div>
+    <div class="acts wrap">${S.ta.length ? '<button class="btn sm" data-act="qopen" data-form="srcTA" type="button">👁 معاينة وطباعة الإسناد</button>' : ''}<button class="btn sm ghost" data-act="exportTa" type="button">تنزيل الإسناد كملف Excel</button><button class="btn sm" data-act="buildSt" type="button">ربط مواد الجدول بمعلميها من الإسناد</button>${typeof ttHasSubj === 'function' && ttHasSubj() ? '<button class="btn sm pri" data-act="taFromTt" type="button">⟳ تعبئة الإسناد من الجدول المدرسي</button>' : ''}</div>
+    ${typeof ttHasSubj === 'function' && ttHasSubj() ? `<p class="hint tafrom">${S.taAutoSig && S.taAutoSig === taSig() ? '✓ الإسناد الحالي معبّأ تلقائياً من الجدول المدرسي ويتحدث معه (عند رفع جدول جديد أو ربط الأسماء). أي تعديل يدوي يُحفظ ويوقف التحديث التلقائي.' : 'يمكن تعبئة الإسناد تلقائياً من الجدول المدرسي: المادة والمعلم وعدد الحصص لكل صف.'}</p>` : ''}
     <div id="upMsg"></div>
     ${typeof taPrintPanel === 'function' ? taPrintPanel() : ''}
   </section>
@@ -2461,7 +2463,7 @@ function qbar(id, label, extra = '', opts) {
   const fxn = hasFx ? ((fxOf(id).rm || []).length + fxAdds(id).length) : 0, sgc = isF && ((S.s.sg || {})[id] || Object.keys((S.s.ttl || {})[id] || {}).length);
   const tags = [sum, fxn ? '👥 أسماء معدّلة' : '', sgc ? '✎ عنوان/تواقيع معدّلة' : ''].filter(Boolean).join(' · ');
   const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (hasFx ? `<div class="qsec">${fxPanel(id)}</div>` : '');
-  return `<div class="qbar q1"><span class="qlbl">${label}</span>${extra}<span class="sp1"></span><button class="btn pri qgo" data-act="qopen" data-form="${id}"${od} type="button">🖨 معاينة وطباعة</button>${body ? `<details class="qopt" data-qo="${ok}"${QOPEN[ok] ? ' open' : ''}><summary>⚙ خيارات النموذج${tags ? ` <b>${esc(tags)}</b>` : ''}</summary><div class="qopts">${body}</div></details>` : ''}</div>`;
+  return `<div class="qbar q1"><span class="qlbl">${label}</span>${extra}<span class="sp1"></span>${PV_EDIT[id] && PV_EDIT[id] !== TAB ? `<button class="btn sm ghost qed" data-tab="${PV_EDIT[id]}" type="button" title="البيانات التي يُبنى عليها هذا النموذج">✎ ${PV_EDIT[id] === 'assign' ? 'الأسماء والمواد' : 'تعديل البيانات'}</button>` : ''}<button class="btn pri qgo" data-act="qopen" data-form="${id}"${od} type="button">🖨 معاينة وطباعة</button>${body ? `<details class="qopt" data-qo="${ok}"${QOPEN[ok] ? ' open' : ''}><summary>⚙ خيارات النموذج${tags ? ` <b>${esc(tags)}</b>` : ''}</summary><div class="qopts">${body}</div></details>` : ''}</div>`;
 }
 let PV = null; var QOPEN = {}, PVCOLS = false;
 /* اختيار الخانات (الأعمدة) قبل الطباعة: تُخفى الأعمدة المختارة من كل جداول النموذج، ويُحفظ الاختيار لكل نموذج */
@@ -2483,7 +2485,7 @@ function dropCols(html, hide) {
   return tmp.innerHTML;
 }
 function applyCols(groups, name) { const h = colsHidden(name); return h.length ? groups.map(g => Object.assign({}, g, { pages: g.pages.map(p => dropCols(p, h)) })) : groups; }
-const PV_EDIT = { planCom: 'plan', planAll: 'plan', planRoles: 'plan', planOrg: 'plan', schedule: 'schedule', assign: 'staff', stList: 'staff', receipt: 'staff', openEnv: 'settings', agree: 'settings', tList: 'files', obsInstr: 'files', comPlaces: 'committees', comCounts: 'committees' };
+const PV_EDIT = { complete: 'assign', taSheet: 'assign', taLoad: 'assign', srcTA: 'assign', correct: 'assign', planCom: 'plan', planAll: 'plan', planRoles: 'plan', planOrg: 'plan', schedule: 'schedule', assign: 'staff', stList: 'staff', receipt: 'staff', openEnv: 'settings', agree: 'settings', tList: 'files', obsInstr: 'files', comPlaces: 'committees', comCounts: 'committees' };
 function tspFill(d) {
   const id = d.dataset.tsp, f = FORMS.find(x => x.id === id); if (!f) return;
   if (!TTL_SEEN[id] && !SIG_SEEN[id]) { try { buildForm(f, {}); } catch (e) { } }
@@ -3364,7 +3366,7 @@ document.addEventListener('change', async e => {
   if (el.dataset.ins != null) { const L = String(S.s.instr || '').split('\n').filter(x => x.trim()); L[+el.dataset.ins] = el.value.replace(/\n/g, ' ').trim(); S.s.instr = L.filter(Boolean).join('\n'); save(); return render(); }
   if (el.dataset.ttlink != null) { const T = S.daily.tt, x = T.teachers[+el.dataset.ttlink]; if (!x) return; const v = el.value;
     if (v) { x.short = x.short || x.n; x.n = v; } else if (x.short) { x.n = x.short; delete x.short; }
-    TTR.delete(T); save(); render(); return toast(v ? 'رُبط الاسم' : 'فُك الربط'); }
+    TTR.delete(T); taAuto(); save(); render(); return toast(v ? 'رُبط الاسم' : 'فُك الربط'); }
   if (el.dataset.off) { S.s[el.dataset.off] = el.value.replace(/\s+/g, ' ').trim(); S.s.offSet = 1; save(); toast('حُفظ — يظهر في كل النماذج'); return setTimeout(pvRefresh, 0); }
   if (el.dataset.fxses) { FX_SES[el.dataset.fxses] = el.value; render(); return pvNamesBar(); }
   if (el.dataset.fxadd) { const id = el.dataset.fxadd; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('الاسم:') || '').trim(); if (!v) { el.value = ''; return; } } const w = ($('#fxw_' + id.replace('@', '_')) || {}).value || ''; const [fid, fs] = id.split('@'); S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.add = f.add || []; f.rm = (f.rm || []).filter(z => z !== normName(v)); if (!f.add.some(x => x.n === v) && !fxBase(fid, fs).includes(v)) f.add.push({ n: v, w: w.trim() }); QOPEN[fid] = true; save(); render(); pvRefresh(); return toast('أُضيف ' + v); }
@@ -3480,6 +3482,10 @@ document.addEventListener('click', async e => {
       const f = b.dataset.form, o = qopts(b), nm = fname(FORMS.find(x => x.id === f).t + (TA_FORMS.includes(f) ? ' - ' + setMeta(ACTIVE).n + ' - الفصل ' + setMeta(ACTIVE).sem : ''));
       const run = () => { const g0 = groupsOf(f, o), g = a === 'qopen' ? g0 : applyCols(g0, nm); return a === 'qprint' ? printPages(g) : a === 'qword' ? wordDoc(g, nm) : a === 'qpdf' ? downloadPdf(g, nm) : a === 'qxls' ? excelFromGroups(g, nm) : (openPreview(g0, nm), PV && (PV.fid = f, PV.fo = o), pvEditBtn()); };
       return TA_FORMS.includes(f) ? withSetSemAsync(ACTIVE, run) : run();
+    }
+    case 'taFromTt': {
+      if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
+      const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً للمرحلة الثانوية في الجدول', !n);
     }
     case 'qedit': FORM = b.dataset.form; FO = {}; return go('forms');
     case 'pvOpen': { const g = currentGroups(); return openPreview(g, fname(formDef().t)); }
