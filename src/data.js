@@ -108,7 +108,7 @@ function adultDef() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() => 
   Object.assign(d.s, {
     school: 'مجمع أبي محجن للتعليم المستمر',
     l4: 'قسم التعليم المستمر',
-    principal: 'د. محمود عسيري', eduDep: '', stuDep: '',
+    principal: 'د. محمود عسيري', eduDep: 'سلطان بن عبدالمنعم السلمي', stuDep: '', offSet: 1,
     gsub: { 1: '', 2: '', 3: '' }, codes: { 1: '', 2: '', 3: '' },
     manualTot: { 1: 13, 2: 26, 3: 30 },
     openMembers: [],

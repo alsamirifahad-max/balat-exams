@@ -31,6 +31,7 @@ function load() {
 }
 function normState() {
   if (IS_ADULT && S.s.school === 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر') S.s.school = 'مجمع أبي محجن للتعليم المستمر';
+  if (IS_ADULT && !S.s.eduDep && !S.s.offSet) { S.s.eduDep = 'سلطان بن عبدالمنعم السلمي'; S.s.offSet = 1; }
   S.days.forEach(fixDay);
   if (!S.m2) { if (S.s.footColor === 'green') S.s.footColor = 'doc'; S.m2 = true; }
   S.guide = S.guide || []; S.uploads = S.uploads || {}; S.obsN = S.obsN || {};
@@ -2472,7 +2473,13 @@ const TSP_OPEN = {};
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.qo != null) { QOPEN[d.dataset.qo] = d.open; if (d.open) $$('.tsp', d).forEach(tspFill); } }, true);
 function sgEdit(id) { S.s.sg = S.s.sg || {}; if (!S.s.sg[id]) S.s.sg[id] = (SIG_SEEN[id] || []).map(x => [x[0], x[1]]); return S.s.sg[id]; }
 /* تعديل الأسماء من داخل المعاينة مباشرة: يتحدث النموذج المعروض فوراً */
-let PVNAMES = false;
+let PVNAMES = false, PVOFF = false;
+/* المسؤولون (المدير والوكلاء): تعديل سريع من المعاينة — يسري على كل النماذج فوراً */
+function offPanel() {
+  const f = (k, l) => `<label><span>${l}</span><input class="in" data-off="${k}" value="${esc(S.s[k] || '')}" placeholder="الاسم"></label>`;
+  return `<div class="offp"><b>👤 المسؤولون في التواقيع</b><small>يُحفظ ويسري على كل النماذج</small>${f('principal', 'مدير المدرسة')}${f('eduDep', 'وكيل الشؤون التعليمية')}${f('stuDep', 'وكيل شؤون الطلاب')}</div>`;
+}
+function pvOffBar() { const b = $('#pvOff'), box = $('#pvOffBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && PV.src.rebuild); const show = PVOFF && !b.hidden; box.hidden = !show; if (!show) box.innerHTML = ''; else if (!box.querySelector('.offp')) box.innerHTML = offPanel(); }
 function pvNamesBar() {
   const btn = $('#pvNames'), box = $('#pvNamesBox'); if (!btn || !box) return;
   const ok = !!(PV && PV.src && FX_FORMS[PV.src.fid]); btn.hidden = !ok; if (!ok || !PVNAMES) { box.hidden = true; box.innerHTML = ''; return; }
@@ -2508,7 +2515,7 @@ function openPreview(groups, name, orig) {
   orig = orig || groups; groups = applyCols(orig, name);
   const pages = groups.flatMap(g => g.pages.map(pg => ({ pg, land: !!g.land })));
   if (!pages.length) return toast('لا توجد صفحات للمعاينة', true);
-  const z = PV && PV.name === name ? PV.z : 0, src = orig.__src || null; PV = { groups, orig, name, pages, z, src, fid: src ? src.fid : undefined }; pvColsBar(); pvNamesBar(); pvEditBtn();
+  const z = PV && PV.name === name ? PV.z : 0, src = orig.__src || null; PV = { groups, orig, name, pages, z, src, fid: src ? src.fid : undefined }; pvColsBar(); pvNamesBar(); pvOffBar(); pvEditBtn();
   $('#pvTitle').textContent = name.replace(/ - [^-]*$/, '');
   $('#pvCount').textContent = `${pages.length} صفحة`;
   const LIM = 40;
@@ -3329,6 +3336,7 @@ document.addEventListener('change', async e => {
   if (el.dataset.tt) { const id = el.dataset.tt, o = el.dataset.orig; S.s.ttl = S.s.ttl || {}; const m = S.s.ttl[id] = S.s.ttl[id] || {}; const v = el.value.trim(); if (!v || v === o.replace(/<[^>]+>/g, '')) delete m[o]; else m[o] = v; save(); return toast('حُفظ العنوان'); }
   if (el.dataset.sg) { const L = sgEdit(el.dataset.sg); const r = L[+el.dataset.j]; if (r) r[+el.dataset.p] = el.value.trim(); save(); return toast('حُفظت التواقيع'); }
   if (el.dataset.ins != null) { const L = String(S.s.instr || '').split('\n').filter(x => x.trim()); L[+el.dataset.ins] = el.value.replace(/\n/g, ' ').trim(); S.s.instr = L.filter(Boolean).join('\n'); save(); return render(); }
+  if (el.dataset.off) { S.s[el.dataset.off] = el.value.replace(/\s+/g, ' ').trim(); S.s.offSet = 1; save(); toast('حُفظ — يظهر في كل النماذج'); return setTimeout(pvRefresh, 0); }
   if (el.dataset.fxses) { FX_SES[el.dataset.fxses] = el.value; render(); return pvNamesBar(); }
   if (el.dataset.fxadd) { const id = el.dataset.fxadd; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('الاسم:') || '').trim(); if (!v) { el.value = ''; return; } } const w = ($('#fxw_' + id.replace('@', '_')) || {}).value || ''; const [fid, fs] = id.split('@'); S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.add = f.add || []; f.rm = (f.rm || []).filter(z => z !== normName(v)); if (!f.add.some(x => x.n === v) && !fxBase(fid, fs).includes(v)) f.add.push({ n: v, w: w.trim() }); QOPEN[fid] = true; save(); render(); pvRefresh(); return toast('أُضيف ' + v); }
   if (el.dataset.coadd != null) { const x = S.st[+el.dataset.coadd]; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('اسم المعلم المشارك:') || '').trim(); if (!v) { el.value = ''; return; } } (x.co = x.co || []).includes(v) || x.co.push(v); ST_OPEN[+el.dataset.coadd] = 1; save(); render(); return toast('أُضيف ' + v + ' — سيصدر له خطاب مستقل'); }
@@ -3467,6 +3475,7 @@ document.addEventListener('click', async e => {
     case 'profile': { const to = IS_ADULT ? 'main' : 'adult'; save(); toast('جارٍ الانتقال إلى ' + (to === 'adult' ? 'تعليم الكبار' : 'الثانوية (الصباحي)') + '…'); setTimeout(() => switchProfile(to), 150); return; }
     case 'pvCols': PVCOLS = !PVCOLS; return pvColsBar();
     case 'pvNames': PVNAMES = !PVNAMES; return pvNamesBar();
+    case 'pvOff': PVOFF = !PVOFF; return pvOffBar();
     case 'pvCol': case 'pvColAll': { if (!PV) return; const k = colKey(PV.name); S.s.colsHide = S.s.colsHide || {}; let h = S.s.colsHide[k] || [];
       h = a === 'pvColAll' ? [] : h.includes(b.dataset.v) ? h.filter(x => x !== b.dataset.v) : h.concat(b.dataset.v);
       if (h.length) S.s.colsHide[k] = h; else delete S.s.colsHide[k]; save(); const y = $('#pvBody').scrollTop; openPreview(PV.orig, PV.name); $('#pvBody').scrollTop = y; return; }

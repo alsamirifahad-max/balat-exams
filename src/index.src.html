@@ -1479,6 +1479,7 @@ body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background
 .obh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.obh b{font-size:1rem}.obh small{color:var(--muted);font-size:.76rem}
 .obb{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1fr;gap:6px}.obb .btn{padding:9px 6px!important;font-size:.85rem;justify-content:center}
 @media(max-width:600px){.obb{grid-template-columns:1fr 1fr 1fr}.obb .btn.pri{grid-column:span 2}}}
+@media screen{.pvoff{padding:10px 14px;background:var(--card,#fff);border-bottom:1px solid var(--line,#e5e7eb)}.offp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;align-items:end}.offp>b,.offp>small{grid-column:1/-1}.offp>small{color:var(--muted);font-size:.75rem;margin-top:-6px}.offp label{display:flex;flex-direction:column;gap:3px;font-size:.8rem}@media(max-width:600px){.offp{grid-template-columns:1fr}}}
 </style>
 </head>
 <body>
@@ -1502,10 +1503,11 @@ body.pf-adult .top{background:#1e2a4a!important}body.pf-adult nav#nav{background
 <div class="pvmodal" id="pvModal" hidden role="dialog" aria-label="معاينة قبل الطباعة">
   <div class="pvbar">
     <div class="pvt"><b id="pvTitle">معاينة</b><span id="pvCount"></span></div><button class="pvx" data-act="pvClose" type="button" aria-label="إغلاق">✕</button>
-    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
+    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
   </div>
   <div class="pvcols" id="pvCols" hidden></div>
   <div class="pvnames" id="pvNamesBox" hidden></div>
+  <div class="pvoff" id="pvOffBox" hidden></div>
   <div class="pvbody" id="pvBody"></div>
 </div>
 <div class="palmodal" id="palModal" hidden><div class="palbox" role="dialog" aria-label="بحث سريع"><input class="in palin" id="palIn" type="search" placeholder="اكتب: كروكي، تكليف، غياب، اسم معلم أو طالب…" autocomplete="off"><ul class="pallist" id="palList"></ul><div class="palf">↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق</div></div></div>
