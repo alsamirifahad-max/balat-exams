@@ -1522,6 +1522,7 @@ body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #to
 @media screen{.fxinl{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--pri,#0f5a6b) 4%,var(--surface))}.fxinl .fxp{margin:0}}
 @media screen{.fxit{display:inline-flex;align-items:center;gap:2px}.fxren{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:30px;height:30px;font-size:.85rem;cursor:pointer;color:var(--pri,#0f5a6b);flex:0 0 auto}.fxren:hover{background:color-mix(in srgb,var(--pri,#0f5a6b) 10%,var(--surface))}.fxit .chip s{opacity:.6}}
 @media screen{#pvNamesBox{max-height:42vh;overflow:auto;overscroll-behavior:contain}}
+@media screen{.fxsec{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;background:var(--surface)}.fxsh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fxsh b{font-size:.9rem}.fxsh small{color:var(--muted);font-size:.75rem;flex:1}.fxsh .fxn{background:var(--pri,#0f5a6b);color:#fff;border-radius:999px;font-size:.72rem;font-weight:800;padding:1px 8px}.fxsec .fxadd{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -3910,10 +3911,10 @@ function obsTablePages(o) {
 }
 function openEnvPage(se) {
   const mem = S.s.openMembers.filter(m => m.n && !fxRm('openEnv', m.n, se.key)).map(m => ({ ...m }));
-  if (S.s.openWithTeachers !== false) sessionSubjects(se).forEach(x => { const isSet = settersOf(x.sub, x.g).length > 0; subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: (isSet ? 'واضع أسئلة ' : 'معلم ') + x.sub, r: 'عضواً' }); }); });
+  if (S.s.openWithTeachers !== false) sessionSubjects(se).forEach(x => { subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: x.sub, r: 'عضواً' }); }); });
   const mem2 = mem.filter(m => !fxRm('openEnv', m.n, se.key)); mem.length = 0; mem.push(...mem2); fxAdds('openEnv', se.key).forEach(x => { if (!mem.some(m => normName(m.n) === normName(x.n))) mem.push({ n: x.n, w: x.w || '', r: 'عضواً' }); });
   mem.forEach(m => { m.n = fxName('openEnv', m.n, se.key); });
-  const rows = [[H('م', { w: '6%' }), H('الاسم'), H('عمله'), H('الصفة', { w: '12%' }), H('التوقيع', { w: '20%' })]];
+  const rows = [[H('م', { w: '5%' }), H('الاسم', { w: '37%' }), H('العمل / المادة', { w: '26%' }), H('الصفة', { w: '11%' }), H('التوقيع', { w: '21%' })]];
   mem.forEach((m, i) => rows.push([i + 1, { v: `<b>${esc(m.n)}</b>`, al: 'right' }, esc(m.w), esc(m.r), '']));
   return title('محضر فتح مظروف أسئلة', yearLine()) + sesInfo(se) + sp(10) +
     `<p class="txt">تم فتح مظروف الأسئلة عند الساعة (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) ووجد:</p><p class="txt">☐ سليم &nbsp;&nbsp;&nbsp;&nbsp; ☐ غير سليم وتم تحرير محضر بذلك.</p>` +
@@ -4278,8 +4279,20 @@ function fxBase(id, ses) {
   if (id === 'agree') { const l = []; sl.forEach(se => sessionSubjects(se).forEach(x => l.push(...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)))); return [...new Set(l)]; }
   return [];
 }
+/* لوحة الأسماء لكل الفترات: قسم لكل فترة (أسماؤها ✓/✎ وإضافة) — واضحة ومباشرة */
+function fxPanelAll(id) {
+  const wLbl = id === 'agree' ? 'المادة' : 'العمل / المادة', pool0 = tchAll();
+  const sesSel = `<select class="in fxses" data-fxses="${id}"><option value="" selected>كل الفترات</option>${sessions().map(se => `<option value="${se.key}">${esc(sesLbl(se))}</option>`).join('')}</select>`;
+  const secs = sessions().map(se => { const ses = se.key, key = fxK(id, ses), base = fxBase(id, ses), own = fxOf(key), ownAdd = (own.add || []).filter(x => x && x.n), gl = fxOf(id);
+    const isRm = n => fxRm(id, n, ses), glRm = n => (gl.rm || []).includes(normName(n)); const subs = sessionSubjects(se).map(x => x.sub).filter((v, i, a) => a.indexOf(v) === i).join('، ');
+    const pool = pool0.filter(n => !base.includes(n) && !fxAdds(id, ses).some(x => x.n === n)); const shown = base.filter(n => !isRm(n)).length + fxAdds(id, ses).length;
+    return `<div class="fxsec"><div class="fxsh"><b>${esc(sesLbl(se))}</b><small>${esc(subs)}</small><span class="fxn">${shown}</span></div><div class="chips fxc">${base.map(n => glRm(n) ? `<span class="chip off">${esc(n)}</span>` : `<span class="fxit${isRm(n) ? ' off' : ''}"><button type="button" class="chip${isRm(n) ? ' off' : ' on'}" data-act="fxTog" data-fx="${key}" data-n="${esc(n)}">${isRm(n) ? '↺ ' : '✓ '}${fxName(id, n, ses) !== n ? `<s>${esc(n)}</s> ← <b>${esc(fxName(id, n, ses))}</b>` : esc(n)}</button>${isRm(n) ? '' : `<button type="button" class="fxren" data-act="fxRen" data-fx="${key}" data-n="${esc(n)}" title="تغيير الاسم">✎</button>`}</span>`).join('')}${ownAdd.map((x, j) => `<span class="chip on add">➕ ${esc(x.n)}${x.w ? ` <small>(${esc(x.w)})</small>` : ''}<button type="button" class="x" data-act="fxDel" data-fx="${key}" data-j="${j}" title="حذف">×</button></span>`).join('')}</div>
+      <div class="fxadd"><select class="in" data-fxadd="${key}"><option value="">➕ إضافة اسم لهذه الفترة…</option>${pool.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__new">✎ كتابة اسم جديد…</option></select><input class="in" id="fxw_${key.replace('@', '_')}" placeholder="${wLbl} (اختياري)" style="max-width:11rem">${(own.rm || []).length || ownAdd.length || Object.keys(own.ren || {}).length ? `<button type="button" class="btn sm ghost" data-act="fxReset" data-fx="${key}">استعادة الأصل</button>` : ''}</div></div>`; }).join('');
+  return `<div class="fxp fxall"><div class="fxh">👥 ${FX_FORMS[id]} ${sesSel}<small class="mut">كل فترة في قسمها: اضغط الاسم لحذفه أو إرجاعه، ✎ لتغييره، ➕ لإضافة اسم</small></div>${secs}</div>`;
+}
 function fxPanel(id) {
   if (!FX_FORMS[id]) return '';
+  if (FX_PER[id] && !(sessions().some(x => x.key === FX_SES[id])) && sessions().length) return fxPanelAll(id);
   const ses = FX_PER[id] && sessions().some(x => x.key === FX_SES[id]) ? FX_SES[id] : '', key = fxK(id, ses);
   const base = fxBase(id, ses), own = fxOf(key), ownAdd = (own.add || []).filter(x => x && x.n), gl = ses ? fxOf(id) : null;
   const isRm = n => fxRm(id, n, ses), glRm = n => !!gl && (gl.rm || []).includes(normName(n));
@@ -7371,7 +7384,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796143807';
+var BUILD_ID = '1796146485';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
