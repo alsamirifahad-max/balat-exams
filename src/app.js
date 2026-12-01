@@ -39,6 +39,7 @@ function load() {
   normState(); DH = null; stampDaily();
 }
 function normState() {
+  if (S.s.gsub && /حاسب و هندسة/.test(S.s.gsub[3] || '')) S.s.gsub[3] = '';
   if (IS_ADULT && S.s.school === 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر') S.s.school = 'مجمع أبي محجن للتعليم المستمر';
   if (IS_ADULT && !S.s.eduDep && !S.s.offSet) { S.s.eduDep = 'سلطان بن عبدالمنعم السلمي'; S.s.offSet = 1; }
   S.days.forEach(fixDay);
@@ -170,6 +171,9 @@ function comTotals() {
 }
 function comSum(c) { return G.reduce((a, g) => a + (+c.c[g] || 0), 0); }
 function comPlace(c) { return [c.fl, c.rm && c.rm !== c.fl ? (/^\d+$/.test(c.rm) ? 'ش ' + c.rm : c.rm) : ''].filter(Boolean).join(' – '); }
+/* واضعو أسئلة مادة (المكلف + المشاركون) حسب التكليف، وإن لم يُكلَّف أحد فمعلمو المادة من الإسناد */
+function settersOf(sub, g) { const s = String(sub).trim(); return [...new Set(S.st.filter(x => x.sub.trim() === s && +x.g === +g).flatMap(x => [x.t, ...(x.co || [])]).filter(Boolean))]; }
+function subjPeople(sub, g) { const st = settersOf(sub, g); return st.length ? st : teachersOfSubject(sub, g); }
 function teacherOf(sub, g) {
   const r = S.st.find(x => x.sub.trim() === String(sub).trim() && (+x.g === +g || !g));
   return r ? r.t : '';
@@ -2210,7 +2214,7 @@ function obsTablePages(o) {
 }
 function openEnvPage(se) {
   const mem = S.s.openMembers.filter(m => m.n && !fxRm('openEnv', m.n, se.key)).map(m => ({ ...m }));
-  if (S.s.openWithTeachers) sessionSubjects(se).forEach(x => { const t = teacherOf(x.sub, x.g); if (t && !mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: 'معلم ' + x.sub, r: 'عضواً' }); });
+  if (S.s.openWithTeachers !== false) sessionSubjects(se).forEach(x => { const isSet = settersOf(x.sub, x.g).length > 0; subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: (isSet ? 'واضع أسئلة ' : 'معلم ') + x.sub, r: 'عضواً' }); }); });
   const mem2 = mem.filter(m => !fxRm('openEnv', m.n, se.key)); mem.length = 0; mem.push(...mem2); fxAdds('openEnv', se.key).forEach(x => { if (!mem.some(m => normName(m.n) === normName(x.n))) mem.push({ n: x.n, w: x.w || '', r: 'عضواً' }); });
   const rows = [[H('م', { w: '6%' }), H('الاسم'), H('عمله'), H('الصفة', { w: '12%' }), H('التوقيع', { w: '20%' })]];
   mem.forEach((m, i) => rows.push([i + 1, { v: `<b>${esc(m.n)}</b>`, al: 'right' }, esc(m.w), esc(m.r), '']));
@@ -2220,7 +2224,7 @@ function openEnvPage(se) {
 }
 function agreePage(se) {
   const rows = [[H('المعلم'), H('مادة التدريس'), H('التوقيع', { w: '25%' })]];
-  const ts = []; sessionSubjects(se).forEach(x => { let l = teachersOfSubject(x.sub, x.g); if (!l.length) l = S.st.filter(s => s.sub.trim() === x.sub && +s.g === x.g).map(s => s.t).filter(Boolean); l.forEach(t => { if (!fxRm('agree', t, se.key)) ts.push([t, x.sub]); }); });
+  const ts = []; sessionSubjects(se).forEach(x => { const l = [...new Set([...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)])]; l.forEach(t => { if (!fxRm('agree', t, se.key) && !ts.some(r => normName(r[0]) === normName(t) && r[1] === x.sub)) ts.push([t, x.sub]); }); });
   fxAdds('agree', se.key).forEach(x => ts.push([x.n, x.w || '']));
   ts.forEach(r => rows.push([{ v: `<b>${esc(r[0])}</b>`, al: 'right' }, esc(r[1]), '']));
   for (let i = ts.length; i < Math.max(6, ts.length + 2); i++) rows.push(['&nbsp;', '', '']);
@@ -2571,8 +2575,8 @@ function fxBase(id, ses) {
   const sl = ses ? sessions().filter(x => x.key === ses) : sessions();
   if (id === 'tList' || id === 'obsInstr') return S.teachers.filter(Boolean);
   if (id === 'receipt') return [...new Set(S.st.map(x => x.t).filter(Boolean))];
-  if (id === 'openEnv') { const l = S.s.openMembers.map(m => m.n).filter(Boolean); if (S.s.openWithTeachers) sl.forEach(se => sessionSubjects(se).forEach(x => { const t = teacherOf(x.sub, x.g); if (t) l.push(t); })); return [...new Set(l)]; }
-  if (id === 'agree') { const l = []; sl.forEach(se => sessionSubjects(se).forEach(x => { let t = teachersOfSubject(x.sub, x.g); if (!t.length) t = S.st.filter(s => s.sub.trim() === x.sub && +s.g === x.g).map(s => s.t).filter(Boolean); l.push(...t); })); return [...new Set(l)]; }
+  if (id === 'openEnv') { const l = S.s.openMembers.map(m => m.n).filter(Boolean); if (S.s.openWithTeachers !== false) sl.forEach(se => sessionSubjects(se).forEach(x => l.push(...subjPeople(x.sub, x.g)))); return [...new Set(l)]; }
+  if (id === 'agree') { const l = []; sl.forEach(se => sessionSubjects(se).forEach(x => l.push(...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)))); return [...new Set(l)]; }
   return [];
 }
 function fxPanel(id) {
@@ -2600,8 +2604,8 @@ function qbar(id, label, extra = '', opts) {
   const isF = FORMS.some(f => f.id === id), hasFx = !!FX_FORMS[id];
   const fxn = hasFx ? ((fxOf(id).rm || []).length + fxAdds(id).length) : 0, sgc = isF && ((S.s.sg || {})[id] || Object.keys((S.s.ttl || {})[id] || {}).length);
   const tags = [sum, fxn ? '👥 أسماء معدّلة' : '', sgc ? '✎ عنوان/تواقيع معدّلة' : ''].filter(Boolean).join(' · ');
-  const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (hasFx ? `<div class="qsec">${fxPanel(id)}</div>` : '');
-  return `<div class="qbar q1"><span class="qlbl">${label}</span>${extra}<span class="sp1"></span>${PV_EDIT[id] && PV_EDIT[id] !== TAB ? `<button class="btn sm ghost qed" data-tab="${PV_EDIT[id]}" type="button" title="البيانات التي يُبنى عليها هذا النموذج">✎ ${PV_EDIT[id] === 'assign' ? 'الأسماء والمواد' : 'تعديل البيانات'}</button>` : ''}<button class="btn pri qgo" data-act="qopen" data-form="${id}"${od} type="button">🖨 معاينة وطباعة</button>${body ? `<details class="qopt" data-qo="${ok}"${QOPEN[ok] ? ' open' : ''}><summary>⚙ خيارات النموذج${tags ? ` <b>${esc(tags)}</b>` : ''}</summary><div class="qopts">${body}</div></details>` : ''}</div>`;
+  const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (hasFx && !FX_PER[id] ? `<div class="qsec">${fxPanel(id)}</div>` : '');
+  return `<div class="qbar q1"><span class="qlbl">${label}</span>${extra}<span class="sp1"></span>${PV_EDIT[id] && PV_EDIT[id] !== TAB ? `<button class="btn sm ghost qed" data-tab="${PV_EDIT[id]}" type="button" title="البيانات التي يُبنى عليها هذا النموذج">✎ ${PV_EDIT[id] === 'assign' ? 'الأسماء والمواد' : 'تعديل البيانات'}</button>` : ''}<button class="btn pri qgo" data-act="qopen" data-form="${id}"${od} type="button">🖨 معاينة وطباعة</button>${body ? `<details class="qopt" data-qo="${ok}"${QOPEN[ok] ? ' open' : ''}><summary>⚙ خيارات النموذج${tags ? ` <b>${esc(tags)}</b>` : ''}</summary><div class="qopts">${body}</div></details>` : ''}</div>` + (FX_PER[id] ? `<div class="fxinl" data-fxinl="${id}">${fxPanel(id)}</div>` : '');
 }
 let PV = null; var QOPEN = {}, PVCOLS = false;
 /* اختيار الخانات (الأعمدة) قبل الطباعة: تُخفى الأعمدة المختارة من كل جداول النموذج، ويُحفظ الاختيار لكل نموذج */
@@ -2639,7 +2643,7 @@ const TSP_OPEN = {};
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.qo != null) { QOPEN[d.dataset.qo] = d.open; if (d.open) $$('.tsp', d).forEach(tspFill); } }, true);
 function sgEdit(id) { S.s.sg = S.s.sg || {}; if (!S.s.sg[id]) S.s.sg[id] = (SIG_SEEN[id] || []).map(x => [x[0], x[1]]); return S.s.sg[id]; }
 /* تعديل الأسماء من داخل المعاينة مباشرة: يتحدث النموذج المعروض فوراً */
-let PVNAMES = false, PVOFF = false;
+let PVNAMES = null, PVOFF = false;
 /* المسؤولون (المدير والوكلاء): تعديل سريع من المعاينة — يسري على كل النماذج فوراً */
 function offPanel() {
   const f = (k, l) => `<label><span>${l}</span><input class="in" data-off="${k}" value="${esc(S.s[k] || '')}" placeholder="الاسم"></label>`;
@@ -2648,8 +2652,9 @@ function offPanel() {
 function pvOffBar() { const b = $('#pvOff'), box = $('#pvOffBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && PV.src.rebuild); const show = PVOFF && !b.hidden; box.hidden = !show; if (!show) box.innerHTML = ''; else if (!box.querySelector('.offp')) box.innerHTML = offPanel(); }
 function pvNamesBar() {
   const btn = $('#pvNames'), box = $('#pvNamesBox'); if (!btn || !box) return;
-  const ok = !!(PV && PV.src && FX_FORMS[PV.src.fid]); btn.hidden = !ok; if (!ok || !PVNAMES) { box.hidden = true; box.innerHTML = ''; return; }
-  const id = PV.src.fid; if (FX_PER[id] && PV.src.ses && FX_SES[id] === undefined) FX_SES[id] = PV.src.ses;
+  const ok = !!(PV && PV.src && FX_FORMS[PV.src.fid]); btn.hidden = !ok; const show = ok && (PVNAMES === null ? !!FX_PER[PV.src.fid] : PVNAMES); btn.classList.toggle('on', !!show);
+  if (!show) { box.hidden = true; box.innerHTML = ''; return; }
+  const id = PV.src.fid; if (FX_PER[id] && PV.src.ses && PV.fxInit !== PV.src.ses) { FX_SES[id] = PV.src.ses; PV.fxInit = PV.src.ses; }
   box.hidden = false; box.innerHTML = fxPanel(id);
 }
 function pvRefresh() { if (!PV || !PV.src || !PV.src.rebuild || $('#pvModal').hidden) return; const y = $('#pvBody').scrollTop, g = PV.src.rebuild(); if (!g || !g.length) return; openPreview(g, PV.name); $('#pvBody').scrollTop = y; }
@@ -3652,7 +3657,7 @@ document.addEventListener('click', async e => {
     case 'simple': { try { localStorage.setItem(BASE_KEY + '-simple', simpleOn() ? '0' : '1'); } catch (e) { } toast(simpleOn() ? 'العرض المبسّط: الأقسام تُفتح بلمسة' : 'العرض الكامل: كل الأقسام مفتوحة'); $$('#main section.card').forEach(c => c.classList.remove('acc', 'closed')); return re(); }
     case 'profile': { const to = IS_ADULT ? 'main' : 'adult'; save(); toast('جارٍ الانتقال إلى ' + (to === 'adult' ? 'تعليم الكبار' : 'الثانوية (الصباحي)') + '…'); setTimeout(() => switchProfile(to), 150); return; }
     case 'pvCols': PVCOLS = !PVCOLS; return pvColsBar();
-    case 'pvNames': PVNAMES = !PVNAMES; return pvNamesBar();
+    case 'pvNames': PVNAMES = !(PVNAMES === null ? !!(PV && PV.src && FX_PER[PV.src.fid]) : PVNAMES); return pvNamesBar();
     case 'pvOff': PVOFF = !PVOFF; return pvOffBar();
     case 'pvCol': case 'pvColAll': { if (!PV) return; const k = colKey(PV.name); S.s.colsHide = S.s.colsHide || {}; let h = S.s.colsHide[k] || [];
       h = a === 'pvColAll' ? [] : h.includes(b.dataset.v) ? h.filter(x => x !== b.dataset.v) : h.concat(b.dataset.v);
