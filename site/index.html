@@ -1520,6 +1520,8 @@ body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #to
 .tainl>summary{position:relative;padding-inline-end:120px!important}.tainl>summary::after{content:'▾ عرض وتعديل';position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-size:.78rem;font-weight:800;color:var(--pri,#0f5a6b);border:1px solid currentColor;border-radius:999px;padding:3px 10px}.tainl[open]>summary::after{content:'▴ إخفاء'}.tainl>summary b{font-size:.95rem}.tainl>summary span{font-size:.78rem;color:var(--muted)}.tainl[open]>summary{border-bottom:1px solid var(--line)}
 .taibody{padding:10px 12px;display:flex;flex-direction:column;gap:12px}.taibody .tagrp{margin:0}}
 @media screen{.fxinl{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--pri,#0f5a6b) 4%,var(--surface))}.fxinl .fxp{margin:0}}
+@media screen{.fxit{display:inline-flex;align-items:center;gap:2px}.fxren{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:30px;height:30px;font-size:.85rem;cursor:pointer;color:var(--pri,#0f5a6b);flex:0 0 auto}.fxren:hover{background:color-mix(in srgb,var(--pri,#0f5a6b) 10%,var(--surface))}.fxit .chip s{opacity:.6}}
+@media screen{#pvNamesBox{max-height:42vh;overflow:auto;overscroll-behavior:contain}}
 </style>
 </head>
 <body>
@@ -3910,6 +3912,7 @@ function openEnvPage(se) {
   const mem = S.s.openMembers.filter(m => m.n && !fxRm('openEnv', m.n, se.key)).map(m => ({ ...m }));
   if (S.s.openWithTeachers !== false) sessionSubjects(se).forEach(x => { const isSet = settersOf(x.sub, x.g).length > 0; subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: (isSet ? 'واضع أسئلة ' : 'معلم ') + x.sub, r: 'عضواً' }); }); });
   const mem2 = mem.filter(m => !fxRm('openEnv', m.n, se.key)); mem.length = 0; mem.push(...mem2); fxAdds('openEnv', se.key).forEach(x => { if (!mem.some(m => normName(m.n) === normName(x.n))) mem.push({ n: x.n, w: x.w || '', r: 'عضواً' }); });
+  mem.forEach(m => { m.n = fxName('openEnv', m.n, se.key); });
   const rows = [[H('م', { w: '6%' }), H('الاسم'), H('عمله'), H('الصفة', { w: '12%' }), H('التوقيع', { w: '20%' })]];
   mem.forEach((m, i) => rows.push([i + 1, { v: `<b>${esc(m.n)}</b>`, al: 'right' }, esc(m.w), esc(m.r), '']));
   return title('محضر فتح مظروف أسئلة', yearLine()) + sesInfo(se) + sp(10) +
@@ -3918,7 +3921,7 @@ function openEnvPage(se) {
 }
 function agreePage(se) {
   const rows = [[H('المعلم'), H('مادة التدريس'), H('التوقيع', { w: '25%' })]];
-  const ts = []; sessionSubjects(se).forEach(x => { const l = [...new Set([...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)])]; l.forEach(t => { if (!fxRm('agree', t, se.key) && !ts.some(r => normName(r[0]) === normName(t) && r[1] === x.sub)) ts.push([t, x.sub]); }); });
+  const ts = []; sessionSubjects(se).forEach(x => { const l = [...new Set([...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)])]; l.forEach(t => { const tn = fxName('agree', t, se.key); if (!fxRm('agree', t, se.key) && !ts.some(r => normName(r[0]) === normName(tn) && r[1] === x.sub)) ts.push([tn, x.sub]); }); });
   fxAdds('agree', se.key).forEach(x => ts.push([x.n, x.w || '']));
   ts.forEach(r => rows.push([{ v: `<b>${esc(r[0])}</b>`, al: 'right' }, esc(r[1]), '']));
   for (let i = ts.length; i < Math.max(6, ts.length + 2); i++) rows.push(['&nbsp;', '', '']);
@@ -4262,9 +4265,11 @@ function fxK(id, ses) { return ses ? id + '@' + ses : id; }
 function fxOf(id) { S.s.fx = S.s.fx || {}; return S.s.fx[id] || { rm: [], add: [] }; }
 /* الاستبعاد والإضافة: على مستوى النموذج كله، أو لفترة بعينها (محضر الفتح والاتفاقية) */
 function fxRm(id, n, ses) { const k = normName(n || ''); return (fxOf(id).rm || []).includes(k) || (!!ses && (fxOf(fxK(id, ses)).rm || []).includes(k)); }
+/* استبدال اسم معلم بعينه باسم آخر (لهذه الفترة أو لكل الفترات) — يبقى مكانه ومادته كما هي */
+function fxName(id, n, ses) { const k = normName(n || ''); const s = ses ? (fxOf(fxK(id, ses)).ren || {})[k] : null; return s || (fxOf(id).ren || {})[k] || n; }
 function fxAdds(id, ses) { return (fxOf(id).add || []).concat(ses ? (fxOf(fxK(id, ses)).add || []) : []).filter(x => x && x.n); }
 function sesLbl(se) { return `${dayName(se.day)} ${dateShort(se.day)}${se.day.p.length > 1 ? ' — الفترة ' + (se.pi + 1) : ''}`; }
-function fxList(id, names) { return names.filter(n => n && !fxRm(id, n)).concat(fxAdds(id).map(x => x.n)); }
+function fxList(id, names) { return names.filter(n => n && !fxRm(id, n)).map(n => fxName(id, n)).concat(fxAdds(id).map(x => x.n)); }
 function fxBase(id, ses) {
   const sl = ses ? sessions().filter(x => x.key === ses) : sessions();
   if (id === 'tList' || id === 'obsInstr') return S.teachers.filter(Boolean);
@@ -4282,12 +4287,12 @@ function fxPanel(id) {
   const pool = tchAll().filter(n => !base.includes(n) && !fxAdds(id, ses).some(x => x.n === n));
   const wLbl = id === 'agree' ? 'المادة' : id === 'openEnv' ? 'العمل' : id === 'receipt' ? 'المادة' : '';
   const sesSel = FX_PER[id] ? `<select class="in fxses" data-fxses="${id}"><option value="">كل الفترات</option>${sessions().map(se => `<option value="${se.key}"${se.key === ses ? ' selected' : ''}>${esc(sesLbl(se))}</option>`).join('')}</select>` : '';
-  return `<div class="fxp"><div class="fxh">👥 ${FX_FORMS[id]} <b>${shown}</b> ${sesSel}<small class="mut">${ses ? 'التعديل هنا لهذه الفترة فقط' : 'اضغط أي اسم لإخفائه من النموذج أو إرجاعه'}</small></div>
-  <div class="chips fxc">${base.map(n => glRm(n) ? `<span class="chip off" title="مستبعد من كل الفترات">${esc(n)}</span>` : `<button type="button" class="chip${isRm(n) ? ' off' : ' on'}" data-act="fxTog" data-fx="${key}" data-n="${esc(n)}">${isRm(n) ? '↺ ' : '✓ '}${esc(n)}</button>`).join('') || '<span class="mut">لا توجد أسماء من البيانات</span>'}
+  return `<div class="fxp"><div class="fxh">👥 ${FX_FORMS[id]} <b>${shown}</b> ${sesSel}<small class="mut">${ses ? 'لهذه الفترة فقط' : 'لكل الفترات'} — اضغط الاسم لحذفه أو إرجاعه، و✎ لتغييره، و➕ لإضافة اسم</small></div>
+  <div class="chips fxc">${base.map(n => glRm(n) ? `<span class="chip off" title="مستبعد من كل الفترات">${esc(n)}</span>` : `<span class="fxit${isRm(n) ? ' off' : ''}"><button type="button" class="chip${isRm(n) ? ' off' : ' on'}" data-act="fxTog" data-fx="${key}" data-n="${esc(n)}" title="${isRm(n) ? 'إرجاع' : 'حذف من النموذج'}">${isRm(n) ? '↺ ' : '✓ '}${fxName(id, n, ses) !== n ? `<s>${esc(n)}</s> ← <b>${esc(fxName(id, n, ses))}</b>` : esc(n)}</button>${isRm(n) ? '' : `<button type="button" class="fxren" data-act="fxRen" data-fx="${key}" data-n="${esc(n)}" title="تغيير الاسم">✎</button>`}</span>`).join('') || '<span class="mut">لا توجد أسماء من البيانات</span>'}
   ${(ses ? (gl.add || []).filter(x => x && x.n).map(x => `<span class="chip on add">➕ ${esc(x.n)} <small>(كل الفترات)</small></span>`).join('') : '')}
   ${ownAdd.map((x, j) => `<span class="chip on add">➕ ${esc(x.n)}${x.w ? ` <small>(${esc(x.w)})</small>` : ''}<button type="button" class="x" data-act="fxDel" data-fx="${key}" data-j="${j}" title="حذف">×</button></span>`).join('')}</div>
   <div class="fxadd"><select class="in" data-fxadd="${key}"><option value="">➕ إضافة اسم…</option>${pool.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__new">✎ كتابة اسم جديد…</option></select>${wLbl ? `<input class="in" id="fxw_${key.replace('@', '_')}" placeholder="${wLbl} (اختياري)" style="max-width:11rem">` : ''}
-  ${(own.rm || []).length || ownAdd.length ? `<button type="button" class="btn sm ghost" data-act="fxReset" data-fx="${key}">استعادة الأسماء الأصلية</button>` : ''}${base.length ? `<button type="button" class="btn sm ghost" data-act="fxNone" data-fx="${key}">استبعاد الكل</button>` : ''}</div></div>`;
+  ${(own.rm || []).length || ownAdd.length || Object.keys(own.ren || {}).length ? `<button type="button" class="btn sm ghost" data-act="fxReset" data-fx="${key}">استعادة الأسماء الأصلية</button>` : ''}${base.length ? `<button type="button" class="btn sm ghost" data-act="fxNone" data-fx="${key}">استبعاد الكل</button>` : ''}</div></div>`;
 }
 function qbar(id, label, extra = '', opts) {
   const od = opts ? ` data-o='${esc(JSON.stringify(opts))}'` : '';
@@ -4661,7 +4666,7 @@ async function printPages(groups) {
 window.addEventListener('afterprint', () => { $('#printRoot').innerHTML = ''; });
 function currentGroups(all) {
   if (all) return ALL_SET.map(id => { const f = FORMS.find(x => x.id === id); return { land: f.land, pages: buildForm(f, {}), t: f.t }; }).filter(g => g.pages.length);
-  const f = formDef(); return [{ land: f.land, pages: buildForm(f, FO), t: f.t }];
+  const f = formDef(); return groupsOf(f.id, FO);
 }
 /* ----- تصدير Word (docx أصلي يفتح في Word و Google Docs و LibreOffice) ----- */
 function b64ToBytes(d) { const bin = atob(d.split(',')[1]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
@@ -5268,10 +5273,15 @@ document.addEventListener('click', async e => {
       setTimeout(() => { const c = $$('.stc')[$$('.stc').length - 1]; if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('flash'); const f = c.querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } }, 60);
       return toast(`أُضيفت مادة جديدة لـ ${GNAME[g]} — اختر المادة والمعلم`); }
     case 'delSt': S.st.splice(i, 1); Object.keys(ST_OPEN).forEach(k => delete ST_OPEN[k]); return re();
+    case 'fxRen': { const id = b.dataset.fx, [fid, fs] = id.split('@'), old = b.dataset.n, cur = fxName(fid, old, fs);
+      const v = (prompt(`الاسم الجديد بدلاً من «${old}»:\n(اتركه فارغاً لإعادة الاسم الأصلي)`, cur === old ? '' : cur) ?? null); if (v === null) return;
+      S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.ren = f.ren || {}; const nv = v.replace(/\s+/g, ' ').trim();
+      if (nv && nv !== old) f.ren[normName(old)] = nv; else delete f.ren[normName(old)];
+      QOPEN[fid] = true; save(); re(); pvRefresh(); return toast(nv && nv !== old ? 'غُيّر الاسم إلى ' + nv : 'أُعيد الاسم الأصلي'); }
     case 'fxTog': case 'fxDel': case 'fxReset': case 'fxNone': { const id = b.dataset.fx; S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.rm = f.rm || []; f.add = f.add || [];
       if (a === 'fxTog') { const k = normName(b.dataset.n); f.rm = f.rm.includes(k) ? f.rm.filter(z => z !== k) : f.rm.concat(k); }
       if (a === 'fxDel') f.add.splice(j, 1);
-      if (a === 'fxReset') { f.rm = []; f.add = []; toast('أُعيدت الأسماء الأصلية'); }
+      if (a === 'fxReset') { f.rm = []; f.add = []; f.ren = {}; toast('أُعيدت الأسماء الأصلية'); }
       if (a === 'fxNone') { const [fid, fs] = id.split('@'); f.rm = fxBase(fid, fs).map(normName); }
       QOPEN[id.split('@')[0]] = true; re(); return pvRefresh(); }
     case 'insAdd': case 'insDel': case 'insMv': case 'insReset': { instrMigrate(); let L = String(S.s.instr || '').split('\n').filter(x => x.trim());
@@ -7361,7 +7371,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796143014';
+var BUILD_ID = '1796143807';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
