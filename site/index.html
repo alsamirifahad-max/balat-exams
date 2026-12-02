@@ -1535,6 +1535,7 @@ body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #to
 .schflash.out{opacity:0;transform:scale(.96)}
 @media print{.schbar,.schflash{display:none!important}}
 @media screen{.sdiff .box{max-width:620px;max-height:85dvh;overflow:auto}.sdiff h4{margin:14px 0 6px;font-size:.95rem}.sdiff h4 small{font-weight:600;color:var(--muted);font-size:.75rem}.sdl{margin:0;padding-inline-start:22px;font-size:.88rem;line-height:1.9}.sdl small{color:var(--muted)}}
+@media screen{.fout:has(.statbox){flex-wrap:wrap}.fout:has(.statbox)>span{display:none}.statbox{display:flex;flex-direction:column;gap:8px;width:100%}.stl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.stl>span{font-size:.8rem;font-weight:800;color:var(--muted);min-width:3.6rem}.statbox .obb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}@media(max-width:600px){.statbox .obb{grid-template-columns:repeat(3,1fr)}}}
 </style>
 </head>
 <body>
@@ -1877,7 +1878,7 @@ function stuTotals() {
 }
 function gradeTotals() {
   if (S.students.length) return stuTotals();
-  return { 1: +S.s.manualTot[1] || 0, 2: +S.s.manualTot[2] || 0, 3: +S.s.manualTot[3] || 0 };
+  const r = {}; G.forEach(g => r[g] = +(S.s.manualTot || {})[g] || 0); return r;
 }
 /* الصفوف الفعّالة في اللجان (للمجمع متعدد المراحل): فيها طلاب أو مقاعد أو اختبارات — تُخفى أعمدة الصفوف الفارغة */
 function GA() { if (!IS_ADULT) return G; const tot = gradeTotals(), ct = comTotals(); const sch = g => S.days.some(d => d.p.some(p => ((p.s || {})[g] || '').trim())); const a = G.filter(g => (+tot[g] || 0) > 0 || (+ct[g] || 0) > 0 || sch(g)); return a.length ? a : G.filter(g => g <= 3); }
@@ -3289,6 +3290,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 let FC_OPEN = {};
 /* حذف ملف مرفوع وكل ما قُرئ منه — يعود الموضع كأنه لم يُرفع */
 const SLOT_DEL = {
+  stat: ['إحصائية الطلاب (تبقى الأعداد المعتمدة إن اعتمدتها)', () => { S.stat = null; }],
   noor: ['كشف الطلاب (ملف نور) وتوزيعهم على اللجان', () => { S.students = []; S.distributed = false; }],
   guide: ['أرقام الجوالات (ملف الإرشاد)', () => { S.guide = []; }],
   tch: ['قائمة المعلمين', () => { S.teachers = []; }],
@@ -3300,6 +3302,65 @@ const SLOT_DEL = {
   gs: ['بيان توزيع الدرجات المرفوع (يعود البيان المعتمد)', () => { if (S.s.gs) { S.s.gs.file = null; S.s.gs.src = 'def'; } }],
   com: ['سجل ملف اللجان (تبقى اللجان كما هي)', () => { }]
 };
+/* ===== إحصائية الطلاب (تقرير نور: أعداد الطلاب حسب الصف والفصل، سعودي/غير سعودي) — أي صيغة ===== */
+function statRowsFrom(rows) {
+  const out = []; let prev = 99, gi = 0, declared = 0; const order = IS_ADULT ? G.slice().sort((a, b) => a - b) : G.slice();
+  const stg = s => { const x = normName(s), r = [...x].reverse().join(''); const f = v => /ابتدا/.test(v) ? 'b' : /متوسط/.test(v) ? 'm' : /ثانوي/.test(v) ? 's' : ''; return f(x) || f(r); };
+  const gno = s => { const x = normName(s), r = [...x].reverse().join(''); const f = v => /الاول|اول/.test(v) ? 1 : /الثاني|ثاني/.test(v) ? 2 : /الثالث|ثالث/.test(v) ? 3 : 0; return f(x) || f(r); };
+  let curG = 0;
+  rows.forEach(r => {
+    const txt = r.join(' '), nums = txt.split(/\s+/).map(x => toWestern(x).trim()).filter(x => /^\d{1,4}$/.test(x)).map(Number);
+    const n0 = gno(txt), s0 = stg(txt); if (n0) { const g = IS_ADULT ? EDU_STAGES[s0 || 's'].base + n0 : n0; if (G.includes(g) && g !== curG) { curG = g; prev = 0; } }
+    if (nums.length === 3 && nums[0] === nums[1] + nums[2] && nums[0] > 60) { declared = nums[0]; return; }
+    if (nums.length < 4 || nums.length > 6) return;
+    let hit = null;
+    for (let i = 0; i < nums.length && !hit; i++) for (let j = 0; j < nums.length && !hit; j++) for (let k = j + 1; k < nums.length && !hit; k++) { if (i === j || i === k) continue; if (nums[i] === nums[j] + nums[k] && nums[i] > 0) { const rest = nums.filter((_, q) => q !== i && q !== j && q !== k); const sec = rest.find(v => v >= 1 && v <= 40); if (sec) hit = { tot: nums[i], sa: Math.max(nums[j], nums[k]), ns: Math.min(nums[j], nums[k]), sec }; } }
+    if (!hit) return;
+    if (!curG || hit.sec <= prev && !n0) { if (!curG || hit.sec <= prev) { curG = curG ? order[order.indexOf(curG) + 1] || curG : order[0]; } }
+    prev = hit.sec; out.push(Object.assign({ g: curG }, hit));
+  });
+  return { rows: out, declared };
+}
+async function readStatFile(file) {
+  const u8 = new Uint8Array(await file.arrayBuffer()); let rows;
+  if (u8[0] === 0x25 && u8[1] === 0x50) rows = await pdfLineRows(u8.slice());
+  else if (/\.docx$/i.test(file.name) || (u8[0] === 0x50 && u8[1] === 0x4b && !/\.(xlsx|xlsm)$/i.test(file.name))) rows = docxRows(u8);
+  else if (/\.doc$/i.test(file.name) && u8[0] === 0xD0) rows = docBinaryRows(u8);
+  else { const wb = XLSX.read(u8, { type: 'array' }); rows = []; wb.SheetNames.forEach(n => { rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })); }); }
+  const r = statRowsFrom(rows.map(x => x.map(c => String(c == null ? '' : c))));
+  return { rows: r.rows, declared: r.declared, tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
+}
+function statGs() { return G.filter(g => S.stat && S.stat.rows.some(x => x.g === g)); }
+function statSum(g) { const l = S.stat.rows.filter(x => g == null || x.g === g); return { tot: l.reduce((a, x) => a + x.tot, 0), sa: l.reduce((a, x) => a + x.sa, 0), ns: l.reduce((a, x) => a + x.ns, 0), n: l.length }; }
+function statOpt() { S.s.statO = S.s.statO || { mode: 'sec', sa: true, ns: true, tot: true, cmp: false }; return S.s.statO; }
+function statPages(o) {
+  if (!S.stat || !S.stat.rows.length) return []; const O = statOpt(), sel = gSel(o), gs = statGs().filter(g => sel.includes(g)); if (!gs.length) return [];
+  const cols = [['sa', 'سعودي'], ['ns', 'غير سعودي'], ['tot', 'المجموع']].filter(([k]) => O[k]); if (!cols.length) cols.push(['tot', 'المجموع']);
+  const cmp = O.cmp && S.students.length, noorN = (g, s) => S.students.filter(x => x.g === g && (s == null || +x.sec === +s)).length;
+  const head = [H('الصف'), ...(O.mode === 'sec' ? [H('الفصل', { w: '10%' })] : [H('عدد الفصول', { w: '12%' })]), ...cols.map(([, l]) => H(l)), ...(cmp ? [H('في ملف نور'), H('الفرق')] : [])];
+  const rows = [head], cl = (v, b) => ({ v: b ? `<b>${v}</b>` : v });
+  gs.forEach(g => { const l = S.stat.rows.filter(x => x.g === g), s = statSum(g);
+    if (O.mode === 'sec') { l.forEach((x, i) => rows.push([...(i === 0 ? [Gc(g, `<b>${GNAME[g]}</b>`, { rs: l.length + 1 })] : []), Gc(g, x.sec), ...cols.map(([k]) => cl(x[k])), ...(cmp ? [cl(noorN(g, x.sec)), cl(noorN(g, x.sec) - x.tot || '—')] : [])]));
+      rows.push([L('مجموع ' + GSHORT[g]), ...cols.map(([k]) => L(s[k])), ...(cmp ? [L(noorN(g)), L(noorN(g) - s.tot || '—')] : [])]); }
+    else rows.push([Gc(g, `<b>${GNAME[g]}</b>`), Gc(g, s.n), ...cols.map(([k]) => cl(s[k], k === 'tot')), ...(cmp ? [cl(noorN(g)), cl(noorN(g) - s.tot || '—')] : [])]); });
+  const all = { tot: 0, sa: 0, ns: 0, n: 0 }; gs.forEach(g => { const s = statSum(g); Object.keys(all).forEach(k => all[k] += s[k]); });
+  rows.push([L('المجموع الكلي', { cs: 2 }), ...cols.map(([k]) => L(all[k])), ...(cmp ? [L(gs.reduce((a, g) => a + noorN(g), 0)), L('')] : [])]);
+  const ttl = title('إحصائية أعداد الطلاب حسب الصف' + (O.mode === 'sec' ? ' والفصل' : ''), yearLine());
+  const PER = 34; if (rows.length <= PER + 1) return [ttl + T(rows) + sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']])];
+  const pages = []; let cur = [head]; rows.slice(1).forEach(r => { if (cur.length >= PER && !r.some(c => c && c.rs)) { pages.push(cur); cur = [head]; } cur.push(r); }); pages.push(cur);
+  return pages.map((p, i) => (i === 0 ? ttl : '') + T(fixRs(p)) + (i === pages.length - 1 ? sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']]) : ''));
+}
+function fixRs(p) { return p; }
+function statCard(n) {
+  const s = S.stat, O = statOpt(), chip = (k, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="statO" data-k="${k}">${on ? '✓ ' : ''}${l}</button>`;
+  return fileCard('stat', { n, c: '#b45309', t: 'إحصائية الطلاب (نور)', d: 'تقرير «إحصائيات عامة عن المدرسة»: أعداد الطلاب حسب الصف والفصل، سعودي وغير سعودي.', fmt: 'PDF أو Word أو Excel — كما يُصدَّر من نور', accept: '.pdf,.docx,.xls,.xlsx,.csv',
+    facts: s ? `<b>${s.tot}</b><span>طالباً</span><em>${statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join(' · ')}${S.students.length && S.students.length !== s.tot ? ` — نور: ${S.students.length}` : ''}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
+    out: s ? `<div class="statbox"><div class="stl"><span>العرض:</span>${chip('mode', 'تفصيل الفصول', O.mode === 'sec')}${chip('mode', 'إجمالي الصفوف', O.mode !== 'sec')}</div>
+      <div class="stl"><span>الأعمدة:</span>${chip('sa', 'سعودي', O.sa)}${chip('ns', 'غير سعودي', O.ns)}${chip('tot', 'المجموع', O.tot)}${S.students.length ? chip('cmp', 'مقارنة بملف نور', O.cmp) : ''}</div>
+      <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statRep, 'qG', 'statRep')}</div>
+      <div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="statRep">👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="statRep">🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="statRep">PDF</button><button type="button" class="btn" data-act="qword" data-form="statRep">Word</button><button type="button" class="btn" data-act="qxls" data-form="statRep">Excel</button></div>
+      <div class="stl"><button type="button" class="btn sm" data-act="statApply" title="تُستخدم في الحصر واللجان عند عدم رفع ملف نور">✓ اعتماد الأعداد في حصر الطلاب</button></div></div>` : '' });
+}
 function fileCard(slot, o) {
   const u = S.uploads[slot], done = !!(u || o.has), fold = done && !FC_OPEN[slot];
   return `<article id="fc_${slot}" class="fcard${done ? ' done' : ''}${fold ? ' fold' : ''}" style="--fc:${o.c}">
@@ -3348,7 +3409,8 @@ function vFiles() {
     ${ttCard(4)}
     ${calCard(5)}
     ${bellCard(6)}
-  </div><div id="upMsg"></div><div id="upMsg_tch"></div><div id="upMsg_tt"></div><div id="upMsg_cal"></div><div id="upMsg_bell"></div>`;
+    ${statCard(7)}
+  </div><div id="upMsg"></div><div id="upMsg_stat"></div><div id="upMsg_tch"></div><div id="upMsg_tt"></div><div id="upMsg_cal"></div><div id="upMsg_bell"></div>`;
   const tlist = `<section class="card" id="tchCard">
     <h2>قائمة المعلمين — تعديل يدوي</h2>
     <p class="hint">اسم في كل سطر. تُضاف أسماء معلمي الإسناد تلقائياً، وكل قوائم اختيار المعلمين في الموقع مرتبة هجائياً.</p>
@@ -3471,6 +3533,10 @@ async function processSlot(slot, file) {
       msg = await calUpload(file);
     } else if (slot === 'bell') {
       msg = await bellUpload(file);
+    } else if (slot === 'stat') {
+      const st = await readStatFile(file); if (!st.rows.length) throw new Error('لم أجد في الملف أعداد الطلاب حسب الصف والفصل. تأكد أنه تقرير «إحصائيات عامة عن المدرسة» من نور.');
+      S.stat = st; S.uploads.stat = { name: file.name, at: stamp(), info: `${st.tot} طالباً` }; FC_OPEN.stat = true;
+      const gs = statGs(); msg = `تم رفع إحصائية الطلاب: ${st.tot} طالباً في ${st.rows.length} فصلاً — ${gs.map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')}${st.declared && st.declared !== st.tot ? ` (تنبيه: المجموع المكتوب في التقرير ${st.declared})` : ' ✓ يطابق المجموع الكلي في التقرير'}. اختر ما تريد طباعته من البطاقة.`;
     } else if (slot === 'tch') {
       const found = await readTeacherFile(file);
       if (!found.length) throw new Error('لم يُعثر على أسماء معلمين في الملف. اجعل الأسماء في عمود عنوانه «اسم المعلم» أو اسماً في كل سطر، أو نزّل القالب واملأه.');
@@ -3811,6 +3877,7 @@ const FORMS = [
   { id: 'taSheet', grp: 'المعلمون والأسئلة', t: 'كشف إسناد المعلمين', opts: ['grade', 'taopts'], build: o => taSheetPages(o) },
   { id: 'taLoad', grp: 'المعلمون والأسئلة', t: 'نصاب المعلمين', opts: ['dens'], build: () => taLoadPages() },
   { id: 'stList', grp: 'المعلمون والأسئلة', t: 'معلمو المواد المختبرة (واضعو الأسئلة)', opts: ['grade', 'dens'], build: o => stListPages(o) },
+  { id: 'statRep', grp: 'الطلاب', t: 'إحصائية أعداد الطلاب', opts: ['grade'], build: o => statPages(o) },
   { id: 'tList', grp: 'المعلمون والأسئلة', t: 'كشف بأسماء المعلمين مع التوقيع', opts: ['dens'], build: () => tListPages() },
   { id: 'receipt', grp: 'المعلمون والأسئلة', t: 'بيان استلام أسئلة الاختبارات من المعلمين', build: () => [title('بيان استلام أسئلة الاختبارات من المعلمين', yearLine()) + receiptTable()] },
   { id: 'assign', grp: 'المعلمون والأسئلة', t: 'تكليف وضع أسئلة الاختبارات', opts: ['grade', 'gs'], build: o => assignPages(o) },
@@ -5242,7 +5309,7 @@ function choiceBox(msg, yes, no) {
     const fin = v => { m.hidden = true; Y.textContent = oy; N.textContent = on; Y.className = 'btn danger'; res(v); };
     Y.onclick = () => fin(true); N.onclick = () => fin(false); });
 }
-const SLOT_NAMES = { cal: 'التقويم الدراسي', bell: 'التوقيت المدرسي', ttn: 'جدول الفصل القادم', tt: 'الجدول المدرسي العام', tch: 'قائمة المعلمين', noor: 'ملف نور', guide: 'ملف الإرشاد', ta: 'ملف إسناد المعلمين', gs: 'بيان توزيع الدرجات', com: 'ملف اللجان' };
+const SLOT_NAMES = { stat: 'إحصائية الطلاب', cal: 'التقويم الدراسي', bell: 'التوقيت المدرسي', ttn: 'جدول الفصل القادم', tt: 'الجدول المدرسي العام', tch: 'قائمة المعلمين', noor: 'ملف نور', guide: 'ملف الإرشاد', ta: 'ملف إسناد المعلمين', gs: 'بيان توزيع الدرجات', com: 'ملف اللجان' };
 /* يُطلب الرمز مرة واحدة في الجلسة؛ اختيار الملف يتم أولاً بلمسة مباشرة (متطلب سفاري في الآيفون) ثم التحقق */
 let UNLOCKED = (() => { try { return sessionStorage.getItem('balat-unlock') === '1' || !!localStorage.getItem('balat-exams-v1-code'); } catch (e) { return false; } })();
 async function unlock(reason) {
@@ -5424,6 +5491,8 @@ document.addEventListener('click', async e => {
       if (!(await choiceBox(`حذف «${nm}»؟\nسيُحذف معه: ${d[0]}. لا يمكن التراجع، ويمكنك رفع ملف جديد في أي وقت.`, 'حذف', 'إلغاء'))) return;
       d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
     case 'stuDiff': return stuDiffBox();
+    case 'statO': { const O = statOpt(), k = b.dataset.k; if (k === 'mode') O.mode = O.mode === 'sec' ? 'grade' : 'sec'; else O[k] = !O[k]; FC_OPEN.stat = true; save(); return render(); }
+    case 'statApply': { if (!S.stat) return; S.s.manualTot = S.s.manualTot || {}; statGs().forEach(g => S.s.manualTot[g] = statSum(g).tot); save(true); render(); return toast('اعتُمدت الأعداد: ' + statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')); }
     case 'taFromTt': {
       if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
       const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً لهذه المرحلة في الجدول المدرسي', !n);
@@ -7464,7 +7533,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796192066';
+var BUILD_ID = '1796192717';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
