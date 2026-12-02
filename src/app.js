@@ -9,6 +9,14 @@ const EDU_STAGES = { b: { n: 'الابتدائية', a: 'ابتدائي', k: 'ب
 const STG_ORDER = IS_ADULT ? ['b', 'm', 's'] : ['s'];
 const LS_KEY = IS_ADULT ? BASE_KEY + '-adult' : BASE_KEY;
 function DEF_NOW() { return IS_ADULT ? adultDef() : DEFAULT_STATE; }
+/* شريط المدرسة الحالية: ثابت في أعلى الشاشة بلون مميز، وتنبيه سريع عند الدخول — لا لبس بين بلاط الشهداء وأبي محجن */
+function schoolBanner() {
+  let b = document.getElementById('schBar'); if (!b) { b = document.createElement('div'); b.id = 'schBar'; b.setAttribute('role', 'status'); document.body.prepend(b); }
+  const nm = IS_ADULT ? 'مجمع أبي محجن للتعليم المستمر' : 'ثانوية بلاط الشهداء';
+  b.className = 'schbar ' + (IS_ADULT ? 'a' : 'm'); b.innerHTML = `<span>${IS_ADULT ? '🌙' : '🏫'} تعمل الآن على: <b>${nm}</b></span>`;
+  try { const k = 'balat-sch-seen-' + PROFILE; if (sessionStorage.getItem(k) !== '1') { sessionStorage.setItem(k, '1'); const f = document.createElement('div'); f.className = 'schflash ' + (IS_ADULT ? 'a' : 'm'); f.innerHTML = `<small>أنت الآن في</small><b>${IS_ADULT ? '🌙' : '🏫'} ${nm}</b>`; document.body.appendChild(f); setTimeout(() => f.classList.add('out'), 1600); setTimeout(() => f.remove(), 2200); } } catch (e) { }
+}
+function schName() { return IS_ADULT ? 'أبي محجن' : 'بلاط الشهداء'; }
 function switchProfile(p) { try { localStorage.setItem(BASE_KEY + '-profile', p); } catch (e) { } location.href = location.pathname + '?p=' + p; }
 const G = STG_ORDER.flatMap(s => [1, 2, 3].map(n => EDU_STAGES[s].base + n));
 function gi(g) { const i = G.indexOf(+g); return i < 0 ? 99 : i; }
@@ -1568,7 +1576,7 @@ const SLOT_DEL = {
 function fileCard(slot, o) {
   const u = S.uploads[slot], done = !!(u || o.has), fold = done && !FC_OPEN[slot];
   return `<article id="fc_${slot}" class="fcard${done ? ' done' : ''}${fold ? ' fold' : ''}" style="--fc:${o.c}">
-    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}">${fold ? 'تحديث ⌄' : 'طيّ ⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
+    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}${o.noUp ? '' : `<label class="btn sm fre" for="file_${slot}" role="button" tabindex="0" title="اختر ملفاً جديداً بدل الحالي">⟳ استبدال</label>`}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}" title="${fold ? 'عرض التفاصيل' : 'إخفاء التفاصيل'}">${fold ? '⌄' : '⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
     <div class="ffacts">${o.facts}</div>
     ${o.noUp ? '' : dropZone(slot, u ? 'تحديث الملف' : 'رفع الملف', o.fmt, o.accept)}
     ${o.out ? `<div class="fout"><span>تحميل:</span>${o.out}</div>` : ''}
@@ -1768,7 +1776,7 @@ async function processSlot(slot, file) {
     }
   } catch (e) { ok = false; msg = `${file.name}: ${e.message || e}`; }
   save(true); render();
-  const box = $('#upMsg_' + slot) || $('#upMsg'); if (box) box.innerHTML = `<p class="upnote ${ok ? 'ok' : 'bad'}">${esc(msg)}</p>`;
+  const box = $('#upMsg_' + slot) || $('#upMsg'); if (box) box.innerHTML = `<p class="upnote ${ok ? 'ok' : 'bad'}">${ok ? `<b>[${schName()}]</b> ` : ''}${esc(msg)}</p>`;
   toast(ok ? 'تم الرفع بنجاح' : 'تعذر رفع الملف', !ok);
 }
 async function pickSlot(slot, files) {
@@ -1776,9 +1784,9 @@ async function pickSlot(slot, files) {
   if (!(await unlock('رفع ' + SLOT_NAMES[slot]))) return;
   processSlot(slot, files[0]);
 }
-document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('.drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragover', e => { const d = e.target.closest && (e.target.closest('.drop') || (e.target.closest('.fcard') && e.target.closest('.fcard').querySelector('.drop'))); if (d) { e.preventDefault(); d.classList.add('over'); } });
 document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('.drop'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('over'); });
-document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('.drop'); if (d) { e.preventDefault(); d.classList.remove('over'); pickSlot(d.dataset.slot, e.dataTransfer.files); } });
+document.addEventListener('drop', e => { const d = e.target.closest && (e.target.closest('.drop') || (e.target.closest('.fcard') && e.target.closest('.fcard').querySelector('.drop'))); if (d) { e.preventDefault(); d.classList.remove('over'); pickSlot(d.dataset.slot, e.dataTransfer.files); } });
 function renderStuTable() {
   const box = $('#stuTable'); if (!box) return;
   const l = filteredStudents();
@@ -3767,6 +3775,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   if (!SYNC_CODE && typeof autoSeed === 'function') autoSeed(null);
   syncStart();
   if (!ROLE) roleModal(true);
+  schoolBanner();
   if (IS_ADULT) { try { if (typeof taAuto === 'function' && taAuto()) { save(true); render(); } } catch (e) { } }
   
 })();
