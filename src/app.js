@@ -477,23 +477,68 @@ function applyRoster(list, mode) {
   return { added: out.length, skipped };
 }
 /* مطابقة ملف الإرشاد (الاسم والجوال) مع طلاب نور */
-/* الفرق بين ملف نور وملف الإرشاد: من في أحدهما وليس في الآخر (بالاسم، مع تجاهل الهمزات والمسافات) */
+/* الفرق بين ملف نور وملف الإرشاد + أدوات معالجته (ربط، جوال يدوي، إضافة، حذف، تجاهل) — تُحفظ وتبقى بعد إعادة الرفع */
+const gKey = r => normName(r.n).replace(/\s+/g, ''), sKey = s => s.id ? String(s.id) : 'n:' + normName(s.n).replace(/\s+/g, '');
 function stuDiff() {
-  const k = n => normName(n).replace(/\s+/g, ''), G1 = new Map(), N1 = new Map();
+  const k = n => normName(n).replace(/\s+/g, ''), G1 = new Map(), N1 = new Map(), L = S.gLink || {}, IG = new Set(S.gIgn || []), linkedS = new Set(Object.values(L));
   S.guide.forEach(r => G1.set(k(r.n), (G1.get(k(r.n)) || 0) + 1)); S.students.forEach(s => N1.set(k(s.n), (N1.get(k(s.n)) || 0) + 1));
-  const onlyN = S.students.filter(s => !G1.has(k(s.n))), onlyG = S.guide.filter(r => !N1.has(k(r.n)));
-  const dupN = [...N1].filter(([, c]) => c > 1).map(([x]) => S.students.find(s => k(s.n) === x).n), dupG = [...G1].filter(([, c]) => c > 1).map(([x]) => S.guide.find(r => k(r.n) === x).n);
+  const onlyN = S.students.filter(s => !G1.has(k(s.n)) && !linkedS.has(sKey(s)) && !s.sdOk), onlyG = S.guide.filter(r => !N1.has(k(r.n)) && !L[gKey(r)] && !IG.has(gKey(r)));
+  const dupN = [...N1].filter(([, c]) => c > 1).map(([x]) => x), dupG = [...G1].filter(([, c]) => c > 1).map(([x]) => x);
   return { onlyN, onlyG, dupN, dupG };
 }
+function sdScore(a, b) { const A = normName(a).split(' ').filter(w => w.length > 1), B = normName(b).split(' ').filter(w => w.length > 1); if (!A.length || !B.length) return 0; let s = A.filter(w => B.includes(w)).length; if (A[0] === B[0]) s += 1; if (A[A.length - 1] === B[B.length - 1]) s += 1; return s; }
+function sdSuggest(s, pool) { let best = null, bs = 0; pool.forEach(r => { const v = sdScore(s.n, r.n); if (v > bs) { bs = v; best = r; } }); return bs >= 4 ? best : null; }
+function sdHtml() {
+  const d = stuDiff(), gOpt = (sel) => d.onlyG.map(r => `<option value="${esc(gKey(r))}"${sel && gKey(sel) === gKey(r) ? ' selected' : ''}>${esc(r.n)}${r.ph ? ' — ' + esc(r.ph) : ''}</option>`).join('');
+  const sOpt = () => d.onlyN.map(s => `<option value="${esc(sKey(s))}">${esc(s.n)} — ${GSHORT[s.g] || ''}/${s.sec || ''}</option>`).join('');
+  const sug = d.onlyN.map(s => [s, sdSuggest(s, d.onlyG)]).filter(x => x[1]);
+  const secOpts = g => [...new Set(S.students.filter(x => x.g === g).map(x => +x.sec))].sort((a, b) => a - b);
+  const noorDup = d.dupN.flatMap(k => S.students.map((s, i) => [s, i]).filter(([s]) => normName(s.n).replace(/\s+/g, '') === k));
+  const guideDup = d.dupG.flatMap(k => S.guide.map((r, i) => [r, i]).filter(([r]) => gKey(r) === k));
+  const nOk = S.students.filter(s => s.ph || s.ph2).length, clean = !d.onlyN.length && !d.onlyG.length && !d.dupN.length && !d.dupG.length;
+  return `<div class="box" role="dialog" aria-modal="true"><div class="sdh"><h3>معالجة الفرق بين ملف نور وملف الإرشاد</h3><button type="button" class="x" data-x title="إغلاق">×</button></div>
+  <div class="sdsum"><span>نور <b>${S.students.length}</b></span><span>الإرشاد <b>${S.guide.length}</b></span><span>${S.stat ? `الإحصائية <b>${S.stat.tot}</b>` : ''}</span><span>📱 لهم جوال <b>${nOk}</b>/${S.students.length}</span></div>
+  ${clean ? '<p class="upnote ok">✓ لا توجد فروق متبقية — الملفان متطابقان</p>' : '<p class="hint">كل إجراء يُحفظ فوراً ويبقى حتى بعد إعادة رفع الملفات. الطلاب في نور فقط غالباً منقولون حديثاً، ومن في الإرشاد فقط غالباً منقولون من المدرسة.</p>'}
+  ${sug.length ? `<div class="sdsug">💡 وجدت ${sug.length} تطابقاً محتملاً بأسماء متقاربة <button type="button" class="btn sm pri" data-sd="sugAll">ربطها كلها</button></div>` : ''}
+  ${d.onlyN.length ? `<h4>في ملف نور فقط (${d.onlyN.length}) <small>بلا رقم جوال من الإرشاد</small></h4><div class="sdl2">${d.onlyN.map(s => { const sg = sdSuggest(s, d.onlyG); return `<div class="sdr"><div class="sdn"><b>${esc(s.n)}</b><small>${GSHORT[s.g] || ''} / ${s.sec || ''}${s.ph ? ` · جوال نور ${esc(s.ph)}` : ''}</small></div>
+    <div class="sda">${d.onlyG.length ? `<select class="in" data-sdl="${esc(sKey(s))}"><option value="">🔗 ربط باسم من الإرشاد…</option>${gOpt(sg)}</select>${sg ? `<button type="button" class="btn sm" data-sd="link" data-s="${esc(sKey(s))}" data-g="${esc(gKey(sg))}">ربط المقترح</button>` : ''}` : ''}
+    <input class="in sdph" dir="ltr" placeholder="جوال يدوي 05…" data-sdph="${esc(sKey(s))}" value="${esc(s.ph || '')}"><button type="button" class="btn sm ghost" data-sd="okS" data-s="${esc(sKey(s))}" title="إبقاؤه كما هو">✓ تجاهل</button><button type="button" class="btn sm ghost dng" data-sd="delS" data-s="${esc(sKey(s))}" title="حذفه من كشف الطلاب">🗑</button></div></div>`; }).join('')}</div>` : ''}
+  ${d.onlyG.length ? `<h4>في ملف الإرشاد فقط (${d.onlyG.length}) <small>ليسوا في كشف نور</small></h4><div class="sdl2">${d.onlyG.map(r => `<div class="sdr"><div class="sdn"><b>${esc(r.n)}</b><small dir="ltr">${esc(r.ph || '')}</small></div>
+    <div class="sda">${d.onlyN.length ? `<select class="in" data-sdg="${esc(gKey(r))}"><option value="">🔗 ربط بطالب من نور…</option>${sOpt()}</select>` : ''}
+    <select class="in sdgs" data-sdag="${esc(gKey(r))}">${G.filter(g => S.students.some(x => x.g === g)).map(g => `<option value="${g}">${GSHORT[g]}</option>`).join('')}</select><input class="in sdsec" type="number" min="1" placeholder="الفصل" data-sdas="${esc(gKey(r))}" value="${(secOpts(G.find(g => S.students.some(x => x.g === g))) || [])[0] || ''}">
+    <button type="button" class="btn sm" data-sd="addG" data-g="${esc(gKey(r))}">➕ إضافة للكشف</button><button type="button" class="btn sm ghost" data-sd="ignG" data-g="${esc(gKey(r))}">✓ تجاهل</button></div></div>`).join('')}</div>` : ''}
+  ${noorDup.length ? `<h4>مكرر في ملف نور (${d.dupN.length})</h4><div class="sdl2">${noorDup.map(([s, i]) => `<div class="sdr"><div class="sdn"><b>${esc(s.n)}</b><small>${GSHORT[s.g] || ''} / ${s.sec || ''}${s.id ? ' · ' + esc(s.id) : ''}</small></div><div class="sda"><button type="button" class="btn sm ghost dng" data-sd="delIdx" data-i="${i}">🗑 حذف هذا السطر</button></div></div>`).join('')}</div>` : ''}
+  ${guideDup.length ? `<h4>مكرر في ملف الإرشاد (${d.dupG.length})</h4><div class="sdl2">${guideDup.map(([r, i]) => `<div class="sdr"><div class="sdn"><b>${esc(r.n)}</b><small dir="ltr">${esc(r.ph || '')}</small></div><div class="sda"><button type="button" class="btn sm ghost dng" data-sd="delG" data-i="${i}">🗑 حذف هذا السطر</button></div></div>`).join('')}</div>` : ''}
+  <div class="row sdft">${(S.gLink && Object.keys(S.gLink).length) || (S.gIgn || []).length || S.students.some(s => s.sdOk) ? `<button type="button" class="btn sm ghost" data-sd="reset">↺ إلغاء كل المعالجات</button>` : ''}<span class="sp1"></span><button type="button" class="btn pri" data-x>تم</button></div></div>`;
+}
 function stuDiffBox() {
-  const d = stuDiff(), li = (arr, f) => arr.length ? `<ol class="sdl">${arr.slice(0, 200).map(x => `<li>${f(x)}</li>`).join('')}</ol>` : '<p class="hint">لا يوجد</p>';
-  const w = document.createElement('div'); w.className = 'modal sdiff'; w.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>الفرق بين ملف نور (${S.students.length}) وملف الإرشاد (${S.guide.length})</h3>
-  ${!d.onlyN.length && !d.onlyG.length && !d.dupN.length && !d.dupG.length ? '<p class="upnote ok">✓ الملفان متطابقان بالأسماء</p>' : ''}
-  <h4>في ملف نور فقط (${d.onlyN.length}) <small>— سيظهرون في الكشوف بلا رقم جوال</small></h4>${li(d.onlyN, s => `<b>${esc(s.n)}</b> <small>${GSHORT[s.g] || ''} / ${s.sec || ''}</small>`)}
-  <h4>في ملف الإرشاد فقط (${d.onlyG.length})</h4>${li(d.onlyG, r => `<b>${esc(r.n)}</b>${r.ph ? ` <small dir="ltr">${esc(r.ph)}</small>` : ''}`)}
-  ${d.dupN.length ? `<h4>مكرر في ملف نور (${d.dupN.length})</h4>${li(d.dupN, n => esc(n))}` : ''}${d.dupG.length ? `<h4>مكرر في ملف الإرشاد (${d.dupG.length})</h4>${li(d.dupG, n => esc(n))}` : ''}
-  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn pri" data-x>إغلاق</button></div></div>`;
-  document.body.appendChild(w); w.hidden = false; w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-x]')) w.remove(); });
+  document.querySelectorAll('.sdiff').forEach(x => x.remove());
+  const w = document.createElement('div'); w.className = 'modal sdiff'; document.body.appendChild(w); w.hidden = false;
+  const draw = () => { const st = w.querySelector('.box') ? w.querySelector('.box').scrollTop : 0; w.innerHTML = sdHtml(); w.querySelector('.box').scrollTop = st; };
+  const findS = k => S.students.find(s => sKey(s) === k), findG = k => S.guide.find(r => gKey(r) === k);
+  const link = (sk, gk) => { const s = findS(sk), r = findG(gk); if (!s || !r) return; S.gLink = S.gLink || {}; S.gLink[gk] = sk; s.ph2 = r.ph; r.g = s.g; r.sec = s.sec; };
+  const done = m => { save(true); setTimeout(() => { draw(); try { render(); } catch (e) { } }, 0); if (m) toast(m); };
+  draw();
+  w.addEventListener('click', async e => {
+    if (e.target === w || e.target.closest('[data-x]')) { w.remove(); return render(); }
+    const b = e.target.closest('[data-sd]'); if (!b) return; const a = b.dataset.sd;
+    if (a === 'link') { link(b.dataset.s, b.dataset.g); return done('رُبط الطالب برقم الجوال'); }
+    if (a === 'sugAll') { const d = stuDiff(); let n = 0; d.onlyN.forEach(s => { const g = sdSuggest(s, stuDiff().onlyG); if (g) { link(sKey(s), gKey(g)); n++; } }); return done(`رُبط ${n} طالباً`); }
+    if (a === 'okS') { const s = findS(b.dataset.s); if (s) s.sdOk = true; return done('أُبقي كما هو'); }
+    if (a === 'delS') { const s = findS(b.dataset.s); if (!s || !(await choiceBox(`حذف «${s.n}» من كشف الطلاب؟`, 'حذف', 'إلغاء'))) return; S.students = S.students.filter(x => x !== s); S.distributed = false; return done('حُذف من الكشف'); }
+    if (a === 'delIdx') { const i = +b.dataset.i, s = S.students[i]; if (!s || !(await choiceBox(`حذف هذا السطر المكرر: «${s.n}»؟`, 'حذف', 'إلغاء'))) return; S.students.splice(i, 1); S.distributed = false; return done('حُذف السطر المكرر'); }
+    if (a === 'delG') { S.guide.splice(+b.dataset.i, 1); mergeGuide(); return done('حُذف السطر المكرر من الإرشاد'); }
+    if (a === 'ignG') { S.gIgn = [...new Set([...(S.gIgn || []), b.dataset.g])]; return done('تُجوهل'); }
+    if (a === 'addG') { const r = findG(b.dataset.g); if (!r) return; const g = +w.querySelector(`[data-sdag="${CSS.escape(b.dataset.g)}"]`).value, sec = +w.querySelector(`[data-sdas="${CSS.escape(b.dataset.g)}"]`).value;
+      if (!g || !sec) return toast('اختر الصف واكتب رقم الفصل', true); const s = { n: r.n, id: r.id || '', g, sec, ph: r.ph || '', ph2: r.ph || '', com: null, seat: null, added: 1 }; S.students.push(s); S.distributed = false; S.gLink = S.gLink || {}; S.gLink[gKey(r)] = sKey(s); r.g = g; r.sec = sec; return done(`أُضيف «${r.n}» إلى ${GSHORT[g]} / ${sec}`); }
+    if (a === 'reset') { if (!(await choiceBox('إلغاء كل الروابط والتجاهل اليدوي؟ (الطلاب المضافون والمحذوفون يبقون كما هم)', 'إلغاء المعالجات', 'رجوع'))) return; S.gLink = {}; S.gIgn = []; S.students.forEach(s => delete s.sdOk); mergeGuide(); return done('أُلغيت المعالجات'); }
+  });
+  w.addEventListener('change', e => { const el = e.target;
+    if (el.dataset.sdl != null && el.value) { link(el.dataset.sdl, el.value); return done('رُبط الطالب برقم الجوال'); }
+    if (el.dataset.sdg != null && el.value) { link(el.value, el.dataset.sdg); return done('رُبط'); }
+    if (el.dataset.sdph != null) { const s = findS(el.dataset.sdph), v = toWestern(el.value).replace(/\D/g, ''); if (!s) return; if (v && !/^(9665|05|5)\d{8}$/.test(v)) return toast('رقم الجوال غير صحيح', true); s.ph = v.replace(/^05/, '9665').replace(/^5(?=\d{8}$)/, '9665'); if (v) s.sdOk = true; return done('حُفظ رقم الجوال'); }
+    if (el.dataset.sdag != null) { const k = el.dataset.sdag, sec = w.querySelector(`[data-sdas="${CSS.escape(k)}"]`); if (sec) sec.value = [...new Set(S.students.filter(x => x.g === +el.value).map(x => +x.sec))].sort((a, b) => a - b)[0] || ''; }
+  });
 }
 function mergeGuide() {
   const idx = new Map(), byId = new Map(); S.students.forEach(s => { s.ph2 = ''; const k = normName(s.n).replace(/\s+/g, ''); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(s); if (s.id) byId.set(String(s.id), s); });
@@ -502,6 +547,7 @@ function mergeGuide() {
     let s = r.id && byId.get(String(r.id)); if (!s) { const m = (idx.get(normName(r.n).replace(/\s+/g, '')) || []).filter(x => !used.has(x)); s = m[0]; }
     if (s) { used.add(s); matched++; s.ph2 = r.ph; if (!s.ph) s.ph = r.ph; r.g = s.g; r.sec = s.sec; } else { r.g = 0; r.sec = 0; }
   });
+  Object.entries(S.gLink || {}).forEach(([gk, sk]) => { const r = S.guide.find(x => gKey(x) === gk), s = S.students.find(x => sKey(x) === sk); if (r && s && !used.has(s)) { s.ph2 = r.ph; r.g = s.g; r.sec = s.sec; matched++; } });
   return { matched, unmatched: S.guide.length - matched };
 }
 
