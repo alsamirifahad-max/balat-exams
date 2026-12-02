@@ -3357,12 +3357,14 @@ function statGs() { return G.filter(g => S.stat && S.stat.rows.some(x => x.g ===
 function statSum(g) { const l = S.stat.rows.filter(x => g == null || x.g === g); return { tot: l.reduce((a, x) => a + x.tot, 0), sa: l.reduce((a, x) => a + x.sa, 0), ns: l.reduce((a, x) => a + x.ns, 0), n: l.length }; }
 function statOpt() { const O = S.s.statO = S.s.statO || { mode: 'sec', sa: true, ns: true, tot: true, cmp: false }; if (!O.tr) O.tr = { off: [], grp: [true, true, true], reg: true, mun: true, sa: true, ns: true }; return O; }
 /* تقرير المسارات (العام، عوق بصري، الحاسب والهندسة، السنة المشتركة، أمريكي…) بانتظام/انتساب وسعودي/غير سعودي — اختيار حر */
+/* عناوين مجموعات تقرير المسارات: قابلة للتعديل، والمجموعة الوسطى في تقرير نور هي الطلاب المنتظمون حالياً */
+function trHdr(i) { const O = statOpt().tr, h = ((S.stat || {}).thdr || [])[i] || ''; if (O.lbl && O.lbl[i]) return O.lbl[i]; return /المطوي/.test(h) ? 'أعداد الطلاب المنتظمين' : h; }
 function trackNames() { return [...new Set(((S.stat || {}).tracks || []).map(x => x.name))]; }
 function statTrkPages(o) {
   const st = S.stat; if (!st || !(st.tracks || []).length) return []; const O = statOpt().tr, sel = gSel(o);
-  const rows0 = st.tracks.filter(x => (!x.g || sel.includes(x.g)) && !O.off.includes(x.name)).map((x, i) => [x, i]).sort((a, b) => gi(a[0].g) - gi(b[0].g) || a[1] - b[1]).map(z => z[0]); if (!rows0.length) return [];
-  const cols = []; st.thdr.forEach((h, gi) => { if (!O.grp[gi]) return; [['reg', 'منتظم'], ['mun', 'منتسب كلي']].forEach(([k, l]) => { if (!O[k]) return; const sb = st.tsub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], off = sb[gi * 2] === k ? 0 : 2; [['sa', 'سعودي', 0], ['ns', 'غير سعودي', 1]].forEach(([k2, l2, o2]) => { if (O[k2]) cols.push({ gi, h, l, l2, i: gi * 4 + off + o2 }); }); }); });
-  if (!cols.length) return [];
+  const rows0 = st.tracks.filter(x => (!x.g || sel.includes(x.g)) && (!O.off.includes(x.name) || trackNames().every(n => O.off.includes(n)))).map((x, i) => [x, i]).sort((a, b) => gi(a[0].g) - gi(b[0].g) || a[1] - b[1]).map(z => z[0]); if (!rows0.length) return [];
+  const cols = []; st.thdr.forEach((h0, gi) => { const h = trHdr(gi); if (!O.grp[gi]) return; [['reg', 'منتظم'], ['mun', 'منتسب كلي']].forEach(([k, l]) => { if (!O[k]) return; const sb = st.tsub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], off = sb[gi * 2] === k ? 0 : 2; [['sa', 'سعودي', 0], ['ns', 'غير سعودي', 1]].forEach(([k2, l2, o2]) => { if (O[k2]) cols.push({ gi, h, l, l2, i: gi * 4 + off + o2 }); }); }); });
+  if (!cols.length) { O.grp = [true, true, true]; O.reg = O.mun = O.sa = O.ns = true; return statTrkPages(o); }
   const span = (arr, key) => { const r = []; arr.forEach(c => { const k = key(c); if (r.length && r[r.length - 1].k === k) r[r.length - 1].n++; else r.push({ k, n: 1, c }); }); return r; };
   const h1 = [H('الصف', { rs: 3, w: '13%' }), H('المسار', { rs: 3, w: '19%' }), ...span(cols, c => c.gi).map(s => H(esc(s.c.h), { cs: s.n, fs: '9pt' }))];
   const h2 = span(cols, c => c.gi + c.l).map(s => H(s.c.l, { cs: s.n, fs: '8.5pt' })), h3 = cols.map(c => H(c.l2, { fs: '8pt' }));
@@ -3415,7 +3417,7 @@ function statCard(n) {
       <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statRep, 'qG', 'statRep')}</div>${outs('statRep')}</details>
       ${hasTr ? `<details class="stsec" open><summary>🧭 حسب المسار ونوع الدراسة</summary>
       <div class="stl"><span>المسارات:</span>${trackNames().map(nm => chip('trO', 'off', nm, !T2.off.includes(nm), ` data-n="${esc(nm)}"`)).join('')}</div>
-      <div class="stl"><span>البيانات:</span>${s.thdr.map((h, i) => chip('trO', 'grp', h.replace(/^(أعداد|اعداد)\s*/, ''), T2.grp[i], ` data-i="${i}"`)).join('')}</div>
+      <div class="stl"><span>البيانات:</span>${s.thdr.map((h, i) => `<span class="fxit">${chip('trO', 'grp', trHdr(i).replace(/^(أعداد|اعداد)\s*/, ''), T2.grp[i], ` data-i="${i}"`)}<button type="button" class="fxren" data-act="trLbl" data-i="${i}" title="تعديل العنوان">✎</button></span>`).join('')}</div>
       <div class="stl"><span>الدراسة:</span>${chip('trO', 'reg', 'منتظم', T2.reg)}${chip('trO', 'mun', 'منتسب كلي', T2.mun)}<span class="sep"></span>${chip('trO', 'sa', 'سعودي', T2.sa)}${chip('trO', 'ns', 'غير سعودي', T2.ns)}</div>
       <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statTrk, 'qG', 'statTrk')}</div>${outs('statTrk')}</details>` : ''}</div>` : '' });
 }
@@ -4595,7 +4597,7 @@ function pvColsBar() {
 function openPreview(groups, name, orig) {
   orig = orig || groups; groups = applyCols(orig, name);
   const pages = groups.flatMap(g => g.pages.map(pg => ({ pg, land: !!g.land })));
-  if (!pages.length) return toast('لا توجد صفحات للمعاينة', true);
+  if (!pages.length) return toast('لا توجد بيانات تطابق اختيارك — جرّب اختيار صف أو مسار آخر', true);
   const z = PV && PV.name === name ? PV.z : 0, src = orig.__src || null; PV = { groups, orig, name, pages, z, src, fid: src ? src.fid : undefined }; pvColsBar(); pvNamesBar(); pvOffBar(); pvEditBtn();
   $('#pvTitle').textContent = name.replace(/ - [^-]*$/, '');
   $('#pvCount').textContent = `${pages.length} صفحة`;
@@ -5550,8 +5552,12 @@ document.addEventListener('click', async e => {
       if (!(await choiceBox(`حذف «${nm}»؟\nسيُحذف معه: ${d[0]}. لا يمكن التراجع، ويمكنك رفع ملف جديد في أي وقت.`, 'حذف', 'إلغاء'))) return;
       d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
     case 'stuDiff': return stuDiffBox();
-    case 'statO': { const O = statOpt(), k = b.dataset.k; if (k === 'mode') O.mode = O.mode === 'sec' ? 'grade' : 'sec'; else O[k] = !O[k]; FC_OPEN.stat = true; save(); return render(); }
-    case 'trO': { const O = statOpt().tr, k = b.dataset.k; if (k === 'off') { const n = b.dataset.n; O.off = O.off.includes(n) ? O.off.filter(x => x !== n) : [...O.off, n]; } else if (k === 'grp') O.grp[+b.dataset.i] = !O.grp[+b.dataset.i]; else O[k] = !O[k]; FC_OPEN.stat = true; save(); return render(); }
+    case 'statO': { const O = statOpt(), k = b.dataset.k; if (k === 'mode') O.mode = O.mode === 'sec' ? 'grade' : 'sec'; else { if (O[k] && ['sa', 'ns', 'tot'].includes(k) && ['sa', 'ns', 'tot'].filter(x => O[x]).length <= 1) return toast('يلزم عمود واحد على الأقل', true); O[k] = !O[k]; } FC_OPEN.stat = true; save(); return render(); }
+    case 'trO': { const O = statOpt().tr, k = b.dataset.k, keep = m => { toast(m, true); };
+      if (k === 'off') { const n = b.dataset.n; if (!O.off.includes(n) && trackNames().filter(x => !O.off.includes(x)).length <= 1) return keep('يلزم مسار واحد على الأقل'); O.off = O.off.includes(n) ? O.off.filter(x => x !== n) : [...O.off, n]; }
+      else if (k === 'grp') { const i = +b.dataset.i; if (O.grp[i] && O.grp.filter(Boolean).length <= 1) return keep('يلزم اختيار نوع بيانات واحد على الأقل'); O.grp[i] = !O.grp[i]; }
+      else { const pair = { reg: 'mun', mun: 'reg', sa: 'ns', ns: 'sa' }[k]; if (O[k] && !O[pair]) return keep('يلزم اختيار واحد على الأقل من هذين'); O[k] = !O[k]; } FC_OPEN.stat = true; save(); return render(); }
+    case 'trLbl': { const O = statOpt().tr, i = +b.dataset.i; O.lbl = O.lbl || []; const v = prompt('عنوان هذه المجموعة في التقرير:\n(اتركه فارغاً للعنوان الافتراضي)', trHdr(i)); if (v === null) return; O.lbl[i] = v.trim(); FC_OPEN.stat = true; save(); render(); return toast('حُدّث العنوان'); }
     case 'cntSrc': { S.s.cntSrc = b.dataset.v; FC_OPEN.stat = true; save(true); render(); return toast(b.dataset.v === 'stat' ? 'المعتمد في الحصر واللجان: الإحصائية العامة' : 'المعتمد في الحصر واللجان: ملف نور'); }
     case 'statApply': { if (!S.stat) return; S.s.manualTot = S.s.manualTot || {}; statGs().forEach(g => S.s.manualTot[g] = statSum(g).tot); save(true); render(); return toast('اعتُمدت الأعداد: ' + statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')); }
     case 'taFromTt': {
@@ -7594,7 +7600,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796199497';
+var BUILD_ID = '1796200099';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
