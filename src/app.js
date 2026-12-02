@@ -78,7 +78,7 @@ function mergeDaily(loc, rem) {
 /* توحيد مراحل المجمع في ملف واحد: يكمل مفاتيح الصفوف 4–9، ويضم بيانات ملفات المراحل المنفصلة السابقة (إن وُجدت) مرة واحدة */
 function adultMigrate() {
   const fill = (o, v) => { o = o || {}; G.forEach(g => { if (o[g] === undefined) o[g] = typeof v === 'function' ? v(g) : v; }); return o; };
-  ['gsub', 'codes'].forEach(k => S.s[k] = fill(S.s[k], '')); S.s.secOff = fill(S.s.secOff, 0); S.s.manualTot = fill(S.s.manualTot, 0); S.s.seatStart = fill(S.s.seatStart, g => g * 1000 + 1);
+  ['gsub', 'codes'].forEach(k => S.s[k] = fill(S.s[k], '')); [['1', '1314'], ['2', '1416'], ['3', '1516']].forEach(([g, c]) => { if (!S.s.codes[g]) S.s.codes[g] = c; }); S.s.secOff = fill(S.s.secOff, 0); S.s.manualTot = fill(S.s.manualTot, 0); S.s.seatStart = fill(S.s.seatStart, g => g * 1000 + 1);
   S.days.forEach(d => d.p.forEach(p => p.s = fill(p.s, ''))); S.com.forEach(c => c.c = fill(c.c, 0));
   [['m', 3], ['b', 6]].forEach(([st, off]) => { const k = BASE_KEY + '-adult-' + st; let o = null; try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { } if (!o) return;
     const mv = g => +g + off;
@@ -382,9 +382,13 @@ function autoCounts() {
 
 /* ===================== قراءة ملفات الإكسل ===================== */
 function findCol(header, keys) { return header.findIndex(h => keys.some(k => String(h || '').replace(/\s+/g, ' ').trim().includes(k))); }
+/* رموز الصفوف في نور: 1314 أول ثانوي، 1416 ثاني ثانوي، 1516 ثالث ثانوي (تُعتمد دائماً) + ما يحدده المستخدم */
+const NOOR_CODES = { '1314': 1, '1416': 2, '1516': 3 };
 function gradeFromCode(v) {
-  const s = toWestern(v).trim();
-  for (const g of G) if (s === String(S.s.codes[g]).trim()) return g;
+  const s = toWestern(v).replace(/\s+/g, ' ').trim(), sd = s.replace(/\D/g, '');
+  for (const g of G) { const c = toWestern(String((S.s.codes || {})[g] || '')).trim(); if (c && (s === c || sd === c)) return g; }
+  if (NOOR_CODES[sd] && G.includes(NOOR_CODES[sd])) return NOOR_CODES[sd];
+  if ((S.s.codeMap || {})[sd || s]) return +S.s.codeMap[sd || s];
   const n = /الأول|الاول|أول|اول/.test(s) ? 1 : /الثاني|ثاني/.test(s) ? 2 : /الثالث|ثالث/.test(s) ? 3 : 0; if (!n) return null;
   if (IS_ADULT) { const st = /ابتدا|ابتدائ/.test(s) ? 'b' : /متوسط/.test(s) ? 'm' : 's'; return EDU_STAGES[st].base + n; }
   return n;
@@ -423,7 +427,11 @@ function parseSheetRows(rows) {
   return { type: 'phones', list };
 }
 async function readExcelFile(file) {
-  const buf = await file.arrayBuffer();
+  const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf);
+  /* ملفات نور والإرشاد بأي صيغة: Excel/CSV مباشرة، وPDF وWord تُحوَّل إلى صفوف ثم تُقرأ بنفس الطريقة */
+  if (u8[0] === 0x25 && u8[1] === 0x50) { const rows = await pdfLineRows(u8.slice()); const r = parseSheetRows(rows); return r.list.length ? r : { type: 'unknown', list: [] }; }
+  if ((/\.docx$/i.test(file.name) || (u8[0] === 0x50 && u8[1] === 0x4b && /\.doc/i.test(file.name)))) { const r = parseSheetRows(docxRows(u8)); return r.list.length ? r : { type: 'unknown', list: [] }; }
+  if (/\.doc$/i.test(file.name) && u8[0] === 0xD0) { const r = parseSheetRows(docBinaryRows(u8)); return r.list.length ? r : { type: 'unknown', list: [] }; }
   const wb = XLSX.read(buf, { type: 'array' });
   let best = null;
   wb.SheetNames.forEach(n => {
@@ -433,6 +441,15 @@ async function readExcelFile(file) {
   });
   return best || { type: 'unknown', list: [] };
 }
+/* رموز صفوف غير معروفة في الملف: نافذة صغيرة يختار فيها المستخدم الصف لكل رمز (تُحفظ للمرات القادمة) */
+function codeMapBox(items) {
+  return new Promise(res => { const w = document.createElement('div'); w.className = 'modal cmap'; w.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>رموز صفوف غير معروفة</h3><p class="hint">وجدت في الملف رموز صفوف لم أتعرف عليها. حدد الصف لكل رمز مرة واحدة، وسيُحفظ للمرات القادمة.</p>
+    ${items.map(x => `<label class="cmrow"><span><b dir="ltr">${esc(x.code)}</b><small>${x.n} طالباً — مثل: ${esc(x.ex)}</small></span><select class="in" data-code="${esc(x.code)}"><option value="">— تجاهل —</option>${G.map(g => `<option value="${g}">${GNAME[g]}</option>`).join('')}</select></label>`).join('')}
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="btn" data-x="0">إلغاء</button><button type="button" class="btn pri" data-x="1">اعتماد</button></div></div>`;
+    document.body.appendChild(w); w.hidden = false;
+    w.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; const m = {}; if (b.dataset.x === '1') w.querySelectorAll('select[data-code]').forEach(s => { if (s.value) m[s.dataset.code] = +s.value; }); w.remove(); res(b.dataset.x === '1' ? m : null); }); });
+}
+function rosterUnknown(list) { const u = {}; list.forEach(r => { if (gradeFromCode(r.gRaw)) return; const c = toWestern(r.gRaw).replace(/\s+/g, ' ').trim(); if (!c) return; const k = c.replace(/\D/g, '') || c; (u[k] = u[k] || { code: k, n: 0, ex: r.n }).n++; }); return Object.values(u).sort((a, b) => b.n - a.n); }
 function applyRoster(list, mode) {
   const out = []; const skipped = [];
   list.forEach(r => {
@@ -1571,10 +1588,10 @@ function vFiles() {
   const t = stuTotals(), n = S.students.length, gm = S.guide.filter(x => x.g).length;
   const agentOnly = ROLE === 'agent';
   const cards = `<div class="fcards">
-    ${fileCard('noor', { n: 1, c: '#2563eb', t: 'ملف نور', d: 'قائمة الطلاب بالصف والشعبة — يُبنى عليها الحصر واللجان وأرقام الجلوس.', has: n > 0, fmt: 'Excel من نظام نور (‎.xls/.xlsx)', accept: '.xls,.xlsx,.csv',
+    ${fileCard('noor', { n: 1, c: '#2563eb', t: 'ملف نور', d: 'قائمة الطلاب بالصف والشعبة — يُبنى عليها الحصر واللجان وأرقام الجلوس.', has: n > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
       facts: n ? `<b>${n}</b><span>طالباً</span><em>أول ${t[1]} · ثاني ${t[2]} · ثالث ${t[3]}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
       out: n ? `<button class="btn sm" data-act="stuExcelAll" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="pdf" type="button">PDF</button><button class="btn sm" data-act="jumpStu" data-f="word" type="button">Word</button><button class="btn sm" data-act="jumpStu" data-f="print" type="button">طباعة</button>` : '' })}
-    ${fileCard('guide', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب وأرقام جوالات أولياء الأمور — يُطابَق بالاسم مع ملف نور.', has: S.guide.length > 0, fmt: 'Excel (‎.xls/.xlsx)', accept: '.xls,.xlsx,.csv',
+    ${fileCard('guide', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب وأرقام جوالات أولياء الأمور — يُطابَق بالاسم مع ملف نور.', has: S.guide.length > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
       facts: S.guide.length ? `<b>${S.guide.length}</b><span>اسماً</span><em>${n ? `طوبق ${gm} مع ملف نور` : 'ارفع ملف نور للمطابقة'}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
       out: S.guide.length ? `<button class="btn sm" data-act="guideExcel" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="phones" type="button">كشف الجوالات</button>` : '' })}
     ${fileCard('tch', { n: 3, c: '#7c3aed', t: 'قائمة المعلمين', d: 'معلمو المدرسة — تنعكس في الإسناد والملاحظة وكشوف التوقيع. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'PDF أو Word أو Excel — كشف نور أو الموارد البشرية أو أي قائمة، مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt',
@@ -1604,8 +1621,8 @@ function vStudents(noUpload) {
     <h2>رفع ملفات الطلاب</h2>
     <p class="hint">لكل ملف خانته الخاصة. الرفع يحتاج الرمز الخاص، ويمكنك سحب الملف وإفلاته داخل الخانة. البيانات تبقى في متصفح هذا الجهاز ولا تُرسل لأي خادم.</p>
     <div class="drops">
-      ${dropZone('noor', 'ملف نور', 'اسم الطالب، رقم الطالب، رقم الصف، الفصل، الجوال — يُبنى عليه حصر الأعداد وتوزيع اللجان وأرقام الجلوس.', '.xls,.xlsx,.csv')}
-      ${dropZone('guide', 'ملف الإرشاد الطلابي', 'أسماء الطلاب وأرقام الجوالات — يُطابَق بالاسم مع ملف نور ويُطبع منه كشف الجوالات.', '.xls,.xlsx,.csv')}
+      ${dropZone('noor', 'ملف نور', 'اسم الطالب، رقم الطالب، رقم الصف، الفصل، الجوال — يُبنى عليه حصر الأعداد وتوزيع اللجان وأرقام الجلوس.', '.pdf,.docx,.xls,.xlsx,.csv')}
+      ${dropZone('guide', 'ملف الإرشاد الطلابي', 'أسماء الطلاب وأرقام الجوالات — يُطابَق بالاسم مع ملف نور ويُطبع منه كشف الجوالات.', '.pdf,.docx,.xls,.xlsx,.csv')}
     </div>
     <div id="upMsg"></div>
   </section>${noUpload ? '-->' : ''}
@@ -1662,17 +1679,21 @@ async function processSlot(slot, file) {
     if (slot === 'noor') {
       const r = await readExcelFile(file);
       if (r.type !== 'roster') throw new Error('الملف لا يحتوي على عمودي «رقم الصف» و«الفصل». هل اخترت ملف الإرشاد بدلاً من ملف نور؟');
-      const x = applyRoster(r.list, 'replace'); const t = stuTotals();
+      const unk = rosterUnknown(r.list); if (unk.length) { const m = await codeMapBox(unk.slice(0, 12)); if (m) { S.s.codeMap = Object.assign(S.s.codeMap || {}, m); } }
+      const x = applyRoster(r.list, 'replace'); if (!S.students.length) throw new Error('لم يُقرأ أي طالب: رموز الصفوف في الملف غير محددة. أعد الرفع وحدد الصف لكل رمز.');
+      if (r.list.some(z => z.ph) && !S.guide.length) S.guide = r.list.filter(z => z.ph).map(z => ({ n: z.n, ph: z.ph })); const t = stuTotals();
       if (S.guide.length) mergeGuide();
       S.uploads.noor = { name: file.name, at: stamp(), info: `${S.students.length} طالباً` };
-      msg = `تم رفع ملف نور: ${S.students.length} طالباً — أول ${t[1]}، ثاني ${t[2]}، ثالث ${t[3]}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
+      msg = `تم رفع ملف نور: ${S.students.length} طالباً — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
     } else if (slot === 'guide') {
       const r = await readExcelFile(file);
       if (!r.list.length) throw new Error('لم يُعثر على أسماء وأرقام جوالات في الملف');
       S.guide = r.list.map(x => ({ n: x.n, ph: x.ph || '' }));
+      /* ملف الإرشاد من نور فيه الصف والفصل أيضاً: إن لم يُرفع ملف نور بعد يُبنى منه كشف الطلاب تلقائياً */
+      let asRoster = 0; if (r.type === 'roster' && !S.students.length) { const unk = rosterUnknown(r.list); if (unk.length) { const mm = await codeMapBox(unk.slice(0, 12)); if (mm) S.s.codeMap = Object.assign(S.s.codeMap || {}, mm); } applyRoster(r.list, 'replace'); asRoster = S.students.length; if (asRoster) S.uploads.noor = { name: file.name, at: stamp(), info: `${asRoster} طالباً` }; }
       const m = mergeGuide();
       S.uploads.guide = { name: file.name, at: stamp(), info: `${S.guide.length} اسماً` };
-      msg = `تم رفع ملف الإرشاد: ${S.guide.length} اسماً${S.students.length ? ` — طوبق ${m.matched} مع ملف نور` : ' — ارفع ملف نور لمطابقة الأسماء بالصف والشعبة'}.`;
+      msg = `تم رفع ملف الإرشاد: ${S.guide.length} اسماً${asRoster ? ` — وفيه الصف والفصل، فبُني منه كشف الطلاب أيضاً: ${asRoster} طالباً` : S.students.length ? ` — طوبق ${m.matched} مع ملف نور` : ' — ارفع ملف نور لمطابقة الأسماء بالصف والشعبة'}.`;
     } else if (slot === 'com') {
       const list = await readComFile(file);
       msg = applyComList(list);
