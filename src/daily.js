@@ -41,7 +41,7 @@ function bellCard(n, noUp) {
   const b = bell(), B = bellNow(), f = D().bellF;
   const tbl = k => { const X = b[k]; return `<div class="tw"><table class="et bellt"><tr><th>الحصة</th><th>الأول الثانوي</th><th>الثاني والثالث الثانوي</th></tr>${[1, 2, 3, 4, 5, 6, 7].map(p => `<tr><td><b>${['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة'][p - 1]}</b></td>${[1, 23].map(g => `<td><span class="bt">${noUp ? `${t12(X[g][p - 1][0])} – ${t12(X[g][p - 1][1])}` : `${inp(`daily.cfg.bell.${k}.${g}.${p - 1}.0`, X[g][p - 1][0], { type: 'time' })}<i>إلى</i>${inp(`daily.cfg.bell.${k}.${g}.${p - 1}.1`, X[g][p - 1][1], { type: 'time' })}`}</span></td>`).join('')}</tr>`).join('')}</table></div>`; };
   return fileCard('bell', { n, c: '#0f766e', t: 'التوقيت المدرسي', d: 'أوقات الحصص والفسح — تُعرض بجانب كل حصة في الانتظار، ويُعرف منها «الحصة الآن».', has: true, noUp,
-    fmt: 'صورة أو PDF أو Word', accept: 'image/*,.png,.jpg,.jpeg,.webp,.heic,.pdf,.docx,.doc',
+    fmt: 'صورة أو PDF أو Word أو Excel أو نص', accept: 'image/*,.png,.jpg,.jpeg,.webp,.heic,.pdf,.docx,.doc,.xlsx,.xls,.csv,.txt,.rtf,.html',
     facts: `<b>${BELL_NAME[b.act]}</b><span>المعتمد</span><em>الأولى ${t12(B[23][0][0])} · السابعة تنتهي ${t12(B[23][6][1])}</em>`,
     out: `${f && (f.imgs && f.imgs.length || f.html) ? '<button class="btn sm" data-act="bellView" type="button">عرض الملف</button>' : ''}
       <details class="caldates"><summary>جدول الأوقات${noUp ? '' : ' (تعديل)'}</summary>

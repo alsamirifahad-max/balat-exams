@@ -1552,10 +1552,23 @@ function filteredStudents() {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fco]'); if (!b) return; FC_OPEN[b.dataset.fco] = !FC_OPEN[b.dataset.fco]; render(); const c = document.getElementById('fc_' + b.dataset.fco); if (c) c.scrollIntoView({ block: 'nearest' }); });
 let FC_OPEN = {};
+/* حذف ملف مرفوع وكل ما قُرئ منه — يعود الموضع كأنه لم يُرفع */
+const SLOT_DEL = {
+  noor: ['كشف الطلاب (ملف نور) وتوزيعهم على اللجان', () => { S.students = []; S.distributed = false; }],
+  guide: ['أرقام الجوالات (ملف الإرشاد)', () => { S.guide = []; }],
+  tch: ['قائمة المعلمين', () => { S.teachers = []; }],
+  ta: ['الإسناد', () => { S.ta = []; delete S.taAutoSig; }],
+  tt: ['الجدول المدرسي العام وربط أسمائه', () => { if (S.daily) { if (S.daily.tt) try { TTR.delete(S.daily.tt); } catch (e) { } S.daily.tt = null; } }],
+  ttn: ['جدول الفصل القادم', () => { if (S.daily) S.daily.ttNext = null; }],
+  cal: ['ملف التقويم الدراسي (تبقى التواريخ المعتمدة)', () => { const c = CAL(); c.imgs = []; c.html = ''; c.src = ''; c.own = false; }],
+  bell: ['ملف التوقيت المدرسي (تبقى الأوقات المعتمدة)', () => { if (S.daily) S.daily.bellF = null; }],
+  gs: ['بيان توزيع الدرجات المرفوع (يعود البيان المعتمد)', () => { if (S.s.gs) { S.s.gs.file = null; S.s.gs.src = 'def'; } }],
+  com: ['سجل ملف اللجان (تبقى اللجان كما هي)', () => { }]
+};
 function fileCard(slot, o) {
   const u = S.uploads[slot], done = !!(u || o.has), fold = done && !FC_OPEN[slot];
   return `<article id="fc_${slot}" class="fcard${done ? ' done' : ''}${fold ? ' fold' : ''}" style="--fc:${o.c}">
-    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}">${fold ? 'تحديث ⌄' : 'طيّ ⌃'}</button></span>` : ''}</div>
+    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}">${fold ? 'تحديث ⌄' : 'طيّ ⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
     <div class="ffacts">${o.facts}</div>
     ${o.noUp ? '' : dropZone(slot, u ? 'تحديث الملف' : 'رفع الملف', o.fmt, o.accept)}
     ${o.out ? `<div class="fout"><span>تحميل:</span>${o.out}</div>` : ''}
@@ -1589,7 +1602,7 @@ function vFiles() {
   const agentOnly = ROLE === 'agent';
   const cards = `<div class="fcards">
     ${fileCard('noor', { n: 1, c: '#2563eb', t: 'ملف نور', d: 'قائمة الطلاب بالصف والشعبة — يُبنى عليها الحصر واللجان وأرقام الجلوس.', has: n > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
-      facts: n ? `<b>${n}</b><span>طالباً</span><em>أول ${t[1]} · ثاني ${t[2]} · ثالث ${t[3]}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
+      facts: n ? `<b>${n}</b><span>طالباً</span><em>${IS_ADULT ? STG_ORDER.map(s => `${EDU_STAGES[s].a} ${stageG(s).reduce((a, g) => a + (+t[g] || 0), 0)}`).filter(x => !/ 0$/.test(x)).join(" · ") : `أول ${t[1]} · ثاني ${t[2]} · ثالث ${t[3]}`}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
       out: n ? `<button class="btn sm" data-act="stuExcelAll" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="pdf" type="button">PDF</button><button class="btn sm" data-act="jumpStu" data-f="word" type="button">Word</button><button class="btn sm" data-act="jumpStu" data-f="print" type="button">طباعة</button>` : '' })}
     ${fileCard('guide', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب وأرقام جوالات أولياء الأمور — يُطابَق بالاسم مع ملف نور.', has: S.guide.length > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
       facts: S.guide.length ? `<b>${S.guide.length}</b><span>اسماً</span><em>${n ? `طوبق ${gm} مع ملف نور` : 'ارفع ملف نور للمطابقة'}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
@@ -3672,6 +3685,9 @@ document.addEventListener('click', async e => {
       return TA_FORMS.includes(f) ? withSetSemAsync(ACTIVE, run) : run();
     }
     case 'schSug': { const n = schedSuggest(b.dataset.st); if (n) { const keepT = S.teachers.slice(); try { buildStFromTa(); } catch (e) { } S.teachers = keepT; } save(true); render(); return toast(n ? `اقتُرحت ${n} مادة في الخانات الفارغة — عدّل الترتيب كما تشاء` : 'لا خانات فارغة أو لا مواد جديدة في الإسناد لهذه المرحلة', !n); }
+    case 'slotDel': { const sl = b.dataset.slot, d = SLOT_DEL[sl]; if (!d) return; const nm = (S.uploads[sl] || {}).name || '';
+      if (!(await choiceBox(`حذف «${nm}»؟\nسيُحذف معه: ${d[0]}. لا يمكن التراجع، ويمكنك رفع ملف جديد في أي وقت.`, 'حذف', 'إلغاء'))) return;
+      d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
     case 'taFromTt': {
       if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
       const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً لهذه المرحلة في الجدول المدرسي', !n);
