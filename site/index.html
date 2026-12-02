@@ -1536,6 +1536,10 @@ body:has(#roleModal:not([hidden])) .toast,body:has(#roleModal:not([hidden])) #to
 @media print{.schbar,.schflash{display:none!important}}
 @media screen{.sdiff .box{max-width:620px;max-height:85dvh;overflow:auto}.sdiff h4{margin:14px 0 6px;font-size:.95rem}.sdiff h4 small{font-weight:600;color:var(--muted);font-size:.75rem}.sdl{margin:0;padding-inline-start:22px;font-size:.88rem;line-height:1.9}.sdl small{color:var(--muted)}}
 @media screen{.fout:has(.statbox){flex-wrap:wrap}.fout:has(.statbox)>span{display:none}.statbox{display:flex;flex-direction:column;gap:8px;width:100%}.stl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.stl>span{font-size:.8rem;font-weight:800;color:var(--muted);min-width:3.6rem}.statbox .obb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}@media(max-width:600px){.statbox .obb{grid-template-columns:repeat(3,1fr)}}}
+@media screen{#fc_stat:has(.statbox){grid-column:1/-1;order:20}#fc_stat .statbox{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr 1.6fr;gap:12px;align-items:start}@media(max-width:1000px){#fc_stat .statbox{grid-template-columns:1fr}}.recon{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}.rch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.rch small{color:var(--muted);font-size:.75rem}
+.recon{overflow-x:auto}.rct{width:100%;font-size:.8rem;table-layout:fixed}.rct td,.rct th{text-align:center;padding:4px 2px}.rct .pl{color:#b45309}.rct .mi{color:#b91c1c}.rct i{color:#15803d;font-style:normal;font-weight:800}.rct tr.tot{background:color-mix(in srgb,var(--pri,#0f5a6b) 8%,var(--surface))}
+.rct .rsec td{font-size:.72rem;color:var(--muted);text-align:right}.rct .rsec span{display:inline-block;margin-inline-end:8px}.rph{font-size:.82rem;margin:6px 0}
+.stsec{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:8px}.stsec>summary{cursor:pointer;font-weight:800;font-size:.9rem;margin-bottom:6px}.stsec[open]>summary{margin-bottom:8px}.stsec .stl{margin-bottom:6px}.stl .sep{min-width:0;width:1px;height:20px;background:var(--line);margin:0 4px}}
 </style>
 </head>
 <body>
@@ -1877,6 +1881,7 @@ function stuTotals() {
   return t;
 }
 function gradeTotals() {
+  if (S.stat && S.stat.rows && S.stat.rows.length && (S.s.cntSrc || 'stat') === 'stat') { const r = {}; G.forEach(g => r[g] = statSum(g).tot); return r; }
   if (S.students.length) return stuTotals();
   const r = {}; G.forEach(g => r[g] = +(S.s.manualTot || {})[g] || 0); return r;
 }
@@ -2205,11 +2210,11 @@ function stuDiffBox() {
   document.body.appendChild(w); w.hidden = false; w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-x]')) w.remove(); });
 }
 function mergeGuide() {
-  const idx = new Map(); S.students.forEach(s => { s.ph2 = ''; const k = normName(s.n); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(s); });
-  let matched = 0;
+  const idx = new Map(), byId = new Map(); S.students.forEach(s => { s.ph2 = ''; const k = normName(s.n).replace(/\s+/g, ''); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(s); if (s.id) byId.set(String(s.id), s); });
+  let matched = 0; const used = new Set();
   S.guide.forEach(r => {
-    const m = idx.get(normName(r.n));
-    if (m && m.length === 1) { matched++; m[0].ph2 = r.ph; r.g = m[0].g; r.sec = m[0].sec; } else { r.g = 0; r.sec = 0; }
+    let s = r.id && byId.get(String(r.id)); if (!s) { const m = (idx.get(normName(r.n).replace(/\s+/g, '')) || []).filter(x => !used.has(x)); s = m[0]; }
+    if (s) { used.add(s); matched++; s.ph2 = r.ph; if (!s.ph) s.ph = r.ph; r.g = s.g; r.sec = s.sec; } else { r.g = 0; r.sec = 0; }
   });
   return { matched, unmatched: S.guide.length - matched };
 }
@@ -2387,7 +2392,7 @@ function lineSegments(items, gap) { gap = gap || 2.5;
 async function pdfComRows(buf) {
   await ensurePdfJs();
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise; const out = [];
-  const norm = t => toWestern(String(t).normalize('NFKC')).replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
+  const norm = t => toWestern(greekAr(t).normalize('NFKC')).replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
   for (let pn = 1; pn <= pdf.numPages; pn++) {
     const page = await pdf.getPage(pn); const tc = await page.getTextContent({ disableNormalization: true });
     const items = tc.items.map(it => ({ s: norm(it.str), x0: it.transform[4], w: it.width || 0, y: it.transform[5] })).filter(i => i.s.trim() || i.s === ' ');
@@ -2581,7 +2586,7 @@ async function pdfAssignRows(buf) {
   await ensurePdfJs();
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise;
   const out = [];
-  const norm = t => toWestern(String(t).normalize('NFKC')).replace(/\s+/g, ' ').trim();
+  const norm = t => toWestern(greekAr(t).normalize('NFKC')).replace(/\s+/g, ' ').trim();
   const joinIt = arr => arr.reduce((acc, it, i) => { if (!i) return it.s; const prev = arr[i - 1]; const gap = prev.x0 - (it.x0 + it.w); return acc + (gap < 1.2 ? '' : ' ') + it.s; }, '');
   for (let pn = 1; pn <= pdf.numPages; pn++) {
     const page = await pdf.getPage(pn); const tc = await page.getTextContent({ disableNormalization: true }); let HL = null; try { HL = await pdfHLines(page); } catch (e) { HL = null; }
@@ -2655,15 +2660,26 @@ async function pdfAssignRows(buf) {
   return out;
 }
 /* ===================== رفع قائمة المعلمين (Excel / Word / PDF / نص) ===================== */
+/* بعض تقارير نور PDF: الحروف العربية مرمّزة في نطاق اليونانية (أشكال العرض مُزاحة) ومعكوسة — نفكّها قبل أي معالجة */
+function greekAr(t) { t = String(t); if (!/[\u0370-\u03FF]/.test(t) || /[a-z]{3}/i.test(t.replace(/[\u0370-\u03FF]/g, ''))) return t;
+  const m = [...t].map(c => { const k = c.charCodeAt(0); return k >= 0x0370 && k <= 0x03FF ? String.fromCharCode(k + 0xFB00) : c === 'ௌ' ? 'ﷲ' : c; });
+  if (/\d/.test(t)) return m.join('');
+  return m.reverse().join('').normalize('NFKC'); }
+/* فصل الكلمات الملتصقة في تقارير نور المفكوكة (المسارالعام ← المسار العام) بقاموس كلمات التقرير فقط — آمن ولا يمس غيرها */
+const AR_DICT = ['المسار','مسار','العام','عوق','بصري','الحاسب','والهندسة','الهندسة','و','السنة','المشتركة','امريكي','سنوي','الاول','الأول','الثاني','الثالث','الثانوي','المتوسط','الابتدائي','المجموع','الكلي','أعداد','اعداد','المحولين','من','الى','إلى','المدرسة','الطلاب','المطوي','قيدهم','منتظم','منتسب','كلي','مدير','غير','سعودي','الصف','الفصل','المرحلة','نظام','الفصلي','السنوي','تعليم','الكبار','مستمر','التعليم','المستمر','عام','حاسب','وهندسة','الإدارة','العامة','تحفيظ','القرآن','الكريم','شرعي','الشرعي','إدارة','الأعمال','الصحة','والحياة','بنين'];
+function arSplit(w) { if (w.length < 6 || AR_DICT.includes(w)) return w; const n = w.length, best = Array(n + 1).fill(null); best[0] = [];
+  for (let i = 0; i < n; i++) if (best[i]) for (const d of AR_DICT) if (w.startsWith(d, i) && (!best[i + d.length] || best[i + d.length].length > best[i].length + 1)) best[i + d.length] = best[i].concat(d);
+  return best[n] ? best[n].join(' ').replace(/(^| )و (\S)/g, '$1و$2') : w; }
 async function pdfLineRows(buf) {
   await ensurePdfJs();
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise; const out = [];
-  const norm = t => toWestern(String(t).normalize('NFKC')).replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
+  const norm = t => toWestern(greekAr(t).normalize('NFKC')).replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
   for (let pn = 1; pn <= pdf.numPages; pn++) {
     const page = await pdf.getPage(pn); const tc = await page.getTextContent({ disableNormalization: true });
     const items = tc.items.map(it => ({ s: norm(it.str), x0: it.transform[4], w: it.width || 0, y: it.transform[5] })).filter(i => i.s.trim() || i.s === ' ');
     const lines = []; items.sort((a, b) => b.y - a.y).forEach(it => { const l = lines.find(l => Math.abs(l.y - it.y) < 5); if (l) l.items.push(it); else lines.push({ y: it.y, items: [it] }); });
-    lines.sort((a, b) => b.y - a.y).forEach(l => out.push(lineSegments(l.items).map(g => g.s)));
+    const brk = tc.items.some(it => /[\u0370-\u03FF]{3}/.test(it.str));
+    lines.sort((a, b) => b.y - a.y).forEach(l => out.push(lineSegments(l.items).map(g => brk ? g.s.split(' ').map(arSplit).join(' ') : g.s)));
   }
   return out;
 }
@@ -2671,7 +2687,7 @@ async function pdfLineRows(buf) {
 async function pdfTeacherNames(buf) {
   await ensurePdfJs();
   const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise; const out = [];
-  const norm = t => toWestern(String(t).normalize('NFKC')).replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
+  const norm = t => toWestern(greekAr(t).normalize('NFKC')).replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
   for (let pn = 1; pn <= pdf.numPages; pn++) {
     const page = await pdf.getPage(pn); const tc = await page.getTextContent({ disableNormalization: true });
     const items = tc.items.map(it => ({ s: norm(it.str), x0: it.transform[4], w: it.width || 0, y: it.transform[5] })).filter(i => i.s.trim());
@@ -3307,8 +3323,15 @@ function statRowsFrom(rows) {
   const out = []; let prev = 99, gi = 0, declared = 0; const order = IS_ADULT ? G.slice().sort((a, b) => a - b) : G.slice();
   const stg = s => { const x = normName(s), r = [...x].reverse().join(''); const f = v => /ابتدا/.test(v) ? 'b' : /متوسط/.test(v) ? 'm' : /ثانوي/.test(v) ? 's' : ''; return f(x) || f(r); };
   const gno = s => { const x = normName(s), r = [...x].reverse().join(''); const f = v => /الاول|اول/.test(v) ? 1 : /الثاني|ثاني/.test(v) ? 2 : /الثالث|ثالث/.test(v) ? 3 : 0; return f(x) || f(r); };
-  let curG = 0;
+  let curG = 0, trG = 0; const tracks = [];
   rows.forEach(r => {
+    { const txt0 = r.join(' '), ns = txt0.split(/\s+/).map(x => toWestern(x).trim()).filter(x => /^\d{1,4}$/.test(x)).map(Number), lab = r.filter(c => /[\u0600-\u06FF]/.test(c)).join(' ').replace(/[0-9٠-٩]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!ns.length && (lab.match(/منتظم|منتسب/g) || []).length === 6 && !tracks.sub) { tracks.sub = lab.match(/منتظم|منتسب/g).map(x => x === 'منتظم' ? 'reg' : 'mun'); return; }
+      if (/(أعداد|اعداد).*(أعداد|اعداد)/.test(lab) && !ns.length) { tracks.hdr = lab.split(/(?=أعداد|اعداد)/).map(x => x.trim()).filter(Boolean); return; }
+      if (ns.length === 12 && lab) { let g = trG; const n1 = gno(lab), s1 = stg(lab); let name = lab;
+        if (n1) { g = IS_ADULT ? EDU_STAGES[s1 || 's'].base + n1 : n1; trG = g; name = lab.replace(/(ال)?(اول|أول|ثاني|ثالث)\S*\s*(ال)?(ثانوي|متوسط|ابتدائي)\S*/, '').trim(); }
+        if (/المجموع/.test(name)) { tracks.tot = ns; return; } tracks.push({ g, name: name || 'المسار', v: ns }); return; }
+      if (tracks.length && !ns.length && lab && lab.length < 14 && !/مدير|الختم|ReportID/.test(lab)) { tracks[tracks.length - 1].name += ' ' + lab; return; } }
     const txt = r.join(' '), nums = txt.split(/\s+/).map(x => toWestern(x).trim()).filter(x => /^\d{1,4}$/.test(x)).map(Number);
     const n0 = gno(txt), s0 = stg(txt); if (n0) { const g = IS_ADULT ? EDU_STAGES[s0 || 's'].base + n0 : n0; if (G.includes(g) && g !== curG) { curG = g; prev = 0; } }
     if (nums.length === 3 && nums[0] === nums[1] + nums[2] && nums[0] > 60) { declared = nums[0]; return; }
@@ -3319,7 +3342,7 @@ function statRowsFrom(rows) {
     if (!curG || hit.sec <= prev && !n0) { if (!curG || hit.sec <= prev) { curG = curG ? order[order.indexOf(curG) + 1] || curG : order[0]; } }
     prev = hit.sec; out.push(Object.assign({ g: curG }, hit));
   });
-  return { rows: out, declared };
+  return { rows: out, declared, tracks };
 }
 async function readStatFile(file) {
   const u8 = new Uint8Array(await file.arrayBuffer()); let rows;
@@ -3328,11 +3351,39 @@ async function readStatFile(file) {
   else if (/\.doc$/i.test(file.name) && u8[0] === 0xD0) rows = docBinaryRows(u8);
   else { const wb = XLSX.read(u8, { type: 'array' }); rows = []; wb.SheetNames.forEach(n => { rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })); }); }
   const r = statRowsFrom(rows.map(x => x.map(c => String(c == null ? '' : c))));
-  return { rows: r.rows, declared: r.declared, tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
+  return { rows: r.rows, declared: r.declared, tracks: r.tracks.map(x => ({ g: x.g, name: x.name.replace(/\s+/g, ' ').trim(), v: x.v })), ttot: r.tracks.tot || null, tsub: r.tracks.sub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], thdr: r.tracks.hdr && r.tracks.hdr.length === 3 ? r.tracks.hdr : ['أعداد المحولين من المدرسة', 'أعداد الطلاب المطوي قيدهم', 'أعداد المحولين إلى المدرسة'], tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
 }
 function statGs() { return G.filter(g => S.stat && S.stat.rows.some(x => x.g === g)); }
 function statSum(g) { const l = S.stat.rows.filter(x => g == null || x.g === g); return { tot: l.reduce((a, x) => a + x.tot, 0), sa: l.reduce((a, x) => a + x.sa, 0), ns: l.reduce((a, x) => a + x.ns, 0), n: l.length }; }
-function statOpt() { S.s.statO = S.s.statO || { mode: 'sec', sa: true, ns: true, tot: true, cmp: false }; return S.s.statO; }
+function statOpt() { const O = S.s.statO = S.s.statO || { mode: 'sec', sa: true, ns: true, tot: true, cmp: false }; if (!O.tr) O.tr = { off: [], grp: [true, true, true], reg: true, mun: true, sa: true, ns: true }; return O; }
+/* تقرير المسارات (العام، عوق بصري، الحاسب والهندسة، السنة المشتركة، أمريكي…) بانتظام/انتساب وسعودي/غير سعودي — اختيار حر */
+function trackNames() { return [...new Set(((S.stat || {}).tracks || []).map(x => x.name))]; }
+function statTrkPages(o) {
+  const st = S.stat; if (!st || !(st.tracks || []).length) return []; const O = statOpt().tr, sel = gSel(o);
+  const rows0 = st.tracks.filter(x => (!x.g || sel.includes(x.g)) && !O.off.includes(x.name)).map((x, i) => [x, i]).sort((a, b) => gi(a[0].g) - gi(b[0].g) || a[1] - b[1]).map(z => z[0]); if (!rows0.length) return [];
+  const cols = []; st.thdr.forEach((h, gi) => { if (!O.grp[gi]) return; [['reg', 'منتظم'], ['mun', 'منتسب كلي']].forEach(([k, l]) => { if (!O[k]) return; const sb = st.tsub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], off = sb[gi * 2] === k ? 0 : 2; [['sa', 'سعودي', 0], ['ns', 'غير سعودي', 1]].forEach(([k2, l2, o2]) => { if (O[k2]) cols.push({ gi, h, l, l2, i: gi * 4 + off + o2 }); }); }); });
+  if (!cols.length) return [];
+  const span = (arr, key) => { const r = []; arr.forEach(c => { const k = key(c); if (r.length && r[r.length - 1].k === k) r[r.length - 1].n++; else r.push({ k, n: 1, c }); }); return r; };
+  const h1 = [H('الصف', { rs: 3, w: '13%' }), H('المسار', { rs: 3, w: '19%' }), ...span(cols, c => c.gi).map(s => H(esc(s.c.h), { cs: s.n, fs: '9pt' }))];
+  const h2 = span(cols, c => c.gi + c.l).map(s => H(s.c.l, { cs: s.n, fs: '8.5pt' })), h3 = cols.map(c => H(c.l2, { fs: '8pt' }));
+  const rows = [h1, h2, h3], gs = [...new Set(rows0.map(x => x.g))];
+  gs.forEach(g => { const l = rows0.filter(x => x.g === g); l.forEach((x, i) => rows.push([...(i === 0 ? [g ? Gc(g, `<b>${GNAME[g]}</b>`, { rs: l.length }) : { v: '—', rs: l.length }] : []), { v: `<b>${esc(x.name)}</b>`, al: 'right' }, ...cols.map(c => x.v[c.i] ? `<b>${x.v[c.i]}</b>` : '<span style="color:#999">0</span>')])); });
+  rows.push([L('المجموع', { cs: 2 }), ...cols.map(c => L(rows0.reduce((a, x) => a + (+x.v[c.i] || 0), 0)))]);
+  return [title('إحصائية الطلاب حسب المسار ونوع الدراسة', yearLine()) + T(rows, { st: 'table-layout:fixed' }) + sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']])];
+}
+/* مطابقة الأعداد: الإحصائية العامة (المعتمدة) مقابل ملف نور وملف الإرشاد، لكل صف وفصل */
+function statRecon() {
+  if (!S.stat) return ''; const gs = statGs(), nN = g => S.students.filter(x => x.g === g).length, gm = g => S.guide.filter(x => x.g === g).length;
+  const ph = S.students.filter(x => x.ph || x.ph2).length, d = (a, b) => a - b ? `<b class="${a - b > 0 ? 'pl' : 'mi'}">${a - b > 0 ? '+' : ''}${a - b}</b>` : '<i>✓</i>';
+  const off = g => +(S.s.secOff || {})[g] || 0;
+  const secD = g => S.stat.rows.filter(x => x.g === g).map(x => { const n = S.students.filter(s => s.g === g && (+s.sec === x.sec || +s.sec === x.sec + off(g))).length; return n !== x.tot ? `<span>ف${x.sec}: ${x.tot}→${n}</span>` : ''; }).filter(Boolean).join('');
+  return `<div class="recon"><div class="rch"><b>مطابقة أعداد الطلاب</b><small>المعتمد: ${(S.s.cntSrc || 'stat') === 'stat' ? 'الإحصائية العامة' : 'ملف نور'}</small></div>
+  <table class="et sm rct"><tr><th>الصف</th><th>الإحصائية</th>${S.students.length ? '<th>نور</th><th>الفرق</th>' : ''}${S.guide.length ? '<th>الإرشاد</th>' : ''}</tr>
+  ${gs.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th><td><b>${statSum(g).tot}</b></td>${S.students.length ? `<td>${nN(g)}</td><td>${d(nN(g), statSum(g).tot)}</td>` : ''}${S.guide.length ? `<td>${gm(g)}</td>` : ''}</tr>${S.students.length && secD(g) ? `<tr class="rsec"><td colspan="5">${secD(g)}</td></tr>` : ''}`).join('')}
+  <tr class="tot"><th>المجموع</th><td><b>${S.stat.tot}</b></td>${S.students.length ? `<td>${S.students.length}</td><td>${d(S.students.length, S.stat.tot)}</td>` : ''}${S.guide.length ? `<td>${S.guide.length}</td>` : ''}</tr></table>
+  ${S.students.length ? `<p class="rph">📱 أرقام الجوال: <b>${ph}</b> من ${S.students.length} طالباً${ph < S.students.length ? ` — ${S.students.length - ph} بلا رقم` : ' ✓'}</p>` : ''}
+  <div class="stl"><span>المعتمد:</span><button type="button" class="chip${(S.s.cntSrc || 'stat') === 'stat' ? ' on' : ''}" data-act="cntSrc" data-v="stat">${(S.s.cntSrc || 'stat') === 'stat' ? '✓ ' : ''}الإحصائية العامة</button><button type="button" class="chip${S.s.cntSrc === 'noor' ? ' on' : ''}" data-act="cntSrc" data-v="noor">${S.s.cntSrc === 'noor' ? '✓ ' : ''}ملف نور</button>${S.students.length && (S.guide.length || S.students.length !== S.stat.tot) ? `<button type="button" class="btn sm" data-act="stuDiff">🔍 أسماء الفروق</button>` : ''}</div></div>`;
+}
 function statPages(o) {
   if (!S.stat || !S.stat.rows.length) return []; const O = statOpt(), sel = gSel(o), gs = statGs().filter(g => sel.includes(g)); if (!gs.length) return [];
   const cols = [['sa', 'سعودي'], ['ns', 'غير سعودي'], ['tot', 'المجموع']].filter(([k]) => O[k]); if (!cols.length) cols.push(['tot', 'المجموع']);
@@ -3352,14 +3403,21 @@ function statPages(o) {
 }
 function fixRs(p) { return p; }
 function statCard(n) {
-  const s = S.stat, O = statOpt(), chip = (k, l, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-act="statO" data-k="${k}">${on ? '✓ ' : ''}${l}</button>`;
-  return fileCard('stat', { n, c: '#b45309', t: 'إحصائية الطلاب (نور)', d: 'تقرير «إحصائيات عامة عن المدرسة»: أعداد الطلاب حسب الصف والفصل، سعودي وغير سعودي.', fmt: 'PDF أو Word أو Excel — كما يُصدَّر من نور', accept: '.pdf,.docx,.xls,.xlsx,.csv',
-    facts: s ? `<b>${s.tot}</b><span>طالباً</span><em>${statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join(' · ')}${S.students.length && S.students.length !== s.tot ? ` — نور: ${S.students.length}` : ''}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
-    out: s ? `<div class="statbox"><div class="stl"><span>العرض:</span>${chip('mode', 'تفصيل الفصول', O.mode === 'sec')}${chip('mode', 'إجمالي الصفوف', O.mode !== 'sec')}</div>
-      <div class="stl"><span>الأعمدة:</span>${chip('sa', 'سعودي', O.sa)}${chip('ns', 'غير سعودي', O.ns)}${chip('tot', 'المجموع', O.tot)}${S.students.length ? chip('cmp', 'مقارنة بملف نور', O.cmp) : ''}</div>
-      <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statRep, 'qG', 'statRep')}</div>
-      <div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="statRep">👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="statRep">🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="statRep">PDF</button><button type="button" class="btn" data-act="qword" data-form="statRep">Word</button><button type="button" class="btn" data-act="qxls" data-form="statRep">Excel</button></div>
-      <div class="stl"><button type="button" class="btn sm" data-act="statApply" title="تُستخدم في الحصر واللجان عند عدم رفع ملف نور">✓ اعتماد الأعداد في حصر الطلاب</button></div></div>` : '' });
+  const s = S.stat, O = statOpt(), chip = (act, k, l, on, x = '') => `<button type="button" class="chip${on ? ' on' : ''}" data-act="${act}" data-k="${k}"${x}>${on ? '✓ ' : ''}${l}</button>`;
+  const outs = id => `<div class="obb"><button type="button" class="btn pri" data-act="qopen" data-form="${id}">👁 معاينة</button><button type="button" class="btn" data-act="qprint" data-form="${id}">🖨 طباعة</button><button type="button" class="btn" data-act="qpdf" data-form="${id}">PDF</button><button type="button" class="btn" data-act="qword" data-form="${id}">Word</button><button type="button" class="btn" data-act="qxls" data-form="${id}">Excel</button></div>`;
+  const T2 = O.tr, hasTr = s && (s.tracks || []).length;
+  return fileCard('stat', { n, c: '#b45309', t: 'إحصائية الطلاب العامة (نور)', d: 'تقرير «إحصائيات عامة عن المدرسة»: الأعداد المعتمدة حسب الصف والفصل والمسار.', fmt: 'PDF أو Word أو Excel — كما يُصدَّر من نور', accept: '.pdf,.docx,.xls,.xlsx,.csv',
+    facts: s ? `<b>${s.tot}</b><span>طالباً</span><em>${statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join(' · ')}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
+    out: s ? `<div class="statbox">${statRecon()}
+      <details class="stsec" open><summary>📊 حسب الصف والفصل</summary>
+      <div class="stl"><span>العرض:</span>${chip('statO', 'mode', 'تفصيل الفصول', O.mode === 'sec')}${chip('statO', 'mode', 'إجمالي الصفوف', O.mode !== 'sec')}</div>
+      <div class="stl"><span>الأعمدة:</span>${chip('statO', 'sa', 'سعودي', O.sa)}${chip('statO', 'ns', 'غير سعودي', O.ns)}${chip('statO', 'tot', 'المجموع', O.tot)}${S.students.length ? chip('statO', 'cmp', 'مقارنة بنور', O.cmp) : ''}</div>
+      <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statRep, 'qG', 'statRep')}</div>${outs('statRep')}</details>
+      ${hasTr ? `<details class="stsec" open><summary>🧭 حسب المسار ونوع الدراسة</summary>
+      <div class="stl"><span>المسارات:</span>${trackNames().map(nm => chip('trO', 'off', nm, !T2.off.includes(nm), ` data-n="${esc(nm)}"`)).join('')}</div>
+      <div class="stl"><span>البيانات:</span>${s.thdr.map((h, i) => chip('trO', 'grp', h.replace(/^(أعداد|اعداد)\s*/, ''), T2.grp[i], ` data-i="${i}"`)).join('')}</div>
+      <div class="stl"><span>الدراسة:</span>${chip('trO', 'reg', 'منتظم', T2.reg)}${chip('trO', 'mun', 'منتسب كلي', T2.mun)}<span class="sep"></span>${chip('trO', 'sa', 'سعودي', T2.sa)}${chip('trO', 'ns', 'غير سعودي', T2.ns)}</div>
+      <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statTrk, 'qG', 'statTrk')}</div>${outs('statTrk')}</details>` : ''}</div>` : '' });
 }
 function fileCard(slot, o) {
   const u = S.uploads[slot], done = !!(u || o.has), fold = done && !FC_OPEN[slot];
@@ -3498,7 +3556,7 @@ async function processSlot(slot, file) {
     } else if (slot === 'guide') {
       const r = await readExcelFile(file);
       if (!r.list.length) throw new Error('لم يُعثر على أسماء وأرقام جوالات في الملف');
-      S.guide = r.list.map(x => ({ n: x.n, ph: x.ph || '' }));
+      S.guide = r.list.map(x => ({ n: x.n, ph: x.ph || '', id: x.id || '' }));
       /* ملف الإرشاد من نور فيه الصف والفصل أيضاً: إن لم يُرفع ملف نور بعد يُبنى منه كشف الطلاب تلقائياً */
       let asRoster = 0; if (r.type === 'roster' && !S.students.length) { const unk = rosterUnknown(r.list); if (unk.length) { const mm = await codeMapBox(unk.slice(0, 12)); if (mm) S.s.codeMap = Object.assign(S.s.codeMap || {}, mm); } applyRoster(r.list, 'replace'); asRoster = S.students.length; if (asRoster) S.uploads.noor = { name: file.name, at: stamp(), info: `${asRoster} طالباً` }; }
       const m = mergeGuide();
@@ -3878,6 +3936,7 @@ const FORMS = [
   { id: 'taLoad', grp: 'المعلمون والأسئلة', t: 'نصاب المعلمين', opts: ['dens'], build: () => taLoadPages() },
   { id: 'stList', grp: 'المعلمون والأسئلة', t: 'معلمو المواد المختبرة (واضعو الأسئلة)', opts: ['grade', 'dens'], build: o => stListPages(o) },
   { id: 'statRep', grp: 'الطلاب', t: 'إحصائية أعداد الطلاب', opts: ['grade'], build: o => statPages(o) },
+  { id: 'statTrk', grp: 'الطلاب', t: 'إحصائية الطلاب حسب المسار', land: true, opts: ['grade'], build: o => statTrkPages(o) },
   { id: 'tList', grp: 'المعلمون والأسئلة', t: 'كشف بأسماء المعلمين مع التوقيع', opts: ['dens'], build: () => tListPages() },
   { id: 'receipt', grp: 'المعلمون والأسئلة', t: 'بيان استلام أسئلة الاختبارات من المعلمين', build: () => [title('بيان استلام أسئلة الاختبارات من المعلمين', yearLine()) + receiptTable()] },
   { id: 'assign', grp: 'المعلمون والأسئلة', t: 'تكليف وضع أسئلة الاختبارات', opts: ['grade', 'gs'], build: o => assignPages(o) },
@@ -5492,6 +5551,8 @@ document.addEventListener('click', async e => {
       d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
     case 'stuDiff': return stuDiffBox();
     case 'statO': { const O = statOpt(), k = b.dataset.k; if (k === 'mode') O.mode = O.mode === 'sec' ? 'grade' : 'sec'; else O[k] = !O[k]; FC_OPEN.stat = true; save(); return render(); }
+    case 'trO': { const O = statOpt().tr, k = b.dataset.k; if (k === 'off') { const n = b.dataset.n; O.off = O.off.includes(n) ? O.off.filter(x => x !== n) : [...O.off, n]; } else if (k === 'grp') O.grp[+b.dataset.i] = !O.grp[+b.dataset.i]; else O[k] = !O[k]; FC_OPEN.stat = true; save(); return render(); }
+    case 'cntSrc': { S.s.cntSrc = b.dataset.v; FC_OPEN.stat = true; save(true); render(); return toast(b.dataset.v === 'stat' ? 'المعتمد في الحصر واللجان: الإحصائية العامة' : 'المعتمد في الحصر واللجان: ملف نور'); }
     case 'statApply': { if (!S.stat) return; S.s.manualTot = S.s.manualTot || {}; statGs().forEach(g => S.s.manualTot[g] = statSum(g).tot); save(true); render(); return toast('اعتُمدت الأعداد: ' + statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')); }
     case 'taFromTt': {
       if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
@@ -7533,7 +7594,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796192717';
+var BUILD_ID = '1796199497';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
