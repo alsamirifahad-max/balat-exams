@@ -476,6 +476,24 @@ function applyRoster(list, mode) {
   return { added: out.length, skipped };
 }
 /* مطابقة ملف الإرشاد (الاسم والجوال) مع طلاب نور */
+/* الفرق بين ملف نور وملف الإرشاد: من في أحدهما وليس في الآخر (بالاسم، مع تجاهل الهمزات والمسافات) */
+function stuDiff() {
+  const k = n => normName(n).replace(/\s+/g, ''), G1 = new Map(), N1 = new Map();
+  S.guide.forEach(r => G1.set(k(r.n), (G1.get(k(r.n)) || 0) + 1)); S.students.forEach(s => N1.set(k(s.n), (N1.get(k(s.n)) || 0) + 1));
+  const onlyN = S.students.filter(s => !G1.has(k(s.n))), onlyG = S.guide.filter(r => !N1.has(k(r.n)));
+  const dupN = [...N1].filter(([, c]) => c > 1).map(([x]) => S.students.find(s => k(s.n) === x).n), dupG = [...G1].filter(([, c]) => c > 1).map(([x]) => S.guide.find(r => k(r.n) === x).n);
+  return { onlyN, onlyG, dupN, dupG };
+}
+function stuDiffBox() {
+  const d = stuDiff(), li = (arr, f) => arr.length ? `<ol class="sdl">${arr.slice(0, 200).map(x => `<li>${f(x)}</li>`).join('')}</ol>` : '<p class="hint">لا يوجد</p>';
+  const w = document.createElement('div'); w.className = 'modal sdiff'; w.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>الفرق بين ملف نور (${S.students.length}) وملف الإرشاد (${S.guide.length})</h3>
+  ${!d.onlyN.length && !d.onlyG.length && !d.dupN.length && !d.dupG.length ? '<p class="upnote ok">✓ الملفان متطابقان بالأسماء</p>' : ''}
+  <h4>في ملف نور فقط (${d.onlyN.length}) <small>— سيظهرون في الكشوف بلا رقم جوال</small></h4>${li(d.onlyN, s => `<b>${esc(s.n)}</b> <small>${GSHORT[s.g] || ''} / ${s.sec || ''}</small>`)}
+  <h4>في ملف الإرشاد فقط (${d.onlyG.length})</h4>${li(d.onlyG, r => `<b>${esc(r.n)}</b>${r.ph ? ` <small dir="ltr">${esc(r.ph)}</small>` : ''}`)}
+  ${d.dupN.length ? `<h4>مكرر في ملف نور (${d.dupN.length})</h4>${li(d.dupN, n => esc(n))}` : ''}${d.dupG.length ? `<h4>مكرر في ملف الإرشاد (${d.dupG.length})</h4>${li(d.dupG, n => esc(n))}` : ''}
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn pri" data-x>إغلاق</button></div></div>`;
+  document.body.appendChild(w); w.hidden = false; w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-x]')) w.remove(); });
+}
 function mergeGuide() {
   const idx = new Map(); S.students.forEach(s => { s.ph2 = ''; const k = normName(s.n); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(s); });
   let matched = 0;
@@ -1614,7 +1632,7 @@ function vFiles() {
       out: n ? `<button class="btn sm" data-act="stuExcelAll" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="pdf" type="button">PDF</button><button class="btn sm" data-act="jumpStu" data-f="word" type="button">Word</button><button class="btn sm" data-act="jumpStu" data-f="print" type="button">طباعة</button>` : '' })}
     ${fileCard('guide', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب وأرقام جوالات أولياء الأمور — يُطابَق بالاسم مع ملف نور.', has: S.guide.length > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
       facts: S.guide.length ? `<b>${S.guide.length}</b><span>اسماً</span><em>${n ? `طوبق ${gm} مع ملف نور` : 'ارفع ملف نور للمطابقة'}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
-      out: S.guide.length ? `<button class="btn sm" data-act="guideExcel" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="phones" type="button">كشف الجوالات</button>` : '' })}
+      out: S.guide.length ? `<button class="btn sm" data-act="guideExcel" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="phones" type="button">كشف الجوالات</button>${S.students.length ? `<button class="btn sm" data-act="stuDiff" type="button">🔍 الفرق مع ملف نور${S.students.length !== S.guide.length ? ` (${Math.abs(S.students.length - S.guide.length)})` : ''}</button>` : ''}` : '' })}
     ${fileCard('tch', { n: 3, c: '#7c3aed', t: 'قائمة المعلمين', d: 'معلمو المدرسة — تنعكس في الإسناد والملاحظة وكشوف التوقيع. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'PDF أو Word أو Excel — كشف نور أو الموارد البشرية أو أي قائمة، مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt',
       facts: S.teachers.length ? `<b>${S.teachers.length}</b><span>معلماً</span><em>${S.ta.length ? (() => { const inTa = sameTeacher(S.ta.map(x => x.t)); const k = S.teachers.filter(inTa).length; return `${k} منهم في الإسناد${S.teachers.length - k ? ` · ${S.teachers.length - k} بلا إسناد` : ''}`; })() : 'لم يُرفع الإسناد بعد'}</em>` : '<span class="fnone">القائمة فارغة</span>',
       out: `<button class="btn sm" data-act="tchTpl" type="button">Excel</button><button class="btn sm" data-act="qpdf" data-form="tList" type="button">PDF</button><button class="btn sm" data-act="qword" data-form="tList" type="button">Word</button><button class="btn sm" data-act="qopen" data-form="tList" type="button">معاينة وطباعة</button>` })}
@@ -1655,7 +1673,7 @@ function vStudents(noUpload) {
   </section>
   <section class="card">
     <h2 id="stuPrintCard">كشوف الطلاب — طباعة وتصدير</h2>
-    ${S.guide.length ? `<div class="seg" role="group" aria-label="مصدر الكشف"><button type="button" class="${SF.src !== 'guide' ? 'on' : ''}" data-act="stuSrc" data-v="noor">من ملف نور (${S.students.length})</button><button type="button" class="${SF.src === 'guide' ? 'on' : ''}" data-act="stuSrc" data-v="guide">من ملف الإرشاد (${S.guide.length})</button></div>` : ''}
+    ${S.guide.length ? `<div class="seg" role="group" aria-label="مصدر الكشف"><button type="button" class="${SF.src !== 'guide' ? 'on' : ''}" data-act="stuSrc" data-v="noor">من ملف نور (${S.students.length})</button><button type="button" class="${SF.src === 'guide' ? 'on' : ''}" data-act="stuSrc" data-v="guide">من ملف الإرشاد (${S.guide.length})</button></div>${S.students.length ? `<button type="button" class="btn sm ghost" data-act="stuDiff">🔍 الفرق بين الملفين</button>` : ''}` : ''}
     <div class="acts wrap">
       <label class="inl">الصف <select class="in" data-sf="g" id="sf_g"><option value="all">جميع الصفوف</option>${G.map(g => `<option value="${g}"${SF.g == g ? ' selected' : ''}>${GNAME[g]}</option>`).join('')}</select></label>
       <label class="inl">الشعبة <select class="in" data-sf="sec" id="sf_sec"><option value="all">جميع الشعب</option>${G.filter(g => SF.g === 'all' || +SF.g === g).map(g => allSecs[g].map(sc => `<option value="${sc}"${SF.sec == sc ? ' selected' : ''}>${sc}</option>`).join('')).join('')}</select></label>
@@ -3696,6 +3714,7 @@ document.addEventListener('click', async e => {
     case 'slotDel': { const sl = b.dataset.slot, d = SLOT_DEL[sl]; if (!d) return; const nm = (S.uploads[sl] || {}).name || '';
       if (!(await choiceBox(`حذف «${nm}»؟\nسيُحذف معه: ${d[0]}. لا يمكن التراجع، ويمكنك رفع ملف جديد في أي وقت.`, 'حذف', 'إلغاء'))) return;
       d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
+    case 'stuDiff': return stuDiffBox();
     case 'taFromTt': {
       if (S.ta.length && !(S.taAutoSig && S.taAutoSig === taSig()) && !(await choiceBox(`سيُستبدل الإسناد الحالي (${S.ta.length} سطراً) بإسناد مبني من الجدول المدرسي. متابعة؟`, 'استبدال', 'إلغاء'))) return;
       const n = taAuto(true); save(true); render(); return toast(n ? `عُبّئ الإسناد: ${n} سطراً` : 'لم أجد مواداً لهذه المرحلة في الجدول المدرسي', !n);
