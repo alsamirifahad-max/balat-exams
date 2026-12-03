@@ -657,10 +657,18 @@ if (typeof injectHelp === 'function') { const __ih = injectHelp; injectHelp = fu
 var DIST_G = 1;
 function distComs(g) { return comsOrdered().filter(c => +c.c[g] > 0); }
 function distSubs(g) { const out = []; S.days.forEach(d => d.p.forEach(p => { const s = (p.s[g] || '').trim(); if (s && !out.includes(s)) out.push(s); })); return out; }
+/* التوزيع يتبع جدول الاختبارات (المواد وترتيبها) والمكلفين بالأسئلة (المعلم) تلقائياً — وتبقى تعديلاتك اليدوية */
 function distOf(g) {
-  S.dist = S.dist || {}; let d = S.dist[g];
-  if (!d || !Array.isArray(d.blocks) || !d.blocks.length) { const subs = distSubs(g), n = distComs(g).length, k = Math.max(1, subs.length), base = Math.floor(n / k), rem = n % k;
-    d = S.dist[g] = { sec: 'جميع الشعب', blocks: (subs.length ? subs : ['']).map((s, i) => ({ sub: s, t: (typeof teacherOf === 'function' && s ? teacherOf(s, g) : '') || '', n: base + (i >= k - rem ? 1 : 0) })) }; }
+  S.dist = S.dist || {}; let d = S.dist[g]; const subs = distSubs(g), n = distComs(g).length, tAuto = s => (s && typeof teacherOf === 'function' ? teacherOf(s, g) : '') || '';
+  const even = bl => { const k = Math.max(1, bl.length), base = Math.floor(n / k), rem = n % k; bl.forEach((x, i) => x.n = base + (i >= k - rem ? 1 : 0)); };
+  if (!d || !Array.isArray(d.blocks) || !d.blocks.length) { d = S.dist[g] = { sec: 'جميع الشعب', blocks: (subs.length ? subs : ['']).map(s => ({ sub: s, t: tAuto(s), ta: 1 })) }; even(d.blocks); d.sig = subs.join('|'); return d; }
+  const sig = subs.join('|');
+  if (d.sig !== sig && !d.lock) {
+    const old = d.blocks, nb = subs.map(s => { const o = old.find(x => normName(x.sub) === normName(s)); return o ? Object.assign(o, { sub: s }) : { sub: s, t: tAuto(s), ta: 1, n: 0 }; });
+    old.filter(x => x.x && !nb.includes(x)).forEach(x => nb.push(x)); /* مواد أضفتها يدوياً تبقى في آخر القائمة */
+    d.blocks = nb.length ? nb : [{ sub: '', t: '', ta: 1, n: 0 }]; even(d.blocks); d.sig = sig;
+  }
+  d.blocks.forEach(b => { if (b.ta || !b.t) { const t = tAuto(b.sub); if (t) { b.t = t; b.ta = 1; } } });
   return d;
 }
 function distSlices(g) { const d = distOf(g), coms = distComs(g); let at = 0; return d.blocks.map((b, i) => { const last = i === d.blocks.length - 1; const n = last ? Math.max(0, coms.length - at) : Math.max(0, Math.min(+b.n || 0, coms.length - at)); const part = coms.slice(at, at + n); at += n; return { b, i, part }; }); }
@@ -670,12 +678,13 @@ function distCard() {
   const rows = sl.map(({ b, i, part }) => { const tot = part.reduce((a, c) => a + (+c.c[g] || 0), 0), last = i === d.blocks.length - 1;
     return `<div class="dsrow" style="--sx:${subjColor(b.sub)}"><div class="dsn">${i + 1}</div>
       <div class="dsf"><label>المادة ${pickSel(`dist.${g}.blocks.${i}.sub`, b.sub, subOpts(g), { kind: 's', ph: '— المادة —', other: 'كتابة مادة أخرى…' })}</label>
-      <label>المعلم ${pickSel(`dist.${g}.blocks.${i}.t`, b.t, tchOpts(b.sub ? teachersOfSubject(b.sub, g) : [], 'معلمو المادة'), { ph: '— المعلم —' })}</label></div>
+      <label>المعلم${b.ta && b.t ? ' <small class="dsauto">من التكليف</small>' : ''} ${pickSel(`dist.${g}.blocks.${i}.t`, b.t, tchOpts(b.sub ? teachersOfSubject(b.sub, g) : [], 'معلمو المادة'), { ph: '— المعلم —' })}</label></div>
       <div class="dsc">${last ? `<span class="dsall">الباقي</span>` : `<button type="button" class="btn sm" data-tact="distN" data-i="${i}" data-d="-1">−</button><b>${part.length}</b><button type="button" class="btn sm" data-tact="distN" data-i="${i}" data-d="1">+</button>`}<small>${part.length ? `لجان ${part[0].no}–${part[part.length - 1].no} · ${tot} طالباً` : 'لا لجان'}</small></div>
       <button type="button" class="x" data-tact="distDel" data-i="${i}" aria-label="حذف">×</button></div>`; }).join('');
   return `<section class="card distc"><h2>اللجان حسب المادة والمعلم</h2>
     <div class="semchips gtabs" role="tablist">${tabs}</div>
     <div class="dsmeta"><span><b>${coms.length}</b> لجنة فيها طلاب ${GSHORT[g]} · <b>${coms.reduce((a, c) => a + (+c.c[g] || 0), 0)}</b> طالباً</span><label class="inl">عمود الشعب ${inp(`dist.${g}.sec`, d.sec || '', { ph: 'جميع الشعب' })}</label></div>
+    <p class="hint keep dssync">🔗 المواد وترتيبها من <b>جدول الاختبارات</b>، والمعلم من <b>المكلفين بوضع الأسئلة</b> — يتحدثان تلقائياً. أي تعديل يدوي للمعلم يُحفظ.</p>
     <div class="dsrows">${rows}</div>
     ${set > coms.length ? `<p class="upnote warn">مجموع اللجان المحددة أكبر من عدد لجان الصف — قلّل العدد.</p>` : ''}
     <div class="acts wrap"><button class="btn sm" data-tact="distAdd" type="button">+ مادة / معلم</button><button class="btn sm ghost" data-tact="distEven" type="button">توزيع بالتساوي</button><button class="btn sm ghost" data-tact="distReset" type="button">إعادة من جدول الاختبارات</button></div>
@@ -706,7 +715,7 @@ document.addEventListener('click', async e => {
   if (!a.startsWith('dist')) return; const d = distOf(g);
   if (a === 'distN') { const bl = d.blocks[+b.dataset.i]; bl.n = Math.max(0, (+bl.n || 0) + +b.dataset.d); }
   else if (a === 'distDel') { if (d.blocks.length < 2) return toast('يلزم سطر واحد على الأقل', true); d.blocks.splice(+b.dataset.i, 1); }
-  else if (a === 'distAdd') { const n = distComs(g).length, k = d.blocks.length + 1; d.blocks.push({ sub: '', t: '', n: 0 }); const base = Math.floor(n / k); d.blocks.forEach((x, i) => x.n = base + (i >= k - n % k ? 1 : 0)); }
+  else if (a === 'distAdd') { const n = distComs(g).length, k = d.blocks.length + 1; d.blocks.push({ sub: '', t: '', n: 0, x: 1 }); const base = Math.floor(n / k); d.blocks.forEach((x, i) => x.n = base + (i >= k - n % k ? 1 : 0)); }
   else if (a === 'distEven') { const n = distComs(g).length, k = d.blocks.length; d.blocks.forEach((x, i) => x.n = Math.floor(n / k) + (i >= k - n % k ? 1 : 0)); }
   else if (a === 'distReset') { if (!await confirmBox(`إعادة بناء توزيع ${GNAME[g]} من جدول الاختبارات والإسناد؟`)) return; delete S.dist[g]; distOf(g); }
   save(); render();

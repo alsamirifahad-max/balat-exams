@@ -1362,6 +1362,7 @@ function inp(path, val, o = {}) {
 }
 function getPath(path) { return path.split('.').reduce((o, k) => o == null ? o : o[k], S); }
 function setPath(path, val) {
+  { const m = /^dist\.(\d+)\.blocks\.(\d+)\.(t|sub)$/.exec(path); if (m && S.dist && S.dist[m[1]]) { const b = S.dist[m[1]].blocks[+m[2]]; if (b) { if (m[3] === 't') delete b.ta; else if (!distSubs(+m[1]).some(x => normName(x) === normName(val))) b.x = 1; } } }
   if (path === 'daily.ui.addAbs') { if (val && val !== '__other') W(dIso()).blocks.push({ abs: val, rows: {} }); return; }
   { const m = /^daily\.duty\.(\d{4}-\d\d-\d\d)\./.exec(path); if (m && !D().duty[m[1]]) D().duty[m[1]] = U(m[1]); }
   { const m = /^daily\.wait\.(\d{4}-\d\d-\d\d)\./.exec(path); if (m) W(m[1]); }
