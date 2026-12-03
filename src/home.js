@@ -73,7 +73,7 @@ function bagBtns(kind, arg, big) {
 /* ----- التنبيهات ----- */
 function alerts() {
   const A = []; const add = (lvl, t, tab) => A.push({ lvl, t, tab });
-  const gt = gradeTotals(), ct = comTotals();
+  const gt = comBase(), ct = comTotals();
   if (!S.students.length) add('warn', 'لم يُرفع ملف نور بعد؛ الأعداد مأخوذة من الإدخال اليدوي.', 'students');
   const mis = G.filter(g => gt[g] !== ct[g]); if (mis.length) add('bad', `أعداد اللجان لا تطابق أعداد الطلاب في: ${mis.map(g => `${GSHORT[g]} (لجان ${ct[g]} / طلاب ${gt[g]})`).join('، ')}.`, 'committees');
   if (S.students.length && !S.distributed) add('warn', 'لم يُوزّع الطلاب بالأسماء على اللجان؛ كشوف المناداة وأرقام الجلوس غير جاهزة.', 'committees');
