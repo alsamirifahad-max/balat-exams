@@ -183,7 +183,7 @@ function comTotals() {
   return t;
 }
 function comSum(c) { return G.reduce((a, g) => a + (+c.c[g] || 0), 0); }
-function comPlace(c) { return [c.fl, c.rm && c.rm !== c.fl ? (/^\d+$/.test(c.rm) ? 'ش ' + c.rm : c.rm) : ''].filter(Boolean).join(' – '); }
+function comPlace(c) { const b = Array.isArray(S.s.places) && S.s.places.length && typeof bldOf === 'function' ? bldOf(c) : ''; return [b, c.fl, c.rm && c.rm !== c.fl ? (/^\d+$/.test(c.rm) ? 'ش ' + c.rm : c.rm) : ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '); }
 /* واضعو أسئلة مادة (المكلف + المشاركون) حسب التكليف، وإن لم يُكلَّف أحد فمعلمو المادة من الإسناد */
 function settersOf(sub, g) { const s = String(sub).trim(); return [...new Set(S.st.filter(x => x.sub.trim() === s && +x.g === +g).flatMap(x => [x.t, ...(x.co || [])]).filter(Boolean))]; }
 function subjPeople(sub, g) { const st = settersOf(sub, g); return st.length ? st : teachersOfSubject(sub, g); }
@@ -1643,8 +1643,8 @@ function vCommittees() {
       <button class="btn sm" data-act="addCom" type="button">إضافة لجنة</button>
     </div>
     ${S.distributed ? '<p class="okt">تم توزيع الطلاب على اللجان وإعطاؤهم أرقام الجلوس. كشوف المناداة وكروكي اللجان أصبحت تحمل الأسماء والأرقام.</p>' : ''}
-    <div class="tw"><table class="et com"><tr><th>رقم اللجنة</th><th>الدور / المبنى</th><th>المقر (الشعبة)</th><th>السعة</th>${GA().map(g => `<th style="background:${GCOL[g]}">${GSHORT[g]}</th>`).join('')}<th>المجموع</th><th></th></tr>
-    ${S.com.map((c, i) => `<tr><td>${inp(`com.${i}.no`, c.no, { num: 1, type: 'number', style: 'width:4.5rem' })}</td><td>${inp(`com.${i}.fl`, c.fl)}</td><td>${inp(`com.${i}.rm`, c.rm)}</td><td>${inp(`com.${i}.cap`, c.cap, { num: 1, type: 'number', style: 'width:4.5rem' })}</td>
+    <div class="tw"><table class="et com"><tr><th>رقم اللجنة</th><th>المقر</th><th>الدور / المبنى</th><th>القاعة (الشعبة)</th><th>السعة</th>${GA().map(g => `<th style="background:${GCOL[g]}">${GSHORT[g]}</th>`).join('')}<th>المجموع</th><th></th></tr>
+    ${S.com.map((c, i) => `<tr><td>${inp(`com.${i}.no`, c.no, { num: 1, type: 'number', style: 'width:4.5rem' })}</td><td><select class="in cbld${c.bld ? ' on' : ''}" data-cbld="${i}"><option value="">تلقائي: ${esc(c.bld ? (() => { const b = c.bld; delete c.bld; const r = bldOf(c); c.bld = b; return r; })() : bldOf(c))}</option>${placesList().filter(p => (p.n || '').trim()).map(p => `<option${c.bld === p.n ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select></td><td>${inp(`com.${i}.fl`, c.fl)}</td><td>${inp(`com.${i}.rm`, c.rm)}</td><td>${inp(`com.${i}.cap`, c.cap, { num: 1, type: 'number', style: 'width:4.5rem' })}</td>
       ${GA().map(g => `<td>${inp(`com.${i}.c.${g}`, c.c[g], { num: 1, type: 'number', style: 'width:4.5rem' })}</td>`).join('')}<td class="sum" data-sum="${i}">${comSum(c)}</td>
       <td><button class="x" data-act="delCom" data-i="${i}" type="button" title="حذف اللجنة">×</button></td></tr>`).join('')}
     <tr class="tot"><td colspan="4">المجموع</td>${GA().map(g => `<td>${ct[g]}</td>`).join('')}<td>${ct.all}</td><td></td></tr></table></div>
@@ -2362,8 +2362,9 @@ function comCountsTable() {
   return T(rows, { cls: 'dense' });
 }
 function comPlacesTable() {
-  const rows = [[H('مقر اللجنة'), H('رقم اللجنة'), H('المقر ( الشعبة )')]];
-  groupRuns(S.com, c => c.fl).forEach(run => run.items.forEach((c, i) => { const r = []; if (i === 0) r.push(L(esc(run.key), { rs: run.items.length })); r.push({ v: `<b>${c.no}</b>` }, { v: esc(c.rm) }); rows.push(r); }));
+  const custom = Array.isArray(S.s.places) && S.s.places.length, key = c => custom ? bldOf(c) : c.fl;
+  const rows = [[H('مقر اللجنة'), H('رقم اللجنة'), H(custom ? 'الدور / القاعة' : 'المقر ( الشعبة )')]];
+  groupRuns(S.com, key).forEach(run => run.items.forEach((c, i) => { const r = []; if (i === 0) r.push(L(esc(run.key), { rs: run.items.length })); r.push({ v: `<b>${c.no}</b>` }, { v: esc(custom ? [c.fl, c.rm && c.rm !== c.fl ? c.rm : ''].filter(x => x && x !== run.key).join(' – ') : c.rm) }); rows.push(r); }));
   return T(rows, { cls: 'dense' });
 }
 function groupRuns(arr, f) { const out = []; arr.forEach(x => { const k = f(x); if (out.length && out[out.length - 1].key === k) out[out.length - 1].items.push(x); else out.push({ key: k, items: [x] }); }); return out; }
