@@ -749,19 +749,19 @@ function placeCount(n) { return S.com.filter(c => bldOf(c) === n).length; }
 function bldCtl() {
   const P = placesList(), sugg = ['المبنى', 'الصالة الرياضية', 'المسرح', 'المصلى', 'المكتبة', 'معمل الحاسب', 'الدور الأرضي', 'الدور الأول', 'الدور الثاني'];
   return `<div class="plc"><div class="plch"><b>🏢 المقرات</b><small>سمِّ كل مقر وحدد من أي لجنة يبدأ — ولأي لجنة مقر خاص اختره من جدول اللجان</small></div>
-  <div class="plcl">${P.map((p, i) => `<div class="plci"><input class="in" list="plcSug" data-plc="${i}" data-f="n" value="${esc(p.n || '')}" placeholder="اسم المقر"><span>من اللجنة</span><input class="in" type="number" min="1" data-plc="${i}" data-f="from" value="${+p.from || 1}" style="width:4.5rem"${i === 0 ? ' disabled title="المقر الأول يبدأ من اللجنة 1"' : ''}><small>${placeCount(p.n)} لجنة</small>${P.length > 1 ? `<button type="button" class="x" data-plcdel="${i}" title="حذف المقر">×</button>` : ''}</div>`).join('')}</div>
+  <div class="plcl">${P.map((p, i) => `<div class="plci"><input class="in" list="plcSug" data-plc="${i}" data-f="n" value="${esc(p.n || '')}" placeholder="اسم المقر"><span>من اللجنة</span><input class="in" type="number" min="1" data-plc="${i}" data-f="from" value="${+p.from || 1}" style="width:4.5rem"${i === 0 ? ' disabled title="المقر الأول يبدأ من اللجنة 1"' : ''}><small>${(p.n || '').trim() ? placeCount(p.n) + ' لجنة' : '<span class="warnt">اكتب اسماً</span>'}</small>${P.length > 1 ? `<button type="button" class="x" data-plcdel="${i}" title="حذف المقر">×</button>` : ''}</div>`).join('')}</div>
   <datalist id="plcSug">${sugg.map(s => `<option>${s}</option>`).join('')}</datalist>
   <div class="stl"><button type="button" class="btn sm" data-plcadd>+ مقر</button>${S.com.some(c => c.bld) ? `<button type="button" class="btn sm ghost" data-plcclr>↺ إلغاء المقرات المخصصة للجان (${S.com.filter(c => c.bld).length})</button>` : ''}</div></div>`;
 }
 document.addEventListener('change', e => { const el = e.target;
-  if (el.dataset && el.dataset.plc != null) { const P = placesSet(), p = P[+el.dataset.plc]; if (!p) return; if (el.dataset.f === 'n') { const old = p.n; p.n = el.value.replace(/\s+/g, ' ').trim(); S.com.forEach(c => { if (c.bld && c.bld === old) c.bld = p.n; }); } else p.from = Math.max(1, +el.value || 1); save(); render(); }
+  if (el.dataset && el.dataset.plc != null) { const P = placesSet(), p = P[+el.dataset.plc]; if (!p) return; if (el.dataset.f === 'n') { const old = p.n; p.n = el.value.replace(/\s+/g, ' ').trim(); S.com.forEach(c => { if (c.bld && c.bld === old) c.bld = p.n; }); } else p.from = Math.max(1, +String(el.value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) || 1); save(); render(); }
   if (el.dataset && el.dataset.cbld != null) { const c = S.com[+el.dataset.cbld]; if (!c) return; if (el.value) c.bld = el.value; else delete c.bld; save(); render(); }
 });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-plcadd],[data-plcdel],[data-plcclr]'); if (!b) return; const P = placesSet();
-  if (b.hasAttribute('data-plcadd')) { const last = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) : 1; P.push({ n: '', from: Math.min(last, (Math.max(...P.map(p => +p.from || 1)) + 1)) }); }
+  if (b.hasAttribute('data-plcadd')) { const last = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) : 1; P.push({ n: (() => { let k = P.length + 1; while (P.some(p => p.n === 'مقر ' + k)) k++; return 'مقر ' + k; })(), from: Math.min(last, (Math.max(...P.map(p => +p.from || 1)) + 1)) }); }
   else if (b.hasAttribute('data-plcdel')) { const i = +b.dataset.plcdel, nm = P[i].n; P.splice(i, 1); if (P[0]) P[0].from = 1; S.com.forEach(c => { if (c.bld === nm) delete c.bld; }); }
   else S.com.forEach(c => delete c.bld);
-  save(); render(); setTimeout(() => { if (b.hasAttribute('data-plcadd')) { const ins = document.querySelectorAll('[data-plc][data-f="n"]'); if (ins.length) ins[ins.length - 1].focus(); } }, 30); });
+  save(); render(); setTimeout(() => { if (b.hasAttribute('data-plcadd')) { const ins = document.querySelectorAll('[data-plc][data-f="n"]'); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } } }, 30); });
 
 /* ===== العمل بدون إنترنت ===== */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); }); }

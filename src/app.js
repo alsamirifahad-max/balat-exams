@@ -2026,6 +2026,18 @@ function stuVal(x, k, i) {
 /* ----- المعلمون والمواد ----- */
 let OBS_SEL = '0_0';
 function obsList(key) { const v = S.obs[key]; if (Array.isArray(v)) return v; return v ? [v] : []; }
+/* مرونة كشف الملاحظين: تعديل المقر والقاعة وأعداد الطلاب لكل لجنة من نفس الصف */
+let OBS_STU_OPEN = null;
+function obsPlaceCell(c, i) {
+  const P = typeof placesList === 'function' ? placesList().filter(p => (p.n || '').trim()) : [];
+  const auto = c.bld ? (() => { const b = c.bld; delete c.bld; const r = bldOf(c); c.bld = b; return r; })() : (typeof bldOf === 'function' ? bldOf(c) : '');
+  return `<div class="opl"><select class="in cbld${c.bld ? ' on' : ''}" data-cbld="${i}" title="مقر اللجنة"><option value="">${esc(auto || 'المقر')}</option>${P.filter(p => p.n !== auto || c.bld).map(p => `<option${c.bld === p.n ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select>${inp(`com.${i}.fl`, c.fl, { ph: 'الدور', style: 'width:7rem' })}${inp(`com.${i}.rm`, c.rm, { ph: 'القاعة', style: 'width:5.5rem' })}</div>`;
+}
+function obsStuCell(c, i) {
+  const gs = GA(), open = OBS_STU_OPEN === String(c.no);
+  return `<details class="ostu" data-ostu="${esc(c.no)}"${open ? ' open' : ''}><summary title="اضغط لتعديل أعداد الطلاب"${+c.cap && comSum(c) > +c.cap ? ' class="over" title="أكثر من سعة اللجنة"' : ''}><b data-sum="${i}">${comSum(c)}</b> <span>✎</span></summary><div class="ostg">${gs.map(g => `<label style="--gc:${GCOL[g]}"><span>${GSHORT[g]}</span>${inp(`com.${i}.c.${g}`, c.c[g], { num: 1, type: 'number', style: 'width:4rem' })}</label>`).join('')}<small>السعة ${inp(`com.${i}.cap`, c.cap, { num: 1, type: 'number', style: 'width:4rem' })}</small></div></details>`;
+}
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.matches && d.matches('details.ostu')) { if (d.open) OBS_STU_OPEN = d.dataset.ostu; else if (OBS_STU_OPEN === d.dataset.ostu) OBS_STU_OPEN = null; } }, true);
 function obsNeed(no) { return Math.max(1, +(S.obsN[no] || S.s.obsDef || 1)); }
 let SWAP = null;
 function hSelect(i, v) {
@@ -2067,7 +2079,8 @@ function vStaff() {
     const cnt = {}; S.com.map(c => c.no).concat(['R']).forEach(no => obsList(`${se.key}_${no}`).forEach(n => { if (n) cnt[normName(n)] = (cnt[normName(n)] || 0) + 1; }));
     obsHtml = `<div class="tw"><table class="et obs"><tr><th>اللجنة</th><th>المقر</th><th>الطلاب</th><th title="عدد الملاحظين المطلوب">العدد المطلوب</th><th>الملاحظون</th></tr>${S.com.map(c => {
       const key = `${se.key}_${c.no}`, list = obsList(key);
-      return `<tr><td><b>${c.no}</b></td><td class="tnames">${esc(comPlace(c))}</td><td>${comSum(c)}</td>
+      const ci = S.com.indexOf(c);
+      return `<tr><td><b>${c.no}</b></td><td class="tnames">${obsPlaceCell(c, ci)}</td><td>${obsStuCell(c, ci)}</td>
       <td><input class="in" type="number" min="1" max="5" data-k="obsN.${c.no}" data-num="1" value="${obsNeed(c.no)}" style="width:4rem" id="on_${c.no}"></td>
       <td><div class="obsl">${obsSlots(se, c, key, list, busy, cnt, load)}</div></td></tr>${typeof OBS_T !== 'undefined' && OBS_T && OBS_T.key === key ? obsPickRow(key, busy, cnt, load) : ''}`; }).join('')}</table></div>
       ${typeof obsResBlock === 'function' ? obsResBlock(se, busy, cnt, load) : ''}
@@ -3777,7 +3790,7 @@ document.addEventListener('input', e => {
     if (el.dataset.lines) v = String(v).split('\n').map(x => x.trim()).filter(Boolean);
     setPath(el.dataset.k, v); save();
     if (el.classList.contains('br') || /^s\.(yearTxt|footTxt)/.test(el.dataset.k)) brandSoon();
-    const m = el.dataset.k.match(/^com\.(\d+)\.c\./); if (m) { const s = $(`[data-sum="${m[1]}"]`); if (s) s.textContent = comSum(S.com[+m[1]]); }
+    const m = el.dataset.k.match(/^com\.(\d+)\.c\./); if (m) $$(`[data-sum="${m[1]}"]`).forEach(s => s.textContent = comSum(S.com[+m[1]]));
   }
   if (el.dataset.sf) { SF[el.dataset.sf] = el.value; saveSF(); if (el.dataset.sf === 'q') renderStuTable(); }
   if (el.classList.contains('fo') && el.type === 'number') { FO[el.dataset.o] = el.value; clearTimeout(window._pt); window._pt = setTimeout(renderPreview, 250); }
