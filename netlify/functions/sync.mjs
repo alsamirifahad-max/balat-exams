@@ -2,7 +2,7 @@
 import { getStore } from '@netlify/blobs';
 import { createHash, createDecipheriv } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { SEED } from './ipf_seed.mjs';
+import { SEED } from '../lib/ipf_seed.mjs';
 
 const BASE_SECS = ['ta', 'ex', 'ta-agent', 'ta-shared', 'daily', 'act', 'actimg'];
 /* قسم تعليم الكبار: نفس الأقسام ببادئة a- (بيانات مستقلة تماماً) */
