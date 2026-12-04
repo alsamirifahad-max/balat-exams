@@ -181,7 +181,7 @@ function palItems(q) {
   const m = s => !q || normName(s).includes(q);
   TABS.forEach(([k, t]) => { if (m(t)) out.push({ ic: '◧', t, s: 'انتقال إلى الصفحة', run: () => go(k) }); });
   out.push(...[
-    { ic: '📋', t: 'استمارة خطة التحسين في مجالات الممارسات الإشرافية', s: 'فتح الاستمارة في صفحة مستقلة بكامل خصائصها', kw: 'خطه التحسين استماره تحسين الممارسات الاشرافيه', run: () => impOpen() },
+    { ic: '📋', t: 'استمارة خطة التحسين في مجالات الممارسات الإشرافية', s: 'فتح قسم الاستمارة داخل المنصة', kw: 'خطه التحسين استماره تحسين الممارسات الاشرافيه', run: () => impOpen() },
     { ic: '▣', t: 'حقيبة اليوم', s: 'معاينة أوراق اليوم', kw: 'حقيبه اليوم اوراق', run: () => openPreview(bagGroups('day', HOME_DAY ?? pickDay().i), bagName('day', HOME_DAY ?? pickDay().i)) },
     { ic: '▣', t: 'حقيبة كل الأيام', s: 'معاينة أوراق جميع الأيام', kw: 'حقيبه كل الايام', run: () => openPreview(bagGroups('alldays'), bagName('alldays')) },
     { ic: '★', t: 'الملف الشامل لأعمال الاختبارات', s: 'معاينة الملف الكامل للإدارة', kw: 'ملف شامل اداره', run: () => openPreview(bagGroups('full'), bagName('full')) }
@@ -259,7 +259,7 @@ function roleModal(first, home) {
     <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>`}
     ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
       const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
-      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">تُفتح في صفحة مستقلة بكامل خصائصها ↗</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
+      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">قسم داخل المنصة بكليشته الخاصة</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
       <div class="rolesec adult"><div class="rolesh">🌙 مجمع أبي محجن للتعليم المستمر <small>قسم مستقل ببيانات منفصلة</small></div><div class="rolegrid">${card('cont')}</div></div>`; })()}
     <p class="hint rolelegend"><span style="--rc:${PEOPLE.admin.c}">فهد</span><span style="--rc:${PEOPLE.agent.c}">الوكيل</span><span style="--rc:${BOTH_C}">كلاهما (المشاركة)</span><span style="--rc:${PEOPLE.sup.c}">المشرف</span> — هذه الألوان تميّز عمل كل شخص في كل مكان.</p>
     ${first ? '' : '<div class="acts"><button class="btn ghost" data-rclose="1" type="button">إلغاء</button></div>'}</div>`;

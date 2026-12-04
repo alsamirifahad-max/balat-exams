@@ -1334,13 +1334,14 @@ function impLoad(force) {
   f.addEventListener('load', () => { f._ok = 1; clearTimeout(IMP_T); ld.hidden = true; fl.hidden = true; st.textContent = 'جاهزة · تُحفظ تلقائياً'; st.className = 'impst ok'; });
   body.appendChild(f);
 }
-/* الاستمارة تمنع التنزيل والطباعة عند عرضها داخل إطار، لذا تُفتح صفحةً مستقلة بكامل خصائصها */
-function impOpen(nav) { let w = null; if (!nav) try { w = window.open(IMP_URL, '_blank'); if (w) w.opener = null; } catch (e) { } if (!w) location.href = IMP_URL; }
+/* استمارة خطة التحسين: قسم أصيل داخل المنصة بكليشتها الخاصة (/plan/) */
+function impOpen() { location.href = '/plan/'; }
 function impClose(fromPop) { const m = document.getElementById('impModal'); if (!m || m.hidden) return; m.hidden = true; document.documentElement.classList.remove('impon'); if (!ROLE && typeof roleModal === 'function') setTimeout(() => roleModal(true), 60); if (!fromPop && location.hash === '#plan') try { history.back(); } catch (e) { } }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="impOpen"],[data-act="impClose"],[data-act="impReload"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); const a = b.dataset.act; if (a === 'impOpen') impOpen(); else if (a === 'impClose') impClose(); else impLoad(true); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('impon')) { e.stopImmediatePropagation(); impClose(); } }, true);
 
-window.addEventListener('load', () => { if (location.hash === '#plan') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } impOpen(true); } });
+window.addEventListener('load', () => { if (location.hash === '#plan') { impOpen(); return; }
+  if (new URLSearchParams(location.search).get('home') === '1') { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => { if (typeof roleModal === 'function') roleModal(!ROLE, true); }, 250); } });
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
   $('#nav').innerHTML = `<div class="steps">${RF.map(s => { const d = stageDone(s.k); return `<button class="step${s.k === TAB ? ' on' : ''}${d === true ? ' done' : ''}" style="--sc:${s.c}" data-tab="${s.k}" type="button" aria-current="${s.k === TAB ? 'page' : 'false'}"><i>${d === true ? '✓' : s.n}</i><span>${s.t}</span></button>`; }).join('<span class="sline" aria-hidden="true"></span>')}</div>
