@@ -358,6 +358,11 @@ textarea.el{min-height:50px}
 .xit{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px}.xit b{font-size:13.5px;line-height:1.5}.xit .tg{display:flex;gap:4px;flex-wrap:wrap}.xit .tg span{font-size:10.5px;border-radius:999px;padding:1px 8px;background:#eef4e8;color:#3f6224}.xit .tg span.d{background:#e6f1fb;color:#1d5f91}
 .xit p{margin:0;font-size:12px;color:var(--mut);line-height:1.6}.xit .acts{margin:0;justify-content:flex-start}.xit.used{border-color:var(--g);background:#f6fbf1}.xit.used .btn{opacity:.75}
 @media (max-width:640px){.xcov{grid-template-columns:repeat(2,1fr)}.xlist{grid-template-columns:1fr;max-height:none}}
+.repwrap{margin-top:12px;overflow:auto;max-height:70vh;background:#eef1ea;border-radius:12px;padding:12px}.repwrap .sheet{margin:0 auto 12px}
+.sheet.rep td,.sheet.rep th{font-size:13.5px;padding:3px 5px}.sheet.rep .kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}.sheet.rep .kp div{border:1px solid #7f7f7f;border-radius:6px;padding:6px;text-align:center}.sheet.rep .kp b{display:block;font-size:22px;color:var(--g2)}.sheet.rep .kp span{font-size:13px}
+.sheet.rep .bar{height:10px;background:#e3e8dc;border-radius:5px;overflow:hidden}.sheet.rep .bar i{display:block;height:100%}.sheet.rep td.h0{background:#fff}.sheet.rep td.h1{background:#e9f6d0}.sheet.rep td.h2{background:#cfeaa9}.sheet.rep td.h3{background:#a9d97a}
+.sheet.rep ul{margin:4px 0;padding-inline-start:20px;font-weight:700;font-size:14.5px;line-height:1.7}.sheet.rep .st-ok{color:#2f7d17}.sheet.rep .st-mid{color:#a16207}.sheet.rep .st-no{color:#b91c1c}
+@media (max-width:640px){.repwrap{max-height:none;padding:6px}}
 </style>
 </head>
 <body>
@@ -415,6 +420,7 @@ textarea.el{min-height:50px}
       <button class="act" id="bBuild"><span class="ai">🏗️</span><b>بناء بالاختيار</b><small>تختار العناصر وإجراءاتها</small></button>
       <button class="act" id="bPaste"><span class="ai">📋</span><b>لصق قائمة</b><small>توزيع تلقائي على المجالات</small></button>
       <button class="act" id="bExc"><span class="ai">🏅</span><b>إطار التميز المدرسي</b><small>مجالات التقويم ومعاييره</small></button>
+      <button class="act" id="bRep"><span class="ai">📊</span><b>التقرير الفصلي</b><small>تغطية المجالات والمعايير</small></button>
       <button class="act" id="bCopyPrev"><span class="ai">⤵️</span><b>من الأسبوع السابق</b><small>نسخ آخر أسبوع محفوظ</small></button>
       <button class="act" id="bQual"><span class="ai">🩺</span><b>فحص وإصلاح</b><span class="qb mid" id="qBadge">68</span></button>
       <button class="act danger" id="bClear"><span class="ai">🧹</span><b>تفريغ</b><small>مسح الأسبوع (مع تراجع)</small></button>
@@ -608,6 +614,16 @@ textarea.el{min-height:50px}
     </div>
     <div class="acts stk"><button class="btn pri" id="bApplyPaste">✓ اعتماد وتوليد الاستمارة</button><button class="btn" data-close="">إلغاء</button></div>
   </div>
+</div></div>
+
+<!-- التقرير الفصلي -->
+<div class="ov" id="ovRep"><div class="card dlg" style="width:min(1120px,100%)">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">📊 التقرير الفصلي لمتابعة تنفيذ خطة التحسين</h3>
+  <p class="sub" style="margin:4px 0 0">تغطية مجالات الاستمارة ومعايير إطار التقويم والتميز المدرسي عبر أسابيع الفصل — جاهز للطباعة والرفع للمشرف.</p></div>
+  <button class="btn sm" data-close="">إغلاق</button></div>
+  <div class="xtabs" id="repTabs"><button data-rt="1">الفصل الدراسي الأول</button><button data-rt="2">الفصل الدراسي الثاني</button></div>
+  <div class="acts" style="margin-top:10px;justify-content:flex-start"><button class="btn pri" id="repPdf">⬇️ تنزيل PDF</button><button class="btn" id="repPrint">🖨️ طباعة</button></div>
+  <div class="repwrap" id="repWrap"></div>
 </div></div>
 
 <!-- إطار التقويم والتميز المدرسي -->
@@ -2129,64 +2145,64 @@ const LIBX = (function(){
 /* ====== بوصلة الأسبوع: مرحلة الأسبوع وأولوياته ومناسباته ====== */
 /* المناسبات: core = ضمن المناسبات العشر المعتمدة لتنفيذ الأنشطة الطلابية */
 const OCCASIONS=[
-  {date:"2026-09-08",name:"اليوم الدولي لمحو الأمية",d:"نواتج التعلم",el:"تعزيز مهارات القراءة والكتابة ومعالجة الضعف القرائي في اليوم الدولي لمحو الأمية"},
-  {date:"2026-09-21",name:"اليوم الدولي للسلام",d:"التوجيه الطلابي",el:"تعزيز قيم السلام والتعايش والحوار في اليوم الدولي للسلام"},
+  {date:"2026-09-08",name:"اليوم الدولي لمحو الأمية",d:"نواتج التعلم",el:"المهارات الأساسية (القراءة والكتابة والرياضيات)"},
+  {date:"2026-09-21",name:"اليوم الدولي للسلام",d:"التوجيه الطلابي",el:"تعزيز القيم والهوية الوطنية"},
   {date:"2026-09-23",name:"اليوم الوطني السعودي",core:true,d:"النشاط الطلابي",el:"الاحتفاء باليوم الوطني السعودي بيوم طلابي كامل"},
-  {date:"2026-09-27",name:"اليوم العالمي للسياحة",d:"النشاط الطلابي",el:"التعريف بالمعالم السياحية والتراثية في المملكة في اليوم العالمي للسياحة"},
-  {date:"2026-09-30",name:"يوم الصحة المدرسية الخليجي",d:"التوجيه الطلابي",el:"تفعيل يوم الصحة المدرسية الخليجي ببرامج توعوية وفحوصات صحية للطلاب"},
-  {date:"2026-10-04",name:"الأسبوع العالمي للفضاء",d:"نواتج التعلم",el:"تنفيذ أنشطة علمية تطبيقية في الأسبوع العالمي للفضاء"},
+  {date:"2026-09-27",name:"اليوم العالمي للسياحة",d:"النشاط الطلابي",el:"الرحلات والزيارات الميدانية"},
+  {date:"2026-09-30",name:"يوم الصحة المدرسية الخليجي",d:"التوجيه الطلابي",el:"التثقيف الصحي والصحة المدرسية"},
+  {date:"2026-10-04",name:"الأسبوع العالمي للفضاء",d:"النشاط الطلابي",el:"الأنشطة غير الصفية الداعمة للتعلم"},
   {date:"2026-10-05",name:"اليوم العالمي للمعلم",d:"النشاط الطلابي",el:"الاحتفاء باليوم العالمي للمعلم وتقدير المعلمين"},
-  {date:"2026-10-08",name:"اليوم العالمي للبصر",d:"التوجيه الطلابي",el:"التوعية بصحة العين والكشف المبكر عن ضعف البصر في اليوم العالمي للبصر"},
+  {date:"2026-10-08",name:"اليوم العالمي للبصر",d:"التوجيه الطلابي",el:"التثقيف الصحي والصحة المدرسية"},
   {date:"2026-10-10",name:"اليوم العالمي للصحة النفسية",d:"التوجيه الطلابي",el:"التوعية بالصحة النفسية في اليوم العالمي للصحة النفسية"},
-  {date:"2026-10-15",name:"اليوم العالمي للعصا البيضاء",d:"التوجيه الطلابي",el:"تعزيز دمج الطلاب ذوي الإعاقة البصرية في اليوم العالمي للعصا البيضاء"},
-  {date:"2026-10-16",name:"اليوم العالمي للأغذية",d:"التوجيه الطلابي",el:"التوعية بالغذاء الصحي ومتابعة جودة المقصف المدرسي في اليوم العالمي للأغذية"},
-  {date:"2026-10-20",name:"اليوم العالمي للإحصاء",d:"نواتج التعلم",el:"تحليل نتائج الطلاب إحصائياً وبناء الخطط العلاجية في اليوم العالمي للإحصاء"},
-  {date:"2026-10-22",name:"اليوم العالمي للتوعية بالتأتأة",d:"التوجيه الطلابي",el:"دعم الطلاب ذوي اضطرابات النطق والتوعية بالتأتأة"},
-  {date:"2026-10-25",name:"أسبوع الكيمياء العربي",d:"نواتج التعلم",el:"تنفيذ تجارب ومسابقات علمية في أسبوع الكيمياء العربي"},
-  {date:"2026-11-05",name:"اليوم الدولي لمكافحة العنف والتنمر في المدارس",d:"التوجيه الطلابي",el:"تنفيذ برامج وقائية للحد من العنف والتنمر في المدرسة"},
+  {date:"2026-10-15",name:"اليوم العالمي للعصا البيضاء",d:"التوجيه الطلابي",el:"رعاية الطلاب ذوي الإعاقة"},
+  {date:"2026-10-16",name:"اليوم العالمي للأغذية",d:"النشاط الطلابي",el:"تثقيف المقصف المدرسي"},
+  {date:"2026-10-20",name:"اليوم العالمي للإحصاء",d:"نواتج التعلم",el:"تحليل النتائج وبناء الخطط العلاجية والإثرائية"},
+  {date:"2026-10-22",name:"اليوم العالمي للتوعية بالتأتأة",d:"التوجيه الطلابي",el:"رعاية الطلاب ذوي الإعاقة"},
+  {date:"2026-10-25",name:"أسبوع الكيمياء العربي",d:"النشاط الطلابي",el:"الأنشطة غير الصفية الداعمة للتعلم"},
+  {date:"2026-11-05",name:"اليوم الدولي لمكافحة العنف والتنمر في المدارس",d:"التوجيه الطلابي",el:"البرامج الوقائية (التنمر – المخدرات – الابتزاز)"},
   {date:"2026-11-10",name:"اليوم العالمي للعلوم",d:"النشاط الطلابي",el:"الاحتفاء باليوم العالمي للعلوم بمسابقة علمية"},
-  {date:"2026-11-12",name:"اليوم العالمي للجودة",d:"التطوير المهني",el:"نشر ثقافة الجودة ومراجعة مؤشرات الأداء المدرسي في اليوم العالمي للجودة"},
+  {date:"2026-11-12",name:"اليوم العالمي للجودة",d:"التطوير المهني",el:"التقويم الذاتي للمدرسة والتميز"},
   {date:"2026-11-14",name:"اليوم العالمي للسكري",d:"التوجيه الطلابي",el:"التثقيف الصحي في اليوم العالمي للسكري"},
   {date:"2026-11-16",name:"اليوم العالمي للتسامح",core:true,d:"التوجيه الطلابي",el:"الاحتفاء باليوم العالمي للتسامح ونشر ثقافة التسامح والحد من التنمر"},
-  {date:"2026-11-16",name:"الأسبوع العالمي لريادة الأعمال",d:"النشاط الطلابي",el:"تنفيذ برامج ريادة الأعمال والمشاريع الطلابية في الأسبوع العالمي لريادة الأعمال"},
-  {date:"2026-11-18",name:"اليوم العالمي للفن الإسلامي",d:"النشاط الطلابي",el:"إبراز الفنون الإسلامية بمعرض طلابي في اليوم العالمي للفن الإسلامي"},
-  {date:"2026-11-19",name:"اليوم العالمي للفلسفة",d:"نواتج التعلم",el:"تنمية مهارات التفكير الناقد في اليوم العالمي للفلسفة"},
+  {date:"2026-11-16",name:"الأسبوع العالمي لريادة الأعمال",d:"النشاط الطلابي",el:"الأندية وحصص النشاط"},
+  {date:"2026-11-18",name:"اليوم العالمي للفن الإسلامي",d:"النشاط الطلابي",el:"المعارض والأنشطة الثقافية والفنية"},
+  {date:"2026-11-19",name:"اليوم العالمي للفلسفة",d:"التدريس",el:"تنمية مهارات التفكير العليا"},
   {date:"2026-11-20",name:"اليوم العالمي للطفل",core:true,d:"النشاط الطلابي",el:"الاحتفاء باليوم العالمي للطفل"},
   {date:"2026-12-03",name:"اليوم العالمي لذوي الإعاقة",core:true,d:"التوجيه الطلابي",el:"الاحتفاء باليوم العالمي لذوي الإعاقة ودمج الطلاب ذوي الإعاقة في الفعاليات"},
   {date:"2026-12-05",name:"يوم التطوع السعودي والعالمي",d:"النشاط الطلابي",el:"المشاركة في يوم التطوع السعودي والعالمي بمبادرات تطوعية"},
   {date:"2026-12-09",name:"اليوم الدولي لمكافحة الفساد",d:"التوجيه الطلابي",el:"تعزيز قيم النزاهة في اليوم الدولي لمكافحة الفساد"},
-  {date:"2026-12-10",name:"يوم حقوق الإنسان",d:"التوجيه الطلابي",el:"التعريف بالحقوق والواجبات في يوم حقوق الإنسان"},
+  {date:"2026-12-10",name:"يوم حقوق الإنسان",d:"التوجيه الطلابي",el:"تعزيز القيم والهوية الوطنية"},
   {date:"2026-12-18",name:"اليوم العالمي للغة العربية",core:true,d:"النشاط الطلابي",el:"الاحتفاء باليوم العالمي للغة العربية"},
   {date:"2027-01-15",name:"يوم الطفل الخليجي",d:"النشاط الطلابي",el:"الاحتفاء بيوم الطفل الخليجي"},
   {date:"2027-01-24",name:"اليوم العالمي للتعليم",core:true,d:"النشاط الطلابي",el:"الاحتفاء باليوم العالمي للتعليم"},
-  {date:"2027-02-04",name:"اليوم العالمي للسرطان",d:"التوجيه الطلابي",el:"التوعية بالوقاية من السرطان والكشف المبكر"},
-  {date:"2027-02-13",name:"اليوم العالمي للإذاعة",d:"النشاط الطلابي",el:"تطوير الإذاعة المدرسية وإشراك الطلاب في إعدادها في اليوم العالمي للإذاعة"},
-  {date:"2027-02-14",name:"اليوم العالمي للقصة",d:"نواتج التعلم",el:"تعزيز القراءة والكتابة الإبداعية بمسابقة قصصية"},
+  {date:"2027-02-04",name:"اليوم العالمي للسرطان",d:"التوجيه الطلابي",el:"التثقيف الصحي والصحة المدرسية"},
+  {date:"2027-02-13",name:"اليوم العالمي للإذاعة",d:"النشاط الطلابي",el:"الإذاعة المدرسية"},
+  {date:"2027-02-14",name:"اليوم العالمي للقصة",d:"نواتج التعلم",el:"المهارات الأساسية (القراءة والكتابة والرياضيات)"},
   {date:"2027-02-22",name:"يوم التأسيس",core:true,d:"النشاط الطلابي",el:"الاحتفاء بيوم التأسيس بيوم طلابي كامل"},
-  {date:"2027-02-25",name:"يوم المعلم العربي",d:"التطوير المهني",el:"تكريم المعلمين المتميزين وتبادل الخبرات المهنية في يوم المعلم العربي"},
-  {date:"2027-03-01",name:"اليوم العالمي للدفاع المدني",d:"التوجيه الطلابي",el:"تنفيذ تجربة الإخلاء الوهمي والتوعية بإجراءات الأمن والسلامة"},
-  {date:"2027-03-03",name:"الأسبوع الوطني للموهبة والإبداع",d:"نواتج التعلم",el:"اكتشاف الطلاب الموهوبين ورعايتهم في الأسبوع الوطني للموهبة والإبداع"},
+  {date:"2027-02-25",name:"يوم المعلم العربي",d:"التطوير المهني",el:"استدامة التميز ونقل الممارسات الفاعلة"},
+  {date:"2027-03-01",name:"اليوم العالمي للدفاع المدني",d:"التوجيه الطلابي",el:"الأمن والسلامة وخطة الإخلاء"},
+  {date:"2027-03-03",name:"الأسبوع الوطني للموهبة والإبداع",d:"نواتج التعلم",el:"رعاية الموهوبين والمتفوقين"},
   {date:"2027-03-11",name:"يوم العلم",core:true,d:"النشاط الطلابي",el:"الاحتفاء بيوم العلم وتعزيز الانتماء الوطني"},
   {date:"2027-03-14",name:"اليوم العالمي للرياضيات",d:"نواتج التعلم",el:"الاحتفاء باليوم العالمي للرياضيات بمسابقات في المهارات الرياضية"},
-  {date:"2027-03-20",name:"اليوم الدولي للسعادة",d:"التوجيه الطلابي",el:"تعزيز الصحة النفسية والبيئة المدرسية الإيجابية في اليوم الدولي للسعادة"},
-  {date:"2027-03-21",name:"اليوم العالمي للشعر",d:"النشاط الطلابي",el:"تنفيذ أمسية شعرية ومسابقة في الإلقاء في اليوم العالمي للشعر"},
-  {date:"2027-03-21",name:"اليوم العالمي لمتلازمة داون",d:"التوجيه الطلابي",el:"تعزيز الدمج وتقبل الاختلاف في اليوم العالمي لمتلازمة داون"},
+  {date:"2027-03-20",name:"اليوم الدولي للسعادة",d:"التوجيه الطلابي",el:"الدعم النفسي والإرشاد الفردي"},
+  {date:"2027-03-21",name:"اليوم العالمي للشعر",d:"النشاط الطلابي",el:"المعارض والأنشطة الثقافية والفنية"},
+  {date:"2027-03-21",name:"اليوم العالمي لمتلازمة داون",d:"التوجيه الطلابي",el:"رعاية الطلاب ذوي الإعاقة"},
   {date:"2027-03-22",name:"اليوم العالمي للمياه",d:"النشاط الطلابي",el:"التوعية بترشيد المياه في اليوم العالمي للمياه"},
   {date:"2027-03-27",name:"يوم مبادرة السعودية الخضراء",core:true,d:"النشاط الطلابي",el:"الاحتفاء بيوم مبادرة السعودية الخضراء وتعزيز الاستدامة البيئية"},
-  {date:"2027-03-30",name:"اليوم الدولي لصفر نفايات",d:"النشاط الطلابي",el:"تنفيذ حملة لتقليل النفايات وإعادة التدوير في المدرسة"},
+  {date:"2027-03-30",name:"اليوم الدولي لصفر نفايات",d:"النشاط الطلابي",el:"العمل التطوعي والمبادرات"},
   {date:"2027-04-02",name:"اليوم العالمي للتوحد",d:"التوجيه الطلابي",el:"التوعية باضطراب التوحد في اليوم العالمي للتوحد"},
-  {date:"2027-04-06",name:"اليوم الدولي للرياضة من أجل التنمية والسلام",d:"النشاط الطلابي",el:"تعزيز النشاط البدني والمنافسات الرياضية المدرسية"},
+  {date:"2027-04-06",name:"اليوم الدولي للرياضة من أجل التنمية والسلام",d:"النشاط الطلابي",el:"المسابقات والبطولات"},
   {date:"2027-04-07",name:"اليوم العالمي للصحة",core:true,d:"التوجيه الطلابي",el:"الاحتفاء باليوم العالمي للصحة وتعزيز السلوكيات الصحية"},
-  {date:"2027-04-18",name:"اليوم العالمي للتراث",d:"النشاط الطلابي",el:"التعريف بالتراث الوطني بمعرض طلابي في اليوم العالمي للتراث"},
-  {date:"2027-04-21",name:"اليوم العالمي للإبداع والابتكار",d:"نواتج التعلم",el:"تحفيز الابتكار وعرض مشاريع الطلاب في اليوم العالمي للإبداع والابتكار"},
+  {date:"2027-04-18",name:"اليوم العالمي للتراث",d:"النشاط الطلابي",el:"المعارض والأنشطة الثقافية والفنية"},
+  {date:"2027-04-21",name:"اليوم العالمي للإبداع والابتكار",d:"نواتج التعلم",el:"رعاية الموهوبين والمتفوقين"},
   {date:"2027-04-23",name:"اليوم العالمي للكتاب",d:"نواتج التعلم",el:"الاحتفاء باليوم العالمي للكتاب وتعزيز القراءة"},
-  {date:"2027-04-23",name:"اليوم العالمي للغة الإنجليزية",d:"نواتج التعلم",el:"تنفيذ أنشطة لغوية لتعزيز مهارات اللغة الإنجليزية"},
-  {date:"2027-04-25",name:"الأسبوع العربي للأصم",d:"التوجيه الطلابي",el:"التوعية بلغة الإشارة ودمج الطلاب ذوي الإعاقة السمعية"},
-  {date:"2027-04-28",name:"اليوم العالمي للسلامة والصحة في العمل",d:"التوجيه الطلابي",el:"مراجعة إجراءات الأمن والسلامة في المرافق المدرسية"},
-  {date:"2027-05-03",name:"اليوم الخليجي لصعوبات التعلم",d:"نواتج التعلم",el:"دعم الطلاب ذوي صعوبات التعلم وتفعيل الخطط الفردية"},
+  {date:"2027-04-23",name:"اليوم العالمي للغة الإنجليزية",d:"نواتج التعلم",el:"رفع مستوى التحصيل الدراسي"},
+  {date:"2027-04-25",name:"الأسبوع العربي للأصم",d:"التوجيه الطلابي",el:"رعاية الطلاب ذوي الإعاقة"},
+  {date:"2027-04-28",name:"اليوم العالمي للسلامة والصحة في العمل",d:"التوجيه الطلابي",el:"الأمن والسلامة وخطة الإخلاء"},
+  {date:"2027-05-03",name:"اليوم الخليجي لصعوبات التعلم",d:"التوجيه الطلابي",el:"رعاية الطلاب المتأخرين دراسياً"},
   {date:"2027-05-31",name:"اليوم العالمي لمكافحة التدخين",d:"التوجيه الطلابي",el:"التوعية بأضرار التدخين في اليوم العالمي لمكافحة التدخين"},
   {date:"2027-06-05",name:"اليوم العالمي للبيئة",d:"النشاط الطلابي",el:"الاحتفاء باليوم العالمي للبيئة"},
-  {date:"2027-06-14",name:"اليوم العالمي للمتبرعين بالدم",d:"التوجيه الطلابي",el:"التوعية بأهمية التبرع بالدم"},
+  {date:"2027-06-14",name:"اليوم العالمي للمتبرعين بالدم",d:"التوجيه الطلابي",el:"التثقيف الصحي والصحة المدرسية"},
   {date:"2027-06-26",name:"اليوم العالمي لمكافحة المخدرات",d:"التوجيه الطلابي",el:"التوعية بأضرار المخدرات في اليوم العالمي لمكافحة المخدرات"}
 ];
 const _pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
@@ -2280,7 +2296,7 @@ function weekProfile(t,w,stage){
     alerts.push("متابعة الحضور يومياً — لا إعادة للاختبار إلا بعذر رسمي","استكمال الرصد في نظام نور والتحقق من النتائج","تهيئة لجان خاصة للطلاب ذوي الإعاقة ومن يحتاج تسهيلات");
     if(yearEnd){ add("النشاط الطلابي","البرامج الختامية وتكريم نهاية العام"); add("التطوير المهني","تقويم أثر خطة التحسين وإعداد التقرير الختامي"); }
   }
-  occ.filter(o=>o.core).concat(occ.filter(o=>!o.core&&!o.inBreak).slice(0,2)).forEach(o=>{ add(o.d,o.el); });
+  occ.filter(o=>o.core).concat(occ.filter(o=>!o.core&&!o.inBreak).slice(0,1)).forEach(o=>{ add(o.d,o.el); });
   if(occ.some(o=>o.core)) alerts.push("المناسبات المعتمدة تُنفذ بما لا يقل عن ساعة ضمن اليوم الدراسي، ويوم طلابي كامل لليوم الوطني ويوم التأسيس");
   if(!P.length){
     P.push({k:"norm",l:"أسبوع تعليمي مستقر",c:"#54A021"});
@@ -2885,6 +2901,71 @@ $("#ovExc").addEventListener("click",e=>{
   const a=e.target.closest("[data-xadd]"); if(a){ const en=KB[+a.dataset.xadd]; excAdd(en); renderRows(); renderPrev(); save(); drawExc(); toast(`✓ أُضيف «${en.t}» إلى مجال ${en.d} مع إجراءاته`); return; }
   if(e.target.closest("[data-xall]")){ const G=EXC[EXC_G], S=G.std.find(x=>x.s===EXC_S); if(!S) return; let n=0; S.t.forEach(t=>{ const en=KB.find(x=>x.t===t); if(en&&!excUsed(en)){ excAdd(en); n++; } }); renderRows(); renderPrev(); save(); drawExc(); toast(n?`✓ أُضيف ${n} عناصر من معيار ${S.s}`:"عناصر هذا المعيار مضافة مسبقاً"); }
 });
+
+
+/* ================= التقرير الفصلي: تغطية المجالات والمعايير عبر الأسابيع ================= */
+let REP_T=null;
+function repWeeks(t){
+  return CAL[t].items.filter(x=>!x.brk).map(x=>{ const k=t+"-"+x.w, src=(k===key())?{rows:ROWS}:DB[k]; const rows=(src&&src.rows||[]).filter(r=>String(r.el||"").trim()); return {t,w:x.w,x,k,rows,done:rows.length>0}; });
+}
+function stdOfLine(line){
+  const nl=XN(line), out=new Set(); if(!nl) return out;
+  KB.forEach(e=>{ const o=EXC_OF[e.t]; if(!o) return; if(nl.includes(XN(e.t))||(e.k||[]).some(k=>{ const kn=norm(k); return kn&&kn.length>2&&nl.includes(kn); })) out.add(o.g+"|"+o.s); });
+  return out;
+}
+function repData(t){
+  const W=repWeeks(t), done=W.filter(w=>w.done), stdW={}, domT={}; let total=0;
+  W.forEach(w=>{ w.dom={}; w.std=new Set(); w.rows.forEach(r=>{ const ls=splitLines(r.el); const d=DOMAINS.includes(r.d)?r.d:"أخرى"; w.dom[d]=(w.dom[d]||0)+ls.length; domT[d]=(domT[d]||0)+ls.length; total+=ls.length; ls.forEach(l=>stdOfLine(l).forEach(s=>w.std.add(s))); }); w.std.forEach(s=>{ (stdW[s]=stdW[s]||[]).push(w.w); }); });
+  const stds=[]; EXC.forEach(G=>G.std.forEach(S=>stds.push({g:G.g,ic:G.ic,s:S.s,weeks:stdW[G.g+"|"+S.s]||[]})));
+  return {t,W,done,total,domT,stds};
+}
+function repPages(t){
+  const D=repData(t), s=ST, nW=D.W.length, nD=D.done.length, pct=nW?Math.round(nD/nW*100):0, covered=D.stds.filter(x=>x.weeks.length).length;
+  const L=x=>`<td class="lb">${x}</td>`, V=x=>`<td>${esc(x)}</td>`;
+  const head=`<div class="hd">${LOGO?`<img src="${LOGO.url}" alt="">`:""}<div class="ttl">تقرير متابعة تنفيذ خطة التحسين في مجالات الممارسات الإشرافية — ${esc(CAL[t].name)} 1448هـ</div></div>`;
+  const basic=`<table><tr>${L("اسم المدرسة:")}${V(s.school)}${L("المرحلة:")}${V(s.stage)}${L("الرقم الوزاري:")}${V(s.ministry)}${L("تاريخ التقرير:")}${V(new Date().toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}))}</tr></table>`;
+  const foot=`<div class="foot"><div>مدير المدرسة: ${esc(s.principal)}<br>التوقيع: ................................</div><div>مشرف الدعم: ${esc(s.supervisor)}<br>التوقيع: ................................</div><div style="align-self:center">ختم المدرسة</div></div>`;
+  const doms=DOMAINS.concat(D.domT["أخرى"]?["أخرى"]:[]);
+  const top=doms.slice().sort((a,b)=>(D.domT[b]||0)-(D.domT[a]||0));
+  const kp=`<div class="kp"><div><b>${nD}/${nW}</b><span>أسبوعاً منجزاً (${pct}%)</span></div><div><b>${D.total}</b><span>عنصراً منفذاً</span></div><div><b>${nD?(D.total/nD).toFixed(1):0}</b><span>متوسط العناصر للأسبوع</span></div><div><b>${doms.filter(d=>D.domT[d]).length}/${DOMAINS.length}</b><span>مجالات مغطاة</span></div><div><b>${covered}/${D.stds.length}</b><span>معايير تميز مغطاة</span></div></div>`;
+  const heat=n=>n?(n>=4?"h3":n>=2?"h2":"h1"):"h0";
+  const weekRows=D.W.map(w=>`<tr><td class="d">الأسبوع ${w.w}</td><td style="font-size:12px">${esc(w.x.h[0])} – ${esc(w.x.h[1])}</td>${doms.map(d=>`<td class="${heat(w.dom[d]||0)}">${w.dom[d]||(w.done?"—":"")}</td>`).join("")}<td>${w.done?w.rows.reduce((a,r)=>a+splitLines(r.el).length,0):(t<CUR.t||(t===CUR.t&&w.w<=CUR.w))?'<span class="st-no">لم يُعبأ</span>':'<span style="color:#8a9480">قادم</span>'}</td><td>${w.std.size||""}</td></tr>`).join("");
+  const domTot=`<tr><th colspan="2">الإجمالي</th>${doms.map(d=>`<th>${D.domT[d]||0}</th>`).join("")}<th>${D.total}</th><th>${covered}</th></tr><tr><td colspan="2" class="lb">أسابيع التغطية</td>${doms.map(d=>{ const n=D.W.filter(w=>w.dom[d]).length; return `<td>${n} (${nD?Math.round(n/nD*100):0}%)</td>`; }).join("")}<td colspan="2"></td></tr>`;
+  const tbl1=`<h4>ثانياً: تغطية مجالات الاستمارة عبر أسابيع الفصل (عدد العناصر المنفذة):</h4><table><tr><th>الأسبوع</th><th>الفترة</th>${doms.map(d=>`<th>${esc(d)}</th>`).join("")}<th>العناصر</th><th>المعايير</th></tr>${weekRows}${domTot}</table>`;
+  const status=n=>{ const r=nD?n/nD:0; return n===0?'<span class="st-no">غير مغطى</span>':r>=.5?'<span class="st-ok">مغطى بانتظام</span>':'<span class="st-mid">مغطى جزئياً</span>'; };
+  const groups=EXC.map(G=>{ const ss=D.stds.filter(x=>x.g===G.g); return ss.map((x,i)=>`<tr>${i?"":`<td class="d" rowspan="${ss.length}">${G.ic} ${esc(G.g)}</td>`}<td>${esc(x.s)}</td><td>${x.weeks.length}</td><td style="width:22%"><div class="bar"><i style="width:${nD?Math.round(x.weeks.length/nD*100):0}%;background:${x.weeks.length?(nD&&x.weeks.length/nD>=.5?"#54A021":"#d4a017"):"#e3e8dc"}"></i></div></td><td style="font-size:12.5px">${x.weeks.length?x.weeks.join("، "):"—"}</td><td>${status(x.weeks.length)}</td></tr>`).join(""); }).join("");
+  const tbl2=`<h4>ثالثاً: تغطية معايير إطار التقويم والتميز المدرسي (هيئة تقويم التعليم والتدريب):</h4><table><tr><th>المجال</th><th>المعيار</th><th>عدد الأسابيع</th><th>نسبة التغطية</th><th>الأسابيع</th><th>الحالة</th></tr>${groups}</table>`;
+  const recs=[];
+  const due=w=>t<CUR.t||(t===CUR.t&&w.w<=CUR.w); const missW=D.W.filter(w=>!w.done&&due(w)).map(w=>w.w);
+  if(missW.length) recs.push(`استكمال تعبئة استمارات الأسابيع: ${missW.join("، ")}.`);
+  D.stds.filter(x=>!x.weeks.length).forEach(x=>recs.push(`إدراج عناصر لمعيار «${x.s}» (${x.g}) في الأسابيع القادمة — مثل: ${(KB.find(e=>EXC_OF[e.t]&&EXC_OF[e.t].s===x.s)||{t:"—"}).t}.`));
+  doms.filter(d=>DOMAINS.includes(d)&&nD&&D.W.filter(w=>w.dom[d]).length/nD<.5).forEach(d=>recs.push(`تعزيز حضور مجال «${d}» إذ لم يُغطَّ إلا في ${D.W.filter(w=>w.dom[d]).length} من ${nD} أسابيع منجزة.`));
+  if(top[0]&&D.domT[top[0]]) recs.push(`المجال الأكثر تنفيذاً: «${top[0]}» بـ ${D.domT[top[0]]} عنصراً — يُستثمر في نقل الممارسات الفاعلة.`);
+  if(!recs.length) recs.push("التغطية متوازنة ومكتملة — المحافظة على الاستمرارية وتوثيق الشواهد.");
+  const rec=`<h4>رابعاً: الملاحظات والتوصيات:</h4><ul>${recs.slice(0,10).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`;
+  const p1=`${head}<h4>أولاً: البيانات الأساسية والمؤشرات العامة:</h4>${basic}${kp}${tbl1}`;
+  const p2=`${head}${tbl2}${rec}${foot}`;
+  return [p1,p2];
+}
+function drawRep(){ $$("#repTabs button").forEach(b=>b.classList.toggle("on",+b.dataset.rt===REP_T)); $("#repWrap").innerHTML=repPages(REP_T).map(h=>`<div class="sheet rep">${h}</div>`).join(""); fitRep(); }
+function fitRep(){ const wr=$("#repWrap"); if(!wr) return; const avail=wr.clientWidth-24, sc=Math.min(1,avail/1056); $$("#repWrap .sheet").forEach(s=>{ s.style.transform=sc<1?`scale(${sc})`:""; s.style.marginBottom=sc<1?`${-(s.offsetHeight*(1-sc))+12}px`:"12px"; s.style.marginInlineEnd=sc<1?`${-(1056*(1-sc))}px`:""; }); }
+addEventListener("resize",()=>{ if($("#ovRep").classList.contains("on")) fitRep(); });
+async function repPdf(print){
+  busy(print?"جارٍ تجهيز الطباعة…":"جارٍ تجهيز التقرير…");
+  try{
+    const [h2c,jp]=await Promise.all([LIBX.load("h2c"),LIBX.load("jspdf")]); try{ await document.fonts.ready; }catch(e){}
+    const host=$("#pdfHost"), pdf=new jp.jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true}), PW=297, PH=210, M=7, pages=repPages(REP_T);
+    for(let i=0;i<pages.length;i++){ host.innerHTML=`<div class="sheet rep">${pages[i]}</div>`; const c=await h2c(host.firstElementChild,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true}); const img=c.toDataURL("image/jpeg",0.93); let w=PW-2*M, h=c.height*w/c.width; if(h>PH-2*M){ h=PH-2*M; w=c.width*h/c.height; } if(i) pdf.addPage("a4","landscape"); pdf.addImage(img,"JPEG",(PW-w)/2,M,w,h); }
+    host.innerHTML=""; if(print) pdf.autoPrint(); busy(null);
+    const ok=await saveFile(`التقرير الفصلي - تنفيذ خطة التحسين - ${CAL[REP_T].name}${print?" (طباعة)":""}.pdf`,pdf.output("blob"));
+    if(ok&&print) toast("افتح الملف وستظهر نافذة الطباعة تلقائياً 🖨️",4500);
+  }catch(e){ busy(null); $("#pdfHost").innerHTML=""; toast("تعذر تجهيز التقرير — تحقق من الاتصال وأعد المحاولة",3500); }
+}
+$("#bRep").onclick=()=>{ REP_T=REP_T||T; show("#ovRep"); drawRep(); };
+$("#repTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-rt]"); if(b){ REP_T=+b.dataset.rt; drawRep(); } });
+$("#repPdf").onclick=()=>repPdf(false); $("#repPrint").onclick=()=>repPdf(true);
+/* واجهة فحص الجودة الآلي (للقراءة فقط) */
+window.IPF_QA={rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
 
 /* ================= بنك العناصر ================= */
 function openBank(d){ BANKX.clear(); $("#bankSub").textContent=`اختر عنصراً لإضافته إلى مجال «${d||"—"}». المقترحات الأولى تناسب توقيت الأسبوع ${W}.`; $("#bankQ").value=""; drawBank(d); show("#ovBank"); }
