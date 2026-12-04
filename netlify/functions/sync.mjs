@@ -1,6 +1,8 @@
 // مزامنة أقسام النظام (الإسناد / الاختبارات) بين الأجهزة — محمية بالرمز ومحدودة المحاولات
 import { getStore } from '@netlify/blobs';
-import { createHash } from 'node:crypto';
+import { createHash, createDecipheriv } from 'node:crypto';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { SEED } from './ipf_seed.mjs';
 
 const BASE_SECS = ['ta', 'ex', 'ta-agent', 'ta-shared', 'daily', 'act', 'actimg'];
 /* قسم تعليم الكبار: نفس الأقسام ببادئة a- (بيانات مستقلة تماماً) */
@@ -13,6 +15,38 @@ const histKey = (sec, at) => 'hist/' + sec + '/' + String(at).replace(/[^0-9TZ]/
 const MAX_FAILS = 8, WINDOW = 15 * 60 * 1000;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const sha = s => createHash('sha256').update(s).digest('hex');
+
+/* نقل بيانات استمارة خطة التحسين السابقة مرة واحدة: تُفك بالمفتاح السري وتُدمج مع ما في الحساب */
+async function readSec(store, sec) {
+  const meta = await store.get('meta/' + sec, { type: 'json' }); const buf = await store.get('data/' + sec, { type: 'arrayBuffer' });
+  if (!meta || !buf) return { docs: {} };
+  const b = Buffer.from(buf); const txt = meta.enc === 'gzip' ? gunzipSync(b).toString('utf8') : b.toString('utf8');
+  try { return { docs: (JSON.parse(txt) || {}).docs || {} }; } catch (e) { return { docs: {} }; }
+}
+export async function ensureSeed(store, env) {
+  if (!env.IPF_SEED_KEY || !SEED || await store.get('seeded/ipf')) return false;
+  let seed;
+  try {
+    const all = Buffer.from(SEED, 'base64'), iv = all.subarray(0, 12), tag = all.subarray(all.length - 16), ct = all.subarray(12, all.length - 16);
+    const dc = createDecipheriv('aes-256-gcm', Buffer.from(env.IPF_SEED_KEY, 'hex'), iv); dc.setAuthTag(tag);
+    seed = JSON.parse(gunzipSync(Buffer.concat([dc.update(ct), dc.final()])).toString('utf8'));
+  } catch (e) { return false; }
+  const at = new Date().toISOString();
+  for (const sec of ['ipf', 'ipflib']) {
+    const cur = (await readSec(store, sec)).docs, inc = seed[sec] || {};
+    for (const [p, v] of Object.entries(inc)) {
+      if (!(p in cur)) cur[p] = v;
+      else if (p.startsWith('weeks/')) { if ((v && v.ts || 0) > (cur[p] && cur[p].ts || 0)) cur[p] = v; }
+      else if (p === 'app/settings') cur[p] = Object.assign({}, cur[p], v);
+      else if (p.startsWith('school/') || p.startsWith('library/')) { if ((v && v.ts || 0) >= (cur[p] && cur[p].ts || 0)) cur[p] = v; }
+    }
+    const body = gzipSync(Buffer.from(JSON.stringify({ v: 1, docs: cur }), 'utf8'));
+    await store.set('data/' + sec, body);
+    await store.setJSON('meta/' + sec, { at, by: 'seed', enc: 'gzip', size: body.byteLength });
+  }
+  await store.set('seeded/ipf', at);
+  return true;
+}
 
 export async function handle(req, ip, store, env) {
   const url = new URL(req.url);
@@ -42,6 +76,7 @@ export async function handle(req, ip, store, env) {
   const enc = req.headers.get('x-enc') === 'json' ? 'json' : 'gzip';
   if (req.method === 'POST' && url.searchParams.has('check')) return json({ ok: true });
   if (req.method === 'GET' && url.searchParams.has('meta') && url.searchParams.get('secs')) {
+    try { await ensureSeed(store, env); } catch (e) { }
     const out = {}; for (const s of url.searchParams.get('secs').split(',')) if (EXTRA_SECS.includes(s)) out[s] = (await store.get('meta/' + s, { type: 'json' })) || null;
     return json(out);
   }
@@ -52,6 +87,7 @@ export async function handle(req, ip, store, env) {
   }
   const sec = url.searchParams.get('sec');
   if (!SECS.includes(sec)) return json({ error: 'sec' }, 400);
+  if (EXTRA_SECS.includes(sec)) { try { await ensureSeed(store, env); } catch (e) { } }
   // سجل النسخ: قائمة الإصدارات السابقة أو إصدار محدد
   if (req.method === 'GET' && url.searchParams.has('hist')) {
     const { blobs } = await store.list({ prefix: 'hist/' + sec + '/' });
@@ -98,6 +134,6 @@ export async function handle(req, ip, store, env) {
 
 export default async (req, context) => {
   const store = getStore({ name: 'balat-exams-sync', consistency: 'strong' });
-  return handle(req, context.ip, store, { SYNC_SALT: Netlify.env.get('SYNC_SALT'), SYNC_HASH: Netlify.env.get('SYNC_HASH') });
+  return handle(req, context.ip, store, { SYNC_SALT: Netlify.env.get('SYNC_SALT'), SYNC_HASH: Netlify.env.get('SYNC_HASH'), IPF_SEED_KEY: Netlify.env.get('IPF_SEED_KEY') });
 };
 export const config = { path: '/api/sync' };
