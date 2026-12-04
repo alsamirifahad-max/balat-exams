@@ -1578,14 +1578,20 @@ table.agrade td,table.agrade th{text-align:center;vertical-align:middle;font-siz
 .imptop:hover{filter:brightness(1.05)}.imptop svg{flex:none}
 @media (max-width:600px){.imptop{padding:7px 11px;font-size:.78rem}}
 .impbar b.impttl{white-space:normal;line-height:1.35;min-width:0}@media (max-width:600px){.impbar b.impttl{font-size:.85rem}}
-.rolec.rimp{background:linear-gradient(120deg,#ecfeff,#f0fdfa);border-color:#0e7490}.rolec.rimp .ric{background:#0e7490;color:#fff;font-size:1.3rem}.rolec.rimp b{color:#0b3a46}
+#roleModal .rolec.rimp{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(135deg,#f0fdfa 0%,#ecfeff 55%,#e0f2fe 100%);border-color:color-mix(in srgb,#0e7490 45%,transparent)}
+#roleModal .rolec.rimp::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:linear-gradient(#14a38b,#0e7490)}
+#roleModal .rolec.rimp .ric{background:linear-gradient(135deg,#0e7490,#0b3a46);color:#fff;box-shadow:0 6px 14px -6px rgba(14,116,144,.7)}#roleModal .rolec.rimp .ric svg{stroke:#fff}
+#roleModal .rolec.rimp b{color:#0b3a46;line-height:1.45}#roleModal .rolec.rimp small{color:#335b66}
+#roleModal .rolec.rimp .rtag{align-self:flex-start;margin-top:6px;font-size:.72rem;font-weight:700;color:#0e7490;background:#fff;border:1px solid color-mix(in srgb,#0e7490 35%,transparent);border-radius:999px;padding:2px 10px}
+#roleModal .rolec.rimp:hover{border-color:#0e7490;box-shadow:0 8px 22px -10px rgba(14,116,144,.55)}
+html[data-theme=dark] #roleModal .rolec.rimp{background:linear-gradient(135deg,#0f2f36,#0b3a46)}html[data-theme=dark] #roleModal .rolec.rimp b{color:#e0f2fe}html[data-theme=dark] #roleModal .rolec.rimp small{color:#a5c8d1}html[data-theme=dark] #roleModal .rolec.rimp .rtag{background:transparent;color:#67e8f9}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top"><div class="topin">
     <div><h1>نظام الإسناد واللجان وأعمال الاختبارات</h1><div class="sub" id="topSub">مدرسة بلاط الشهداء الثانوية</div></div>
-    <span class="sp1"></span><button type="button" class="imptop" data-act="impOpen" title="استمارة خطة التحسين في مجالات الممارسات الإشرافية"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg><span>خطة التحسين</span></button><button type="button" class="topsrch simbtn" data-act="simple" title="العرض المبسّط / الكامل" aria-label="العرض المبسّط"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg></button><button type="button" class="topsrch" data-act="palette" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> بحث <kbd>Ctrl K</kbd></button><div class="topchips"><button type="button" class="pfchip" id="pfChip" data-act="profile" title="التبديل بين الثانوية وتعليم الكبار"></button><span class="wkchip" id="wkChip" hidden></span><button type="button" class="rolechip" id="roleChip" title="دورك على هذا الجهاز — اضغط للتغيير"></button><button type="button" class="setchip" id="setChip" data-tab="assign" title="الإسناد الذي تعمل عليه الآن"></button><button type="button" class="helpbtn themebtn" id="themeBtn" title="المظهر: تلقائي / فاتح / ليلي" aria-label="تغيير المظهر">◐</button><button type="button" class="helpbtn" id="helpBtn" title="جولة تعريفية ومساعدة" aria-label="المساعدة">؟</button><span class="savestate ok" id="saveState">محفوظ على هذا الجهاز</span></div>
+    <span class="sp1"></span><button type="button" class="topsrch simbtn" data-act="simple" title="العرض المبسّط / الكامل" aria-label="العرض المبسّط"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg></button><button type="button" class="topsrch" data-act="palette" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> بحث <kbd>Ctrl K</kbd></button><div class="topchips"><button type="button" class="pfchip" id="pfChip" data-act="profile" title="التبديل بين الثانوية وتعليم الكبار"></button><span class="wkchip" id="wkChip" hidden></span><button type="button" class="rolechip" id="roleChip" title="دورك على هذا الجهاز — اضغط للتغيير"></button><button type="button" class="setchip" id="setChip" data-tab="assign" title="الإسناد الذي تعمل عليه الآن"></button><button type="button" class="helpbtn themebtn" id="themeBtn" title="المظهر: تلقائي / فاتح / ليلي" aria-label="تغيير المظهر">◐</button><button type="button" class="helpbtn" id="helpBtn" title="جولة تعريفية ومساعدة" aria-label="المساعدة">؟</button><span class="savestate ok" id="saveState">محفوظ على هذا الجهاز</span></div>
   </div></header>
   <nav id="nav" aria-label="الأقسام"></nav>
   <main id="main"></main>
@@ -3096,7 +3102,7 @@ window.addEventListener('load', () => { if (location.hash === '#plan') setTimeou
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
   $('#nav').innerHTML = `<div class="steps">${RF.map(s => { const d = stageDone(s.k); return `<button class="step${s.k === TAB ? ' on' : ''}${d === true ? ' done' : ''}" style="--sc:${s.c}" data-tab="${s.k}" type="button" aria-current="${s.k === TAB ? 'page' : 'false'}"><i>${d === true ? '✓' : s.n}</i><span>${s.t}</span></button>`; }).join('<span class="sline" aria-hidden="true"></span>')}</div>
-  <div class="utils"><button class="util pin impbtn" style="--uc:#0e7490" data-act="impOpen" type="button" title="استمارة خطة التحسين في مجالات الممارسات الإشرافية">${svgI(IMP_IC, 17)}<span>خطة التحسين</span></button>${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
+  <div class="utils">${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
   const on = $('#nav .step.on, #nav .util.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
 }
 function stageHero(p) {
@@ -5968,7 +5974,6 @@ function vHome() {
     <div class="hcards">${cards.map(c => `<button type="button" class="hcard ${c.ok ? 'ok' : 'todo'}" data-tab="${c.tab}"><span class="ht">${c.t}</span><b>${c.v}</b><small>${c.s}</small><i class="hdot" aria-hidden="true"></i></button>`).join('')}</div>
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>
   </section>
-  ${impCard()}
   <div class="hgrid">
     <section class="card alerts">
       <h2>ما يحتاج انتباهك <span class="cnt ${al.length ? 'w' : 'g'}">${al.length || '✓'}</span></h2>
@@ -6106,7 +6111,7 @@ function roleModal(first) {
     <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>
     ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
       const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
-      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">📋</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>تُفتح في نافذتها داخل النظام بكل أدواتها: البناء من التقويم المدرسي ومكتبتك، Word و PDF، والأرشفة</small></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
+      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">نافذة داخل النظام</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
       <div class="rolesec adult"><div class="rolesh">🌙 مجمع أبي محجن للتعليم المستمر <small>قسم مستقل ببيانات منفصلة</small></div><div class="rolegrid">${card('cont')}</div></div>`; })()}
     <p class="hint rolelegend"><span style="--rc:${PEOPLE.admin.c}">فهد</span><span style="--rc:${PEOPLE.agent.c}">الوكيل</span><span style="--rc:${BOTH_C}">كلاهما (المشاركة)</span><span style="--rc:${PEOPLE.sup.c}">المشرف</span> — هذه الألوان تميّز عمل كل شخص في كل مكان.</p>
     ${first ? '' : '<div class="acts"><button class="btn ghost" data-rclose="1" type="button">إلغاء</button></div>'}</div>`;
@@ -7806,7 +7811,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796396625';
+var BUILD_ID = '1796397933';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
