@@ -2574,15 +2574,22 @@ const newRow=d=>({d:d||"",el:"",proc:"",comm:"",sup:"",seed:0,man:{}});
 const emptyRows=()=>DOMAINS.map(newRow);
 function load(){ const s=DB[key()]; if(s){ROWS=JSON.parse(JSON.stringify(s.rows));REC=s.rec||""; const _snap=JSON.stringify(ROWS), _cl=cleanRows(ROWS); if(_cl) setTimeout(()=>undoToast(()=>{ROWS=JSON.parse(_snap);renderRows();renderPrev();save();},`🧹 نُظِّف ${_cl} سطراً لا يخص عناصر الصف`),900); let ch=repairRows(ROWS); if(_cl) ch=1; ROWS.forEach(r=>{ const c=stripNo(r.el); if(c!==r.el){ r.el=c; ch=1; } }); if(/المبادرات \([\d،, ]+\)/.test(REC)){ REC=suggestRec(ROWS,wk()); ch=1; } if(ch) save();} else {ROWS=emptyRows();REC=suggestRec(ROWS,wk());} if(!REC||!REC.trim()) REC=suggestRec(ROWS,wk()); }
 let saveT;
+/* الحفظ يلتقط الأسبوع وصفوفه لحظة التعديل — فالتنقل السريع بين الأسابيع لا يُضيع تعديلاً */
+let saveFn=null;
 function save(){
   clearTimeout(saveT);
-  saveT=setTimeout(()=>{
-    const k=key(), filled=ROWS.some(r=>r.el.trim());
-    if(filled){ const b=DB[k]&&DB[k].build; DB[k]={rows:ROWS,rec:REC,ts:Date.now()}; if(b) DB[k].build=b; cloudPut("weeks/"+k,DB[k]); }
+  const k=key(), rows=ROWS, rec=REC;
+  saveFn=()=>{ saveFn=null;
+    const filled=rows.some(r=>r.el.trim());
+    if(filled){ const b=DB[k]&&DB[k].build; DB[k]={rows,rec,ts:Date.now()}; if(b) DB[k].build=b; cloudPut("weeks/"+k,DB[k]); }
     else if(DB[k]){ delete DB[k]; cloudPut("weeks/"+k,null); }
     LS.set("ipf2.weeks",DB); renderStrip(true); $("#libCount").textContent=LIB.length+savedKeys().length; ARCH.schedule();
-  },350);
+  };
+  saveT=setTimeout(()=>saveFn&&saveFn(),350);
 }
+function saveFlush(){ if(saveFn){ clearTimeout(saveT); saveFn(); } }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") saveFlush(); });
+addEventListener("pagehide",saveFlush);
 const EVC={study:"var(--or)",nat:"#2bb24c",exam:"var(--gold)"};
 const short=h=>h.split("/").slice(0,2).join("/");
 function renderStrip(keep){
@@ -2599,8 +2606,8 @@ function renderStrip(keep){
   const tot=CAL[T].items.filter(i=>!i.brk).length, done=CAL[T].items.filter(i=>!i.brk&&DB[T+"-"+i.w]).length;
   $("#progTx").textContent=`أنجزت ${done} من ${tot} أسبوعاً`; $("#progBar").style.width=(done/tot*100)+"%";
 }
-$("#strip").addEventListener("click",e=>{const b=e.target.closest(".wk");if(!b)return;W=+b.dataset.w;afterNav()});
-$("#termSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;T=+b.dataset.t;W=(CUR.t===T)?CUR.w:1;afterNav()});
+$("#strip").addEventListener("click",e=>{const b=e.target.closest(".wk");if(!b)return;saveFlush();W=+b.dataset.w;afterNav()});
+$("#termSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;saveFlush();T=+b.dataset.t;W=(CUR.t===T)?CUR.w:1;afterNav()});
 function afterNav(){setTimeout(drawSrc,0);PROF=null;LS.set("ipf2.sel",{t:T,w:W});applySchool();load();applyLib();ARCH.flushSoon();renderCompass();renderStrip();renderRows();$("#rec").value=REC;renderPrev();}
 
 /* ================= مكتبة الملفات ================= */
