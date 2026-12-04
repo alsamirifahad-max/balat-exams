@@ -351,6 +351,13 @@ textarea.el{min-height:50px}
 .homeb:hover{filter:brightness(1.05)}.homeb:active{transform:scale(.96)}
 @media (max-width:600px){.homeb{min-width:44px;width:44px;height:44px;border-radius:13px;padding:0}.homeb span{display:none}}
 @media print{.homeb{display:none!important}}
+.xcov{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.xcov .c{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fbfdf8}.xcov .c b{font-size:13px;display:block}.xcov .bar{height:6px;border-radius:6px;background:#e7ecdf;margin-top:6px;overflow:hidden}.xcov .bar i{display:block;height:100%;background:var(--g)}.xcov small{color:var(--mut);font-size:11.5px}
+.xtabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.xtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}.xtabs button.on{background:var(--gd);color:#fff;border-color:var(--gd)}.xtabs button em{font-style:normal;opacity:.7;margin-inline-start:4px}
+.xstd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.xstd button{border:1px dashed #c9d8bb;background:#f7fbf2;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:#2f6512}.xstd button.on{border-style:solid;background:var(--gl);font-weight:700}
+.xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px;max-height:56vh;overflow:auto;padding:2px}
+.xit{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px}.xit b{font-size:13.5px;line-height:1.5}.xit .tg{display:flex;gap:4px;flex-wrap:wrap}.xit .tg span{font-size:10.5px;border-radius:999px;padding:1px 8px;background:#eef4e8;color:#3f6224}.xit .tg span.d{background:#e6f1fb;color:#1d5f91}
+.xit p{margin:0;font-size:12px;color:var(--mut);line-height:1.6}.xit .acts{margin:0;justify-content:flex-start}.xit.used{border-color:var(--g);background:#f6fbf1}.xit.used .btn{opacity:.75}
+@media (max-width:640px){.xcov{grid-template-columns:repeat(2,1fr)}.xlist{grid-template-columns:1fr;max-height:none}}
 </style>
 </head>
 <body>
@@ -407,6 +414,7 @@ textarea.el{min-height:50px}
       <button class="act main" id="bSmart"><span class="ai">✨</span><b>تعبئة تلقائية</b><small id="smartTx">المبادرات المستحقة هذا الأسبوع</small></button>
       <button class="act" id="bBuild"><span class="ai">🏗️</span><b>بناء بالاختيار</b><small>تختار العناصر وإجراءاتها</small></button>
       <button class="act" id="bPaste"><span class="ai">📋</span><b>لصق قائمة</b><small>توزيع تلقائي على المجالات</small></button>
+      <button class="act" id="bExc"><span class="ai">🏅</span><b>إطار التميز المدرسي</b><small>مجالات التقويم ومعاييره</small></button>
       <button class="act" id="bCopyPrev"><span class="ai">⤵️</span><b>من الأسبوع السابق</b><small>نسخ آخر أسبوع محفوظ</small></button>
       <button class="act" id="bQual"><span class="ai">🩺</span><b>فحص وإصلاح</b><span class="qb mid" id="qBadge">68</span></button>
       <button class="act danger" id="bClear"><span class="ai">🧹</span><b>تفريغ</b><small>مسح الأسبوع (مع تراجع)</small></button>
@@ -602,6 +610,19 @@ textarea.el{min-height:50px}
   </div>
 </div></div>
 
+<!-- إطار التقويم والتميز المدرسي -->
+<div class="ov" id="ovExc"><div class="card dlg" style="width:min(920px,100%)">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">🏅 إطار التقويم والتميز المدرسي</h3>
+  <p class="sub" style="margin:4px 0 0">مجالات ومعايير التقويم المدرسي لهيئة تقويم التعليم والتدريب، مربوطة بمجالات الاستمارة وصياغاتها — اختر وأضف بضغطة.</p></div>
+  <button class="btn sm" data-close="">إغلاق</button></div>
+  <div class="xcov" id="excCov"></div>
+  <div class="xtabs" id="excTabs"></div>
+  <div class="xstd" id="excStd"></div>
+  <input class="f" id="excQ" placeholder="ابحث في العناصر والإجراءات… (مثال: نافس، التنمر، التخطيط)" style="margin-top:8px">
+  <div id="excList" class="xlist"></div>
+  <p class="sub" style="margin-top:10px;font-size:11.5px">المرجع: إطار التقويم والتميز المدرسي — هيئة تقويم التعليم والتدريب (الإدارة المدرسية · التعليم والتعلم · نواتج التعلم · البيئة المدرسية).</p>
+</div></div>
+
 <!-- بنك العناصر -->
 <div class="ov" id="ovBank"><div class="card dlg">
   <h3>🔎 ابحث وأضف عنصراً</h3>
@@ -691,6 +712,43 @@ const DOMAIN_DEFAULT_COMM = {
 /* ====== قاعدة المعرفة التربوية ======
  d: المجال، t: عنوان العنصر، k: كلمات دالة (جذور مطبّعة)، p: إجراءات منفذة، c: لجان المدرسة، s: إجراءات المشرف التربوي */
 const KB = [
+
+/* ---------------- إطار التقويم والتميز المدرسي (هيئة تقويم التعليم والتدريب) — عناصر مكملة ---------------- */
+{d:"التطوير المهني", t:"التخطيط المدرسي الاستراتيجي والتشغيلي",
+ k:["الخطه الاستراتيجيه","الخطه التشغيليه","التخطيط المدرسي","رؤيه المدرسه","رساله المدرسه","الاهداف التشغيليه","مؤشرات الاداء","الخطه المدرسيه"],
+ p:["مراجعة الخطة التشغيلية للمدرسة ومواءمتها مع نتائج التقويم الذاتي ومؤشرات الأداء.","تحديد الأهداف التشغيلية القابلة للقياس وتوزيع المسؤوليات والجداول الزمنية على اللجان.","متابعة تنفيذ الخطة التشغيلية دورياً وقياس مؤشرات الإنجاز وتحديث الخطة وفق النتائج."],
+ c:"قائد المدرسة / لجنة التميز / الوكلاء",
+ s:["مساندة المدرسة في بناء الخطة التشغيلية في ضوء نتائج التقويم المدرسي.","متابعة مؤشرات الأداء المدرسي وتقديم التغذية الراجعة حول مستوى الإنجاز."]},
+{d:"التطوير المهني", t:"تعزيز الثقافة التنظيمية والعمل بروح الفريق",
+ k:["الثقافه التنظيميه","روح الفريق","العمل الجماعي","المناخ المدرسي","التواصل الداخلي","الرضا الوظيفي","تحفيز المعلمين"],
+ p:["تعزيز قنوات التواصل الفعال بين منسوبي المدرسة وتوحيد الرؤية والأهداف.","تكريم المتميزين من منسوبي المدرسة وإبراز الممارسات الفاعلة.","قياس رضا منسوبي المدرسة عن المناخ التنظيمي وبناء خطة تحسين في ضوء النتائج."],
+ c:"قائد المدرسة / لجنة التميز",
+ s:["دعم المدرسة في تعزيز المناخ التنظيمي الإيجابي.","المشاركة في تكريم الممارسات المتميزة ونقلها."]},
+{d:"التدريس", t:"قيادة العملية التعليمية والمتابعة الإشرافية لقائد المدرسة",
+ k:["قياده العمليه التعليميه","الاشراف المدرسي","متابعه قائد المدرسه","الزيارات الاشرافيه","التغذيه الراجعه للمعلمين","متابعه الاداء"],
+ p:["تنفيذ زيارات صفية إشرافية من قائد المدرسة والوكلاء وفق خطة زمنية معلنة.","تقديم التغذية الراجعة المكتوبة للمعلمين ومتابعة أثرها في الممارسات الصفية.","متابعة مؤشرات تقدم الطلاب في المواد الدراسية واتخاذ قرارات تحسين مبنية على البيانات."],
+ c:"قائد المدرسة / وكيل الشؤون التعليمية",
+ s:["متابعة تنفيذ خطة الزيارات الإشرافية وجودة التغذية الراجعة.","تقديم الدعم الفني لقائد المدرسة في قيادة العملية التعليمية."]},
+{d:"التوجيه الطلابي", t:"تفعيل المجالس واللجان المدرسية وصوت الطالب",
+ k:["المجالس المدرسيه","مجلس المدرسه","مجلس الطلاب","صوت الطالب","مجلس الاباء","اللجان المدرسيه","البرلمان الطلابي"],
+ p:["تفعيل مجلس المدرسة ومجلس الطلاب وفق جدول اجتماعات معتمد ومحاضر موثقة.","إشراك الطلاب وأولياء الأمور في اتخاذ القرارات المدرسية واستطلاع آرائهم.","متابعة تنفيذ توصيات المجالس واللجان وقياس أثرها."],
+ c:"قائد المدرسة / الموجه الطلابي / رائد النشاط",
+ s:["متابعة تفعيل المجالس المدرسية وتوثيق أعمالها.","حضور أحد اجتماعات المجالس وتقديم المقترحات التطويرية."]},
+{d:"التدريس", t:"تهيئة بيئات تعلم محفزة وآمنة",
+ k:["بيئه التعلم","بيئات التعلم","البيئه الصفيه","الفصل المحفز","تهيئه الفصول","مصادر التعلم","الركن التعليمي"],
+ p:["تهيئة الفصول الدراسية ببيئة محفزة تتضمن مصادر التعلم والوسائل المناسبة.","تفعيل مركز مصادر التعلم والمعامل في دعم الدروس.","متابعة توافر متطلبات بيئة التعلم الآمنة والداعمة لجميع الطلاب."],
+ c:"لجنة التميز / وكيل الشؤون التعليمية / المعلمين",
+ s:["متابعة جاهزية بيئات التعلم وتقديم المقترحات التطويرية.","الاطلاع على توظيف مصادر التعلم والمعامل في الدروس."]},
+{d:"التدريس", t:"تجهيز المرافق والمعامل ومصادر التعلم",
+ k:["المرافق المدرسيه","المعامل","المختبرات","المكتبه المدرسيه","التجهيزات","الوسائل التعليميه","المبنى المدرسي"],
+ p:["حصر احتياجات المرافق والمعامل والتجهيزات ورفعها للجهات المختصة.","جدولة استخدام المعامل ومصادر التعلم وتوثيق الاستفادة منها.","متابعة صيانة التجهيزات التعليمية وجاهزيتها للاستخدام."],
+ c:"وكيل الشؤون المدرسية / لجنة التميز",
+ s:["متابعة جاهزية المرافق والمعامل ومصادر التعلم.","تقديم الدعم في توظيف التجهيزات لتحسين التعلم."]},
+{d:"التوجيه الطلابي", t:"السلامة الرقمية والأمن السيبراني",
+ k:["الامن السيبراني","السلامه الرقميه","المواطنه الرقميه","الابتزاز الالكتروني","الاستخدام الامن للانترنت","الخصوصيه"],
+ p:["تنفيذ برنامج توعوي عن الأمن السيبراني والاستخدام الآمن للتقنية.","التوعية بأساليب الابتزاز الإلكتروني وطرق الوقاية والإبلاغ.","تعزيز قيم المواطنة الرقمية والسلوك الإيجابي على الإنترنت."],
+ c:"الموجه الطلابي / معلم الحاسب / رائد النشاط",
+ s:["متابعة تنفيذ برامج التوعية بالأمن السيبراني.","تقديم الدعم في نشر ثقافة السلامة الرقمية."]},
 /* ---------------- التدريس ---------------- */
 {d:"التدريس", t:"تخطيط التدريس وإعداد الدروس",
  k:["تخطيط","اعداد الدروس","اعداد الدرس","تحضير","خطه الدرس","خطط الدروس","توزيع المنهج","الخطه الاسبوعيه","الخطط الاسبوعيه","تصميم الدروس"],
@@ -2764,6 +2822,69 @@ $("#bApplyPaste").onclick=()=>{
   REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); hide("#ovPaste");
   toast(`تم توزيع ${PASTE.length} عناصر على ${Object.keys(by).length} مجالات وتوليد بياناتها ✓`,3500);
 };
+
+
+/* ================= إطار التقويم والتميز المدرسي =================
+   المجالات الأربعة ومعاييرها كما في إطار هيئة تقويم التعليم والتدريب، وكل عنصر من بنك العناصر مصنّف عليها،
+   ويُضاف إلى صف المجال المناسب في الاستمارة مع توليد الإجراءات واللجان ودور المشرف تلقائياً */
+const EXC=[
+ {g:"الإدارة المدرسية",ic:"🧭",std:[
+   {s:"التخطيط",t:["التخطيط المدرسي الاستراتيجي والتشغيلي","تقويم أثر خطة التحسين"]},
+   {s:"الثقافة التنظيمية",t:["تعزيز الثقافة التنظيمية والعمل بروح الفريق","الحوكمة وتفويض الصلاحيات"]},
+   {s:"قيادة العملية التعليمية",t:["قيادة العملية التعليمية والمتابعة الإشرافية لقائد المدرسة","الزيارات الصفية والتبادلية","تنظيم اختبارات نهاية الفصل","النزاهة الأكاديمية في الاختبارات","استثمار وقت التعلم في الجدول الرمضاني"]},
+   {s:"المجتمع المدرسي",t:["الشراكة مع الأسرة والمجتمع","تفعيل المجالس واللجان المدرسية وصوت الطالب","تبادل الخبرات مع المدارس الأخرى"]},
+   {s:"التطوير المؤسسي",t:["التقويم الذاتي للمدرسة والتميز","استدامة التميز ونقل الممارسات الفاعلة","البحث الإجرائي وبحث الدرس"]}]},
+ {g:"التعليم والتعلم",ic:"📘",std:[
+   {s:"تهيئة بيئات التعلم",t:["تهيئة بيئات تعلم محفزة وآمنة","إدارة الصف واستثمار وقت التعلم","استقبال الطلاب وتهيئة المستجدين"]},
+   {s:"بناء خبرات التعلم",t:["تخطيط التدريس وإعداد الدروس","تنويع طرائق التدريس واستراتيجياته","تنفيذ الدروس التطبيقية والنموذجية","تنمية مهارات التفكير العليا","توظيف التقنية ومنصة مدرستي","مراعاة الفروق الفردية والتعليم المتمايز","تفعيل القيم والنشاط داخل الحصص","الأنشطة غير الصفية الداعمة للتعلم"]},
+   {s:"تقويم التعلم",t:["تقويم التعلم وتنويع أدواته","التقويم المستمر وأساليبه","الاختبارات التشخيصية","تحليل النتائج وبناء الخطط العلاجية والإثرائية"]},
+   {s:"التطوير المهني للمعلم",t:["تحديد الاحتياجات وتنفيذ البرامج التدريبية","مجتمعات التعلم المهنية","مجتمعات التعلم المهنية لتحليل النتائج","الرخصة المهنية","النمو المهني الذاتي والقراءة الموجهة","التعلم المستمر للمعلمين"]}]},
+ {g:"نواتج التعلم",ic:"🎯",std:[
+   {s:"الإنجاز التعليمي",t:["رفع مستوى التحصيل الدراسي","المهارات الأساسية (القراءة والكتابة والرياضيات)","الاستعداد للاختبارات الوطنية (نافس)","الاختبارات الخارجية (نسمو)","اختبارات القدرات والتحصيلي","معالجة الفاقد التعليمي","رعاية الطلاب المتأخرين دراسياً","رعاية الموهوبين والمتفوقين","المراجعة والاستعداد للاختبارات","التهيئة النفسية للاختبارات"]},
+   {s:"التطور الشخصي والاجتماعي",t:["تعزيز القيم والهوية الوطنية","المهارات الحياتية والسلوكية","الانضباط والمواظبة وقواعد السلوك","الدعم النفسي والإرشاد الفردي","البرامج الوقائية (التنمر – المخدرات – الابتزاز)","التوجيه التعليمي والمهني","الإرشاد الأكاديمي والمهني","العمل التطوعي والمبادرات","تحفيز الطلاب وتكريم المتميزين","رعاية الطلاب ذوي الإعاقة","الأندية وحصص النشاط","المسابقات والبطولات","الاحتفاء بالمناسبات الوطنية","الاحتفاء بالأيام العالمية","الإذاعة المدرسية"]}]},
+ {g:"البيئة المدرسية",ic:"🏫",std:[
+   {s:"المبنى المدرسي",t:["تجهيز المرافق والمعامل ومصادر التعلم","النظافة والصيانة والبيئة المدرسية","المحافظة على الكتب الدراسية","تثقيف المقصف المدرسي"]},
+   {s:"الأمن والسلامة",t:["الأمن والسلامة وخطة الإخلاء","السلامة الرقمية والأمن السيبراني","التثقيف الصحي والصحة المدرسية","التوعية بالسلامة واستثمار الإجازة"]}]}
+];
+const EXC_OF={}; EXC.forEach(G=>G.std.forEach(S=>S.t.forEach(x=>{ if(!EXC_OF[x]) EXC_OF[x]={g:G.g,s:S.s}; })));
+/* ما لم يُصنّف صراحةً يُلحق بمعياره حسب مجال الاستمارة */
+const EXC_FALLBACK={"التدريس":["التعليم والتعلم","بناء خبرات التعلم"],"نواتج التعلم":["نواتج التعلم","الإنجاز التعليمي"],"التوجيه الطلابي":["نواتج التعلم","التطور الشخصي والاجتماعي"],"النشاط الطلابي":["نواتج التعلم","التطور الشخصي والاجتماعي"],"التطوير المهني":["التعليم والتعلم","التطوير المهني للمعلم"]};
+KB.forEach(e=>{ if(!EXC_OF[e.t]){ const f=EXC_FALLBACK[e.d]||["التعليم والتعلم","بناء خبرات التعلم"]; EXC_OF[e.t]={g:f[0],s:f[1]}; const G=EXC.find(x=>x.g===f[0]), S=G&&G.std.find(x=>x.s===f[1]); if(S&&!S.t.includes(e.t)) S.t.push(e.t); } });
+const XN=s=>norm(s||"");
+let EXC_G=0, EXC_S="", EXC_Q="";
+const excItems=()=>KB.filter(e=>EXC_OF[e.t]);
+const excUsed=e=>ROWS.some(r=>splitLines(r.el).some(l=>XN(l)===XN(e.t)));
+function excCoverage(){
+  return EXC.map(G=>{ const all=G.std.map(S=>S.s), hit=new Set(); ROWS.forEach(r=>splitLines(r.el).forEach(l=>{ const nl=XN(l); KB.forEach(e=>{ const o=EXC_OF[e.t]; if(o&&o.g===G.g&&(nl.includes(XN(e.t))||(e.k||[]).some(k=>k&&nl.includes(norm(k))))) hit.add(o.s); }); })); return {G,all,hit}; });
+}
+function drawExc(){
+  const cov=excCoverage();
+  $("#excCov").innerHTML=cov.map(({G,all,hit})=>`<div class="c"><b>${G.ic} ${G.g}</b><small>${hit.size} من ${all.length} معايير مغطاة هذا الأسبوع</small><div class="bar"><i style="width:${Math.round(hit.size/all.length*100)}%"></i></div></div>`).join("");
+  const G=EXC[EXC_G];
+  $("#excTabs").innerHTML=EXC.map((x,i)=>`<button data-g="${i}" class="${i===EXC_G?"on":""}">${x.ic} ${x.g}<em>${x.std.reduce((a,s)=>a+s.t.length,0)}</em></button>`).join("");
+  $("#excStd").innerHTML=`<button data-s="" class="${EXC_S?"":"on"}">كل المعايير</button>`+G.std.map(s=>`<button data-s="${esc(s.s)}" class="${EXC_S===s.s?"on":""}">${esc(s.s)} · ${s.t.length}</button>`).join("");
+  const q=XN(EXC_Q); let list;
+  if(q){ list=excItems().filter(e=>XN(e.t+" "+(e.p||[]).join(" ")+" "+(e.k||[]).join(" ")).includes(q)); }
+  else { const ts=(EXC_S?G.std.filter(s=>s.s===EXC_S):G.std).flatMap(s=>s.t); list=ts.map(t=>KB.find(e=>e.t===t)).filter(Boolean); }
+  $("#excList").innerHTML=list.length?list.map(e=>{ const o=EXC_OF[e.t], used=excUsed(e), i=KB.indexOf(e);
+    return `<div class="xit${used?" used":""}"><b>${esc(e.t)}</b><div class="tg"><span>${esc(o.g)} ← ${esc(o.s)}</span><span class="d">مجال الاستمارة: ${esc(e.d)}</span></div><p>${esc((e.p||[])[0]||"")}</p><div class="acts">${used?`<span class="btn sm" style="cursor:default">✓ مضاف إلى الاستمارة</span>`:`<button class="btn sm pri" data-xadd="${i}">➕ أضف للاستمارة</button>`}</div></div>`; }).join(""):`<div class="sub" style="padding:14px">لا توجد عناصر مطابقة.</div>`;
+  if(!q&&EXC_S) $("#excList").insertAdjacentHTML("afterbegin",`<div style="grid-column:1/-1"><button class="btn sm" data-xall="1">➕ إضافة كل عناصر معيار «${esc(EXC_S)}»</button></div>`);
+}
+function excAdd(e){
+  let i=ROWS.findIndex(r=>r.d===e.d);
+  if(i<0){ ROWS.push(newRow(e.d)); i=ROWS.length-1; }
+  const r=ROWS[i], lines=splitLines(r.el);
+  if(!lines.some(l=>XN(l)===XN(e.t))) r.el=(lines.concat([e.t])).join("\n");
+  regenRow(i,false); return i;
+}
+$("#bExc").onclick=()=>{ EXC_Q=""; $("#excQ").value=""; drawExc(); show("#ovExc"); };
+$("#excQ").addEventListener("input",e=>{ EXC_Q=e.target.value; drawExc(); });
+$("#ovExc").addEventListener("click",e=>{
+  const g=e.target.closest("[data-g]"); if(g){ EXC_G=+g.dataset.g; EXC_S=""; drawExc(); return; }
+  const s=e.target.closest("[data-s]"); if(s&&s.closest("#excStd")){ EXC_S=s.dataset.s; drawExc(); return; }
+  const a=e.target.closest("[data-xadd]"); if(a){ const en=KB[+a.dataset.xadd]; excAdd(en); renderRows(); renderPrev(); save(); drawExc(); toast(`✓ أُضيف «${en.t}» إلى مجال ${en.d} مع إجراءاته`); return; }
+  if(e.target.closest("[data-xall]")){ const G=EXC[EXC_G], S=G.std.find(x=>x.s===EXC_S); if(!S) return; let n=0; S.t.forEach(t=>{ const en=KB.find(x=>x.t===t); if(en&&!excUsed(en)){ excAdd(en); n++; } }); renderRows(); renderPrev(); save(); drawExc(); toast(n?`✓ أُضيف ${n} عناصر من معيار ${S.s}`:"عناصر هذا المعيار مضافة مسبقاً"); }
+});
 
 /* ================= بنك العناصر ================= */
 function openBank(d){ BANKX.clear(); $("#bankSub").textContent=`اختر عنصراً لإضافته إلى مجال «${d||"—"}». المقترحات الأولى تناسب توقيت الأسبوع ${W}.`; $("#bankQ").value=""; drawBank(d); show("#ovBank"); }
