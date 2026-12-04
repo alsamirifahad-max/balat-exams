@@ -122,7 +122,25 @@
   });
   setInterval(checkRemote, 60000);
   window.addEventListener('beforeunload', function (e) { if (pendingAny()) { ['ipf', 'ipflib'].forEach(function (s) { clearTimeout(SEC[s].t); push(s); }); } });
+  /* شريط استيراد ملف النقل من الاستمارة السابقة (claude.ai) — يظهر حتى تمتلئ المكتبة */
+  function libEmpty() { try { var l = JSON.parse(localStorage.getItem('ipf2.lib') || '[]'); return !l.length; } catch (e) { return true; } }
+  function importBar() {
+    var want = /[?&]import=1/.test(location.search) || libEmpty(), bar = document.getElementById('ipfImport');
+    if (!want) { if (bar) bar.remove(); return; }
+    if (bar) return;
+    bar = document.createElement('div'); bar.id = 'ipfImport';
+    bar.style.cssText = 'position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(90deg,#0b3a46,#0e7490);color:#fff;font-weight:700;font-size:14px';
+    bar.innerHTML = '<span style="flex:1;min-width:220px">📥 انقل مكتبتك والتقويم الخاص وأسابيعك من الاستمارة السابقة: اختر «ملف النقل» الذي نزّلته منها</span>' +
+      '<label style="border:0;border-radius:999px;padding:8px 16px;font-weight:800;color:#3b2500;background:linear-gradient(150deg,#fde68a,#f59e0b);cursor:pointer">📂 استيراد ملف النقل<input type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>' +
+      '<a href="https://claude.ai/artifact/H8FKK26HdmhFQrjryuByR7" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">لم تنزّله بعد؟ افتح الاستمارة السابقة ↗</a>' +
+      '<button type="button" data-x="1" aria-label="إخفاء" style="border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer">✕</button>';
+    bar.querySelector('input[type=file]').onchange = function (e) { var file = e.target.files && e.target.files[0], f = document.getElementById('restoreFile'); if (!file || !f) return; try { var dt = new DataTransfer(); dt.items.add(file); f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) { alert('افتح ⚙️ بيانات المدرسة ← استعادة نسخة واختر الملف'); } e.target.value = ''; };
+    bar.querySelector('[data-x]').onclick = function () { bar.remove(); };
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'restoreFile') setTimeout(function () { importBar(); if (/[?&]import=1/.test(location.search) && !libEmpty()) { try { history.replaceState(null, '', location.pathname); } catch (x) { } importBar(); } }, 2500); }, true);
   document.addEventListener('DOMContentLoaded', function () {
+    importBar(); setTimeout(importBar, 4000);
     status();
     try { if (sessionStorage.getItem('ipf2.reloaded')) { sessionStorage.removeItem('ipf2.reloaded'); setTimeout(function () { var t = document.getElementById('toast'); if (t) { t.textContent = '🔄 حُدِّثت الاستمارة بآخر تعديلاتك من جهاز آخر'; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 3500); } }, 1200); } } catch (e) { }
   });
