@@ -79,7 +79,7 @@ function alerts() {
   if (S.students.length && !S.distributed) add('warn', 'لم يُوزّع الطلاب بالأسماء على اللجان؛ كشوف المناداة وأرقام الجلوس غير جاهزة.', 'committees');
   if (!S.ta.length) add('warn', 'لا يوجد إسناد للمعلمين.', 'assign');
   const sched = []; S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const sb = (p.s[g] || '').trim(); if (sb && !sched.some(x => x.g === g && x.sub === sb)) sched.push({ g, sub: sb }); })));
-  const noT = sched.filter(x => { const r = S.st.find(y => +y.g === x.g && y.sub.trim() === x.sub); return !r || !String(r.t || '').trim(); });
+  const noT = sched.filter(x => { return !String(teacherOf(x.sub, x.g) || '').trim(); });
   if (noT.length) add('bad', `مواد في الجدول بلا معلم مكلف بالأسئلة: ${noT.map(x => x.sub).join('، ')}.`, 'staff');
   if (S.ta.length && setMeta(ACTIVE).sem === S.s.sem) { const noTa = sched.filter(x => !teachersOfSubject(x.sub, x.g).length); if (noTa.length) add('warn', `مواد في الجدول لا يوجد لها إسناد: ${noTa.map(x => x.sub).join('، ')} — تحقق من الفصل الدراسي أو أسماء المواد.`, 'assign'); }
   S.days.forEach((d, di) => { const wd = isoToDate(d.g).getUTCDay(); if (wd === 5 || wd === 6) add('warn', `يوم ${dayName(d)} ${dateShort(d)} في الجدول يوافق عطلة نهاية الأسبوع.`, 'schedule'); if (!d.p.some(p => G.some(g => (p.s[g] || '').trim()))) add('warn', `يوم ${dayName(d)} ${dateShort(d)} بلا مواد.`, 'schedule'); });
@@ -330,7 +330,7 @@ function stageTasks(k) {
     plan: [['مراجعة أسماء اللجان العاملة (إحلال / إضافة)', typeof planTouched === 'function' && planTouched(), 'first'], ['لكل لجنة رئيس ولا خانات فارغة', typeof planStats === 'function' && !(planStats().empty + planStats().noHead), 'first'], ['اعتماد الخطة لهذا العام', !!(S.s.plan && S.s.plan.ok), 'first']],
     schedule: [['إدخال أيام الاختبار وتواريخها', S.days.length > 0, 'first'], ['إدخال مواد كل صف', sched.length > 0, 'first']],
     committees: [['أعداد اللجان تطابق الطلاب', G.every(g => gt[g] === ct[g]), 'first'], ['توزيع الطلاب بالأسماء وأرقام الجلوس', !!S.distributed, 'first']],
-    staff: [['معلم لكل مادة مختبرة', sched.length > 0 && sched.every(x => { const r = S.st.find(y => +y.g === x.g && tx(y.sub) === x.sub); return r && tx(r.t); }), 'h:المكلفون بوضع'], ['توزيع الملاحظين على كل اللجان', need > 0 && filled >= need, 'h:توزيع الملاحظين']]
+    staff: [['معلم لكل مادة مختبرة', sched.length > 0 && sched.every(x => { return !!tx(teacherOf(x.sub, x.g)); }), 'h:المكلفون بوضع'], ['توزيع الملاحظين على كل اللجان', need > 0 && filled >= need, 'h:توزيع الملاحظين']]
   };
   return (T[k] || []).map(([t, ok, go]) => ({ t, ok, go }));
 }

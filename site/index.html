@@ -1713,7 +1713,7 @@ function adultBase() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() =>
     instrT: { a: '18:00', e: '18:15' },
     adult: true
   });
-  d.s.instr = d.s.instr.replace('الحضور للمدرسة قبل موعد الاختبار بنصف ساعة، الساعة ( 6:30 ص ) والدخول إلى قاعات الاختبار قبل بدء الاختبار بربع ساعة، الساعة ( 6:45 ص ).', 'الحضور للمدرسة قبل موعد الاختبار {مدة_الحضور}، الساعة ( {الحضور} ) والدخول إلى قاعات الاختبار قبل بدء الاختبار {مدة_الدخول}، الساعة ( {الدخول} ).').replace('يحضر الطالب', 'يحضر الدارس').replace('يكتب الطالب', 'يكتب الدارس').replace('أماكن الطلاب', 'أماكن الدارسين').replace('وعلى الطالب', 'وعلى الدارس');
+  d.s.instr = d.s.instr.replace('الحضور للمدرسة قبل موعد الاختبار بنصف ساعة، الساعة ( 6:30 ص ) والدخول إلى قاعات الاختبار قبل بدء الاختبار بربع ساعة، الساعة ( 6:45 ص ).', 'الحضور للمدرسة قبل موعد الاختبار {مدة_الحضور}، الساعة ( {الحضور} ) والدخول إلى قاعات الاختبار قبل بدء الاختبار {مدة_الدخول}، الساعة ( {الدخول} ).');
   /* جدول الاختبارات (من جدول المدرسة للفصل الأول): الفترة الأولى 6:30 – 8:30 والثانية 8:45 – 10:45 مساءً */
   const P1 = '6:30 – 8:30', P2 = '8:45 – 10:45';
   d.days = [
@@ -1782,6 +1782,7 @@ function normState() {
   if (S.s.gsub && /حاسب و هندسة/.test(S.s.gsub[3] || '')) S.s.gsub[3] = '';
   if (IS_ADULT && S.s.school === 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر') S.s.school = 'مجمع أبي محجن للتعليم المستمر';
   if (IS_ADULT && !S.s.eduDep && !S.s.offSet) { S.s.eduDep = 'سلطان بن عبدالمنعم السلمي'; S.s.offSet = 1; }
+  Object.keys(S.s).forEach(k => { if (typeof S.s[k] === 'string' && /دارس/.test(S.s[k])) S.s[k] = S.s[k].replace(/الدارسين|الدارسون/g, 'الطلاب').replace(/الدارسة/g, 'الطالبة').replace(/الدارس/g, 'الطالب').replace(/دارسين/g, 'طلاب').replace(/دارس/g, 'طالب'); }); /* «الطلاب» بدل «الدارسين» */
   S.days.forEach(fixDay);
   if (!S.m2) { if (S.s.footColor === 'green') S.s.footColor = 'doc'; S.m2 = true; }
   S.guide = S.guide || []; S.uploads = S.uploads || {}; S.obsN = S.obsN || {};
@@ -1917,11 +1918,31 @@ function comTotals() {
 function comSum(c) { return G.reduce((a, g) => a + (+c.c[g] || 0), 0); }
 function comPlace(c) { const b = Array.isArray(S.s.places) && S.s.places.length && typeof bldOf === 'function' ? bldOf(c) : ''; return [b, c.fl, c.rm && c.rm !== c.fl ? (/^\d+$/.test(c.rm) ? 'ش ' + c.rm : c.rm) : ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '); }
 /* واضعو أسئلة مادة (المكلف + المشاركون) حسب التكليف، وإن لم يُكلَّف أحد فمعلمو المادة من الإسناد */
-function settersOf(sub, g) { const s = String(sub).trim(); return [...new Set(S.st.filter(x => x.sub.trim() === s && +x.g === +g).flatMap(x => [x.t, ...(x.co || [])]).filter(Boolean))]; }
+/* مطابقة مرنة لمادة الجدول مع قائمة المكلفين: مطابق تماماً ← بعد التطبيع ← بدون الأرقام ← بالكلمات */
+function stRows(sub, g) {
+  const s = String(sub || '').trim(); if (!s) return []; const L = (S.st || []).filter(x => x && x.sub && (!g || +x.g === +g));
+  const n1 = v => normName(String(v)).replace(/\s+/g, ''), n2 = v => n1(v).replace(/[\d\-–_/\\().]+/g, '');
+  let r = L.filter(x => x.sub.trim() === s); if (r.length) return r;
+  r = L.filter(x => n1(x.sub) === n1(s)); if (r.length) return r;
+  r = L.filter(x => n2(x.sub) && n2(x.sub) === n2(s)); if (r.length) return r;
+  return typeof subjMatch === 'function' ? L.filter(x => subjMatch(x.sub, s)) : [];
+}
+function settersOf(sub, g) { return [...new Set(stRows(sub, g).flatMap(x => [x.t, ...(x.co || [])]).filter(Boolean))]; }
 function subjPeople(sub, g) { const st = settersOf(sub, g); return st.length ? st : teachersOfSubject(sub, g); }
+/* المعلم المرتبط بالمادة: المكلف بوضع الأسئلة أولاً، وإن لم يوجد فمعلم المادة من الإسناد */
 function teacherOf(sub, g) {
-  const r = S.st.find(x => x.sub.trim() === String(sub).trim() && (+x.g === +g || !g));
-  return r ? r.t : '';
+  const r = stRows(sub, g).find(x => x.t); if (r) return r.t;
+  if (g && typeof teachersOfSubject === 'function') { const ts = teachersOfSubject(sub, g); if (ts.length) return ts[0]; }
+  return '';
+}
+/* مزامنة قائمة المكلفين بوضع الأسئلة مع جدول الاختبارات: أي مادة جديدة تُضاف بمعلمها من الإسناد، والفارغ يُكمل — دون المساس بتعديلاتك */
+let ST_SIG = '';
+function stSync() {
+  if (!S.days || !S.st) return; const sig = JSON.stringify(S.days.map(d => d.p.map(p => p.s))) + '#' + (S.ta || []).length + '#' + S.st.length; if (sig === ST_SIG) return; ST_SIG = sig;
+  S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const sb = ((p.s || {})[g] || '').trim(); if (!sb) return; const rows = stRows(sb, g);
+    if (!rows.length) { const ts = typeof teachersOfSubject === 'function' ? teachersOfSubject(sb, g) : []; S.st.push({ sub: sb, g, t: ts[0] || '', mark: '' }); }
+    else rows.forEach(x => { if (!x.t && !x.tx) { const ts = teachersOfSubject(x.sub, g); if (ts[0]) x.t = ts[0]; } }); })));
+  ST_SIG = JSON.stringify(S.days.map(d => d.p.map(p => p.s))) + '#' + (S.ta || []).length + '#' + S.st.length;
 }
 function sessionSubjects(se) { return G.filter(g => (se.per.s[g] || '').trim()).map(g => ({ g, sub: se.per.s[g].trim() })); }
 function yearLine() { return `العام الدراسي ${esc(S.s.yearTxt)} – الفصل الدراسي ${esc(S.s.sem)} – الدور ${esc(S.s.round)}`; }
@@ -2973,15 +2994,15 @@ function teachersOfSubject(sub, g) {
 }
 function buildStFromTa() {
   const sched = []; S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const sb = (p.s[g] || '').trim(); if (sb && !sched.some(x => x.g === g && x.sub === sb)) sched.push({ g, sub: sb }); })));
-  const miss = []; const next = [];
+  const miss = []; const next = [], used = new Set();
   sched.forEach(x => {
-    const old = S.st.find(y => +y.g === x.g && y.sub.trim() === x.sub);
+    const old = S.st.find(y => +y.g === x.g && y.sub.trim() === x.sub) || stRows(x.sub, x.g).find(y => !used.has(y)); if (old) used.add(old);
     const ts = teachersOfSubject(x.sub, x.g);
     const t = old && old.t && (ts.includes(old.t) || !ts.length) ? old.t : (ts[0] || (old ? old.t : ''));
     if (!ts.length) miss.push(x.sub);
-    next.push({ sub: x.sub, g: x.g, t, mark: old ? old.mark : '' });
+    next.push(Object.assign({}, old || {}, { sub: x.sub, g: x.g, t, mark: old ? old.mark : '' }));
   });
-  S.st.filter(y => !next.some(x => +x.g === +y.g && x.sub === y.sub.trim())).forEach(y => next.push(y));
+  S.st.filter(y => !used.has(y) && !next.some(x => +x.g === +y.g && x.sub === y.sub.trim())).forEach(y => next.push(y));
   S.st = next;
   // ضم المعلمين الجدد لقائمة الملاحظة
   const have = new Set(S.teachers.map(normName)); S.ta.forEach(x => { if (x.t && !have.has(normName(x.t))) { S.teachers.push(x.t); have.add(normName(x.t)); } });
@@ -3064,7 +3085,7 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() { try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
+function render() { try { stSync(); } catch (e) { } try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -5851,7 +5872,7 @@ function alerts() {
   if (S.students.length && !S.distributed) add('warn', 'لم يُوزّع الطلاب بالأسماء على اللجان؛ كشوف المناداة وأرقام الجلوس غير جاهزة.', 'committees');
   if (!S.ta.length) add('warn', 'لا يوجد إسناد للمعلمين.', 'assign');
   const sched = []; S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const sb = (p.s[g] || '').trim(); if (sb && !sched.some(x => x.g === g && x.sub === sb)) sched.push({ g, sub: sb }); })));
-  const noT = sched.filter(x => { const r = S.st.find(y => +y.g === x.g && y.sub.trim() === x.sub); return !r || !String(r.t || '').trim(); });
+  const noT = sched.filter(x => { return !String(teacherOf(x.sub, x.g) || '').trim(); });
   if (noT.length) add('bad', `مواد في الجدول بلا معلم مكلف بالأسئلة: ${noT.map(x => x.sub).join('، ')}.`, 'staff');
   if (S.ta.length && setMeta(ACTIVE).sem === S.s.sem) { const noTa = sched.filter(x => !teachersOfSubject(x.sub, x.g).length); if (noTa.length) add('warn', `مواد في الجدول لا يوجد لها إسناد: ${noTa.map(x => x.sub).join('، ')} — تحقق من الفصل الدراسي أو أسماء المواد.`, 'assign'); }
   S.days.forEach((d, di) => { const wd = isoToDate(d.g).getUTCDay(); if (wd === 5 || wd === 6) add('warn', `يوم ${dayName(d)} ${dateShort(d)} في الجدول يوافق عطلة نهاية الأسبوع.`, 'schedule'); if (!d.p.some(p => G.some(g => (p.s[g] || '').trim()))) add('warn', `يوم ${dayName(d)} ${dateShort(d)} بلا مواد.`, 'schedule'); });
@@ -6102,7 +6123,7 @@ function stageTasks(k) {
     plan: [['مراجعة أسماء اللجان العاملة (إحلال / إضافة)', typeof planTouched === 'function' && planTouched(), 'first'], ['لكل لجنة رئيس ولا خانات فارغة', typeof planStats === 'function' && !(planStats().empty + planStats().noHead), 'first'], ['اعتماد الخطة لهذا العام', !!(S.s.plan && S.s.plan.ok), 'first']],
     schedule: [['إدخال أيام الاختبار وتواريخها', S.days.length > 0, 'first'], ['إدخال مواد كل صف', sched.length > 0, 'first']],
     committees: [['أعداد اللجان تطابق الطلاب', G.every(g => gt[g] === ct[g]), 'first'], ['توزيع الطلاب بالأسماء وأرقام الجلوس', !!S.distributed, 'first']],
-    staff: [['معلم لكل مادة مختبرة', sched.length > 0 && sched.every(x => { const r = S.st.find(y => +y.g === x.g && tx(y.sub) === x.sub); return r && tx(r.t); }), 'h:المكلفون بوضع'], ['توزيع الملاحظين على كل اللجان', need > 0 && filled >= need, 'h:توزيع الملاحظين']]
+    staff: [['معلم لكل مادة مختبرة', sched.length > 0 && sched.every(x => { return !!tx(teacherOf(x.sub, x.g)); }), 'h:المكلفون بوضع'], ['توزيع الملاحظين على كل اللجان', need > 0 && filled >= need, 'h:توزيع الملاحظين']]
   };
   return (T[k] || []).map(([t, ok, go]) => ({ t, ok, go }));
 }
@@ -7728,7 +7749,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796276489';
+var BUILD_ID = '1796391296';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -8046,7 +8067,7 @@ const ROAD = [
   { id: 'sched', ph: 'p1', t: 'جدول الاختبارات', d: 'الأيام والفترات ومواد كل صف.', go: ['schedule'], who: 'exam', ok: () => roadSchedSubs().length > 0, f: ['schedule'] },
   { id: 'coms', ph: 'p2', t: 'اللجان ومقارها وتوزيع الطلاب', d: 'المقرات والسعة، ثم الأسماء وأرقام الجلوس.', go: ['committees', 0], who: 'control', ok: () => !!S.distributed, f: ['comPlaces', 'comCounts', 'sticker', 'callSheet'] },
   { id: 'complete', ph: 'p2', t: 'إقرار إنهاء المنهج', d: 'توقيع كل معلم على إنهاء مقرره.', go: ['staff', 0], who: 'exam', f: ['complete'] },
-  { id: 'qassign', ph: 'p2', t: 'تكليف وضع الأسئلة', d: 'معلم لكل مادة، وخطابات التكليف مع آخر موعد للتسليم.', go: ['staff', 1], who: 'exam', ok: () => { const sc = roadSchedSubs(); return sc.length > 0 && sc.every(x => { const r = S.st.find(y => +y.g === x.g && String(y.sub || '').trim() === x.s); return r && String(r.t || '').trim(); }); }, f: ['stList', 'assign', 'gradeStmt'] },
+  { id: 'qassign', ph: 'p2', t: 'تكليف وضع الأسئلة', d: 'معلم لكل مادة، وخطابات التكليف مع آخر موعد للتسليم.', go: ['staff', 1], who: 'exam', ok: () => { const sc = roadSchedSubs(); return sc.length > 0 && sc.every(x => { return !!String(teacherOf(x.s, x.g) || '').trim(); }); }, f: ['stList', 'assign', 'gradeStmt'] },
   { id: 'qrecv', ph: 'p3', t: 'استلام الأسئلة ونماذج الإجابة', d: 'بيان الاستلام وظرف الأصل والبيانات الأولية لكل مادة.', go: ['staff', 1], who: 'control', f: ['receipt', 'qOrig', 'qData'] },
   { id: 'obs', ph: 'p3', t: 'توزيع الملاحظين', d: 'ملاحظ لكل لجنة في كل فترة، وتعليمات الملاحظة بالتوقيع.', go: ['staff', 3], who: 'superv', ok: roadObs, f: ['obsNames', 'obsInstr'] },
   { id: 'special', ph: 'p3', t: 'القوائم الخاصة', d: 'طلاب الانتساب والعوق البصري وكشوفهم اليومية.', go: ['staff', 4], who: 'superv', f: ['specialRoll', 'special'] },

@@ -50,6 +50,7 @@ function normState() {
   if (S.s.gsub && /حاسب و هندسة/.test(S.s.gsub[3] || '')) S.s.gsub[3] = '';
   if (IS_ADULT && S.s.school === 'مدرسة بلاط الشهداء الثانوية للتعليم المستمر') S.s.school = 'مجمع أبي محجن للتعليم المستمر';
   if (IS_ADULT && !S.s.eduDep && !S.s.offSet) { S.s.eduDep = 'سلطان بن عبدالمنعم السلمي'; S.s.offSet = 1; }
+  Object.keys(S.s).forEach(k => { if (typeof S.s[k] === 'string' && /دارس/.test(S.s[k])) S.s[k] = S.s[k].replace(/الدارسين|الدارسون/g, 'الطلاب').replace(/الدارسة/g, 'الطالبة').replace(/الدارس/g, 'الطالب').replace(/دارسين/g, 'طلاب').replace(/دارس/g, 'طالب'); }); /* «الطلاب» بدل «الدارسين» */
   S.days.forEach(fixDay);
   if (!S.m2) { if (S.s.footColor === 'green') S.s.footColor = 'doc'; S.m2 = true; }
   S.guide = S.guide || []; S.uploads = S.uploads || {}; S.obsN = S.obsN || {};
@@ -185,11 +186,31 @@ function comTotals() {
 function comSum(c) { return G.reduce((a, g) => a + (+c.c[g] || 0), 0); }
 function comPlace(c) { const b = Array.isArray(S.s.places) && S.s.places.length && typeof bldOf === 'function' ? bldOf(c) : ''; return [b, c.fl, c.rm && c.rm !== c.fl ? (/^\d+$/.test(c.rm) ? 'ش ' + c.rm : c.rm) : ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '); }
 /* واضعو أسئلة مادة (المكلف + المشاركون) حسب التكليف، وإن لم يُكلَّف أحد فمعلمو المادة من الإسناد */
-function settersOf(sub, g) { const s = String(sub).trim(); return [...new Set(S.st.filter(x => x.sub.trim() === s && +x.g === +g).flatMap(x => [x.t, ...(x.co || [])]).filter(Boolean))]; }
+/* مطابقة مرنة لمادة الجدول مع قائمة المكلفين: مطابق تماماً ← بعد التطبيع ← بدون الأرقام ← بالكلمات */
+function stRows(sub, g) {
+  const s = String(sub || '').trim(); if (!s) return []; const L = (S.st || []).filter(x => x && x.sub && (!g || +x.g === +g));
+  const n1 = v => normName(String(v)).replace(/\s+/g, ''), n2 = v => n1(v).replace(/[\d\-–_/\\().]+/g, '');
+  let r = L.filter(x => x.sub.trim() === s); if (r.length) return r;
+  r = L.filter(x => n1(x.sub) === n1(s)); if (r.length) return r;
+  r = L.filter(x => n2(x.sub) && n2(x.sub) === n2(s)); if (r.length) return r;
+  return typeof subjMatch === 'function' ? L.filter(x => subjMatch(x.sub, s)) : [];
+}
+function settersOf(sub, g) { return [...new Set(stRows(sub, g).flatMap(x => [x.t, ...(x.co || [])]).filter(Boolean))]; }
 function subjPeople(sub, g) { const st = settersOf(sub, g); return st.length ? st : teachersOfSubject(sub, g); }
+/* المعلم المرتبط بالمادة: المكلف بوضع الأسئلة أولاً، وإن لم يوجد فمعلم المادة من الإسناد */
 function teacherOf(sub, g) {
-  const r = S.st.find(x => x.sub.trim() === String(sub).trim() && (+x.g === +g || !g));
-  return r ? r.t : '';
+  const r = stRows(sub, g).find(x => x.t); if (r) return r.t;
+  if (g && typeof teachersOfSubject === 'function') { const ts = teachersOfSubject(sub, g); if (ts.length) return ts[0]; }
+  return '';
+}
+/* مزامنة قائمة المكلفين بوضع الأسئلة مع جدول الاختبارات: أي مادة جديدة تُضاف بمعلمها من الإسناد، والفارغ يُكمل — دون المساس بتعديلاتك */
+let ST_SIG = '';
+function stSync() {
+  if (!S.days || !S.st) return; const sig = JSON.stringify(S.days.map(d => d.p.map(p => p.s))) + '#' + (S.ta || []).length + '#' + S.st.length; if (sig === ST_SIG) return; ST_SIG = sig;
+  S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const sb = ((p.s || {})[g] || '').trim(); if (!sb) return; const rows = stRows(sb, g);
+    if (!rows.length) { const ts = typeof teachersOfSubject === 'function' ? teachersOfSubject(sb, g) : []; S.st.push({ sub: sb, g, t: ts[0] || '', mark: '' }); }
+    else rows.forEach(x => { if (!x.t && !x.tx) { const ts = teachersOfSubject(x.sub, g); if (ts[0]) x.t = ts[0]; } }); })));
+  ST_SIG = JSON.stringify(S.days.map(d => d.p.map(p => p.s))) + '#' + (S.ta || []).length + '#' + S.st.length;
 }
 function sessionSubjects(se) { return G.filter(g => (se.per.s[g] || '').trim()).map(g => ({ g, sub: se.per.s[g].trim() })); }
 function yearLine() { return `العام الدراسي ${esc(S.s.yearTxt)} – الفصل الدراسي ${esc(S.s.sem)} – الدور ${esc(S.s.round)}`; }
@@ -1241,15 +1262,15 @@ function teachersOfSubject(sub, g) {
 }
 function buildStFromTa() {
   const sched = []; S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const sb = (p.s[g] || '').trim(); if (sb && !sched.some(x => x.g === g && x.sub === sb)) sched.push({ g, sub: sb }); })));
-  const miss = []; const next = [];
+  const miss = []; const next = [], used = new Set();
   sched.forEach(x => {
-    const old = S.st.find(y => +y.g === x.g && y.sub.trim() === x.sub);
+    const old = S.st.find(y => +y.g === x.g && y.sub.trim() === x.sub) || stRows(x.sub, x.g).find(y => !used.has(y)); if (old) used.add(old);
     const ts = teachersOfSubject(x.sub, x.g);
     const t = old && old.t && (ts.includes(old.t) || !ts.length) ? old.t : (ts[0] || (old ? old.t : ''));
     if (!ts.length) miss.push(x.sub);
-    next.push({ sub: x.sub, g: x.g, t, mark: old ? old.mark : '' });
+    next.push(Object.assign({}, old || {}, { sub: x.sub, g: x.g, t, mark: old ? old.mark : '' }));
   });
-  S.st.filter(y => !next.some(x => +x.g === +y.g && x.sub === y.sub.trim())).forEach(y => next.push(y));
+  S.st.filter(y => !used.has(y) && !next.some(x => +x.g === +y.g && x.sub === y.sub.trim())).forEach(y => next.push(y));
   S.st = next;
   // ضم المعلمين الجدد لقائمة الملاحظة
   const have = new Set(S.teachers.map(normName)); S.ta.forEach(x => { if (x.t && !have.has(normName(x.t))) { S.teachers.push(x.t); have.add(normName(x.t)); } });
@@ -1332,7 +1353,7 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() { try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
+function render() { try { stSync(); } catch (e) { } try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
