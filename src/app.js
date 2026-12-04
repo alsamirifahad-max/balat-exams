@@ -1316,7 +1316,7 @@ function impCard() { return `<section class="card impc"><button type="button" cl
 function impBox() {
   let m = document.getElementById('impModal'); if (m) return m;
   m = document.createElement('div'); m.id = 'impModal'; m.className = 'impm'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'استمارة خطة التحسين في مجالات الممارسات الإشرافية');
-  m.innerHTML = `<div class="impbar"><span class="impbi">${svgI(IMP_IC, 20)}</span><b class="impttl">استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><span class="impst" id="impSt">جارٍ التحميل…</span><span class="sp1"></span>
+  m.innerHTML = `<div class="impbar"><button type="button" class="hometop" data-act="homeRoles" title="القائمة الرئيسية" aria-label="القائمة الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 5.7l9 4.5"/><path d="M4.5 9.6V20.5h15V9.6"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/></svg></button><span class="impbi">${svgI(IMP_IC, 20)}</span><b class="impttl">استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><span class="impst" id="impSt">جارٍ التحميل…</span><span class="sp1"></span>
     <button type="button" class="impb" data-act="impReload" title="إعادة تحميل الاستمارة">↻<span> تحديث</span></button>
     <a class="impb" href="${IMP_URL}" target="_blank" rel="noopener" title="فتح في تبويب مستقل">↗<span> تبويب مستقل</span></a>
     <button type="button" class="impb impx" data-act="impClose" aria-label="إغلاق">✕</button></div>

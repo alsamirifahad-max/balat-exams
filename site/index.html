@@ -280,7 +280,7 @@ body.noscroll{overflow:hidden}
 /* لوحة القيادة */
 .topchips{display:contents}
 @media (max-width:600px){
-.topin>div:first-child{flex:1 1 0;min-width:0}.topin h1{font-size:.98rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sub{font-size:.74rem}
+.topin>div:first-child,.topin>.hometop+div{flex:1 1 0;min-width:0}.topin h1{font-size:.98rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sub{font-size:.74rem}
 .topin>.sp1{display:none}
 .topsrch{font-size:0!important;gap:0!important;padding:8px!important;border-radius:10px!important}.topsrch kbd{display:none}.topsrch svg{width:18px;height:18px}
 .topchips{display:flex;flex-basis:100%;gap:6px;align-items:center;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}.topchips::-webkit-scrollbar{display:none}
@@ -1585,11 +1585,19 @@ table.agrade td,table.agrade th{text-align:center;vertical-align:middle;font-siz
 #roleModal .rolec.rimp .rtag{align-self:flex-start;margin-top:6px;font-size:.72rem;font-weight:700;color:#0e7490;background:#fff;border:1px solid color-mix(in srgb,#0e7490 35%,transparent);border-radius:999px;padding:2px 10px}
 #roleModal .rolec.rimp:hover{border-color:#0e7490;box-shadow:0 8px 22px -10px rgba(14,116,144,.55)}
 html[data-theme=dark] #roleModal .rolec.rimp{background:linear-gradient(135deg,#0f2f36,#0b3a46)}html[data-theme=dark] #roleModal .rolec.rimp b{color:#e0f2fe}html[data-theme=dark] #roleModal .rolec.rimp small{color:#a5c8d1}html[data-theme=dark] #roleModal .rolec.rimp .rtag{background:transparent;color:#67e8f9}
+.hometop{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:58px;height:54px;padding:4px 8px;border:0;border-radius:16px;cursor:pointer;font:inherit;font-size:.68rem;font-weight:800;color:#3b2500;background:linear-gradient(150deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);box-shadow:0 0 0 2px rgba(253,230,138,.35),0 6px 16px -6px rgba(245,158,11,.75),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,box-shadow .15s}
+.hometop svg{display:block}.hometop:hover{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(253,230,138,.5),0 10px 20px -8px rgba(245,158,11,.85),inset 0 1px 0 rgba(255,255,255,.6)}.hometop:active{transform:scale(.96)}
+.hometop:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:600px){.hometop{min-width:42px;width:42px;height:42px;border-radius:13px;padding:0}.hometop span{display:none}.hometop svg{width:22px;height:22px}.topin h1{font-size:.92rem!important;white-space:normal!important;line-height:1.35}}
+.impbar .hometop{height:38px;min-width:38px;width:38px;border-radius:11px;padding:0;box-shadow:none}.impbar .hometop span{display:none}.impbar .hometop svg{width:20px;height:20px}
+@media print{.hometop{display:none!important}}
+#roleModal .rolehome{display:flex;align-items:center;gap:10px}#roleModal .rolehome .hmi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#3b2500;background:linear-gradient(150deg,#fde68a,#f59e0b);flex:none}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top"><div class="topin">
+    <button type="button" class="hometop" data-act="homeRoles" title="القائمة الرئيسية — كل الأدوار والأقسام" aria-label="القائمة الرئيسية"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v3.2"/><path d="M12 2.6h3.4l-.9 1.1.9 1.1H12"/><path d="M3 10.2 12 5.7l9 4.5"/><path d="M4.5 9.6V20.5h15V9.6"/><path d="M2.5 20.5h19"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/><path d="M7 12.5h1.6M15.4 12.5H17M7 16h1.6M15.4 16H17"/><circle cx="12" cy="11.3" r="1.25"/></svg><span>الرئيسية</span></button>
     <div><h1>نظام الإسناد واللجان وأعمال الاختبارات</h1><div class="sub" id="topSub">مدرسة بلاط الشهداء الثانوية</div></div>
     <span class="sp1"></span><button type="button" class="topsrch simbtn" data-act="simple" title="العرض المبسّط / الكامل" aria-label="العرض المبسّط"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg></button><button type="button" class="topsrch" data-act="palette" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> بحث <kbd>Ctrl K</kbd></button><div class="topchips"><button type="button" class="pfchip" id="pfChip" data-act="profile" title="التبديل بين الثانوية وتعليم الكبار"></button><span class="wkchip" id="wkChip" hidden></span><button type="button" class="rolechip" id="roleChip" title="دورك على هذا الجهاز — اضغط للتغيير"></button><button type="button" class="setchip" id="setChip" data-tab="assign" title="الإسناد الذي تعمل عليه الآن"></button><button type="button" class="helpbtn themebtn" id="themeBtn" title="المظهر: تلقائي / فاتح / ليلي" aria-label="تغيير المظهر">◐</button><button type="button" class="helpbtn" id="helpBtn" title="جولة تعريفية ومساعدة" aria-label="المساعدة">؟</button><span class="savestate ok" id="saveState">محفوظ على هذا الجهاز</span></div>
   </div></header>
@@ -3075,7 +3083,7 @@ function impCard() { return `<section class="card impc"><button type="button" cl
 function impBox() {
   let m = document.getElementById('impModal'); if (m) return m;
   m = document.createElement('div'); m.id = 'impModal'; m.className = 'impm'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'استمارة خطة التحسين في مجالات الممارسات الإشرافية');
-  m.innerHTML = `<div class="impbar"><span class="impbi">${svgI(IMP_IC, 20)}</span><b class="impttl">استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><span class="impst" id="impSt">جارٍ التحميل…</span><span class="sp1"></span>
+  m.innerHTML = `<div class="impbar"><button type="button" class="hometop" data-act="homeRoles" title="القائمة الرئيسية" aria-label="القائمة الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 5.7l9 4.5"/><path d="M4.5 9.6V20.5h15V9.6"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/></svg></button><span class="impbi">${svgI(IMP_IC, 20)}</span><b class="impttl">استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><span class="impst" id="impSt">جارٍ التحميل…</span><span class="sp1"></span>
     <button type="button" class="impb" data-act="impReload" title="إعادة تحميل الاستمارة">↻<span> تحديث</span></button>
     <a class="impb" href="${IMP_URL}" target="_blank" rel="noopener" title="فتح في تبويب مستقل">↗<span> تبويب مستقل</span></a>
     <button type="button" class="impb impx" data-act="impClose" aria-label="إغلاق">✕</button></div>
@@ -6104,11 +6112,12 @@ function setRole(r) {
   TABS = ALL_TABS.filter(x => roleAllows(x[0]));
   go(PEOPLE[r].home);
 }
-function roleModal(first) {
+function roleModal(first, home) {
   let m = $('#roleModal'); if (!m) { m = document.createElement('div'); m.id = 'roleModal'; m.className = 'modal'; document.body.appendChild(m); }
   m.innerHTML = `<div class="box rolebox" role="dialog" aria-label="اختيار الدور">
-    <h3>${first ? 'أهلاً بك — من أنت؟' : 'تغيير الدور على هذا الجهاز'}</h3>
-    <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>
+    ${home ? `<h3 class="rolehome"><span class="hmi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 5.7l9 4.5"/><path d="M4.5 9.6V20.5h15V9.6"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/></svg></span>القائمة الرئيسية</h3>
+    <p class="hint">اختر وجهتك — الدور الحالي محدد بعلامة ✓. ارجع إلى هنا في أي وقت بزر «الرئيسية» الذهبي أعلى الصفحة.</p>` : `<h3>${first ? 'أهلاً بك — من أنت؟' : 'تغيير الدور على هذا الجهاز'}</h3>
+    <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>`}
     ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
       const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
       return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">نافذة داخل النظام</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
@@ -6284,6 +6293,12 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#roleChip')) return roleModal(false);
   if (e.target.closest && e.target.closest('#helpBtn')) return startTour();
 });
+
+/* زر «الرئيسية» الذهبي: يفتح القائمة الرئيسية الأولى (كل الأدوار والأقسام) من أي مكان */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="homeRoles"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  try { if (typeof impClose === 'function') impClose(); } catch (x) { }
+  document.querySelectorAll('.modal:not([hidden])').forEach(m => { if (m.id !== 'roleModal') m.hidden = true; });
+  roleModal(!ROLE, true); const bx = document.querySelector('#roleModal .rolebox'); if (bx) bx.scrollTop = 0; }, true);
 
 /* =====================================================================
    الأعمال اليومية: الجدول المدرسي العام، حصص الانتظار، الإشراف والمناوبة
@@ -7811,7 +7826,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796397933';
+var BUILD_ID = '1796408918';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';

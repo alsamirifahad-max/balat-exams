@@ -251,11 +251,12 @@ function setRole(r) {
   TABS = ALL_TABS.filter(x => roleAllows(x[0]));
   go(PEOPLE[r].home);
 }
-function roleModal(first) {
+function roleModal(first, home) {
   let m = $('#roleModal'); if (!m) { m = document.createElement('div'); m.id = 'roleModal'; m.className = 'modal'; document.body.appendChild(m); }
   m.innerHTML = `<div class="box rolebox" role="dialog" aria-label="اختيار الدور">
-    <h3>${first ? 'أهلاً بك — من أنت؟' : 'تغيير الدور على هذا الجهاز'}</h3>
-    <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>
+    ${home ? `<h3 class="rolehome"><span class="hmi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 5.7l9 4.5"/><path d="M4.5 9.6V20.5h15V9.6"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/></svg></span>القائمة الرئيسية</h3>
+    <p class="hint">اختر وجهتك — الدور الحالي محدد بعلامة ✓. ارجع إلى هنا في أي وقت بزر «الرئيسية» الذهبي أعلى الصفحة.</p>` : `<h3>${first ? 'أهلاً بك — من أنت؟' : 'تغيير الدور على هذا الجهاز'}</h3>
+    <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>`}
     ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
       const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
       return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">نافذة داخل النظام</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
@@ -431,3 +432,9 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#roleChip')) return roleModal(false);
   if (e.target.closest && e.target.closest('#helpBtn')) return startTour();
 });
+
+/* زر «الرئيسية» الذهبي: يفتح القائمة الرئيسية الأولى (كل الأدوار والأقسام) من أي مكان */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="homeRoles"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  try { if (typeof impClose === 'function') impClose(); } catch (x) { }
+  document.querySelectorAll('.modal:not([hidden])').forEach(m => { if (m.id !== 'roleModal') m.hidden = true; });
+  roleModal(!ROLE, true); const bx = document.querySelector('#roleModal .rolebox'); if (bx) bx.scrollTop = 0; }, true);
