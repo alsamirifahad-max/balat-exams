@@ -1341,6 +1341,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('impon')) { e.stopImmediatePropagation(); impClose(); } }, true);
 
 window.addEventListener('load', () => { if (location.hash === '#plan') { impOpen(); return; }
+  const gq = new URLSearchParams(location.search).get('go'); if (gq) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => { try { go(gq); } catch (e) { } }, 300); }
   if (new URLSearchParams(location.search).get('home') === '1') { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => { if (typeof roleModal === 'function') roleModal(!ROLE, true); }, 250); } });
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
