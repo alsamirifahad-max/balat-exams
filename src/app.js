@@ -1307,10 +1307,43 @@ function stageDone(k) {
 const svgI = (p, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function updSetChip() { const c = $('#setChip'); if (!c) return; const m = setMeta(ACTIVE); c.textContent = 'الفصل ' + m.sem + (ROLE === 'agent' || ACTIVE !== 'ta' ? '' : ''); c.title = `الإسناد الذي تعمل عليه: ${m.n} — الفصل الدراسي ${m.sem} ${m.y}`; c.style.setProperty('--scc', SET_DEF[ACTIVE].c); }
 function roleFlow() { return FLOW.filter(s => typeof roleAllows !== 'function' || roleAllows(s.k)).map((s, i) => Object.assign({}, s, { n: i + 1 }, (typeof ROLE !== 'undefined' && ROLE === 'agent' && s.k === 'files') ? { t: 'المعلمون', d: 'قائمة معلمي المدرسة — ترفعها من Excel أو Word أو PDF وتنعكس في الإسناد' } : {})); }
+/* ===== استمارة خطة التحسين: نافذة خاصة داخل النظام =====
+   تُحمَّل الاستمارة كاملة بكل أدواتها في إطار يبقى حياً عند الإغلاق والفتح (لا يضيع ما كتبته)، وتُحمَّل عند أول فتح فقط */
+const IMP_URL = 'https://proposalf1.netlify.app/';
+const IMP_IC = '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/><path d="m8.5 14 2.5 2.5 4.5-5"/>';
+let IMP_T = null;
+function impCard() { return `<section class="card impc"><button type="button" class="impgo" data-act="impOpen"><span class="impi">${svgI(IMP_IC, 26)}</span><span class="impt"><b>استمارة خطة التحسين</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك · Word و PDF · الأرشفة — كلها هنا في نافذتها</small></span><span class="impa">فتح ←</span></button></section>`; }
+function impBox() {
+  let m = document.getElementById('impModal'); if (m) return m;
+  m = document.createElement('div'); m.id = 'impModal'; m.className = 'impm'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'استمارة خطة التحسين');
+  m.innerHTML = `<div class="impbar"><span class="impbi">${svgI(IMP_IC, 20)}</span><b>استمارة خطة التحسين</b><span class="impst" id="impSt">جارٍ التحميل…</span><span class="sp1"></span>
+    <button type="button" class="impb" data-act="impReload" title="إعادة تحميل الاستمارة">↻<span> تحديث</span></button>
+    <a class="impb" href="${IMP_URL}" target="_blank" rel="noopener" title="فتح في تبويب مستقل">↗<span> تبويب مستقل</span></a>
+    <button type="button" class="impb impx" data-act="impClose" aria-label="إغلاق">✕</button></div>
+    <div class="impbody"><div class="impload" id="impLoad"><i></i><span>جارٍ فتح الاستمارة…</span></div>
+    <div class="impfail" id="impFail" hidden><b>تعذّر فتح الاستمارة داخل النافذة</b><p>تحقق من الاتصال بالإنترنت ثم اضغط «تحديث»، أو افتحها في تبويب مستقل.</p><div class="acts"><button type="button" class="btn pri" data-act="impReload">↻ إعادة المحاولة</button><a class="btn" href="${IMP_URL}" target="_blank" rel="noopener">↗ فتح في تبويب</a></div></div></div>`;
+  document.body.appendChild(m); return m;
+}
+function impLoad(force) {
+  const m = impBox(), body = m.querySelector('.impbody'); let f = m.querySelector('iframe');
+  if (f && !force) return; if (f) f.remove();
+  const ld = m.querySelector('#impLoad'), fl = m.querySelector('#impFail'), st = m.querySelector('#impSt'); ld.hidden = false; fl.hidden = true; st.textContent = 'جارٍ التحميل…'; st.className = 'impst';
+  f = document.createElement('iframe'); f.title = 'استمارة خطة التحسين'; f.src = IMP_URL + (force ? '?r=' + Date.now() : '');
+  f.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen'); f.setAttribute('referrerpolicy', 'no-referrer'); f.setAttribute('allowfullscreen', '');
+  clearTimeout(IMP_T); IMP_T = setTimeout(() => { if (!f._ok) { fl.hidden = false; ld.hidden = true; st.textContent = 'لم تكتمل'; st.className = 'impst bad'; } }, 25000);
+  f.addEventListener('load', () => { f._ok = 1; clearTimeout(IMP_T); ld.hidden = true; fl.hidden = true; st.textContent = 'جاهزة · تُحفظ تلقائياً'; st.className = 'impst ok'; });
+  body.appendChild(f);
+}
+function impOpen() { const m = impBox(); impLoad(false); m.hidden = false; document.documentElement.classList.add('impon'); try { if (location.hash !== '#plan') history.pushState({ imp: 1 }, '', '#plan'); } catch (e) { } setTimeout(() => { const x = m.querySelector('.impx'); if (x) x.focus(); }, 50); }
+function impClose(fromPop) { const m = document.getElementById('impModal'); if (!m || m.hidden) return; m.hidden = true; document.documentElement.classList.remove('impon'); if (!fromPop && location.hash === '#plan') try { history.back(); } catch (e) { } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="impOpen"],[data-act="impClose"],[data-act="impReload"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); const a = b.dataset.act; if (a === 'impOpen') impOpen(); else if (a === 'impClose') impClose(); else impLoad(true); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('impon')) { e.stopImmediatePropagation(); impClose(); } }, true);
+window.addEventListener('popstate', () => { if (location.hash === '#plan') impOpen(); else impClose(true); });
+window.addEventListener('load', () => { if (location.hash === '#plan') setTimeout(impOpen, 300); });
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
   $('#nav').innerHTML = `<div class="steps">${RF.map(s => { const d = stageDone(s.k); return `<button class="step${s.k === TAB ? ' on' : ''}${d === true ? ' done' : ''}" style="--sc:${s.c}" data-tab="${s.k}" type="button" aria-current="${s.k === TAB ? 'page' : 'false'}"><i>${d === true ? '✓' : s.n}</i><span>${s.t}</span></button>`; }).join('<span class="sline" aria-hidden="true"></span>')}</div>
-  <div class="utils">${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
+  <div class="utils"><button class="util pin impbtn" style="--uc:#0e7490" data-act="impOpen" type="button" title="استمارة خطة التحسين">${svgI(IMP_IC, 17)}<span>خطة التحسين</span></button>${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
   const on = $('#nav .step.on, #nav .util.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
 }
 function stageHero(p) {

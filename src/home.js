@@ -121,6 +121,7 @@ function vHome() {
     <div class="hcards">${cards.map(c => `<button type="button" class="hcard ${c.ok ? 'ok' : 'todo'}" data-tab="${c.tab}"><span class="ht">${c.t}</span><b>${c.v}</b><small>${c.s}</small><i class="hdot" aria-hidden="true"></i></button>`).join('')}</div>
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>
   </section>
+  ${impCard()}
   <div class="hgrid">
     <section class="card alerts">
       <h2>ما يحتاج انتباهك <span class="cnt ${al.length ? 'w' : 'g'}">${al.length || '✓'}</span></h2>
@@ -181,6 +182,7 @@ function palItems(q) {
   const m = s => !q || normName(s).includes(q);
   TABS.forEach(([k, t]) => { if (m(t)) out.push({ ic: '◧', t, s: 'انتقال إلى الصفحة', run: () => go(k) }); });
   out.push(...[
+    { ic: '📋', t: 'استمارة خطة التحسين', s: 'فتح الاستمارة في نافذتها داخل النظام', kw: 'خطه التحسين استماره تحسين الممارسات الاشرافيه', run: () => impOpen() },
     { ic: '▣', t: 'حقيبة اليوم', s: 'معاينة أوراق اليوم', kw: 'حقيبه اليوم اوراق', run: () => openPreview(bagGroups('day', HOME_DAY ?? pickDay().i), bagName('day', HOME_DAY ?? pickDay().i)) },
     { ic: '▣', t: 'حقيبة كل الأيام', s: 'معاينة أوراق جميع الأيام', kw: 'حقيبه كل الايام', run: () => openPreview(bagGroups('alldays'), bagName('alldays')) },
     { ic: '★', t: 'الملف الشامل لأعمال الاختبارات', s: 'معاينة الملف الكامل للإدارة', kw: 'ملف شامل اداره', run: () => openPreview(bagGroups('full'), bagName('full')) }

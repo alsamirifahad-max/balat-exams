@@ -1558,6 +1558,22 @@ details.ostu summary{cursor:pointer;list-style:none;display:inline-flex;gap:4px;
 .ostg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ostg label{display:flex;flex-direction:column;align-items:center;font-size:.7rem;border-top:3px solid var(--gc);padding-top:2px}.ostg small{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--muted)}.ostg .in{padding:3px;text-align:center}
 details.ostu summary.over{border-color:#b91c1c;color:#b91c1c}details.ostu summary.over::after{content:'⚠'}
 @media (max-width:700px){table.obs td:nth-child(3)::after{content:none}table.obs td:nth-child(3):has(details[open]){grid-column:1/-1;order:9}table.obs tr:has(details.ostu[open]) td:nth-child(5){order:10}.ostg{display:grid;grid-template-columns:repeat(3,1fr)}.ostg .in{width:100%!important}.opl .in{width:100%!important}.opl select.cbld{max-width:none}}
+.util.impbtn{background:linear-gradient(135deg,#0e7490,#0b3a46);color:#fff;border-color:transparent}.util.impbtn svg{stroke:#fff}
+section.card.impc{padding:0;overflow:hidden;border:0;background:linear-gradient(120deg,#0b3a46,#0e7490 60%,#14a38b)!important;color:#fff}.impc .impgo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;color:#fff}
+.impgo:focus-visible{outline:3px solid #fde68a;outline-offset:-3px}.impi{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.14)}.impi svg{stroke:#fff}
+.impt{flex:1;display:flex;flex-direction:column;gap:3px;color:#fff}.impt b{font-size:1.1rem;color:#fff}.impt small{opacity:.85;font-size:.8rem;line-height:1.6}.impa{flex:none;background:#fff;color:#0b3a46;font-weight:800;border-radius:999px;padding:7px 16px;font-size:.9rem}
+.impgo:hover .impa{background:#fde68a}
+html.impon,html.impon body{overflow:hidden}
+.impm{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#0b3a46}.impm[hidden]{display:none}
+.impbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;background:linear-gradient(90deg,#0b3a46,#0e7490)}.impbar b{font-size:1rem;white-space:nowrap}.impbi svg{stroke:#fff;display:block}
+.impst{font-size:.72rem;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.15);white-space:nowrap}.impst.ok{background:#14a38b}.impst.bad{background:#b91c1c}
+.impb{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 11px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;min-height:36px}
+.impb:hover{background:rgba(255,255,255,.22)}.impx{font-size:1.05rem;min-width:40px;justify-content:center;background:rgba(255,255,255,.18)}
+.impbody{position:relative;flex:1;background:#fff}.impbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.impload,.impfail{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#0b3a46;background:#f8fafc;z-index:1;text-align:center;padding:20px}.impload[hidden],.impfail[hidden]{display:none}
+.impload i{width:38px;height:38px;border-radius:50%;border:4px solid #cbd5e1;border-top-color:#0e7490;animation:impspin .8s linear infinite}@keyframes impspin{to{transform:rotate(360deg)}}
+@media (max-width:600px){.impb span{display:none}.impst{display:none}.impt small{display:none}}
+table.agrade td,table.agrade th{text-align:center;vertical-align:middle;font-size:10.5pt}
 </style>
 </head>
 <body>
@@ -3039,10 +3055,43 @@ function stageDone(k) {
 const svgI = (p, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function updSetChip() { const c = $('#setChip'); if (!c) return; const m = setMeta(ACTIVE); c.textContent = 'الفصل ' + m.sem + (ROLE === 'agent' || ACTIVE !== 'ta' ? '' : ''); c.title = `الإسناد الذي تعمل عليه: ${m.n} — الفصل الدراسي ${m.sem} ${m.y}`; c.style.setProperty('--scc', SET_DEF[ACTIVE].c); }
 function roleFlow() { return FLOW.filter(s => typeof roleAllows !== 'function' || roleAllows(s.k)).map((s, i) => Object.assign({}, s, { n: i + 1 }, (typeof ROLE !== 'undefined' && ROLE === 'agent' && s.k === 'files') ? { t: 'المعلمون', d: 'قائمة معلمي المدرسة — ترفعها من Excel أو Word أو PDF وتنعكس في الإسناد' } : {})); }
+/* ===== استمارة خطة التحسين: نافذة خاصة داخل النظام =====
+   تُحمَّل الاستمارة كاملة بكل أدواتها في إطار يبقى حياً عند الإغلاق والفتح (لا يضيع ما كتبته)، وتُحمَّل عند أول فتح فقط */
+const IMP_URL = 'https://proposalf1.netlify.app/';
+const IMP_IC = '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/><path d="m8.5 14 2.5 2.5 4.5-5"/>';
+let IMP_T = null;
+function impCard() { return `<section class="card impc"><button type="button" class="impgo" data-act="impOpen"><span class="impi">${svgI(IMP_IC, 26)}</span><span class="impt"><b>استمارة خطة التحسين</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك · Word و PDF · الأرشفة — كلها هنا في نافذتها</small></span><span class="impa">فتح ←</span></button></section>`; }
+function impBox() {
+  let m = document.getElementById('impModal'); if (m) return m;
+  m = document.createElement('div'); m.id = 'impModal'; m.className = 'impm'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'استمارة خطة التحسين');
+  m.innerHTML = `<div class="impbar"><span class="impbi">${svgI(IMP_IC, 20)}</span><b>استمارة خطة التحسين</b><span class="impst" id="impSt">جارٍ التحميل…</span><span class="sp1"></span>
+    <button type="button" class="impb" data-act="impReload" title="إعادة تحميل الاستمارة">↻<span> تحديث</span></button>
+    <a class="impb" href="${IMP_URL}" target="_blank" rel="noopener" title="فتح في تبويب مستقل">↗<span> تبويب مستقل</span></a>
+    <button type="button" class="impb impx" data-act="impClose" aria-label="إغلاق">✕</button></div>
+    <div class="impbody"><div class="impload" id="impLoad"><i></i><span>جارٍ فتح الاستمارة…</span></div>
+    <div class="impfail" id="impFail" hidden><b>تعذّر فتح الاستمارة داخل النافذة</b><p>تحقق من الاتصال بالإنترنت ثم اضغط «تحديث»، أو افتحها في تبويب مستقل.</p><div class="acts"><button type="button" class="btn pri" data-act="impReload">↻ إعادة المحاولة</button><a class="btn" href="${IMP_URL}" target="_blank" rel="noopener">↗ فتح في تبويب</a></div></div></div>`;
+  document.body.appendChild(m); return m;
+}
+function impLoad(force) {
+  const m = impBox(), body = m.querySelector('.impbody'); let f = m.querySelector('iframe');
+  if (f && !force) return; if (f) f.remove();
+  const ld = m.querySelector('#impLoad'), fl = m.querySelector('#impFail'), st = m.querySelector('#impSt'); ld.hidden = false; fl.hidden = true; st.textContent = 'جارٍ التحميل…'; st.className = 'impst';
+  f = document.createElement('iframe'); f.title = 'استمارة خطة التحسين'; f.src = IMP_URL + (force ? '?r=' + Date.now() : '');
+  f.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen'); f.setAttribute('referrerpolicy', 'no-referrer'); f.setAttribute('allowfullscreen', '');
+  clearTimeout(IMP_T); IMP_T = setTimeout(() => { if (!f._ok) { fl.hidden = false; ld.hidden = true; st.textContent = 'لم تكتمل'; st.className = 'impst bad'; } }, 25000);
+  f.addEventListener('load', () => { f._ok = 1; clearTimeout(IMP_T); ld.hidden = true; fl.hidden = true; st.textContent = 'جاهزة · تُحفظ تلقائياً'; st.className = 'impst ok'; });
+  body.appendChild(f);
+}
+function impOpen() { const m = impBox(); impLoad(false); m.hidden = false; document.documentElement.classList.add('impon'); try { if (location.hash !== '#plan') history.pushState({ imp: 1 }, '', '#plan'); } catch (e) { } setTimeout(() => { const x = m.querySelector('.impx'); if (x) x.focus(); }, 50); }
+function impClose(fromPop) { const m = document.getElementById('impModal'); if (!m || m.hidden) return; m.hidden = true; document.documentElement.classList.remove('impon'); if (!fromPop && location.hash === '#plan') try { history.back(); } catch (e) { } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="impOpen"],[data-act="impClose"],[data-act="impReload"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); const a = b.dataset.act; if (a === 'impOpen') impOpen(); else if (a === 'impClose') impClose(); else impLoad(true); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('impon')) { e.stopImmediatePropagation(); impClose(); } }, true);
+window.addEventListener('popstate', () => { if (location.hash === '#plan') impOpen(); else impClose(true); });
+window.addEventListener('load', () => { if (location.hash === '#plan') setTimeout(impOpen, 300); });
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
   $('#nav').innerHTML = `<div class="steps">${RF.map(s => { const d = stageDone(s.k); return `<button class="step${s.k === TAB ? ' on' : ''}${d === true ? ' done' : ''}" style="--sc:${s.c}" data-tab="${s.k}" type="button" aria-current="${s.k === TAB ? 'page' : 'false'}"><i>${d === true ? '✓' : s.n}</i><span>${s.t}</span></button>`; }).join('<span class="sline" aria-hidden="true"></span>')}</div>
-  <div class="utils">${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
+  <div class="utils"><button class="util pin impbtn" style="--uc:#0e7490" data-act="impOpen" type="button" title="استمارة خطة التحسين">${svgI(IMP_IC, 17)}<span>خطة التحسين</span></button>${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
   const on = $('#nav .step.on, #nav .util.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
 }
 function stageHero(p) {
@@ -5914,6 +5963,7 @@ function vHome() {
     <div class="hcards">${cards.map(c => `<button type="button" class="hcard ${c.ok ? 'ok' : 'todo'}" data-tab="${c.tab}"><span class="ht">${c.t}</span><b>${c.v}</b><small>${c.s}</small><i class="hdot" aria-hidden="true"></i></button>`).join('')}</div>
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>
   </section>
+  ${impCard()}
   <div class="hgrid">
     <section class="card alerts">
       <h2>ما يحتاج انتباهك <span class="cnt ${al.length ? 'w' : 'g'}">${al.length || '✓'}</span></h2>
@@ -5974,6 +6024,7 @@ function palItems(q) {
   const m = s => !q || normName(s).includes(q);
   TABS.forEach(([k, t]) => { if (m(t)) out.push({ ic: '◧', t, s: 'انتقال إلى الصفحة', run: () => go(k) }); });
   out.push(...[
+    { ic: '📋', t: 'استمارة خطة التحسين', s: 'فتح الاستمارة في نافذتها داخل النظام', kw: 'خطه التحسين استماره تحسين الممارسات الاشرافيه', run: () => impOpen() },
     { ic: '▣', t: 'حقيبة اليوم', s: 'معاينة أوراق اليوم', kw: 'حقيبه اليوم اوراق', run: () => openPreview(bagGroups('day', HOME_DAY ?? pickDay().i), bagName('day', HOME_DAY ?? pickDay().i)) },
     { ic: '▣', t: 'حقيبة كل الأيام', s: 'معاينة أوراق جميع الأيام', kw: 'حقيبه كل الايام', run: () => openPreview(bagGroups('alldays'), bagName('alldays')) },
     { ic: '★', t: 'الملف الشامل لأعمال الاختبارات', s: 'معاينة الملف الكامل للإدارة', kw: 'ملف شامل اداره', run: () => openPreview(bagGroups('full'), bagName('full')) }
@@ -7749,7 +7800,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796391296';
+var BUILD_ID = '1796395603';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -8381,7 +8432,7 @@ function actProgress() { const a = A(), rows = a.rows, st = actStats(), tt = act
     { k: 7, t: 'التنفيذ', ok: exT > 0 && ex >= exT, s: exT ? Math.round(ex / exT * 100) + '%' : '—' }
   ]; }
 function actFormsHub() {
-  const q = [['actPlan', 'جدول الإسناد'], ['actWkBul', 'نشرة هذا الأسبوع'], ['actExec', 'تقرير التنفيذ']];
+  const q = [['actGrade', 'إسناد كل صف'], ['actPlan', 'جدول الإسناد (10%)'], ['actWkBul', 'نشرة هذا الأسبوع'], ['actExec', 'تقرير التنفيذ']];
   return `<div class="ahub"><button type="button" class="ahubb pri pcgo" data-sub="8"><span>🖨</span><b>مركز المطبوعات</b><small>${PC_GROUPS.reduce((s, g) => s + g.f.length, 0)} نموذجاً · معاينة · PDF · Word · Excel</small></button>${q.map(([id, n]) => `<button type="button" class="ahubb" data-pcact="pv" data-id="${id}"><span>👁</span><b>${n}</b></button>`).join('')}</div>`;
 }
 function actSrcCard(k) {
@@ -8463,7 +8514,8 @@ function vActivity() {
       <label class="plf">رائد النشاط <input class="in" data-ac="lead" value="${esc(a.cfg.lead || '')}" list="tlist"></label>
       <label class="plf">وكيل المدرسة <input class="in" data-ac="vice" value="${esc(a.cfg.vice || '')}"></label>
       <label class="plf">مدير المدرسة <input class="in" data-ac="head" value="${esc(a.cfg.head || S.s.principal || '')}"></label>
-      <label class="ck"><input type="checkbox" data-ac="sign"${a.cfg.sign !== false ? ' checked' : ''}> عمود توقيع المعلم في جدول الإسناد</label></div>
+      <label class="ck"><input type="checkbox" data-ac="sign"${a.cfg.sign !== false ? ' checked' : ''}> عمود توقيع المعلم في جدول الإسناد</label>
+      <label class="ck"><input type="checkbox" data-ac="gcol"${a.cfg.gcol ? ' checked' : ''}> تلوين البرامج بألوانها في «إسناد كل صف»</label></div>
       <label class="plf">نص التكليف — «{sem}» تُستبدل تلقائياً باسم الفصل<textarea class="in" rows="4" data-ac="intro">${esc(a.cfg.intro || ACT_INTRO)}</textarea></label></details>
   </section>`;
   const catStep = `<section class="card"><h2>المجالات والبرامج</h2>
@@ -8678,12 +8730,12 @@ function actEvPages(o) {
 FORMS.push({ id: 'actEv', grp: 'النشاط الطلابي', t: 'ملف شواهد برامج النشاط (الصور)', opts: ['grade'], build: o => actEvPages(o) });
 /* ===================== مركز مطبوعات النشاط: معاينة حيّة + طباعة سريعة + PDF · Word · Excel + حزم ===================== */
 const PC_GROUPS = [
-  { t: 'الخطة والإسناد', c: '#16a34a', f: [['actPlan', 'جدول الإسناد الرسمي بحسبة 10% والمواعيد وتوقيع المعلمين — يُعتمد من المدير ويُرفع للإدارة.'], ['actSum', 'ملخص البرامج حسب المجال وعدد حصصها — للتقارير ولوحة الإعلانات.'], ['actLetter', 'خطاب تكليف لكل معلم ببرنامجه ومواعيده — يُسلَّم ويوقَّع بالاستلام.']] },
+  { t: 'الخطة والإسناد', c: '#16a34a', f: [['actGrade', 'جدول إسناد كل صف على النموذج المعتمد: المعلم والمادة والمجال والبرنامج وعدد حصصه والتوقيع — صفحة لكل صف.'], ['actPlan', 'جدول الإسناد الرسمي بحسبة 10% والمواعيد وتوقيع المعلمين — يُعتمد من المدير ويُرفع للإدارة.'], ['actSum', 'ملخص البرامج حسب المجال وعدد حصصها — للتقارير ولوحة الإعلانات.'], ['actLetter', 'خطاب تكليف لكل معلم ببرنامجه ومواعيده — يُسلَّم ويوقَّع بالاستلام.']] },
   { t: 'المواعيد والأسابيع', c: '#2563eb', f: [['actGrid', 'الجدول العام للمعلمين وحصص النشاط ملوّنة — يُعلَّق في غرفة المعلمين.'], ['actWkPlan', 'خطة الفصل أسبوعاً أسبوعاً: البرامج والمحتوى لكل مجال.'], ['actWkBul', 'نشرة أسبوع واحد: حصص كل يوم بالمعلم والشعبة والتوقيع بالتنفيذ.'], ['actTPlan', 'الخطة الزمنية لكل معلم: حصصه بتواريخها ومحتواها.']] },
   { t: 'التنفيذ والتقارير', c: '#c2410c', f: [['actExec', 'نسبة تنفيذ كل برنامج وحالته — للمتابعة الشهرية ونهاية الفصل.'], ['actTRep', 'نموذج تقرير المعلم: الأهداف والفعاليات والشواهد والتوقيع.'], ['actEv', 'ملف صور الشواهد لكل برنامج — 4 صور في الصفحة.']] },
   { t: 'المصادر', c: '#64748b', f: [['actSrcTT', 'الجدول الدراسي العام المعتمد في خطة النشاط.'], ['actSrcT', 'قائمة المعلمين.'], ['actSrcTA', 'إسناد المواد لكل صف.']] }
 ];
-const PC_PER = ['actLetter', 'actTRep', 'actTPlan', 'actEv', 'actPlan', 'actExec', 'actSum'], PC_SEM = ['actWkPlan', 'actWkBul', 'actTPlan'], PC_WK = ['actWkBul'], PC_G = ['actPlan', 'actGrid', 'actLetter', 'actSum', 'actExec', 'actTRep', 'actTPlan', 'actEv'];
+const PC_PER = ['actLetter', 'actTRep', 'actTPlan', 'actEv', 'actPlan', 'actGrade', 'actExec', 'actSum'], PC_SEM = ['actWkPlan', 'actWkBul', 'actTPlan'], PC_WK = ['actWkBul'], PC_G = ['actPlan', 'actGrade', 'actGrid', 'actLetter', 'actSum', 'actExec', 'actTRep', 'actTPlan', 'actEv'];
 let PC = { g: 'all', ws: null, wk: null, t: '', sel: {} };
 function pcOpts(id) { const o = {}; if (PC_G.includes(id) && PC.g !== 'all') o.g = String(PC.g); if (PC_SEM.includes(id)) o.ws = PC.ws || actWS(); if (PC_WK.includes(id)) o.wk = PC.wk == null ? actCurWeek(o.ws) : PC.wk; if (PC_PER.includes(id) && PC.t) o.t = PC.t; return o; }
 function pcFilterTxt(id) { const x = []; if (PC_G.includes(id) && PC.g !== 'all') x.push(GSHORT[PC.g] + ' ثانوي'); if (PC_SEM.includes(id)) x.push('الفصل ' + ((PC.ws || actWS()) === 2 ? 'الثاني' : 'الأول')); if (PC_WK.includes(id)) x.push('الأسبوع ' + ((PC.wk == null ? actCurWeek(PC.ws || actWS()) : PC.wk) + 1)); if (PC_PER.includes(id) && PC.t) { const r = A().rows.find(r => personKey(r.t) === PC.t); if (r) x.push(r.t); } return x.join(' · '); }
@@ -8761,6 +8813,25 @@ function actPlanPages(o) {
   };
   return chunkFit(rows.length, build, true);
 }
+/* جدول إسناد برامج النشاط لكل صف — على نمط الصفحات المعتمدة: المادة مدمجة لمعلميها، المرحلة عمودية، وتوقيع المعلم */
+function actGradeOrder(rows) { const ord = []; rows.forEach(r => { const k = normName(r.sub || ''); if (!ord.includes(k)) ord.push(k); }); return ord.map(k => rows.filter(r => normName(r.sub || '') === k)); }
+function actGradePages(o) {
+  const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, col = !!a.cfg.gcol, stage = IS_ADULT ? 'التعليم المستمر' : 'الثانوية', out = [];
+  const intro = `<p class="txt" style="font-size:10.5pt;font-weight:bold;text-align:center;line-height:1.9">${esc(String(a.cfg.intro || ACT_INTRO).replace('{sem}', S.s.sem))}</p>`;
+  const hd = [H('اسم المعلم', { w: '15%' }), H('مادة التدريس', { w: '13%' }), H('المرحلة', { w: '7%' }), H('المجال', { w: '13%' }), H('اسم البرنامج المسند', { w: '24%' }), H('عدد حصص البرنامج', { w: '12%' }), H('التوقيع', { w: '12%' })];
+  gs.forEach(g => {
+    const rows = a.rows.filter(r => actTF(r, o) && +r.g === +g && (r.t || r.prog)); if (!rows.length) return;
+    const grp = actGradeOrder(rows), ttl = `جدول إسناد برامج النشاط للمعلمين بعد احتساب الـ ${a.cfg.pct}% من الحصص الدراسية ${(n => /^الصف/.test(n) ? n.replace(/^ال/, 'لل') : 'للصف ' + n)(GNAME[g] || GSHORT[g] + ' ثانوي')}`;
+    const build = (s, e, last) => { const part = grp.slice(s, e), n = part.reduce((x, p) => x + p.length, 0), T1 = [hd]; let first = true;
+      part.forEach(p => p.forEach((r, i) => { const row = [{ v: `<b>${esc(r.t || '')}</b>`, h: '26px' }];
+        if (!i) row.push({ v: `<b>${esc(r.sub || '—')}</b>`, rs: p.length });
+        if (first) { row.push({ v: `<b style="display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13pt;letter-spacing:1px">${stage}</b>`, rs: n }); first = false; }
+        row.push({ v: `<b>${esc(r.dom || '')}</b>`, fs: '10pt' }, { v: `<b>${esc(r.prog || '')}</b>`, bg: col ? actProgColor(r.prog) : '' }, { v: `<b>${+r.n || ''}</b>` }, ''); T1.push(row); }));
+      return title(`<u>${ttl}</u>`) + (s === 0 ? intro : sp(4)) + T(T1, { cls: 'agrade' }) + (last ? sp(14) + actSigs() : ''); };
+    out.push(...chunkFit(grp.length, build, true));
+  });
+  return out.length ? out : [title('جدول إسناد برامج النشاط للمعلمين لكل صف') + '<p class="txt">لا يوجد إسناد لبرامج النشاط بعد — أضفه من صفحة النشاط الطلابي أو ارفع ملف الإسناد.</p>'];
+}
 function actGridPages(o) {
   const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, all = actGridTeachers('all').filter(t => t.rows.some(r => gs.includes(+r.g)));
   if (!actTTData()) return [title('جدول مواعيد حصص النشاط ضمن الجدول العام للمعلمين') + '<p class="txt">لم يُرفع الجدول المدرسي العام بعد.</p>'];
@@ -8792,11 +8863,12 @@ function actSumPages(o) {
 }
 FORMS.push(
   { id: 'actPlan', grp: 'النشاط الطلابي', t: 'جدول إسناد برامج النشاط للمعلمين (حسبة 10%)', land: 1, opts: ['grade'], build: o => actPlanPages(o) },
+  { id: 'actGrade', grp: 'النشاط الطلابي', t: 'جدول إسناد برامج النشاط للمعلمين لكل صف', land: 1, opts: ['grade'], build: o => actGradePages(o) },
   { id: 'actGrid', grp: 'النشاط الطلابي', t: 'جدول مواعيد حصص النشاط ضمن الجدول العام', land: 1, opts: ['grade'], build: o => actGridPages(o) },
   { id: 'actLetter', grp: 'النشاط الطلابي', t: 'خطابات تكليف المعلمين ببرامج النشاط', opts: ['grade'], build: o => actLetterPages(o) },
   { id: 'actSum', grp: 'النشاط الطلابي', t: 'ملخص برامج النشاط حسب المجال', opts: ['grade'], build: o => actSumPages(o) }
 );
-FD_IDS.push('actPlan', 'actLetter', 'actSum');
+FD_IDS.push('actPlan', 'actGrade', 'actLetter', 'actSum');
 function actTF(r, o) { return !(o && o.t) || personKey(r.t) === o.t; }
 function actExecPages(o) {
   const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, rows = a.rows.filter(r => actTF(r, o) && gs.includes(+r.g));

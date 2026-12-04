@@ -169,7 +169,7 @@ function actProgress() { const a = A(), rows = a.rows, st = actStats(), tt = act
     { k: 7, t: 'التنفيذ', ok: exT > 0 && ex >= exT, s: exT ? Math.round(ex / exT * 100) + '%' : '—' }
   ]; }
 function actFormsHub() {
-  const q = [['actPlan', 'جدول الإسناد'], ['actWkBul', 'نشرة هذا الأسبوع'], ['actExec', 'تقرير التنفيذ']];
+  const q = [['actGrade', 'إسناد كل صف'], ['actPlan', 'جدول الإسناد (10%)'], ['actWkBul', 'نشرة هذا الأسبوع'], ['actExec', 'تقرير التنفيذ']];
   return `<div class="ahub"><button type="button" class="ahubb pri pcgo" data-sub="8"><span>🖨</span><b>مركز المطبوعات</b><small>${PC_GROUPS.reduce((s, g) => s + g.f.length, 0)} نموذجاً · معاينة · PDF · Word · Excel</small></button>${q.map(([id, n]) => `<button type="button" class="ahubb" data-pcact="pv" data-id="${id}"><span>👁</span><b>${n}</b></button>`).join('')}</div>`;
 }
 function actSrcCard(k) {
@@ -251,7 +251,8 @@ function vActivity() {
       <label class="plf">رائد النشاط <input class="in" data-ac="lead" value="${esc(a.cfg.lead || '')}" list="tlist"></label>
       <label class="plf">وكيل المدرسة <input class="in" data-ac="vice" value="${esc(a.cfg.vice || '')}"></label>
       <label class="plf">مدير المدرسة <input class="in" data-ac="head" value="${esc(a.cfg.head || S.s.principal || '')}"></label>
-      <label class="ck"><input type="checkbox" data-ac="sign"${a.cfg.sign !== false ? ' checked' : ''}> عمود توقيع المعلم في جدول الإسناد</label></div>
+      <label class="ck"><input type="checkbox" data-ac="sign"${a.cfg.sign !== false ? ' checked' : ''}> عمود توقيع المعلم في جدول الإسناد</label>
+      <label class="ck"><input type="checkbox" data-ac="gcol"${a.cfg.gcol ? ' checked' : ''}> تلوين البرامج بألوانها في «إسناد كل صف»</label></div>
       <label class="plf">نص التكليف — «{sem}» تُستبدل تلقائياً باسم الفصل<textarea class="in" rows="4" data-ac="intro">${esc(a.cfg.intro || ACT_INTRO)}</textarea></label></details>
   </section>`;
   const catStep = `<section class="card"><h2>المجالات والبرامج</h2>
@@ -466,12 +467,12 @@ function actEvPages(o) {
 FORMS.push({ id: 'actEv', grp: 'النشاط الطلابي', t: 'ملف شواهد برامج النشاط (الصور)', opts: ['grade'], build: o => actEvPages(o) });
 /* ===================== مركز مطبوعات النشاط: معاينة حيّة + طباعة سريعة + PDF · Word · Excel + حزم ===================== */
 const PC_GROUPS = [
-  { t: 'الخطة والإسناد', c: '#16a34a', f: [['actPlan', 'جدول الإسناد الرسمي بحسبة 10% والمواعيد وتوقيع المعلمين — يُعتمد من المدير ويُرفع للإدارة.'], ['actSum', 'ملخص البرامج حسب المجال وعدد حصصها — للتقارير ولوحة الإعلانات.'], ['actLetter', 'خطاب تكليف لكل معلم ببرنامجه ومواعيده — يُسلَّم ويوقَّع بالاستلام.']] },
+  { t: 'الخطة والإسناد', c: '#16a34a', f: [['actGrade', 'جدول إسناد كل صف على النموذج المعتمد: المعلم والمادة والمجال والبرنامج وعدد حصصه والتوقيع — صفحة لكل صف.'], ['actPlan', 'جدول الإسناد الرسمي بحسبة 10% والمواعيد وتوقيع المعلمين — يُعتمد من المدير ويُرفع للإدارة.'], ['actSum', 'ملخص البرامج حسب المجال وعدد حصصها — للتقارير ولوحة الإعلانات.'], ['actLetter', 'خطاب تكليف لكل معلم ببرنامجه ومواعيده — يُسلَّم ويوقَّع بالاستلام.']] },
   { t: 'المواعيد والأسابيع', c: '#2563eb', f: [['actGrid', 'الجدول العام للمعلمين وحصص النشاط ملوّنة — يُعلَّق في غرفة المعلمين.'], ['actWkPlan', 'خطة الفصل أسبوعاً أسبوعاً: البرامج والمحتوى لكل مجال.'], ['actWkBul', 'نشرة أسبوع واحد: حصص كل يوم بالمعلم والشعبة والتوقيع بالتنفيذ.'], ['actTPlan', 'الخطة الزمنية لكل معلم: حصصه بتواريخها ومحتواها.']] },
   { t: 'التنفيذ والتقارير', c: '#c2410c', f: [['actExec', 'نسبة تنفيذ كل برنامج وحالته — للمتابعة الشهرية ونهاية الفصل.'], ['actTRep', 'نموذج تقرير المعلم: الأهداف والفعاليات والشواهد والتوقيع.'], ['actEv', 'ملف صور الشواهد لكل برنامج — 4 صور في الصفحة.']] },
   { t: 'المصادر', c: '#64748b', f: [['actSrcTT', 'الجدول الدراسي العام المعتمد في خطة النشاط.'], ['actSrcT', 'قائمة المعلمين.'], ['actSrcTA', 'إسناد المواد لكل صف.']] }
 ];
-const PC_PER = ['actLetter', 'actTRep', 'actTPlan', 'actEv', 'actPlan', 'actExec', 'actSum'], PC_SEM = ['actWkPlan', 'actWkBul', 'actTPlan'], PC_WK = ['actWkBul'], PC_G = ['actPlan', 'actGrid', 'actLetter', 'actSum', 'actExec', 'actTRep', 'actTPlan', 'actEv'];
+const PC_PER = ['actLetter', 'actTRep', 'actTPlan', 'actEv', 'actPlan', 'actGrade', 'actExec', 'actSum'], PC_SEM = ['actWkPlan', 'actWkBul', 'actTPlan'], PC_WK = ['actWkBul'], PC_G = ['actPlan', 'actGrade', 'actGrid', 'actLetter', 'actSum', 'actExec', 'actTRep', 'actTPlan', 'actEv'];
 let PC = { g: 'all', ws: null, wk: null, t: '', sel: {} };
 function pcOpts(id) { const o = {}; if (PC_G.includes(id) && PC.g !== 'all') o.g = String(PC.g); if (PC_SEM.includes(id)) o.ws = PC.ws || actWS(); if (PC_WK.includes(id)) o.wk = PC.wk == null ? actCurWeek(o.ws) : PC.wk; if (PC_PER.includes(id) && PC.t) o.t = PC.t; return o; }
 function pcFilterTxt(id) { const x = []; if (PC_G.includes(id) && PC.g !== 'all') x.push(GSHORT[PC.g] + ' ثانوي'); if (PC_SEM.includes(id)) x.push('الفصل ' + ((PC.ws || actWS()) === 2 ? 'الثاني' : 'الأول')); if (PC_WK.includes(id)) x.push('الأسبوع ' + ((PC.wk == null ? actCurWeek(PC.ws || actWS()) : PC.wk) + 1)); if (PC_PER.includes(id) && PC.t) { const r = A().rows.find(r => personKey(r.t) === PC.t); if (r) x.push(r.t); } return x.join(' · '); }
@@ -549,6 +550,25 @@ function actPlanPages(o) {
   };
   return chunkFit(rows.length, build, true);
 }
+/* جدول إسناد برامج النشاط لكل صف — على نمط الصفحات المعتمدة: المادة مدمجة لمعلميها، المرحلة عمودية، وتوقيع المعلم */
+function actGradeOrder(rows) { const ord = []; rows.forEach(r => { const k = normName(r.sub || ''); if (!ord.includes(k)) ord.push(k); }); return ord.map(k => rows.filter(r => normName(r.sub || '') === k)); }
+function actGradePages(o) {
+  const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, col = !!a.cfg.gcol, stage = IS_ADULT ? 'التعليم المستمر' : 'الثانوية', out = [];
+  const intro = `<p class="txt" style="font-size:10.5pt;font-weight:bold;text-align:center;line-height:1.9">${esc(String(a.cfg.intro || ACT_INTRO).replace('{sem}', S.s.sem))}</p>`;
+  const hd = [H('اسم المعلم', { w: '15%' }), H('مادة التدريس', { w: '13%' }), H('المرحلة', { w: '7%' }), H('المجال', { w: '13%' }), H('اسم البرنامج المسند', { w: '24%' }), H('عدد حصص البرنامج', { w: '12%' }), H('التوقيع', { w: '12%' })];
+  gs.forEach(g => {
+    const rows = a.rows.filter(r => actTF(r, o) && +r.g === +g && (r.t || r.prog)); if (!rows.length) return;
+    const grp = actGradeOrder(rows), ttl = `جدول إسناد برامج النشاط للمعلمين بعد احتساب الـ ${a.cfg.pct}% من الحصص الدراسية ${(n => /^الصف/.test(n) ? n.replace(/^ال/, 'لل') : 'للصف ' + n)(GNAME[g] || GSHORT[g] + ' ثانوي')}`;
+    const build = (s, e, last) => { const part = grp.slice(s, e), n = part.reduce((x, p) => x + p.length, 0), T1 = [hd]; let first = true;
+      part.forEach(p => p.forEach((r, i) => { const row = [{ v: `<b>${esc(r.t || '')}</b>`, h: '26px' }];
+        if (!i) row.push({ v: `<b>${esc(r.sub || '—')}</b>`, rs: p.length });
+        if (first) { row.push({ v: `<b style="display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13pt;letter-spacing:1px">${stage}</b>`, rs: n }); first = false; }
+        row.push({ v: `<b>${esc(r.dom || '')}</b>`, fs: '10pt' }, { v: `<b>${esc(r.prog || '')}</b>`, bg: col ? actProgColor(r.prog) : '' }, { v: `<b>${+r.n || ''}</b>` }, ''); T1.push(row); }));
+      return title(`<u>${ttl}</u>`) + (s === 0 ? intro : sp(4)) + T(T1, { cls: 'agrade' }) + (last ? sp(14) + actSigs() : ''); };
+    out.push(...chunkFit(grp.length, build, true));
+  });
+  return out.length ? out : [title('جدول إسناد برامج النشاط للمعلمين لكل صف') + '<p class="txt">لا يوجد إسناد لبرامج النشاط بعد — أضفه من صفحة النشاط الطلابي أو ارفع ملف الإسناد.</p>'];
+}
 function actGridPages(o) {
   const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, all = actGridTeachers('all').filter(t => t.rows.some(r => gs.includes(+r.g)));
   if (!actTTData()) return [title('جدول مواعيد حصص النشاط ضمن الجدول العام للمعلمين') + '<p class="txt">لم يُرفع الجدول المدرسي العام بعد.</p>'];
@@ -580,11 +600,12 @@ function actSumPages(o) {
 }
 FORMS.push(
   { id: 'actPlan', grp: 'النشاط الطلابي', t: 'جدول إسناد برامج النشاط للمعلمين (حسبة 10%)', land: 1, opts: ['grade'], build: o => actPlanPages(o) },
+  { id: 'actGrade', grp: 'النشاط الطلابي', t: 'جدول إسناد برامج النشاط للمعلمين لكل صف', land: 1, opts: ['grade'], build: o => actGradePages(o) },
   { id: 'actGrid', grp: 'النشاط الطلابي', t: 'جدول مواعيد حصص النشاط ضمن الجدول العام', land: 1, opts: ['grade'], build: o => actGridPages(o) },
   { id: 'actLetter', grp: 'النشاط الطلابي', t: 'خطابات تكليف المعلمين ببرامج النشاط', opts: ['grade'], build: o => actLetterPages(o) },
   { id: 'actSum', grp: 'النشاط الطلابي', t: 'ملخص برامج النشاط حسب المجال', opts: ['grade'], build: o => actSumPages(o) }
 );
-FD_IDS.push('actPlan', 'actLetter', 'actSum');
+FD_IDS.push('actPlan', 'actGrade', 'actLetter', 'actSum');
 function actTF(r, o) { return !(o && o.t) || personKey(r.t) === o.t; }
 function actExecPages(o) {
   const a = A(), gs = o && o.g && o.g !== 'all' ? gSel(o) : G, rows = a.rows.filter(r => actTF(r, o) && gs.includes(+r.g));

@@ -1558,6 +1558,22 @@ details.ostu summary{cursor:pointer;list-style:none;display:inline-flex;gap:4px;
 .ostg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ostg label{display:flex;flex-direction:column;align-items:center;font-size:.7rem;border-top:3px solid var(--gc);padding-top:2px}.ostg small{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--muted)}.ostg .in{padding:3px;text-align:center}
 details.ostu summary.over{border-color:#b91c1c;color:#b91c1c}details.ostu summary.over::after{content:'⚠'}
 @media (max-width:700px){table.obs td:nth-child(3)::after{content:none}table.obs td:nth-child(3):has(details[open]){grid-column:1/-1;order:9}table.obs tr:has(details.ostu[open]) td:nth-child(5){order:10}.ostg{display:grid;grid-template-columns:repeat(3,1fr)}.ostg .in{width:100%!important}.opl .in{width:100%!important}.opl select.cbld{max-width:none}}
+.util.impbtn{background:linear-gradient(135deg,#0e7490,#0b3a46);color:#fff;border-color:transparent}.util.impbtn svg{stroke:#fff}
+section.card.impc{padding:0;overflow:hidden;border:0;background:linear-gradient(120deg,#0b3a46,#0e7490 60%,#14a38b)!important;color:#fff}.impc .impgo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;color:#fff}
+.impgo:focus-visible{outline:3px solid #fde68a;outline-offset:-3px}.impi{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.14)}.impi svg{stroke:#fff}
+.impt{flex:1;display:flex;flex-direction:column;gap:3px;color:#fff}.impt b{font-size:1.1rem;color:#fff}.impt small{opacity:.85;font-size:.8rem;line-height:1.6}.impa{flex:none;background:#fff;color:#0b3a46;font-weight:800;border-radius:999px;padding:7px 16px;font-size:.9rem}
+.impgo:hover .impa{background:#fde68a}
+html.impon,html.impon body{overflow:hidden}
+.impm{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#0b3a46}.impm[hidden]{display:none}
+.impbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;background:linear-gradient(90deg,#0b3a46,#0e7490)}.impbar b{font-size:1rem;white-space:nowrap}.impbi svg{stroke:#fff;display:block}
+.impst{font-size:.72rem;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.15);white-space:nowrap}.impst.ok{background:#14a38b}.impst.bad{background:#b91c1c}
+.impb{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 11px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;min-height:36px}
+.impb:hover{background:rgba(255,255,255,.22)}.impx{font-size:1.05rem;min-width:40px;justify-content:center;background:rgba(255,255,255,.18)}
+.impbody{position:relative;flex:1;background:#fff}.impbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.impload,.impfail{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#0b3a46;background:#f8fafc;z-index:1;text-align:center;padding:20px}.impload[hidden],.impfail[hidden]{display:none}
+.impload i{width:38px;height:38px;border-radius:50%;border:4px solid #cbd5e1;border-top-color:#0e7490;animation:impspin .8s linear infinite}@keyframes impspin{to{transform:rotate(360deg)}}
+@media (max-width:600px){.impb span{display:none}.impst{display:none}.impt small{display:none}}
+table.agrade td,table.agrade th{text-align:center;vertical-align:middle;font-size:10.5pt}
 </style>
 </head>
 <body>
