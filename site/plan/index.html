@@ -3052,9 +3052,9 @@ $("#restoreFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=n
   if(o.logo){LOGO=o.logo;LS.set("ipf2.logo",LOGO);cloudPut("app/logo",LOGO);}
   if(o.library){o.library.forEach(f=>{LIB=LIB.filter(x=>x.id!==f.id);LIB.push(f);cloudPut("library/"+f.id,f);});LS.set("ipf2.lib",LIB);applyLib();}
   if(!o.sch&&o.school) o.sch=o.school;
-  if(o.sch&&Array.isArray(o.sch.plans)){ o.sch.plans.forEach(pl=>{ SCH.plans=SCH.plans.filter(x=>x.id!==pl.id); SCH.plans.push(pl); cloudPut("school/"+pl.id,pl); }); if(o.sch.cfg) SCH.cfg=Object.assign(SCH.cfg,o.sch.cfg); LS.set("ipf2.sch",SCH); cloudPut("app/schoolcfg",SCH.cfg); try{applySchool();}catch(e){} }
+  if(o.sch&&Array.isArray(o.sch.plans)){ o.sch.plans.forEach(pl=>{ SCH.plans=SCH.plans.filter(x=>x.id!==pl.id); SCH.plans.push(pl); cloudPut("school/"+pl.id,pl); }); if(o.sch.cfg) SCH.cfg=Object.assign(SCH.cfg,o.sch.cfg); SCH.plans.sort((x,y)=>(x.ts||0)-(y.ts||0)); LS.set("ipf2.sch",SCH); cloudPut("app/schoolcfg",SCH.cfg); try{applySchool();drawSch();renderCompass();}catch(e){} }
   if(o.chk&&typeof o.chk==="object"){ Object.assign(CHK,o.chk); LS.set("ipf2.chk",CHK); cloudPut("app/checklists",CHK); }
-  drawSettings();load();renderAll();toast("تمت الاستعادة ✓");}catch(err){toast("ملف غير صالح")}};rd.readAsText(f);e.target.value="";};
+  drawSettings();load();renderAll();toast("تمت الاستعادة ✓ — المكتبة والتقويم الخاص والأسابيع");}catch(err){toast("ملف غير صالح")}};rd.readAsText(f);e.target.value="";};
 
 /* ================= الذكاء الاصطناعي ================= */
 async function aiRow(i,btn){

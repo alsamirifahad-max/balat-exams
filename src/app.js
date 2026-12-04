@@ -2310,6 +2310,7 @@ function vBackup() {
     <div class="acts wrap">${SYNC_CODE ? `<button class="btn pri" data-act="syncNow" type="button">مزامنة الآن</button><button class="btn ghost" data-act="syncOff" type="button">إيقاف المزامنة على هذا الجهاز</button>` : `<button class="btn pri" data-act="syncOn" type="button">تفعيل المزامنة بالرمز</button>`}</div>
     ${conf.length ? `<div class="sub"><b>نسخ محفوظة من تعارض سابق</b><p class="hint">حين يُعدَّل القسم نفسه من جهازين في الوقت نفسه، تُعتمد النسخة الأحدث على السحابة وتُحفظ تعديلاتك هنا لتستعيدها إن احتجت.</p>${conf.map(([s, c]) => `<div class="acts wrap"><span>${SYNC_SECS[s]} — ${esc(fmtAt(c.at))}</span><button class="btn sm" data-act="restoreConf" data-v="${s}" type="button">استعادة هذه النسخة</button><button class="btn sm ghost" data-act="dropConf" data-v="${s}" type="button">حذفها</button></div>`).join('')}</div>` : ''}
   </section>
+  ${IS_ADULT ? '' : planSyncCard()}
   <section class="card">
     <h2>النسخ الاحتياطي</h2>
     <p class="hint">كل البيانات محفوظة في متصفح هذا الجهاز. صدّر نسخة احتياطية لنقل العمل لجهاز آخر أو للاحتفاظ به، ثم استوردها هناك (يتطلب الرمز الخاص).</p>
@@ -3763,6 +3764,40 @@ async function pendKeep(sec) {
   if (!(await confirmBox(`الإبقاء على نسختك من «${SYNC_SECS[sec]}» واعتمادها على السحابة؟ ستصل نسختك للأجهزة الأخرى، وتبقى نسخة ${p.by || 'الجهاز الآخر'} محفوظة في «سجل النسخ» لتستعيدها متى شئت.`))) return;
   delete PENDING[sec]; try { await pushSec(sec, true); toast('اعتُمدت نسختك ✓'); } catch (e) { toast('تعذّر الاتصال — حاول مرة أخرى', true); } pendShow(); render();
 }
+/* ===== استمارة خطة التحسين في «الحفظ والنسخ»: حالة المزامنة وسجل النسخ والاستعادة ===== */
+const PLAN_SECS = { ipf: 'الاستمارة (الإعدادات والأسابيع والتقويم الخاص)', ipflib: 'مكتبة الاستمارة (الملفات وصياغاتها)' };
+function planSyncCard() {
+  setTimeout(planSyncInfo, 30);
+  return `<section class="card"><h2>📋 استمارة خطة التحسين في مجالات الممارسات الإشرافية</h2>
+    <p class="hint">تتزامن تلقائياً بنفس رمز المزامنة، ولكل جزء سجل نسخ مستقل تستعيد منه أي إصدار سابق.</p>
+    <div class="syncgrid">${Object.entries(PLAN_SECS).map(([s, n]) => `<div class="synccard"><b>${n}</b><span id="planAt_${s}">${SYNC_CODE ? 'جارٍ التحقق…' : 'فعّل المزامنة بالرمز لتظهر على كل أجهزتك'}</span>${SYNC_CODE ? `<button class="btn sm ghost" data-act="planHist" data-v="${s}" type="button">سجل النسخ</button>` : ''}</div>`).join('')}</div>
+    <div class="acts wrap"><button class="btn pri" data-act="planOpen" type="button">فتح الاستمارة</button></div></section>`;
+}
+async function planSyncInfo() {
+  if (!SYNC_CODE || !document.getElementById('planAt_ipf')) return;
+  try { const m = await (await fetch(API + '?meta&secs=ipf,ipflib', { cache: 'no-store', headers: { 'x-code': SYNC_CODE, 'x-by': whoAmI() } })).json();
+    Object.keys(PLAN_SECS).forEach(s => { const el = document.getElementById('planAt_' + s); if (el) el.innerHTML = m[s] && m[s].at ? 'آخر حفظ: ' + esc(fmtAt(m[s].at)) + ' <em class="tg new">متزامن</em>' : 'لا توجد بيانات على السحابة بعد'; });
+  } catch (e) { Object.keys(PLAN_SECS).forEach(s => { const el = document.getElementById('planAt_' + s); if (el) el.textContent = 'تعذّر الاتصال الآن'; }); }
+}
+async function planHistory(sec) {
+  const call = (q, opt = {}) => fetch(API + q, Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ 'x-code': SYNC_CODE, 'x-by': whoAmI() }, opt.headers || {}) }));
+  let list; try { list = await (await call('?sec=' + sec + '&hist')).json(); } catch (e) { return toast('تعذّر جلب السجل — تحقق من الاتصال', true); }
+  let m = $('#diffModal'); if (!m) { m = document.createElement('div'); m.id = 'diffModal'; m.className = 'modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="box tchbox"><h3>سجل نسخ «${PLAN_SECS[sec]}»</h3><p class="hint">آخر ${list.length} إصداراً قبل الحالي. «استعادة» تجعله المعتمد على كل الأجهزة، ويبقى الحالي محفوظاً في السجل.</p>
+    <div class="tlist">${list.length ? list.map(h => `<div class="hrow"><div><b>${esc(fmtAt(h.at))}</b><small>${esc(new Date(h.at).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory'))} · ${esc(byLabel(h.by) || (h.by === 'seed' ? 'نقل من الاستمارة السابقة' : '—'))} · ${Math.round((h.size || 0) / 1024)} ك.ب</small></div><button class="btn sm" data-phr="${esc(h.at)}" type="button">استعادة</button></div>`).join('') : '<p class="hint">لا توجد نسخ سابقة بعد.</p>'}</div>
+    <div class="acts"><button class="btn ghost" data-dm="close" type="button">إغلاق</button></div></div>`;
+  m.hidden = false;
+  m.onclick = async e => {
+    if (e.target === m || e.target.closest('[data-dm="close"]')) { m.hidden = true; return; }
+    const r = e.target.closest('[data-phr]'); if (!r) return;
+    if (!(await confirmBox(`استعادة نسخة ${fmtAt(r.dataset.phr)}؟ تصبح المعتمدة على كل الأجهزة عند فتح الاستمارة.`))) return;
+    try {
+      const v = await call('?sec=' + sec + '&ver=' + encodeURIComponent(r.dataset.phr)); if ((v.headers.get('content-type') || '').includes('json')) throw 0;
+      const body = await v.arrayBuffer(), p = await call('?sec=' + sec, { method: 'PUT', body, headers: { 'x-force': '1', 'x-enc': v.headers.get('x-enc') || 'gzip' } });
+      if (!p.ok) throw 0; m.hidden = true; toast('تمت الاستعادة ✓ — افتح الاستمارة لترى النسخة المستعادة'); planSyncInfo();
+    } catch (x) { toast('تعذّرت الاستعادة — حاول مرة أخرى', true); }
+  };
+}
 async function showHistory(sec) {
   let list; try { list = await (await api('GET', '?sec=' + sec + '&hist')).json(); } catch (e) { return toast('تعذّر جلب السجل — تحقق من الاتصال', true); }
   let m = $('#diffModal'); if (!m) { m = document.createElement('div'); m.id = 'diffModal'; m.className = 'modal'; document.body.appendChild(m); }
@@ -3975,6 +4010,8 @@ document.addEventListener('click', async e => {
     case 'pendKeep': return pendKeep(b.dataset.v);
     case 'pendView': { const p = PENDING[b.dataset.v]; if (p) diffModal(`تعديلات ${p.by || 'الجهاز الآخر'} على «${SYNC_SECS[b.dataset.v]}»`, p.diff, `<button class="btn pri" data-act="pendApply" data-v="${b.dataset.v}" type="button">اعتماد تعديله</button><button class="btn" data-act="pendKeep" data-v="${b.dataset.v}" type="button">الإبقاء على نسختي</button>`); return; }
     case 'hist': return showHistory(b.dataset.v);
+    case 'planHist': return planHistory(b.dataset.v);
+    case 'planOpen': location.href = '/plan/'; return;
     case 'qG': { const id = b.dataset.form; QG[id] = toggleG(QG[id], b.dataset.v); if (id === 'stList' || id === 'assign') { const v = QG[id]; STG = v && v.length && v !== 'all' ? gSel({ g: v }) : []; if (STG.length === G.length) STG = []; QG.stList = QG.assign = v; return re(); } if ($(`.tainl[data-tai="${id}"]`)) return re(); $$(`.gchips[data-form="${id}"]`).forEach(s => s.outerHTML = gradeChips(QG[id], 'qG', id)); return; }
     case 'stgAll': STG = []; QG.stList = QG.assign = []; return re();
     case 'foG': FO.g = toggleG(FO.g, b.dataset.v); $$('.gchips[data-form=""]').forEach(s => s.outerHTML = gradeChips(FO.g, 'foG', '')); return renderPreview();
