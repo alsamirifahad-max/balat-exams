@@ -398,6 +398,7 @@ function sortStudents(list) {
 }
 function distributeStudents() {
   const tot = comBase(), ct = comTotals(); S.students.forEach(x => { if (x.ex) { x.com = null; x.seat = null; } });
+  { const gap = (S.s.cntSrc || 'stat') === 'stat' ? cntGap() : null; if (gap) return { ok: false, msg: `لا يمكن التوزيع بدقة: كشف نور فيه ${gap.n} طالباً والإحصائية الرسمية ${gap.st} (${gap.by.map(x => `${GSHORT[x.g]}: ${x.st} رسمياً / ${x.n} في نور`).join('، ')}). عالج الفرق من «الطلاب» ← «مطابقة أعداد الطلاب» ثم أعد التوزيع.` }; }
   const bad = G.filter(g => tot[g] !== ct[g]);
   if (bad.length) return { ok: false, msg: 'أعداد اللجان لا تساوي أعداد الطلاب في: ' + bad.map(g => GSHORT[g] + ` (اللجان ${ct[g]} / الطلاب ${tot[g]})`).join('، ') + '. اضغط «توزيع الأعداد تلقائياً» أولاً أو عدّل الأعداد.' };
   G.forEach(g => {
@@ -1768,7 +1769,7 @@ function statRowsFrom(rows) {
       if (tracks.length && !ns.length && lab && lab.length < 14 && !/مدير|الختم|ReportID/.test(lab)) { tracks[tracks.length - 1].name += ' ' + lab; return; } }
     const txt = r.join(' '), nums = txt.split(/\s+/).map(x => toWestern(x).trim()).filter(x => /^\d{1,4}$/.test(x)).map(Number);
     const n0 = gno(txt), s0 = stg(txt); if (n0) { const g = IS_ADULT ? EDU_STAGES[s0 || 's'].base + n0 : n0; if (G.includes(g) && g !== curG) { curG = g; prev = 0; } }
-    if (nums.length === 3 && nums[0] === nums[1] + nums[2] && nums[0] > 60) { declared = nums[0]; return; }
+    if (nums.length === 3) { const mx = Math.max(...nums); if (mx > 60 && mx * 2 === nums[0] + nums[1] + nums[2]) { declared = mx; return; } }
     if (nums.length < 4 || nums.length > 6) return;
     let hit = null;
     for (let i = 0; i < nums.length && !hit; i++) for (let j = 0; j < nums.length && !hit; j++) for (let k = j + 1; k < nums.length && !hit; k++) { if (i === j || i === k) continue; if (nums[i] === nums[j] + nums[k] && nums[i] > 0) { const rest = nums.filter((_, q) => q !== i && q !== j && q !== k); const sec = rest.find(v => v >= 1 && v <= 40); if (sec) hit = { tot: nums[i], sa: Math.max(nums[j], nums[k]), ns: Math.min(nums[j], nums[k]), sec }; } }
@@ -1787,6 +1788,19 @@ async function readStatFile(file) {
   const r = statRowsFrom(rows.map(x => x.map(c => String(c == null ? '' : c))));
   return { rows: r.rows, declared: r.declared, tracks: r.tracks.map(x => ({ g: x.g, name: x.name.replace(/\s+/g, ' ').trim(), v: x.v })), ttot: r.tracks.tot || null, tsub: r.tracks.sub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], thdr: r.tracks.hdr && r.tracks.hdr.length === 3 ? r.tracks.hdr : ['أعداد المحولين من المدرسة', 'أعداد الطلاب المطوي قيدهم', 'أعداد المحولين إلى المدرسة'], tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
 }
+/* ===== مطابقة صارمة: الإحصائية الرسمية ↔ كشف نور ↔ الإرشاد — بسبب واضح وحل بضغطة ===== */
+function cntGap() { if (!S.stat || !S.stat.rows.length || !S.students.length) return null;
+  const by = statGs().map(g => ({ g, st: statSum(g).tot, n: S.students.filter(x => x.g === g && !x.ex).length })).filter(x => x.st !== x.n);
+  return by.length ? { by, st: S.stat.tot, n: S.students.filter(x => !x.ex).length } : null; }
+function upAt(k) { const u = (S.uploads || {})[k]; return u && u.at ? String(u.at) : ''; }
+function reconBanner() { const gap = cntGap(); if (!gap) return S.stat && S.students.length ? `<p class="rcok">✓ كشف نور يطابق الإحصائية الرسمية تماماً (${S.stat.tot} طالباً)</p>` : '';
+  const extra = gap.n - gap.st, d = stuDiff(), cand = extra > 0 ? d.onlyN.filter(s => !s.ex && gap.by.some(x => x.g === s.g && x.n > x.st)) : [];
+  const fit = extra > 0 && cand.length === extra && S.guide.length === gap.st;
+  return `<div class="rcbad"><b>⚠ تباين في أعداد الطلاب — يجب معالجته قبل توزيع اللجان</b>
+    <p>الإحصائية الرسمية: <b>${gap.st}</b> · كشف نور: <b>${gap.n}</b>${S.guide.length ? ` · الإرشاد: <b>${S.guide.length}</b>` : ''} — الفرق في: ${gap.by.map(x => `${GSHORT[x.g]} (${x.st} رسمياً / ${x.n} في نور)`).join('، ')}</p>
+    <p class="why">السبب غالباً أن أحد الملفات أقدم من الآخر (طالب نُقل أو أُضيف بعد تصديره)${upAt('noor') || upAt('stat') ? ` — نور رُفع ${esc(upAt('noor'))}، والإحصائية ${esc(upAt('stat'))}${upAt('guide') ? `، والإرشاد ${esc(upAt('guide'))}` : ''}` : ''}.</p>
+    ${fit ? `<p>الطالب${extra > 1 ? 'ون' : ''} الموجود${extra > 1 ? 'ون' : ''} في نور وغير الموجود${extra > 1 ? 'ين' : ''} في الإرشاد الأحدث (المطابق للإحصائية): <b>${cand.map(s => esc(s.n) + ` (${GSHORT[s.g]}/${s.sec})`).join('، ')}</b></p><div class="acts wrap"><button class="btn pri" data-act="reconEx" type="button">استبعاده${extra > 1 ? 'م' : ''} من اللجان (منقول)</button><button class="btn" data-act="stuDiff" type="button">🔍 مراجعة الفرق</button></div>`
+      : `<div class="acts wrap"><button class="btn pri" data-act="stuDiff" type="button">🔍 معالجة الفرق</button><span class="hint">أو ارفع ملف نور الأحدث من نفس تاريخ الإحصائية</span></div>`}</div>`; }
 function statGs() { return G.filter(g => S.stat && S.stat.rows.some(x => x.g === g)); }
 function statSum(g) { const l = S.stat.rows.filter(x => g == null || x.g === g); return { tot: l.reduce((a, x) => a + x.tot, 0), sa: l.reduce((a, x) => a + x.sa, 0), ns: l.reduce((a, x) => a + x.ns, 0), n: l.length }; }
 function statOpt() { const O = S.s.statO = S.s.statO || { mode: 'sec', sa: true, ns: true, tot: true, cmp: false }; if (!O.tr) O.tr = { off: [], grp: [true, true, true], reg: true, mun: true, sa: true, ns: true }; return O; }
@@ -1809,15 +1823,15 @@ function statTrkPages(o) {
 }
 /* مطابقة الأعداد: الإحصائية العامة (المعتمدة) مقابل ملف نور وملف الإرشاد، لكل صف وفصل */
 function statRecon() {
-  if (!S.stat) return ''; const gs = statGs(), nN = g => S.students.filter(x => x.g === g).length, gm = g => S.guide.filter(x => x.g === g).length;
-  const ph = S.students.filter(x => x.ph || x.ph2).length, d = (a, b) => a - b ? `<b class="${a - b > 0 ? 'pl' : 'mi'}">${a - b > 0 ? '+' : ''}${a - b}</b>` : '<i>✓</i>';
+  if (!S.stat) return ''; const gs = statGs(), nN = g => S.students.filter(x => x.g === g && !x.ex).length, gm = g => S.guide.filter(x => x.g === g).length, nAct = S.students.filter(x => !x.ex).length;
+  const ph = S.students.filter(x => !x.ex && (x.ph || x.ph2)).length, d = (a, b) => a - b ? `<b class="${a - b > 0 ? 'pl' : 'mi'}">${a - b > 0 ? '+' : ''}${a - b}</b>` : '<i>✓</i>';
   const off = g => +(S.s.secOff || {})[g] || 0;
-  const secD = g => S.stat.rows.filter(x => x.g === g).map(x => { const n = S.students.filter(s => s.g === g && (+s.sec === x.sec || +s.sec === x.sec + off(g))).length; return n !== x.tot ? `<span>ف${x.sec}: ${x.tot}→${n}</span>` : ''; }).filter(Boolean).join('');
-  return `<div class="recon"><div class="rch"><b>مطابقة أعداد الطلاب</b><small>المعتمد: ${(S.s.cntSrc || 'stat') === 'stat' ? 'الإحصائية العامة' : 'ملف نور'}</small></div>
+  const secD = g => S.stat.rows.filter(x => x.g === g).map(x => { const n = S.students.filter(s => s.g === g && !s.ex && (+s.sec === x.sec || +s.sec === x.sec + off(g))).length; return n !== x.tot ? `<span>ف${x.sec}: ${x.tot}→${n}</span>` : ''; }).filter(Boolean).join('');
+  return `<div class="recon">${reconBanner()}<div class="rch"><b>مطابقة أعداد الطلاب</b><small>المعتمد: ${(S.s.cntSrc || 'stat') === 'stat' ? 'الإحصائية العامة' : 'ملف نور'}</small></div>
   <table class="et sm rct"><tr><th>الصف</th><th>الإحصائية</th>${S.students.length ? '<th>نور</th><th>الفرق</th>' : ''}${S.guide.length ? '<th>الإرشاد</th>' : ''}</tr>
   ${gs.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th><td><b>${statSum(g).tot}</b></td>${S.students.length ? `<td>${nN(g)}</td><td>${d(nN(g), statSum(g).tot)}</td>` : ''}${S.guide.length ? `<td>${gm(g)}</td>` : ''}</tr>${S.students.length && secD(g) ? `<tr class="rsec"><td colspan="5">${secD(g)}</td></tr>` : ''}`).join('')}
-  <tr class="tot"><th>المجموع</th><td><b>${S.stat.tot}</b></td>${S.students.length ? `<td>${S.students.length}</td><td>${d(S.students.length, S.stat.tot)}</td>` : ''}${S.guide.length ? `<td>${S.guide.length}</td>` : ''}</tr></table>
-  ${S.students.length ? `<p class="rph">📱 أرقام الجوال: <b>${ph}</b> من ${S.students.length} طالباً${ph < S.students.length ? ` — ${S.students.length - ph} بلا رقم` : ' ✓'}</p>` : ''}
+  <tr class="tot"><th>المجموع</th><td><b>${S.stat.tot}</b></td>${S.students.length ? `<td>${nAct}</td><td>${d(nAct, S.stat.tot)}</td>` : ''}${S.guide.length ? `<td>${S.guide.length}</td>` : ''}</tr></table>
+  ${S.students.length ? `<p class="rph">📱 أرقام الجوال: <b>${ph}</b> من ${nAct} طالباً${ph < nAct ? ` — ${nAct - ph} بلا رقم` : ' ✓'}${nAct < S.students.length ? ` · ${S.students.length - nAct} مستبعد من اللجان` : ''}</p>` : ''}
   <div class="stl"><span>المعتمد:</span><button type="button" class="chip${(S.s.cntSrc || 'stat') === 'stat' ? ' on' : ''}" data-act="cntSrc" data-v="stat">${(S.s.cntSrc || 'stat') === 'stat' ? '✓ ' : ''}الإحصائية العامة</button><button type="button" class="chip${S.s.cntSrc === 'noor' ? ' on' : ''}" data-act="cntSrc" data-v="noor">${S.s.cntSrc === 'noor' ? '✓ ' : ''}ملف نور</button>${S.students.length && (S.guide.length || S.students.length !== S.stat.tot) ? `<button type="button" class="btn sm" data-act="stuDiff">🔍 أسماء الفروق</button>` : ''}</div></div>`;
 }
 function statPages(o) {
@@ -4081,6 +4095,9 @@ document.addEventListener('click', async e => {
       if (!(await choiceBox(`حذف «${nm}»؟\nسيُحذف معه: ${d[0]}. لا يمكن التراجع، ويمكنك رفع ملف جديد في أي وقت.`, 'حذف', 'إلغاء'))) return;
       d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
     case 'stuDiff': return stuDiffBox();
+    case 'reconEx': { const gap = cntGap(); if (!gap) return; const d = stuDiff(), extra = gap.n - gap.st, cand = d.onlyN.filter(s => !s.ex && gap.by.some(x => x.g === s.g && x.n > x.st)); if (cand.length !== extra) return stuDiffBox();
+      if (!(await confirmBox(`استبعاد ${cand.map(s => s.n).join('، ')} من اللجان؟ (غير موجود في ملف الإرشاد الأحدث — يُعامل كمنقول، ويمكن إرجاعه من «المستبعدون»)`))) return;
+      cand.forEach(s => { s.ex = true; s.exWhy = 'منقول — ليس في الإحصائية الرسمية'; s.sdOk = true; s.com = null; s.seat = null; }); S.distributed = false; save(true); render(); return toast(`✓ أصبح كشف نور مطابقاً للإحصائية الرسمية (${S.stat.tot}) — أعد توزيع الطلاب على اللجان`); }
     case 'exAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; const w = document.getElementById('exWhy'); s.ex = true; s.exWhy = w ? w.value : 'أخرى'; s.com = null; s.seat = null; S.distributed = false; save(true); render(); return toast(`استُبعد «${s.n}» من اللجان`); }
     case 'exDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; delete s.ex; delete s.exWhy; S.distributed = false; save(true); render(); return toast(`أُرجع «${s.n}» للجان`); }
     case 'exAll': { S.students.forEach(x => { delete x.ex; delete x.exWhy; }); S.distributed = false; save(true); render(); return toast('أُرجع الجميع للجان'); }
