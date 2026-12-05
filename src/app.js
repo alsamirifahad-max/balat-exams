@@ -1682,21 +1682,33 @@ function viApply() {
   if (sl) { const man = sl.rows.filter(r => r.n && r.n.trim() && !S.students.some(s => normName(s.n) === normName(r.n))); sl.rows = vl.map(s => ({ n: s.n, g: s.g })).concat(man); }
   S.distributed = false;
 }
+var VIG = 0, VISEC = 0;
+function exAfterChange() { const wasDist = S.distributed || S.students.some(x => x.seat);
+  if (S.com && S.com.length) { autoCounts(); if (wasDist) { const r = distributeStudents(); return r.ok ? ' — وأُعيد توزيع الطلاب وأرقام الجلوس تلقائياً' : ' — طابقتُ مقاعد اللجان؛ ' + r.msg; } return ' — وطوبقت مقاعد اللجان تلقائياً'; } return ''; }
+function viClassPicker() {
+  const gs = G.filter(g => S.students.some(x => x.g === g)); if (!gs.length) return '';
+  const g = gs.includes(VIG) ? VIG : 0, secs = g ? [...new Set(S.students.filter(x => x.g === g).map(x => +x.sec))].sort((a, b) => a - b) : [], sec = secs.includes(VISEC) ? VISEC : 0;
+  const list = g && sec ? S.students.filter(x => x.g === g && +x.sec === sec).sort((a, b) => a.n.localeCompare(b.n, 'ar')) : [];
+  return `<div class="vipick"><span class="vpl">أو اختر بالصف والفصل:</span>
+    <div class="vps">${gs.map(x => `<button type="button" class="chip${x === g ? ' on' : ''}" data-act="viG" data-v="${x}">${GSHORT[x]}</button>`).join('')}</div>
+    ${g ? `<div class="vps">${secs.map(x => `<button type="button" class="chip${x === sec ? ' on' : ''}" data-act="viSec" data-v="${x}">فصل ${(+(S.s.secOff || {})[g] || 0) && x > (+(S.s.secOff || {})[g]) ? x - (+(S.s.secOff || {})[g]) : x}</button>`).join('')}</div>` : ''}
+    ${list.length ? `<div class="vplist">${list.map(x => `<button type="button" class="vst${x.vi ? ' on' : ''}" data-act="${x.vi ? 'viDel' : 'viAdd'}" data-k="${esc(sKey(x))}"><i>${x.vi ? '✓' : '+'}</i>${esc(x.n)}</button>`).join('')}</div><p class="hint">المس الاسم لإضافته أو إزالته — ✓ = من طلاب العوق البصري.</p>` : ''}</div>`; }
 function viBox() {
   const vl = viList(), on = !!S.s.viEx, sn = viStatN(), q = normName(VIQ || ''), res = q.length >= 2 ? S.students.filter(x => !x.vi && normName(x.n).includes(q)).slice(0, 10) : [];
   return `<div class="vibox"><div class="vih"><b>👁 طلاب العوق البصري</b><span>${vl.length ? `${vl.length} طالباً` : 'لم يُحدَّد أحد'}${sn ? ` · في الإحصائية الرسمية: ${sn}` : ''}</span></div>
     <div class="vitog"><span>استبعادهم من اللجان العامة وأرقام الجلوس:</span><div class="seg"><button type="button" class="${on ? 'on' : ''}" data-act="viEx" data-v="1">نعم، استبعدهم</button><button type="button" class="${on ? '' : 'on'}" data-act="viEx" data-v="0">لا، يبقون في اللجان</button></div></div>
     <div class="exadd"><input class="in" id="viQ" placeholder="🔎 ابحث باسم الطالب لإضافته إلى طلاب العوق البصري…" value="${esc(VIQ)}" autocomplete="off"></div>
+    ${viClassPicker()}
     ${res.length ? `<div class="exres">${res.map(x => `<button type="button" class="chip" data-act="viAdd" data-k="${esc(sKey(x))}">＋ ${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}</small></button>`).join('')}</div>` : VIQ.length >= 2 ? '<p class="hint">لا نتائج</p>' : ''}
     ${vl.length ? `<div class="exl">${vl.map(x => `<span class="chip on vic">${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}${on ? ' · خارج اللجان' : ''}</small><button type="button" class="x" data-act="viDel" data-k="${esc(sKey(x))}" title="ليس من طلاب العوق البصري">✕</button></span>`).join('')}</div>
-    <p class="hint">${on ? 'مستبعدون من اللجان العامة ومقاعدها، وأسماؤهم في «كشف حضور - طلاب العوق البصري» يوماً بيوم، وفي «كشف المستبعدين».' : 'يبقون في لجانهم العامة، وأسماؤهم أيضاً في «كشف حضور - طلاب العوق البصري».'} بعد أي تغيير: «مطابقة مقاعد اللجان» ثم «توزيع الطلاب».</p>
+    <div class="vieff"><b>${on ? 'ينعكس تلقائياً على:' : 'الآن يبقون في اللجان العامة، وأسماؤهم في:'}</b><ul>${on ? '<li>أعداد اللجان ومقاعدها: تُحسب بدونهم وتُطابق تلقائياً</li><li>توزيع الطلاب وأرقام الجلوس وكشوف المناداة: بدونهم ويُعاد التوزيع تلقائياً</li>' : ''}<li>«كشف حضور - طلاب العوق البصري» يوماً بيوم مع مواد كل يوم</li>${on ? '<li>«كشف المستبعدين» مع السبب</li>' : ''}</ul></div>
     <div class="stl"><button type="button" class="btn sm" data-act="qopen" data-form="special" data-o='${esc(JSON.stringify({ li: Math.max(0, S.special.findIndex(l => /بصري/.test(l.title || ''))) }))}'>👁 كشف حضورهم اليومي</button>${on ? qbtn('exList') : ''}</div>` : ''}</div>`;
 }
-function exPanel() {
+function exPanel(forceOpen) {
   if (!S.students.length) return ''; const ex = S.students.filter(x => x.ex), tr = ((S.stat || {}).tracks || []).filter(x => /عوق|امريكي|أمريكي/.test(x.name));
   const q = normName(EXQ || ''), res = q.length >= 2 ? S.students.filter(x => !x.ex && normName(x.n).includes(q)).slice(0, 12) : [];
   const why = `<select class="in exwhy" id="exWhy">${EX_WHY.map(w => `<option>${w}</option>`).join('')}</select>`;
-  return `<details class="expn" id="expn"${ex.length || EXQ || VIQ || S.students.some(x => x.vi) ? ' open' : ''}><summary><b>🚫 طلاب خارج اللجان والتوزيع</b><span>${ex.length ? `${ex.length} طالباً` : 'لا أحد'} — مثل العوق البصري والأمريكي السنوي</span></summary>
+  return `<details class="expn" id="expn"${forceOpen || ex.length || EXQ || VIQ || S.students.some(x => x.vi) ? ' open' : ''}><summary><b>🚫 طلاب خارج اللجان والتوزيع</b><span>${ex.length ? `${ex.length} طالباً` : 'لا أحد'} — مثل العوق البصري والأمريكي السنوي</span></summary>
   ${tr.length ? `<p class="hint">في الإحصائية العامة: ${tr.map(x => `${esc(x.name)} (${GSHORT[x.g] || ''}): ${x.v.reduce((a, b) => a + b, 0)}`).join(' · ')}</p>` : ''}
   ${viBox()}
   <div class="exadd"><input class="in" id="exQ" placeholder="ابحث باسم الطالب لاستبعاده لسبب آخر…" value="${esc(EXQ)}" autocomplete="off"><span>السبب:</span>${why}</div>
@@ -1961,7 +1973,7 @@ function vFiles() {
     <details${S.teachers.length ? '' : ' open'}><summary>عرض القائمة وتعديلها (${S.teachers.length})</summary><textarea class="in ta" data-k="teachers" data-lines="1" rows="12" id="f_teachers">${esc(S.teachers.join('\n'))}</textarea></details>
   </section>`;
   if (agentOnly) return `<div class="fcards">${ttCard(2)}${calCard(3, true)}${bellCard(4)}${fileCard('tch', { n: 1, c: PEOPLE.agent.c, t: 'قائمة المعلمين', d: 'معلمو المدرسة لحفظك — تنعكس في الإسناد. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'PDF أو Word أو Excel — كشف نور أو الموارد البشرية أو أي قائمة، مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt', facts: S.teachers.length ? `<b>${S.teachers.length}</b><span>معلماً</span>` : '<span class="fnone">القائمة فارغة</span>', out: `<button class="btn sm" data-act="tchTpl" type="button">Excel</button><button class="btn sm" data-act="qpdf" data-form="tList" type="button">PDF</button><button class="btn sm" data-act="qword" data-form="tList" type="button">Word</button>` })}</div><div id="upMsg_tch"></div><div id="upMsg_tt"></div>` + tlist;
-  return cards + vStudents(true) + tlist;
+  return cards + (S.students.length && !IS_ADULT ? `<section class="card exfile"><h2>👁 طلاب العوق البصري ومن هم خارج اللجان</h2><p class="hint">حدّد الطالب بالاسم أو بالصف والفصل؛ تُحسب أعداد اللجان وتوزيع الطلاب العاديين بدونه تلقائياً، ويظهر اسمه في كشوفه الخاصة.</p>${exPanel(true)}</section>` : '') + vStudents(true) + tlist;
 }
 function vStudents(noUpload) {
   const t = stuTotals(), n = S.students.length;
@@ -4155,13 +4167,15 @@ document.addEventListener('click', async e => {
     case 'stuDiff': return stuDiffBox();
     case 'reconEx': { const gap = cntGap(); if (!gap) return; const d = stuDiff(), extra = gap.n - gap.st, cand = d.onlyN.filter(s => !isGone(s) && gap.by.some(x => x.g === s.g && x.n > x.st)); if (cand.length !== extra) return stuDiffBox();
       if (!(await confirmBox(`استبعاد ${cand.map(s => s.n).join('، ')} من اللجان؟ (غير موجود في ملف الإرشاد الأحدث — يُعامل كمنقول، ويمكن إرجاعه من «المستبعدون»)`))) return;
-      cand.forEach(s => { s.ex = true; s.exWhy = 'منقول — ليس في الإحصائية الرسمية'; s.sdOk = true; s.com = null; s.seat = null; }); S.distributed = false; save(true); render(); return toast(`✓ أصبح كشف نور مطابقاً للإحصائية الرسمية (${S.stat.tot}) — أعد توزيع الطلاب على اللجان`); }
-    case 'viEx': { S.s.viEx = b.dataset.v === '1'; viApply(); save(true); render(); return toast(S.s.viEx ? `استُبعد ${viList().length} من طلاب العوق البصري من اللجان العامة — اضغط «مطابقة مقاعد اللجان» ثم «توزيع الطلاب»` : 'أُرجع طلاب العوق البصري إلى لجانهم'); }
-    case 'viAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; s.vi = true; VIQ = ''; viApply(); save(true); render(); return toast(`أُضيف «${s.n}» إلى طلاب العوق البصري${S.s.viEx ? ' واستُبعد من اللجان' : ''}`); }
-    case 'viDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; delete s.vi; viApply(); save(true); render(); return toast(`أُزيل «${s.n}» من طلاب العوق البصري`); }
-    case 'exAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; const w = document.getElementById('exWhy'); s.ex = true; s.exWhy = w ? w.value : 'أخرى'; s.com = null; s.seat = null; if (s.exWhy === VI_WHY) { s.vi = true; S.s.viEx = true; viApply(); } S.distributed = false; save(true); render(); return toast(`استُبعد «${s.n}» من اللجان`); }
-    case 'exDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; if (s.exWhy === VI_WHY) delete s.vi; delete s.ex; delete s.exWhy; if (s.vi === undefined) viApply(); S.distributed = false; save(true); render(); return toast(`أُرجع «${s.n}» للجان`); }
-    case 'exAll': { S.students.forEach(x => { delete x.ex; delete x.exWhy; }); S.s.viEx = false; viApply(); S.distributed = false; save(true); render(); return toast('أُرجع الجميع للجان'); }
+      cand.forEach(s => { s.ex = true; s.exWhy = 'منقول — ليس في الإحصائية الرسمية'; s.sdOk = true; s.com = null; s.seat = null; }); const m = exAfterChange(); save(true); render(); return toast(`✓ أصبح كشف الطلاب مطابقاً للإحصائية الرسمية (${S.stat.tot})${m}`); }
+    case 'viEx': { S.s.viEx = b.dataset.v === '1'; viApply(); const m = exAfterChange(); save(true); render(); return toast((S.s.viEx ? `استُبعد ${viList().length} من طلاب العوق البصري من اللجان العامة` : 'أُرجع طلاب العوق البصري إلى لجانهم') + m, false); }
+    case 'viG': { VIG = +b.dataset.v; VISEC = 0; return render(); }
+    case 'viSec': { VISEC = +b.dataset.v; return render(); }
+    case 'viAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; s.vi = true; VIQ = ''; viApply(); const m = S.s.viEx ? exAfterChange() : ''; save(true); render(); return toast(`أُضيف «${s.n}» إلى طلاب العوق البصري${S.s.viEx ? ' واستُبعد من اللجان' : ''}${m}`); }
+    case 'viDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; delete s.vi; viApply(); const m = S.s.viEx ? exAfterChange() : ''; save(true); render(); return toast(`أُزيل «${s.n}» من طلاب العوق البصري${S.s.viEx ? ' وأُرجع إلى اللجان' : ''}${m}`); }
+    case 'exAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; const w = document.getElementById('exWhy'); s.ex = true; s.exWhy = w ? w.value : 'أخرى'; s.com = null; s.seat = null; if (s.exWhy === VI_WHY) { s.vi = true; S.s.viEx = true; viApply(); } const m = exAfterChange(); save(true); render(); return toast(`استُبعد «${s.n}» من اللجان${m}`); }
+    case 'exDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; if (s.exWhy === VI_WHY) delete s.vi; delete s.ex; delete s.exWhy; if (s.vi === undefined) viApply(); const m = exAfterChange(); save(true); render(); return toast(`أُرجع «${s.n}» للجان${m}`); }
+    case 'exAll': { S.students.forEach(x => { delete x.ex; delete x.exWhy; }); S.s.viEx = false; viApply(); const m = exAfterChange(); save(true); render(); return toast('أُرجع الجميع للجان' + m); }
     case 'exOpen': { EXQ = ''; render(); const d = document.getElementById('expn'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } return stuDiffBox(); }
     case 'statO': { const O = statOpt(), k = b.dataset.k; if (k === 'mode') O.mode = O.mode === 'sec' ? 'grade' : 'sec'; else { if (O[k] && ['sa', 'ns', 'tot'].includes(k) && ['sa', 'ns', 'tot'].filter(x => O[x]).length <= 1) return toast('يلزم عمود واحد على الأقل', true); O[k] = !O[k]; } FC_OPEN.stat = true; save(); return render(); }
     case 'trO': { const O = statOpt().tr, k = b.dataset.k, keep = m => { toast(m, true); };
