@@ -1724,7 +1724,7 @@ table.et th{background:color-mix(in srgb,var(--pri) 7%,var(--surface2))}
 html,body{overflow-x:clip}main#main>*{min-width:0}
 main#main{--sc2:color-mix(in srgb,var(--sc,#2457d6) 72%,#0b1530)}
 .shero{background:linear-gradient(125deg,color-mix(in srgb,var(--sc) 20%,var(--surface)) 0%,color-mix(in srgb,var(--sc) 6%,var(--surface)) 55%,var(--surface) 100%)!important;border:1px solid color-mix(in srgb,var(--sc) 30%,var(--line))!important;box-shadow:0 10px 28px -12px color-mix(in srgb,var(--sc) 45%,transparent)!important;border-radius:20px!important;position:relative;overflow:hidden}
-.shero::before{content:"";position:absolute;inset-inline-end:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sc) 22%,transparent),transparent 70%);pointer-events:none}
+.shero::before{content:"";position:absolute;inset-inline-end:-80px;top:-120px;width:340px;height:300px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sc) 12%,transparent),transparent);pointer-events:none}
 .shero .sico{background:linear-gradient(135deg,var(--sc),var(--sc2))!important;color:#fff!important;box-shadow:0 8px 18px -6px color-mix(in srgb,var(--sc) 70%,transparent)!important}
 .shero h2{color:var(--ink)}.shero small{color:var(--sc)!important}
 .tasks{background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 8%,var(--surface)),var(--surface) 60%)!important;border:1px solid color-mix(in srgb,var(--sc) 22%,var(--line))!important;border-radius:18px!important}
@@ -7469,7 +7469,7 @@ function waitPages(iso) {
 function dutyPages(iso) {
   const u = U(iso), cfg = D().cfg; const C = '☐';
   const head = `<p class="ds" style="text-align:right">نموذج (${esc(cfg.no)}) — اسم النموذج: ${esc(cfg.name || DUTY_DEF.name)} — رمز النموذج: (${esc(cfg.code)})</p><p class="wl" style="text-align:center">للعام الدراسي (${esc(S.s.yearTxt)}) — الفصل الدراسي (${esc(u.sem || S.s.sem)}) — اليوم (${dayAr(iso)}) — التاريخ: ${hijriOf(iso)} هـ</p>`;
-  const blk = (b, i) => T([[H(`${esc(b.t)} (${esc(b.g)})`, { cs: 2 }), H('المشرف العام'), { v: esc(u.b[i] && u.b[i].gen || ''), b: true }, H('التوقيع'), '']].concat([[H('م', { w: '6%' }), H('اسم المشرف', { w: '26%' }), H('الجهة', { w: '22%' }), H('التوقيع', { w: '16%' }), H('الملاحظات', { cs: 2 })]]).concat((u.b[i] ? u.b[i].rows : []).map((r, j) => [j + 1, esc(r.n || ''), esc(r.loc || ''), '', { v: esc(r.note || ''), cs: 2 }]))
+  const blk = (b, i) => T([[H(`${esc(b.t)} (${esc(b.g)})`, { cs: 2 }), H('المشرف العام', { w: '22%' }), { v: esc(u.b[i] && u.b[i].gen || ''), b: true, w: '16%' }, H('التوقيع', { w: '11%' }), { v: '', w: '19%', h: '38px' }]].concat([[H('م', { w: '6%' }), H('اسم المشرف', { w: '26%' }), H('الجهة', { w: '22%' }), H('التوقيع', { w: '16%' }), H('الملاحظات', { cs: 2 })]]).concat((u.b[i] ? u.b[i].rows : []).map((r, j) => [j + 1, esc(r.n || ''), esc(r.loc || ''), '', { v: esc(r.note || ''), cs: 2 }]))
     .concat([[{ v: 'ملاحظات المشرف العام: ' + '.'.repeat(90), cs: 6, al: 'right' }], [{ v: `التقرير العام للإشراف: &nbsp; ${C} مقبول &nbsp; ${C} جيد &nbsp; ${C} ممتاز`, cs: 6, al: 'right' }]]), { cls: 'dense nogrow' });
   const dt = T([[H('م', { w: '6%' }), H('اسم الموظف المناوب', { cs: 2 }), H('التوقيع', { w: '16%' }), H('ملحوظات', { cs: 2 })]].concat(u.duty.map((r, j) => [j + 1, { v: esc(r.n || ''), cs: 2 }, '', { v: esc(r.note || ''), cs: 2 }]))
     .concat([[{ v: 'ملاحظات المشرف المناوب: ' + '.'.repeat(90), cs: 6, al: 'right' }], [{ v: `التقرير العام للمناوبة: &nbsp; ${C} مقبول &nbsp; ${C} جيد &nbsp; ${C} ممتاز`, cs: 6, al: 'right' }]]), { cls: 'dense nogrow' });
@@ -8352,7 +8352,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796496345';
+var BUILD_ID = '1796496992';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
