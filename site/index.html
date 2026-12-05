@@ -2299,7 +2299,10 @@ function applyRoster(list, mode) {
     const off = +S.s.secOff[g] || 0; if (sec < off || (off && sec <= 9)) sec += off;
     out.push({ n: r.n, id: r.id, g, sec, ph: r.ph, com: null, seat: null });
   });
-  if (mode === 'replace') S.students = out;
+  if (mode === 'replace') { /* الملف الجديد يُعتمد كاملاً، مع الإبقاء على قراراتك السابقة لكل طالب (العوق البصري، الاستبعاد لغير النقل) */
+    const k = x => x.id ? 'i' + String(x.id).replace(/\D/g, '') : 'n' + normName(x.n), prev = new Map(S.students.map(x => [k(x), x]));
+    out.forEach(x => { const o = prev.get(k(x)) || prev.get('n' + normName(x.n)); if (!o) return; if (o.vi) x.vi = true; if (o.ex && !/منقول/.test(o.exWhy || '')) { x.ex = true; x.exWhy = o.exWhy; } });
+    S.students = out; if (typeof viApply === 'function') viApply(); }
   else {
     const ids = new Set(S.students.map(x => x.id || normName(x.n)));
     out.forEach(x => { if (!ids.has(x.id || normName(x.n))) S.students.push(x); });
@@ -8056,7 +8059,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796489122';
+var BUILD_ID = '1796489626';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
