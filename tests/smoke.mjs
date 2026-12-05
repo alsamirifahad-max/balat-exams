@@ -22,7 +22,7 @@ for (const prof of ['main', 'adult']) {
   for (const w of [1, 2, 3, 4]) { await p.click(`#strip .wk[data-w="${w}"]`); await p.click('#bSmart'); await p.waitForTimeout(150); }
   const q = await p.evaluate(() => { const R = window.IPF_QA.rows(); return { n: R.length, miss: R.filter(r => r.el.trim() && (!r.proc.trim() || !r.sup.trim())).length }; });
   q.n && !q.miss ? ok(`الاستمارة: التعبئة الآلية كاملة (${q.n} صفاً)`) : bad(`الاستمارة: صفوف ناقصة ${q.miss}/${q.n}`);
-  await p.click('#bRep'); await p.waitForTimeout(400);
+  if (!(await p.isVisible('#bRep'))) await p.click('#bMoreTools'); await p.click('#bRep'); await p.waitForTimeout(400);
   for (const t of [1, 0]) { await p.click(`#repTabs [data-rt="${t}"]`); await p.waitForTimeout(300); const s = await p.$$eval('#repWrap .sheet', x => x.length); s ? ok(`التقرير ${t ? 'الفصلي' : 'السنوي'}: ${s} صفحة`) : bad(`التقرير ${t} فارغ`); }
   p.errs.length ? bad('الاستمارة: ' + p.errs.join(' | ')) : ok('الاستمارة: لا أخطاء برمجية'); }
 await b.close(); srv.close();
