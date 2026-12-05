@@ -76,6 +76,7 @@ function alerts() {
   const gt = comBase(), ct = comTotals();
   if (!S.students.length) add('warn', 'لم يُرفع ملف الإرشاد الطلابي بعد؛ الأعداد مأخوذة من الإدخال اليدوي.', 'students');
   { const gp = typeof cntGap === 'function' ? cntGap() : null; if (gp) add('bad', `تباين في أعداد الطلاب: الإحصائية الرسمية ${gp.st} وكشف الطلاب ${gp.n} (${gp.by.map(x => `${GSHORT[x.g]} ${x.st}/${x.n}`).join('، ')}) — عالجه قبل توزيع اللجان.`, 'students'); }
+  { const vg = typeof viGap === 'function' && !IS_ADULT ? viGap() : null; if (vg && vg.n < vg.st) add('bad', `طلاب العوق البصري: الإحصائية الرسمية فيها ${vg.st} وحدّدتَ ${vg.n} فقط${vg.by.length ? ` (${vg.by.map(z => `${GSHORT[z.g]} ${z.st}/${z.n}`).join('، ')})` : ''} — حدّد الباقين من «الملفات الأساسية» ← 👁 طلاب العوق البصري.`, 'files'); }
   const mis = G.filter(g => gt[g] !== ct[g]); if (mis.length) add('bad', `أعداد اللجان لا تطابق أعداد الطلاب في: ${mis.map(g => `${GSHORT[g]} (لجان ${ct[g]} / طلاب ${gt[g]})`).join('، ')}.`, 'committees');
   if (S.students.length && !S.distributed) add('warn', 'لم يُوزّع الطلاب بالأسماء على اللجان؛ كشوف المناداة وأرقام الجلوس غير جاهزة.', 'committees');
   if (!S.ta.length) add('warn', 'لا يوجد إسناد للمعلمين.', 'assign');
