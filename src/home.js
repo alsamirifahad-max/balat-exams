@@ -221,7 +221,7 @@ function palItems(q) {
     allTeachers().filter(m).slice(0, 6).forEach(n => { const subs = S.ta.filter(x => normName(x.t) === normName(n)).map(x => `${x.sub} (${GSHORT[x.g]})`); out.push({ ic: '◉', t: n, s: subs.length ? 'معلم · ' + [...new Set(subs)].join('، ') : 'معلم', run: () => go('assign') }); });
     S.students.filter(x => m(x.n)).slice(0, 6).forEach(x => out.push({ ic: '◌', t: x.n, s: `طالب · ${GSHORT[x.g]} ش ${x.sec}${x.seat ? ' · جلوس ' + x.seat + ' · لجنة ' + x.com : ''}`, run: () => { SF.q = x.n; SF.g = 'all'; SF.sec = 'all'; SF.src = 'noor'; saveSF(); go('students'); } }));
   }
-  return out.slice(0, 14);
+  return (IS_ADULT ? out.filter(x => !/خطة التحسين/.test(x.t)) : out).slice(0, 14);
 }
 function openPalette() {
   const m = $('#palModal'); m.hidden = false; $('#palIn').value = ''; palRender(); setTimeout(() => $('#palIn').focus(), 20);
