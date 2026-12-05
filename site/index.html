@@ -5510,6 +5510,18 @@ async function pullSec(sec) {
 }
 /* ملفات الطلاب المرفوعة قرار مقصود: تُعتمد على هذا الجهاز وتُنشر لكل الأجهزة ولا تطغى عليها نسخة سحابية أقدم */
 function exForce(v) { try { if (v === true) localStorage.setItem(LS_KEY + '-exforce', String(Date.now())); else if (v === false) localStorage.removeItem(LS_KEY + '-exforce'); return !!localStorage.getItem(LS_KEY + '-exforce'); } catch (e) { return false; } }
+/* ===== دمج ثلاثي على مستوى كل حقل: لا يضيع تعديل أي جهاز — تعديلك يبقى، وتعديل الجهاز الآخر يُضاف ===== */
+const SUBK = ['s', 'uploads'];
+function keyH(d) { const o = {}; if (!d || typeof d !== 'object') return o; Object.keys(d).forEach(k => { const v = d[k]; if (SUBK.includes(k) && v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).forEach(sk => { o[k + '.' + sk] = hashStr(JSON.stringify(v[sk])); }); else o[k] = hashStr(JSON.stringify(v === undefined ? null : v)); }); return o; }
+function fGet(d, fk) { const i = fk.indexOf('.'); if (i > 0 && SUBK.includes(fk.slice(0, i))) { const o = d[fk.slice(0, i)]; return o ? o[fk.slice(i + 1)] : undefined; } return d[fk]; }
+function fSet(d, fk, v) { const i = fk.indexOf('.'); if (i > 0 && SUBK.includes(fk.slice(0, i))) { const a = fk.slice(0, i); d[a] = d[a] && typeof d[a] === 'object' ? d[a] : {}; if (v === undefined) delete d[a][fk.slice(i + 1)]; else d[a][fk.slice(i + 1)] = v; return; } if (v === undefined) delete d[fk]; else d[fk] = v; }
+function merge3(L, R, kh) { const res = clone(R), fl = Object.assign({}, keyH(L)), fr = keyH(R); let mine = 0; const both = [];
+  new Set(Object.keys(fl).concat(Object.keys(fr))).forEach(fk => { const lh = fl[fk], rh = fr[fk], bh = kh[fk]; if (lh === rh) return;
+    if (lh === bh) return; /* لم أعدّله أنا: تبقى نسخة الجهاز الآخر */
+    if (rh !== bh) both.push(fk); /* عدّله الجهازان: يُعتمد تعديل هذا الجهاز لأنه الأحدث عند صاحبه */
+    fSet(res, fk, clone(fGet(L, fk))); mine++; });
+  return { data: res, mine, both }; }
+function normRemote(sec, data) { const bak = S; try { S = clone(S); applySec(sec, data); return clone(secData(sec)); } finally { S = bak; } }
 async function pushSec(sec, force) {
   let d = secData(sec), str = JSON.stringify(d), note = '';
   let p = await gz(str);
@@ -5517,7 +5529,7 @@ async function pushSec(sec, force) {
   const r = await api('PUT', '?sec=' + sec, { body: p.body, headers: { 'x-base': (SYNC[sec] || {}).at || '', 'x-enc': p.enc, 'content-type': 'application/octet-stream', ...(force ? { 'x-force': '1' } : {}) } });
   if (r.status === 409) return 'conflict';
   if (!r.ok) throw new Error('push ' + r.status);
-  const m = await r.json(); SYNC[sec] = { at: m.at, h: hashStr(str), t: Date.now() }; syncSave(); if (sec === 'act' && typeof actBaseSet === 'function') actBaseSet(d); if (note) toast('تمت المزامنة' + note);
+  const m = await r.json(); SYNC[sec] = { at: m.at, h: hashStr(str), kh: keyH(d), t: Date.now() }; syncSave(); if (sec === 'act' && typeof actBaseSet === 'function') actBaseSet(d); if (note) toast('تمت المزامنة' + note);
   return 'ok';
 }
 function busyTyping() { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/checkbox|radio|file/.test(a.type))) && !a.closest('.modal,.pickm'); }
@@ -5531,8 +5543,8 @@ async function syncNow(opts = {}) {
       if (sec === 'actimg' && pristine('actimg')) { if (rm && rm.at !== lm.at) { const p = await pullSec('actimg'); if (p && p.data) { applySec('actimg', p.data); SYNC.actimg = { at: p.at, h: hashStr(JSON.stringify(p.data)), t: Date.now() }; syncSave(); changed = true; } } continue; }
       if (sec === 'act' && !(S.act && Array.isArray(S.act.rows))) { if (rm && rm.at !== lm.at) { const p = await pullSec('act'); if (p && p.data && Array.isArray(p.data.rows)) { applySec('act', p.data); SYNC.act = { at: p.at, h: hashStr(JSON.stringify(p.data)), t: Date.now() }; syncSave(); changed = true; } } continue; }
       /* جهاز يعمل على «حفظ الوكيل»: قسم الاختبارات للقراءة فقط، فلا يمس عمله بيانات الاختبارات */
-      if (sec === 'ex' && exForce()) { if ((await pushSec('ex', true)) === 'ok') { exForce(false); if (PENDING.ex) { delete PENDING.ex; pendShow(); } } continue; }
-      if (sec === 'ex' && exReadOnly()) { if (rm && (rm.at !== lm.at || dirty)) { const p = await pullSec('ex'); if (p) { applySec('ex', p.data); SYNC.ex = { at: p.at, h: hashStr(JSON.stringify(secData('ex'))), t: Date.now() }; syncSave(); changed = true; } } continue; }
+      if (sec === 'ex' && exForce() && (!lm.kh || !rm || rm.at === lm.at)) { if ((await pushSec('ex', true)) === 'ok') { exForce(false); if (PENDING.ex) { delete PENDING.ex; pendShow(); } } continue; }
+      if (sec === 'ex' && exReadOnly() && !dirty) { if (rm && rm.at !== lm.at) { const p = await pullSec('ex'); if (p) { applySec('ex', p.data); SYNC.ex = { at: p.at, h: hashStr(JSON.stringify(secData('ex'))), kh: keyH(secData('ex')), t: Date.now() }; syncSave(); changed = true; } } continue; }
       if (PENDING[sec] && rm && rm.at === lm.at) { delete PENDING[sec]; pendShow(); }
       if (rm && rm.at !== lm.at) {
         /* يوجد إصدار أحدث من جهاز آخر */
@@ -5557,14 +5569,22 @@ async function syncNow(opts = {}) {
           applySec('daily', m.data); SYNC.daily = { at: p.at, h: hashStr(JSON.stringify(p.data)), t: Date.now() }; syncSave(); changed = true;
           if (m.n) { await pushSec('daily'); toast('دُمجت تعديلاتك مع تعديلات الجهاز الآخر في «الانتظار والمناوبة» ✓'); }
           continue;
+        } else if (dirty && lm.at && lm.kh && !(isSet(sec) && sec !== ACTIVE)) {
+          const p = await pullSec(sec); if (!p) continue; const L = clone(secData(sec)), R = normRemote(sec, p.data), m = merge3(L, R, lm.kh);
+          localStorage.setItem(LS_KEY + '-conflict-' + sec, JSON.stringify({ at: new Date().toISOString(), data: L }));
+          applySec(sec, m.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(R)), kh: keyH(R), t: Date.now() }; syncSave(); changed = true;
+          if (m.mine && (await pushSec(sec)) === 'conflict') { opts.retry = (opts.retry || 0) + 1; if (opts.retry < 3) { syncBusy = false; return syncNow(opts); } }
+          if (!opts.silent || m.both.length) toast(`دُمجت تعديلاتك مع تعديلات جهاز آخر في «${SYNC_SECS[sec]}» ✓${m.both.length ? ' — حيث عُدّل الشيء نفسه من الجهازين اعتُمد تعديلك' : ''}`);
+          continue;
         } else if (dirty && lm.at) { localStorage.setItem(LS_KEY + '-conflict-' + sec, JSON.stringify({ at: new Date().toISOString(), data: secData(sec) })); toast(`حُدّث «${SYNC_SECS[sec]}» من جهاز آخر — حُفظت تعديلاتك غير المتزامنة كنسخة في «النسخ الاحتياطي»`); }
         else if (busyTyping()) continue;
         const p = await pullSec(sec); if (!p) continue;
-        applySec(sec, p.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(secData(sec))), t: Date.now() }; syncSave(); changed = true;
+        applySec(sec, p.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(secData(sec))), kh: keyH(secData(sec)), t: Date.now() }; syncSave(); changed = true;
       } else if ((dirty || !rm) && !PENDING[sec]) {
         if ((await pushSec(sec)) === 'conflict') { opts.retry = (opts.retry || 0) + 1; if (opts.retry < 3) { syncBusy = false; return syncNow(opts); } }
       }
     }
+    if (exForce() && !syncDirty('ex')) exForce(false);
     if (changed) { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } window.__thumbs = {}; await drawBrand(); renderNav(); render(); }
     syncOnline = true; SYNC_ST = { state: 'ok' };
     if (typeof autoSeed === 'function') autoSeed(meta);
@@ -5620,7 +5640,7 @@ function diffModal(title, d, actions) {
   m.innerHTML = `<div class="box tchbox"><h3>${esc(title)}</h3><p class="hint">${esc(d.short)}</p><div class="tlist dlist">${d.lines.length ? d.lines.map(([k, s]) => `<div class="dl ${k}">${esc(s)}</div>`).join('') : '<p class="hint">لا توجد فروق</p>'}</div><div class="acts">${actions || ''}<button class="btn ghost" data-dm="close" type="button">إغلاق</button></div></div>`;
   m.hidden = false; m.onclick = e => { if (e.target === m || e.target.closest('[data-dm="close"]')) m.hidden = true; if (e.target.closest('[data-act]')) m.hidden = true; };
 }
-async function pendApply(sec) { const p = PENDING[sec]; if (!p) return; applySec(sec, p.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(secData(sec))), t: Date.now() }; syncSave(); delete PENDING[sec]; try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } pendShow(); window.__thumbs = {}; await drawBrand(); renderNav(); render(); toast(`اعتُمد تعديل «${SYNC_SECS[sec]}»`); }
+async function pendApply(sec) { const p = PENDING[sec]; if (!p) return; applySec(sec, p.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(secData(sec))), kh: keyH(secData(sec)), t: Date.now() }; syncSave(); delete PENDING[sec]; try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } pendShow(); window.__thumbs = {}; await drawBrand(); renderNav(); render(); toast(`اعتُمد تعديل «${SYNC_SECS[sec]}»`); }
 async function pendKeep(sec) {
   const p = PENDING[sec]; if (!p) return;
   if (!(await confirmBox(`الإبقاء على نسختك من «${SYNC_SECS[sec]}» واعتمادها على السحابة؟ ستصل نسختك للأجهزة الأخرى، وتبقى نسخة ${p.by || 'الجهاز الآخر'} محفوظة في «سجل النسخ» لتستعيدها متى شئت.`))) return;
@@ -5732,7 +5752,8 @@ function syncBadge() {
 function syncStart() {
   syncBadge();
   if (SYNC_CODE) syncNow();
-  setInterval(() => { if (document.visibilityState === 'visible') syncNow({ silent: true }); }, 25000);
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow({ silent: true }); }, 15000);
+  addEventListener('focus', () => syncNow({ silent: true })); addEventListener('pageshow', () => syncNow({ silent: true }));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow({ silent: true }); else if (SYNC_CODE && ALL_SECS.some(syncDirty)) syncNow({ silent: true }); });
   window.addEventListener('online', () => syncNow({ silent: true }));
   document.addEventListener('focusout', () => setTimeout(() => { if (!busyTyping() && SYNC_CODE) syncSoon(); }, 50));
@@ -8063,7 +8084,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796490123';
+var BUILD_ID = '1796490785';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
