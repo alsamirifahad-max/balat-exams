@@ -1786,7 +1786,8 @@ async function readStatFile(file) {
   else if (/\.doc$/i.test(file.name) && u8[0] === 0xD0) rows = docBinaryRows(u8);
   else { const wb = XLSX.read(u8, { type: 'array' }); rows = []; wb.SheetNames.forEach(n => { rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })); }); }
   const r = statRowsFrom(rows.map(x => x.map(c => String(c == null ? '' : c))));
-  return { rows: r.rows, declared: r.declared, tracks: r.tracks.map(x => ({ g: x.g, name: x.name.replace(/\s+/g, ' ').trim(), v: x.v })), ttot: r.tracks.tot || null, tsub: r.tracks.sub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], thdr: r.tracks.hdr && r.tracks.hdr.length === 3 ? r.tracks.hdr : ['أعداد المحولين من المدرسة', 'أعداد الطلاب المطوي قيدهم', 'أعداد المحولين إلى المدرسة'], tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
+  const dm = rows.map(x => x.join(' ')).join(' ').match(/(\d{1,2})\/(\d{1,2})\/(14\d\d)/);
+  return { rdate: dm ? `${+dm[1]}/${+dm[2]}/${dm[3]}` : '', rows: r.rows, declared: r.declared, tracks: r.tracks.map(x => ({ g: x.g, name: x.name.replace(/\s+/g, ' ').trim(), v: x.v })), ttot: r.tracks.tot || null, tsub: r.tracks.sub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], thdr: r.tracks.hdr && r.tracks.hdr.length === 3 ? r.tracks.hdr : ['أعداد المحولين من المدرسة', 'أعداد الطلاب المطوي قيدهم', 'أعداد المحولين إلى المدرسة'], tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
 }
 /* ===== مطابقة صارمة: الإحصائية الرسمية ↔ كشف نور ↔ الإرشاد — بسبب واضح وحل بضغطة ===== */
 function cntGap() { if (!S.stat || !S.stat.rows.length || !S.students.length) return null;
@@ -1798,7 +1799,7 @@ function reconBanner() { const gap = cntGap(); if (!gap) return S.stat && S.stud
   const fit = extra > 0 && cand.length === extra && S.guide.length === gap.st;
   return `<div class="rcbad"><b>⚠ تباين في أعداد الطلاب — يجب معالجته قبل توزيع اللجان</b>
     <p>الإحصائية الرسمية: <b>${gap.st}</b> · كشف نور: <b>${gap.n}</b>${S.guide.length ? ` · الإرشاد: <b>${S.guide.length}</b>` : ''} — الفرق في: ${gap.by.map(x => `${GSHORT[x.g]} (${x.st} رسمياً / ${x.n} في نور)`).join('، ')}</p>
-    <p class="why">السبب غالباً أن أحد الملفات أقدم من الآخر (طالب نُقل أو أُضيف بعد تصديره)${upAt('noor') || upAt('stat') ? ` — نور رُفع ${esc(upAt('noor'))}، والإحصائية ${esc(upAt('stat'))}${upAt('guide') ? `، والإرشاد ${esc(upAt('guide'))}` : ''}` : ''}.</p>
+    <p class="why">السبب غالباً أن أحد الملفات أقدم من الآخر (طالب نُقل أو أُضيف بعد تصديره)${upAt('noor') || upAt('stat') ? ` — نور رُفع ${esc(upAt('noor'))}، والإحصائية ${esc(upAt('stat'))}${S.stat && S.stat.rdate ? ` (تقرير نور بتاريخ ${esc(S.stat.rdate)}هـ)` : ''}${upAt('guide') ? `، والإرشاد ${esc(upAt('guide'))}` : ''}` : ''}.</p>
     ${fit ? `<p>الطالب${extra > 1 ? 'ون' : ''} الموجود${extra > 1 ? 'ون' : ''} في نور وغير الموجود${extra > 1 ? 'ين' : ''} في الإرشاد الأحدث (المطابق للإحصائية): <b>${cand.map(s => esc(s.n) + ` (${GSHORT[s.g]}/${s.sec})`).join('، ')}</b></p><div class="acts wrap"><button class="btn pri" data-act="reconEx" type="button">استبعاده${extra > 1 ? 'م' : ''} من اللجان (منقول)</button><button class="btn" data-act="stuDiff" type="button">🔍 مراجعة الفرق</button></div>`
       : `<div class="acts wrap"><button class="btn pri" data-act="stuDiff" type="button">🔍 معالجة الفرق</button><span class="hint">أو ارفع ملف نور الأحدث من نفس تاريخ الإحصائية</span></div>`}</div>`; }
 function statGs() { return G.filter(g => S.stat && S.stat.rows.some(x => x.g === g)); }
@@ -2043,7 +2044,7 @@ async function processSlot(slot, file) {
       msg = await bellUpload(file);
     } else if (slot === 'stat') {
       const st = await readStatFile(file); if (!st.rows.length) throw new Error('لم أجد في الملف أعداد الطلاب حسب الصف والفصل. تأكد أنه تقرير «إحصائيات عامة عن المدرسة» من نور.');
-      S.stat = st; S.uploads.stat = { name: file.name, at: stamp(), info: `${st.tot} طالباً` }; FC_OPEN.stat = true;
+      S.stat = st; S.uploads.stat = { name: file.name, at: stamp(), info: `${st.tot} طالباً${st.rdate ? ` · تقرير نور بتاريخ ${st.rdate}هـ` : ''}` }; FC_OPEN.stat = true;
       const gs = statGs(); msg = `تم رفع إحصائية الطلاب: ${st.tot} طالباً في ${st.rows.length} فصلاً — ${gs.map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')}${st.declared && st.declared !== st.tot ? ` (تنبيه: المجموع المكتوب في التقرير ${st.declared})` : ' ✓ يطابق المجموع الكلي في التقرير'}. اختر ما تريد طباعته من البطاقة.`;
     } else if (slot === 'tch') {
       const found = await readTeacherFile(file);
