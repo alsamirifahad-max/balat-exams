@@ -100,6 +100,18 @@ function pfSwitch() {
   if (!(IS_ADULT || !ROLE || ROLE === 'admin')) return '';
   return `<div class="pfhome" role="group" aria-label="المدرسة"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 بلاط الشهداء الثانوية</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا — مسؤول الاختبارات'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 مجمع أبي محجن للتعليم المستمر</b><small>${IS_ADULT ? 'أنت هنا — مسؤول التعليم المستمر' : 'قسم مستقل — اضغط للانتقال'}</small></button></div>`;
 }
+function planHomeCard() {
+  if (IS_ADULT) return '';
+  let s = null; try { s = JSON.parse(localStorage.getItem('ipf2.sum') || 'null'); } catch (e) { }
+  if (!s) return `<section class="card plancard"><h2>${svgI(IMP_IC)} خطة التحسين</h2><p class="muted">لم تُفتح الاستمارة على هذا الجهاز بعد — افتحها مرة ليظهر هنا ملخص الإنجاز الأسبوعي.</p><button type="button" class="btn sm" data-act="planOpen">فتح الاستمارة</button></section>`;
+  const pct = s.due ? Math.round(s.dueDone / s.due * 100) : 100, ok = pct >= 90 && (!s.cur || s.cur.done);
+  const ago = Math.max(0, Math.round((Date.now() - s.at) / 864e5));
+  return `<section class="card plancard ${ok ? 'ok' : 'w'}"><h2>${svgI(IMP_IC)} خطة التحسين <span class="cnt ${ok ? 'g' : 'w'}">${pct}%</span></h2>
+    <div class="pcrow"><div><b>${s.dueDone}/${s.due}</b><small>أسابيع مستحقة منجزة</small></div><div><b>${s.done}/${s.total}</b><small>إجمالي العام</small></div><div><b>${s.els}</b><small>عنصراً منفذاً</small></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <p class="muted">${s.cur ? `الأسبوع الحالي (ف${s.cur.t}/${s.cur.w}): ${s.cur.done ? '<b class="okc">مُعبأ ✓</b>' : '<b class="wc">لم يُعبأ بعد</b>'}` : ''}${s.miss && s.miss.length ? ` · متأخر: ${s.miss.map(esc).join('، ')}` : ''}${ago ? ` · آخر تحديث قبل ${ago} يوم` : ''}</p>
+    <button type="button" class="btn sm" data-act="planOpen">فتح الاستمارة</button></section>`;
+}
 function vHome() {
   const gt = gradeTotals(), ct = comTotals(), al = alerts();
   const sched = new Set(); S.days.forEach(d => d.p.forEach(p => G.forEach(g => { if ((p.s[g] || '').trim()) sched.add(g + p.s[g].trim()); })));
@@ -122,6 +134,7 @@ function vHome() {
     <div class="searchrow"><button type="button" class="srch" data-act="palette"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث عن أي نموذج أو معلم أو طالب أو إجراء…</span><kbd>Ctrl K</kbd></button></div>
   </section>
   <div class="hgrid">
+    ${planHomeCard()}
     <section class="card alerts">
       <h2>ما يحتاج انتباهك <span class="cnt ${al.length ? 'w' : 'g'}">${al.length || '✓'}</span></h2>
       ${al.length ? `<ul class="alist">${al.map(a => `<li class="${a.lvl}"><span>${esc(a.t)}</span><button type="button" class="btn sm ghost" data-tab="${a.tab}">إصلاح</button></li>`).join('')}</ul>` : '<p class="okt">كل شيء جاهز للطباعة.</p>'}

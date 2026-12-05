@@ -102,11 +102,20 @@ function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
   const f = () => {
-    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); }
+    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); planBridge(); }
     catch (e) { setSaved(false); }
     syncSoon();
   };
   if (now) f(); else saveT = setTimeout(f, 350);
+}
+/* جسر بيانات المنصة لاستمارة خطة التحسين (/plan/): أيام الاختبارات وبرامج النشاط الأسبوعية وأعداد اللجان والمعلمين */
+function planBridge() {
+  if (IS_ADULT) return;
+  try {
+    const ex = (S.days || []).filter(d => d && d.g).map(d => ({ g: d.g, s: [...new Set((d.p || []).flatMap(p => Object.values(p.s || {})).map(x => String(x || '').trim()).filter(Boolean))].slice(0, 6) }));
+    const act = {}; if (typeof actWeeks === 'function') [1, 2].forEach(s => { act[s] = (actWeeks(s) || []).map(w => ({ a: w.a, p: (w.p || []).slice(0, 6) })); });
+    localStorage.setItem('balat-plan-bridge', JSON.stringify({ at: Date.now(), ex, act, com: (S.com || []).length, tch: (S.ta ? new Set(S.ta.map(x => x.t)).size : 0) }));
+  } catch (e) { }
 }
 function setSaved(ok) { LOCAL_OK = ok; syncBadge(); }
 let LOCAL_OK = true;
