@@ -398,7 +398,7 @@ function sortStudents(list) {
 }
 function distributeStudents() {
   const tot = comBase(), ct = comTotals(); S.students.forEach(x => { if (x.ex) { x.com = null; x.seat = null; } });
-  { const gap = cntMode() === 'stat' ? cntGap() : null; if (gap) return { ok: false, msg: `لا يمكن التوزيع بدقة: كشف نور فيه ${gap.n} طالباً والإحصائية الرسمية ${gap.st} (${gap.by.map(x => `${GSHORT[x.g]}: ${x.st} رسمياً / ${x.n} في نور`).join('، ')}). عالج الفرق من «الطلاب» ← «مطابقة أعداد الطلاب» ثم أعد التوزيع.` }; }
+  { const gap = cntMode() === 'stat' ? cntGap() : null; if (gap) return { ok: false, msg: `لا يمكن التوزيع بدقة: كشف الطلاب فيه ${gap.n} طالباً والإحصائية الرسمية ${gap.st} (${gap.by.map(x => `${GSHORT[x.g]}: ${x.st} رسمياً / ${x.n} في الكشف`).join('، ')}). عالج الفرق من «الطلاب» ← «مطابقة أعداد الطلاب» ثم أعد التوزيع.` }; }
   const bad = G.filter(g => tot[g] !== ct[g]);
   if (bad.length) return { ok: false, msg: 'أعداد اللجان لا تساوي أعداد الطلاب في: ' + bad.map(g => GSHORT[g] + ` (اللجان ${ct[g]} / الطلاب ${tot[g]})`).join('، ') + '. اضغط «توزيع الأعداد تلقائياً» أولاً أو عدّل الأعداد.' };
   G.forEach(g => {
@@ -1290,7 +1290,7 @@ function buildStFromTa() {
 /* ===================== الواجهة: التبويبات ===================== */
 /* ===================== مسار العمل: مراحل مرقّمة لكل منها لونها ===================== */
 const FLOW = [
-  { k: 'files', n: 1, t: 'الملفات الأساسية', d: 'ملف نور · ملف الإرشاد الطلابي · قائمة المعلمين — الأساس الذي يُبنى عليه كل شيء', c: '#2563eb', ic: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>' },
+  { k: 'files', n: 1, t: 'الملفات الأساسية', d: 'إحصائية الطلاب العامة · ملف الإرشاد الطلابي · قائمة المعلمين — الأساس الذي يُبنى عليه كل شيء', c: '#2563eb', ic: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>' },
   { k: 'assign', n: 2, t: 'الإسناد', d: 'توزيع المواد والشعب على المعلمين — تنعكس فيه قائمة المعلمين', c: '#7c3aed', ic: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>' },
   { k: 'plan', n: 3, t: 'خطة الاختبارات', d: 'اللجان العاملة وأعضاؤها ومهامهم وتوزيع الأدوار بين المكلفين — إحلال وإضافة وطباعة القرارات', c: '#0e7490', ic: '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="m9 13 2 2 4-4"/>' },
   { k: 'committees', n: 4, t: 'اللجان وتوزيع الطلاب', d: 'اللجان ومقارها ثم توزيع الطلاب وأرقام الجلوس — مع تسجيل المستجد والمنسحب دون إعادة التوزيع', c: '#c2410c', ic: '<path d="M4 20v-6h16v6M7 14V9h10v5M9 9V5h6v4"/>' },
@@ -1663,7 +1663,7 @@ function comAlign() {
   <table class="et sm rct"><tr><th>الصف</th>${hasStat && S.students.length ? '<th>المعتمد</th>' : ''}<th>${S.students.length ? 'بالأسماء' : 'العدد'}</th>${hasStat && S.students.length ? '<th>±</th>' : ''}<th>المقاعد</th><th>±</th><th>خارج</th></tr>
   ${gs.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th>${hasStat && S.students.length ? `<td><b>${ap[g]}</b></td>` : ''}<td>${base[g]}</td>${hasStat && S.students.length ? `<td>${d(base[g], ap[g])}</td>` : ''}<td>${ct[g]}</td><td>${d(ct[g], base[g])}</td><td>${exCount(g) || '—'}</td></tr>`).join('')}</table>
   <div class="stl">${!okSeat ? `<button type="button" class="btn sm pri" data-act="autoCounts">⚖ مطابقة مقاعد اللجان تلقائياً</button>` : ''}${!okAp ? `<button type="button" class="btn sm" data-act="exOpen">🚫 اختيار الطلاب الزائدين لاستبعادهم</button><button type="button" class="btn sm ghost" data-act="stuDiff">🔍 الفروق بالأسماء</button>` : ''}</div>
-  ${!okAp ? `<p class="hint">«في التوزيع» = طلاب ملف نور بأسمائهم عدا المستبعدين. الفرق عن المعتمد غالباً طلاب في ملف نور ليسوا في الإحصائية (منقولون حديثاً) — استبعدهم من اللجان أو حدّث ملف نور.</p>` : ''}</div>`;
+  ${!okAp ? `<p class="hint">«في التوزيع» = طلاب ملف الإرشاد بأسمائهم عدا المستبعدين. الفرق عن المعتمد غالباً طلاب في ملف نور ليسوا في الإحصائية (منقولون حديثاً) — استبعدهم من اللجان أو حدّث ملف نور.</p>` : ''}</div>`;
 }
 /* الطلاب خارج اللجان (عوق بصري، أمريكي سنوي، منقول…): استبعاد وإرجاع بحرية */
 var EXQ = '', VIQ = '';
@@ -1826,14 +1826,14 @@ function cntGap() { if (cntMode() !== 'stat') return null; if (!S.stat || !S.sta
 function upAt(k) { const u = (S.uploads || {})[k]; return u && u.at ? String(u.at) : ''; }
 function reconBanner() { const gap = cntGap();
   if (statStale()) return `<div class="rcinfo"><b>✓ اعتُمد كشف الطلاب الأحدث: ${S.students.filter(x => !isGone(x)).length} طالباً</b><p>ملف الإحصائية المرفوع أقدم منه (${S.stat.tot} طالباً، رُفع ${esc(upAt('stat'))}) فلم يُعتمد. ارفع إحصائية نور الأحدث متى توفرت لتتحقق المطابقة — ولا يلزمك شيء الآن.</p></div>`;
-  if (!gap) return S.stat && S.students.length ? `<p class="rcok">✓ كشف الطلاب يطابق الإحصائية الرسمية تماماً (${S.stat.tot} طالباً)</p>` : '';
+  if (!gap) return S.stat && S.students.length ? `<p class="rcok">✓ كشف الطلاب (الإرشاد) يطابق الإحصائية الرسمية تماماً (${S.stat.tot} طالباً)</p>` : '';
   const extra = gap.n - gap.st, d = stuDiff(), cand = extra > 0 ? d.onlyN.filter(s => !isGone(s) && gap.by.some(x => x.g === s.g && x.n > x.st)) : [];
   const fit = extra > 0 && cand.length === extra && S.guide.length === gap.st;
   return `<div class="rcbad"><b>⚠ تباين في أعداد الطلاب — يجب معالجته قبل توزيع اللجان</b>
-    <p>الإحصائية الرسمية: <b>${gap.st}</b> · كشف نور: <b>${gap.n}</b>${S.guide.length ? ` · الإرشاد: <b>${S.guide.length}</b>` : ''} — الفرق في: ${gap.by.map(x => `${GSHORT[x.g]} (${x.st} رسمياً / ${x.n} في نور)`).join('، ')}</p>
-    <p class="why">السبب غالباً أن أحد الملفات أقدم من الآخر (طالب نُقل أو أُضيف بعد تصديره)${upAt('noor') || upAt('stat') ? ` — نور رُفع ${esc(upAt('noor'))}، والإحصائية ${esc(upAt('stat'))}${S.stat && S.stat.rdate ? ` (تقرير نور بتاريخ ${esc(S.stat.rdate)}هـ)` : ''}${upAt('guide') ? `، والإرشاد ${esc(upAt('guide'))}` : ''}` : ''}.</p>
-    ${fit ? `<p>الطالب${extra > 1 ? 'ون' : ''} الموجود${extra > 1 ? 'ون' : ''} في نور وغير الموجود${extra > 1 ? 'ين' : ''} في الإرشاد الأحدث (المطابق للإحصائية): <b>${cand.map(s => esc(s.n) + ` (${GSHORT[s.g]}/${s.sec})`).join('، ')}</b></p><div class="acts wrap"><button class="btn pri" data-act="reconEx" type="button">استبعاده${extra > 1 ? 'م' : ''} من اللجان (منقول)</button><button class="btn" data-act="stuDiff" type="button">🔍 مراجعة الفرق</button></div>`
-      : `<div class="acts wrap"><button class="btn pri" data-act="stuDiff" type="button">🔍 معالجة الفرق</button><span class="hint">أو ارفع ملف نور الأحدث من نفس تاريخ الإحصائية</span></div>`}</div>`; }
+    <p>الإحصائية الرسمية: <b>${gap.st}</b> · كشف الطلاب (الإرشاد): <b>${gap.n}</b>${S.guide.length ? ` · الإرشاد: <b>${S.guide.length}</b>` : ''} — الفرق في: ${gap.by.map(x => `${GSHORT[x.g]} (${x.st} رسمياً / ${x.n} في الكشف)`).join('، ')}</p>
+    <p class="why">السبب غالباً أن أحد الملفات أقدم من الآخر (طالب نُقل أو أُضيف بعد تصديره)${upAt('noor') || upAt('stat') ? ` — ملف الطلاب رُفع ${esc(upAt('noor'))}، والإحصائية ${esc(upAt('stat'))}${S.stat && S.stat.rdate ? ` (تقرير نور بتاريخ ${esc(S.stat.rdate)}هـ)` : ''}${upAt('guide') ? `، والإرشاد ${esc(upAt('guide'))}` : ''}` : ''}.</p>
+    ${fit ? `<p>الطالب${extra > 1 ? 'ون' : ''} الزائد${extra > 1 ? 'ون' : ''} في الكشف عن الإحصائية: <b>${cand.map(s => esc(s.n) + ` (${GSHORT[s.g]}/${s.sec})`).join('، ')}</b></p><div class="acts wrap"><button class="btn pri" data-act="reconEx" type="button">استبعاده${extra > 1 ? 'م' : ''} من اللجان (منقول)</button><button class="btn" data-act="stuDiff" type="button">🔍 مراجعة الفرق</button></div>`
+      : `<div class="acts wrap"><button class="btn pri" data-act="stuDiff" type="button">🔍 معالجة الفرق</button><span class="hint">أو ارفع ملف الإرشاد الطلابي الأحدث من نفس تاريخ الإحصائية</span></div>`}</div>`; }
 function statGs() { return G.filter(g => S.stat && S.stat.rows.some(x => x.g === g)); }
 function statSum(g) { const l = S.stat.rows.filter(x => g == null || x.g === g); return { tot: l.reduce((a, x) => a + x.tot, 0), sa: l.reduce((a, x) => a + x.sa, 0), ns: l.reduce((a, x) => a + x.ns, 0), n: l.length }; }
 function statOpt() { const O = S.s.statO = S.s.statO || { mode: 'sec', sa: true, ns: true, tot: true, cmp: false }; if (!O.tr) O.tr = { off: [], grp: [true, true, true], reg: true, mun: true, sa: true, ns: true }; return O; }
@@ -1861,11 +1861,11 @@ function statRecon() {
   const off = g => +(S.s.secOff || {})[g] || 0;
   const secD = g => S.stat.rows.filter(x => x.g === g).map(x => { const n = S.students.filter(s => s.g === g && !isGone(s) && (+s.sec === x.sec || +s.sec === x.sec + off(g))).length; return n !== x.tot ? `<span>ف${x.sec}: ${x.tot}→${n}</span>` : ''; }).filter(Boolean).join('');
   return `<div class="recon">${reconBanner()}<div class="rch"><b>مطابقة أعداد الطلاب</b><small>المعتمد: ${cntMode() === 'stat' ? 'الإحصائية العامة' : 'ملف نور'}</small></div>
-  <table class="et sm rct"><tr><th>الصف</th><th>الإحصائية</th>${S.students.length ? '<th>نور</th><th>الفرق</th>' : ''}${S.guide.length ? '<th>الإرشاد</th>' : ''}</tr>
-  ${gs.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th><td><b>${statSum(g).tot}</b></td>${S.students.length ? `<td>${nN(g)}</td><td>${d(nN(g), statSum(g).tot)}</td>` : ''}${S.guide.length ? `<td>${gm(g)}</td>` : ''}</tr>${S.students.length && secD(g) ? `<tr class="rsec"><td colspan="5">${secD(g)}</td></tr>` : ''}`).join('')}
-  <tr class="tot"><th>المجموع</th><td><b>${S.stat.tot}</b></td>${S.students.length ? `<td>${nAct}</td><td>${d(nAct, S.stat.tot)}</td>` : ''}${S.guide.length ? `<td>${S.guide.length}</td>` : ''}</tr></table>
+  <table class="et sm rct"><tr><th>الصف</th><th>الإحصائية</th>${S.students.length ? '<th>الكشف</th><th>الفرق</th>' : ''}${S.guide.length && S.guide.length !== S.students.length ? '<th>الجوالات</th>' : ''}</tr>
+  ${gs.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th><td><b>${statSum(g).tot}</b></td>${S.students.length ? `<td>${nN(g)}</td><td>${d(nN(g), statSum(g).tot)}</td>` : ''}${S.guide.length && S.guide.length !== S.students.length ? `<td>${gm(g)}</td>` : ''}</tr>${S.students.length && secD(g) ? `<tr class="rsec"><td colspan="5">${secD(g)}</td></tr>` : ''}`).join('')}
+  <tr class="tot"><th>المجموع</th><td><b>${S.stat.tot}</b></td>${S.students.length ? `<td>${nAct}</td><td>${d(nAct, S.stat.tot)}</td>` : ''}${S.guide.length && S.guide.length !== S.students.length ? `<td>${S.guide.length}</td>` : ''}</tr></table>
   ${S.students.length ? `<p class="rph">📱 أرقام الجوال: <b>${ph}</b> من ${nAct} طالباً${ph < nAct ? ` — ${nAct - ph} بلا رقم` : ' ✓'}${S.students.some(x => x.ex && !isGone(x)) ? ` · ${S.students.filter(x => x.ex && !isGone(x)).length} خارج اللجان العامة` : ''}${S.students.some(isGone) ? ` · ${S.students.filter(isGone).length} منقول` : ''}</p>` : ''}
-  <div class="stl"><span>المعتمد:</span><button type="button" class="chip${cntMode() === 'stat' ? ' on' : ''}" data-act="cntSrc" data-v="stat">${cntMode() === 'stat' ? '✓ ' : ''}الإحصائية العامة</button><button type="button" class="chip${S.s.cntSrc === 'noor' ? ' on' : ''}" data-act="cntSrc" data-v="noor">${S.s.cntSrc === 'noor' ? '✓ ' : ''}ملف نور</button>${S.students.length && (S.guide.length || S.students.length !== S.stat.tot) ? `<button type="button" class="btn sm" data-act="stuDiff">🔍 أسماء الفروق</button>` : ''}</div></div>`;
+  <div class="stl"><span>المعتمد:</span><button type="button" class="chip${cntMode() === 'stat' ? ' on' : ''}" data-act="cntSrc" data-v="stat">${cntMode() === 'stat' ? '✓ ' : ''}الإحصائية العامة</button><button type="button" class="chip${cntMode() === 'noor' ? ' on' : ''}" data-act="cntSrc" data-v="noor">${cntMode() === 'noor' ? '✓ ' : ''}كشف الطلاب</button>${S.students.length && (S.guide.length || S.students.length !== S.stat.tot) ? `<button type="button" class="btn sm" data-act="stuDiff">🔍 أسماء الفروق</button>` : ''}</div></div>`;
 }
 function statPages(o) {
   if (!S.stat || !S.stat.rows.length) return []; const O = statOpt(), sel = gSel(o), gs = statGs().filter(g => sel.includes(g)); if (!gs.length) return [];
@@ -1938,19 +1938,16 @@ function vFiles() {
   const t = stuTotals(), n = S.students.length, gm = S.guide.filter(x => x.g).length;
   const agentOnly = ROLE === 'agent';
   const cards = `<div class="fcards">
-    ${fileCard('noor', { n: 1, c: '#2563eb', t: 'ملف نور', d: 'قائمة الطلاب بالصف والشعبة — يُبنى عليها الحصر واللجان وأرقام الجلوس.', has: n > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
-      facts: n ? `<b>${n}</b><span>طالباً</span><em>${IS_ADULT ? STG_ORDER.map(s => `${EDU_STAGES[s].a} ${stageG(s).reduce((a, g) => a + (+t[g] || 0), 0)}`).filter(x => !/ 0$/.test(x)).join(" · ") : `أول ${t[1]} · ثاني ${t[2]} · ثالث ${t[3]}`}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
-      out: n ? `<button class="btn sm" data-act="stuExcelAll" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="pdf" type="button">PDF</button><button class="btn sm" data-act="jumpStu" data-f="word" type="button">Word</button><button class="btn sm" data-act="jumpStu" data-f="print" type="button">طباعة</button>` : '' })}
-    ${fileCard('guide', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب وأرقام جوالات أولياء الأمور — يُطابَق بالاسم مع ملف نور.', has: S.guide.length > 0, fmt: 'Excel أو CSV أو PDF أو Word (تصدير نور أو ملف الإرشاد)', accept: '.pdf,.docx,.xls,.xlsx,.csv',
-      facts: S.guide.length ? `<b>${S.guide.length}</b><span>اسماً</span><em>${n ? `طوبق ${gm} مع ملف نور` : 'ارفع ملف نور للمطابقة'}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
-      out: S.guide.length ? `<button class="btn sm" data-act="guideExcel" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="phones" type="button">كشف الجوالات</button>${S.students.length ? `<button class="btn sm" data-act="stuDiff" type="button">🔍 الفرق مع ملف نور${S.students.length !== S.guide.length ? ` (${Math.abs(S.students.length - S.guide.length)})` : ''}</button>` : ''}` : '' })}
+    ${statCard(1)}
+    ${fileCard('noor', { n: 2, c: '#0891b2', t: 'ملف الإرشاد الطلابي', d: 'أسماء الطلاب بالصف والفصل وجوالات أولياء الأمور — منه كشوف الطلاب واللجان وأرقام الجلوس وكشف الجوالات.', has: n > 0, fmt: 'Excel كما يُصدَّر من نور (ملف الإرشاد الطلابي) — ويُقبل كشف الطلاب من نور أيضاً', accept: '.pdf,.docx,.xls,.xlsx,.csv',
+      facts: n ? `<b>${n}</b><span>طالباً</span><em>${IS_ADULT ? STG_ORDER.map(s => `${EDU_STAGES[s].a} ${stageG(s).reduce((a, g) => a + (+t[g] || 0), 0)}`).filter(x => !/ 0$/.test(x)).join(" · ") : `أول ${t[1]} · ثاني ${t[2]} · ثالث ${t[3]}`}</em><em>📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال ولي الأمر${S.stat ? (cntMode() === 'noor' && S.stat.tot !== S.students.filter(x => !isGone(x)).length ? ' · ✓ المعتمد في الحصر واللجان' : '') : ''}</em>` : '<span class="fnone">لم يُرفع بعد</span>',
+      out: n ? `<button class="btn sm" data-act="stuExcelAll" type="button">Excel</button><button class="btn sm" data-act="jumpStu" data-f="pdf" type="button">PDF</button><button class="btn sm" data-act="jumpStu" data-f="word" type="button">Word</button><button class="btn sm" data-act="jumpStu" data-f="print" type="button">طباعة</button><button class="btn sm" data-act="jumpStu" data-f="phones" type="button">📱 كشف الجوالات</button>` : '' })}
     ${fileCard('tch', { n: 3, c: '#7c3aed', t: 'قائمة المعلمين', d: 'معلمو المدرسة — تنعكس في الإسناد والملاحظة وكشوف التوقيع. حدّثها متى تغيّر المعلمون.', has: S.teachers.length > 0, fmt: 'PDF أو Word أو Excel — كشف نور أو الموارد البشرية أو أي قائمة، مع مراجعة قبل الاعتماد', accept: '.xlsx,.xls,.csv,.docx,.doc,.pdf,.txt',
       facts: S.teachers.length ? `<b>${S.teachers.length}</b><span>معلماً</span><em>${S.ta.length ? (() => { const inTa = sameTeacher(S.ta.map(x => x.t)); const k = S.teachers.filter(inTa).length; return `${k} منهم في الإسناد${S.teachers.length - k ? ` · ${S.teachers.length - k} بلا إسناد` : ''}`; })() : 'لم يُرفع الإسناد بعد'}</em>` : '<span class="fnone">القائمة فارغة</span>',
       out: `<button class="btn sm" data-act="tchTpl" type="button">Excel</button><button class="btn sm" data-act="qpdf" data-form="tList" type="button">PDF</button><button class="btn sm" data-act="qword" data-form="tList" type="button">Word</button><button class="btn sm" data-act="qopen" data-form="tList" type="button">معاينة وطباعة</button>` })}
     ${ttCard(4)}
     ${calCard(5)}
     ${bellCard(6)}
-    ${statCard(7)}
   </div><div id="upMsg"></div><div id="upMsg_stat"></div><div id="upMsg_tch"></div><div id="upMsg_tt"></div><div id="upMsg_cal"></div><div id="upMsg_bell"></div>`;
   const tlist = `<section class="card" id="tchCard">
     <h2>قائمة المعلمين — تعديل يدوي</h2>
@@ -1972,8 +1969,7 @@ function vStudents(noUpload) {
     <h2>رفع ملفات الطلاب</h2>
     <p class="hint">لكل ملف خانته الخاصة. الرفع يحتاج الرمز الخاص، ويمكنك سحب الملف وإفلاته داخل الخانة. البيانات تبقى في متصفح هذا الجهاز ولا تُرسل لأي خادم.</p>
     <div class="drops">
-      ${dropZone('noor', 'ملف نور', 'اسم الطالب، رقم الطالب، رقم الصف، الفصل، الجوال — يُبنى عليه حصر الأعداد وتوزيع اللجان وأرقام الجلوس.', '.pdf,.docx,.xls,.xlsx,.csv')}
-      ${dropZone('guide', 'ملف الإرشاد الطلابي', 'أسماء الطلاب وأرقام الجوالات — يُطابَق بالاسم مع ملف نور ويُطبع منه كشف الجوالات.', '.pdf,.docx,.xls,.xlsx,.csv')}
+      ${dropZone('noor', 'ملف الإرشاد الطلابي', 'أسماء الطلاب بالصف والفصل وجوالات أولياء الأمور — يُبنى عليه الحصر واللجان وأرقام الجلوس.', '.pdf,.docx,.xls,.xlsx,.csv')}
     </div>
     <div id="upMsg"></div>
   </section>${noUpload ? '-->' : ''}
@@ -2007,7 +2003,7 @@ function vStudents(noUpload) {
     </div>
     <div class="tw" id="stuTable"></div>
   </section>
-  <section class="card"><h2>حذف بيانات الطلاب</h2><button class="btn danger sm" data-act="clearStudents" type="button">حذف جميع الطلاب من هذا الجهاز</button></section>` : `<section class="card empty"><h2>لا توجد بيانات طلاب بعد</h2><p>ارفع ملف نور لتظهر هنا أعداد كل صف وشعبة، وتصبح كشوف الأسماء وكشوف المناداة وأرقام الجلوس متاحة. إلى حين ذلك تعتمد النماذج على الأعداد اليدوية في الإعدادات.</p></section>`}`;
+  <section class="card"><h2>حذف بيانات الطلاب</h2><button class="btn danger sm" data-act="clearStudents" type="button">حذف جميع الطلاب من هذا الجهاز</button></section>` : `<section class="card empty"><h2>لا توجد بيانات طلاب بعد</h2><p>ارفع ملف الإرشاد الطلابي لتظهر هنا أعداد كل صف وشعبة، وتصبح كشوف الأسماء وكشوف المناداة وأرقام الجلوس متاحة. إلى حين ذلك تعتمد النماذج على الأعداد اليدوية في الإعدادات.</p></section>`}`;
 }
 /* قبول مرن لكل الصيغ في منتقي الملفات (الآيفون يُخفي ما لا يطابق) — والقراءة تتعرف على الصيغة من محتوى الملف */
 const ACC_DOCS = '.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain', ACC_XLS = '.xls,.xlsx,.xlsm,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
@@ -2027,15 +2023,16 @@ function stamp() { const d = new Date(); return `${d.getDate()}/${d.getMonth() +
 async function processSlot(slot, file) {
   let msg = '', ok = true;
   try {
+    if (slot === 'guide') slot = 'noor';
     if (slot === 'noor') {
       const r = await readExcelFile(file);
-      if (r.type !== 'roster') throw new Error('الملف لا يحتوي على عمودي «رقم الصف» و«الفصل». هل اخترت ملف الإرشاد بدلاً من ملف نور؟');
+      if (r.type !== 'roster') throw new Error('لم أجد في الملف عمودي «الصف» و«الفصل». ارفع «ملف الإرشاد الطلابي» كما يُصدَّر من نور (أو كشف الطلاب من نور).');
       const unk = rosterUnknown(r.list); if (unk.length) { const m = await codeMapBox(unk.slice(0, 12)); if (m) { S.s.codeMap = Object.assign(S.s.codeMap || {}, m); } }
       const x = applyRoster(r.list, 'replace'); if (!S.students.length) throw new Error('لم يُقرأ أي طالب: رموز الصفوف في الملف غير محددة. أعد الرفع وحدد الصف لكل رمز.');
-      if (r.list.some(z => z.ph) && !S.guide.length) S.guide = r.list.filter(z => z.ph).map(z => ({ n: z.n, ph: z.ph })); const t = stuTotals();
+      if (r.list.some(z => z.ph)) { S.guide = r.list.map(z => ({ n: z.n, ph: z.ph || '', id: z.id || '' })); S.gLink = {}; S.gIgn = []; S.uploads.guide = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.guide.length} اسماً` }; } const t = stuTotals();
       if (S.guide.length) mergeGuide();
       S.uploads.noor = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.students.length} طالباً` }; S.s.cntPin = false;
-      msg = `تم رفع ملف نور: ${S.students.length} طالباً — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
+      msg = `تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
     } else if (slot === 'guide') {
       const r = await readExcelFile(file);
       if (!r.list.length) throw new Error('لم يُعثر على أسماء وأرقام جوالات في الملف');
@@ -3943,7 +3940,7 @@ function choiceBox(msg, yes, no) {
     const fin = v => { m.hidden = true; Y.textContent = oy; N.textContent = on; Y.className = 'btn danger'; res(v); };
     Y.onclick = () => fin(true); N.onclick = () => fin(false); });
 }
-const SLOT_NAMES = { stat: 'إحصائية الطلاب', cal: 'التقويم الدراسي', bell: 'التوقيت المدرسي', ttn: 'جدول الفصل القادم', tt: 'الجدول المدرسي العام', tch: 'قائمة المعلمين', noor: 'ملف نور', guide: 'ملف الإرشاد', ta: 'ملف إسناد المعلمين', gs: 'بيان توزيع الدرجات', com: 'ملف اللجان' };
+const SLOT_NAMES = { stat: 'إحصائية الطلاب', cal: 'التقويم الدراسي', bell: 'التوقيت المدرسي', ttn: 'جدول الفصل القادم', tt: 'الجدول المدرسي العام', tch: 'قائمة المعلمين', noor: 'ملف الإرشاد الطلابي', guide: 'ملف الإرشاد', ta: 'ملف إسناد المعلمين', gs: 'بيان توزيع الدرجات', com: 'ملف اللجان' };
 /* يُطلب الرمز مرة واحدة في الجلسة؛ اختيار الملف يتم أولاً بلمسة مباشرة (متطلب سفاري في الآيفون) ثم التحقق */
 let UNLOCKED = (() => { try { return sessionStorage.getItem('balat-unlock') === '1' || !!localStorage.getItem('balat-exams-v1-code'); } catch (e) { return false; } })();
 async function unlock(reason) {
@@ -4152,7 +4149,7 @@ document.addEventListener('click', async e => {
     }
     case 'qedit': FORM = b.dataset.form; FO = {}; return go('forms');
     case 'pvOpen': { const g = currentGroups(); return openPreview(g, fname(formDef().t)); }
-    case 'stuExcelAll': { const k = clone(SF); Object.assign(SF, { src: 'noor', g: 'all', sec: 'all', q: '', cols: ['i', 'n', 'id', 'g', 'sec', 'ph', 'ph2', 'seat', 'com'].filter(c => c !== 'ph2' || S.guide.length), title: 'طلاب المدرسة - ملف نور' }); stuExcel(); SF = k; return; }
+    case 'stuExcelAll': { const k = clone(SF); Object.assign(SF, { src: 'noor', g: 'all', sec: 'all', q: '', cols: ['i', 'n', 'id', 'g', 'sec', 'ph', 'ph2', 'seat', 'com'].filter(c => c !== 'ph2' || S.guide.length), title: 'طلاب المدرسة' }); stuExcel(); SF = k; return; }
     case 'guideExcel': { const ws = XLSX.utils.aoa_to_sheet([['م', 'اسم الطالب', 'الجوال', 'الصف (من نور)', 'الشعبة (من نور)'], ...S.guide.map((x, i) => [i + 1, x.n, fmtPhone(x.ph), x.g ? gname(x.g) : '', x.sec || ''])]); ws['!cols'] = [{ wch: 5 }, { wch: 36 }, { wch: 14 }, { wch: 16 }, { wch: 10 }]; ws['!views'] = [{ RTL: true }]; const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'الإرشاد'); return download(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })]), 'ملف الإرشاد الطلابي.xlsx'); }
     case 'jumpStu': {
       const f = b.dataset.f, k = clone(SF);

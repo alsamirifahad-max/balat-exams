@@ -74,8 +74,8 @@ function bagBtns(kind, arg, big) {
 function alerts() {
   const A = []; const add = (lvl, t, tab) => A.push({ lvl, t, tab });
   const gt = comBase(), ct = comTotals();
-  if (!S.students.length) add('warn', 'لم يُرفع ملف نور بعد؛ الأعداد مأخوذة من الإدخال اليدوي.', 'students');
-  { const gp = typeof cntGap === 'function' ? cntGap() : null; if (gp) add('bad', `تباين في أعداد الطلاب: الإحصائية الرسمية ${gp.st} وكشف نور ${gp.n} (${gp.by.map(x => `${GSHORT[x.g]} ${x.st}/${x.n}`).join('، ')}) — عالجه قبل توزيع اللجان.`, 'students'); }
+  if (!S.students.length) add('warn', 'لم يُرفع ملف الإرشاد الطلابي بعد؛ الأعداد مأخوذة من الإدخال اليدوي.', 'students');
+  { const gp = typeof cntGap === 'function' ? cntGap() : null; if (gp) add('bad', `تباين في أعداد الطلاب: الإحصائية الرسمية ${gp.st} وكشف الطلاب ${gp.n} (${gp.by.map(x => `${GSHORT[x.g]} ${x.st}/${x.n}`).join('، ')}) — عالجه قبل توزيع اللجان.`, 'students'); }
   const mis = G.filter(g => gt[g] !== ct[g]); if (mis.length) add('bad', `أعداد اللجان لا تطابق أعداد الطلاب في: ${mis.map(g => `${GSHORT[g]} (لجان ${ct[g]} / طلاب ${gt[g]})`).join('، ')}.`, 'committees');
   if (S.students.length && !S.distributed) add('warn', 'لم يُوزّع الطلاب بالأسماء على اللجان؛ كشوف المناداة وأرقام الجلوس غير جاهزة.', 'committees');
   if (!S.ta.length) add('warn', 'لا يوجد إسناد للمعلمين.', 'assign');
@@ -359,7 +359,7 @@ function stageTasks(k) {
   let need = 0, filled = 0; ses.forEach(se => S.com.forEach(c => { need += obsNeed(c.no); filled += Math.min(obsNeed(c.no), obsList(`${se.key}_${c.no}`).filter(Boolean).length); }));
   const T = {
     files: ROLE === 'agent' ? [['رفع الجدول المدرسي العام', !!(S.daily && S.daily.tt), 'fc_tt'], ['تحديث قائمة المعلمين', S.teachers.length > 0, 'fc_tch']] : [
-      ['رفع ملف نور', S.students.length > 0, 'fc_noor'], ['رفع ملف الإرشاد الطلابي', S.guide.length > 0, 'fc_guide'], ['تحديث قائمة المعلمين', S.teachers.length > 0, 'fc_tch'], ['رفع الجدول المدرسي العام', !!(S.daily && S.daily.tt), 'fc_tt']],
+      ['رفع إحصائية الطلاب العامة (نور)', !!(S.stat && S.stat.rows && S.stat.rows.length), 'fc_stat'], ['رفع ملف الإرشاد الطلابي', S.students.length > 0, 'fc_noor'], ['تحديث قائمة المعلمين', S.teachers.length > 0, 'fc_tch'], ['رفع الجدول المدرسي العام', !!(S.daily && S.daily.tt), 'fc_tt']],
     assign: [['اختيار الحفظ الذي تعمل عليه', chosen, 'setsCard'], ['إدخال الإسناد (رفع ملف أو تعديل)', S.ta.length > 0, 'h:ملف الإسناد'], ['لكل سطر معلم', S.ta.length > 0 && S.ta.every(x => tx(x.t)), 'h:تعديل الإسناد']],
     plan: [['مراجعة أسماء اللجان العاملة (إحلال / إضافة)', typeof planTouched === 'function' && planTouched(), 'first'], ['لكل لجنة رئيس ولا خانات فارغة', typeof planStats === 'function' && !(planStats().empty + planStats().noHead), 'first'], ['اعتماد الخطة لهذا العام', !!(S.s.plan && S.s.plan.ok), 'first']],
     schedule: [['إدخال أيام الاختبار وتواريخها', S.days.length > 0, 'first'], ['إدخال مواد كل صف', sched.length > 0, 'first']],
@@ -393,7 +393,7 @@ var HELP = {
   'ملف الإسناد': 'ارفع ملف إسناد المعلمين (Excel أو Word أو PDF) فيُقرأ تلقائياً: المادة والشعب والمعلم وعدد الحصص. ثم اطبع كشف الإسناد بأي صف.',
   'تعديل الإسناد': 'عدّل أي سطر مباشرة: اختر المادة والمعلم من القوائم، وحدد الشعب والحصص. التعديل يُحفظ فوراً.',
   'قائمة المعلمين': 'معلمو المدرسة لهذا الحفظ. تظهر أسماؤهم في كل قوائم الاختيار وكشوف التوقيع والملاحظة.',
-  'حصر أعداد الطلاب': 'أعداد الطلاب في كل صف وشعبة من ملف نور، وعليها تُبنى اللجان.',
+  'حصر أعداد الطلاب': 'أعداد الطلاب في كل صف وشعبة من ملف الإرشاد الطلابي، وعليها تُبنى اللجان.',
   'كشوف الطلاب': 'اطبع أو حمّل كشوف الطلاب بأي ترتيب: حسب الصف أو الشعبة، مع الجوالات أو أرقام الجلوس.',
   'اللجان ومقارها': 'أولاً: رقم كل لجنة ومقرها (الدور والقاعة) وسعتها. ثانياً: «توزيع الأعداد تلقائياً» يملأ أعداد كل صف حسب السعة. ثالثاً: «توزيع الطلاب بالأسماء» يعطي كل طالب لجنته ورقم جلوسه — بعدها تصبح كشوف المناداة والكروكي جاهزة.',
   'حركة الطلاب': 'للتغييرات بعد التوزيع: طالب مستجد يُضاف للجنة فيها مكان برقم جلوس جديد، والمنسحب يُخصم ويبقى رقمه شاغراً، والنقل بين لجنتين. لا يتغير رقم جلوس أي طالب آخر.',
