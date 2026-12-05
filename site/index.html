@@ -1323,7 +1323,7 @@ tr.now td{background:color-mix(in srgb,#0e7490 10%,transparent)}.nowtag{display:
 .aimgadd{width:54px;height:54px;border-radius:9px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:1.05rem;color:var(--muted);background:var(--surface2)}.aimgadd small{font-size:.62rem}
 .aimgv .box{width:min(92vw,900px);padding:10px}.aimgv img{width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
 .awio{margin-top:6px}.awio small{align-self:center}
-@media(max-width:900px){.dtiles{grid-template-columns:1fr}}
+@media(max-width:900px){.dtiles{grid-template-columns:minmax(0,1fr)}}.dtile{min-width:0}
 @media(max-width:720px){.aex{grid-template-areas:"t s s" "b b r" "i i i"}.aimgs{grid-area:i}}
 .rdring.sm small{font-size:.62rem;text-align:center;line-height:1.25;max-width:64px}.dtile .rdring.sm{width:92px;height:92px;flex:none}
 @media(max-width:720px){.aex .aimgs{margin-top:4px}.aimg,.aimgadd{width:46px;height:46px}}
@@ -1717,6 +1717,49 @@ table.et th{background:color-mix(in srgb,var(--pri) 7%,var(--surface2))}
 .ttile2:hover{border-color:var(--th);box-shadow:0 8px 20px color-mix(in srgb,var(--th) 22%,transparent)}.ttile2:active{transform:scale(.97)}
 .tti2{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;background:color-mix(in srgb,var(--th) 16%,var(--surface));margin-bottom:3px}
 .ttile2 b{font-size:.84rem;line-height:1.35}.ttile2 small{font-size:.7rem;color:var(--muted)}.ttile2 em{font-style:normal;font-size:.7rem;font-weight:800;color:var(--th);margin-top:auto;padding-top:4px}
+}
+
+@media screen{
+/* ===== الطبقة النابضة: لون كل قسم يسري في عناصره كلها ===== */
+html,body{overflow-x:clip}main#main>*{min-width:0}
+main#main{--sc2:color-mix(in srgb,var(--sc,#2457d6) 72%,#0b1530)}
+.shero{background:linear-gradient(125deg,color-mix(in srgb,var(--sc) 20%,var(--surface)) 0%,color-mix(in srgb,var(--sc) 6%,var(--surface)) 55%,var(--surface) 100%)!important;border:1px solid color-mix(in srgb,var(--sc) 30%,var(--line))!important;box-shadow:0 10px 28px -12px color-mix(in srgb,var(--sc) 45%,transparent)!important;border-radius:20px!important;position:relative;overflow:hidden}
+.shero::before{content:"";position:absolute;inset-inline-end:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sc) 22%,transparent),transparent 70%);pointer-events:none}
+.shero .sico{background:linear-gradient(135deg,var(--sc),var(--sc2))!important;color:#fff!important;box-shadow:0 8px 18px -6px color-mix(in srgb,var(--sc) 70%,transparent)!important}
+.shero h2{color:var(--ink)}.shero small{color:var(--sc)!important}
+.tasks{background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 8%,var(--surface)),var(--surface) 60%)!important;border:1px solid color-mix(in srgb,var(--sc) 22%,var(--line))!important;border-radius:18px!important}
+.tasks .tkp i{background:linear-gradient(90deg,var(--sc),var(--sc2))!important}
+.tasks .tk.ok{border-color:color-mix(in srgb,var(--sc) 45%,var(--line))!important}.tasks .tk.ok i{background:var(--sc)!important;border-color:var(--sc)!important;color:#fff!important}
+.substeps button{border-radius:999px!important}
+.substeps button.on,.substeps button[aria-current="true"],.substeps button.cur{background:linear-gradient(135deg,var(--sc),var(--sc2))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--sc) 70%,transparent)!important}
+.substeps button.on i{background:#fff!important;color:var(--sc)!important}
+main .card > h2::before{background:linear-gradient(180deg,var(--sc,var(--pri)),var(--sc2,var(--pri2)))}
+main .card{border-top:3px solid color-mix(in srgb,var(--sc,var(--pri)) 55%,transparent)}
+main .btn.pri{background:linear-gradient(135deg,var(--sc,var(--pri)),var(--sc2,var(--pri2)));box-shadow:0 5px 14px -4px color-mix(in srgb,var(--sc,var(--pri)) 60%,transparent)}
+main .chip.on,main .seg button.on{border-color:var(--sc,var(--pri))}
+main .seg button.on{background:linear-gradient(135deg,var(--sc,var(--pri)),var(--sc2,var(--pri2)))}
+main .chip.on{background:color-mix(in srgb,var(--sc,var(--pri)) 12%,var(--surface))}
+main details > summary{color:var(--sc,var(--pri))}
+.qbar{background:linear-gradient(135deg,color-mix(in srgb,var(--sc,var(--pri)) 8%,var(--surface)),var(--surface) 70%)!important;border:1px solid color-mix(in srgb,var(--sc,var(--pri)) 22%,var(--line))!important;border-inline-start:4px solid var(--sc,var(--pri))!important;border-radius:14px!important}
+.qbar .qlbl{font-weight:800}
+.snext .btn.ghost{border-radius:14px;border-color:color-mix(in srgb,var(--sc) 30%,var(--line));color:var(--sc);font-weight:800}
+main .in:focus{border-color:var(--sc,var(--pri));box-shadow:0 0 0 3px color-mix(in srgb,var(--sc,var(--pri)) 18%,transparent)}
+main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surface2))}
+.stat{border-radius:14px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--gc,var(--sc)) 12%,var(--surface)),var(--surface) 70%);box-shadow:var(--shadow)}
+.stat b{font-size:1.5rem}
+/* قائمة النماذج: بطاقات ملوّنة بلون مجموعتها */
+.flist{border-radius:18px!important;box-shadow:var(--shadow);padding:10px!important}
+.fgrp{display:flex;align-items:center;gap:6px;color:var(--sc)!important;font-weight:800!important;font-size:.8rem!important}
+.fgrp::before{content:"";width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,var(--sc),var(--sc2))}
+.fbtn{border-radius:10px!important;padding:8px 10px!important;transition:background .12s}
+.fbtn:hover{background:color-mix(in srgb,var(--sc) 8%,var(--surface))}
+.fbtn.on,.fbtn[aria-current="true"]{background:linear-gradient(135deg,var(--sc),var(--sc2))!important;color:#fff!important;font-weight:700;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--sc) 70%,transparent)}
+.ftool{border-inline-start:4px solid var(--sc)}
+.preview .page{border-radius:6px;box-shadow:0 12px 30px -10px rgba(16,36,80,.35)}
+/* التنبيهات */
+.al.warn,.tal .al.warn{border-inline-start:4px solid #f59e0b!important;border-radius:12px!important}
+.al.bad,.tal .al.bad{border-inline-start:4px solid #e11d48!important;border-radius:12px!important}
+.al.ok,.tal .al.ok{border-inline-start:4px solid #10b981!important;border-radius:12px!important}
 }
 </style>
 </head>
@@ -3197,9 +3240,9 @@ const FLOW = [
 const UTILS = [
   { k: 'daily', pin: true, t: 'الانتظار والمناوبة', d: 'استمارة حصص الانتظار وتقرير الإشراف والمناوبة اليومي — بالمتاحين في كل حصة والتنبيه على التعارض', c: '#0e7490', ic: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
   { k: 'today', t: 'يوم الاختبار', d: 'كل أوراق يوم الاختبار بضغطة واحدة: الحقيبة وكشوف المناداة والمحاضر', c: '#dc2626', ic: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>' },
-  { k: 'home', t: 'لوحة المتابعة', d: 'الحالة العامة والتنبيهات وحقائب الطباعة الجاهزة', c: '#0b3a46', ic: '<path d="M3 12h4l3 7 4-14 3 7h4"/>' },
-  { k: 'settings', t: 'الإعدادات', d: 'الكليشة والتواقيع والصفوف والتاريخ والتعليمات', c: '#475569', ic: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
-  { k: 'backup', t: 'الحفظ والنسخ', d: 'المزامنة بين الأجهزة والنسخ الاحتياطية', c: '#475569', ic: '<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8a4 4 0 0 1 0 8"/><path d="M12 12v8M9 17l3 3 3-3"/>' }
+  { k: 'home', t: 'لوحة المتابعة', d: 'الحالة العامة والتنبيهات وحقائب الطباعة الجاهزة', c: '#0369a1', ic: '<path d="M3 12h4l3 7 4-14 3 7h4"/>' },
+  { k: 'settings', t: 'الإعدادات', d: 'الكليشة والتواقيع والصفوف والتاريخ والتعليمات', c: '#9333ea', ic: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
+  { k: 'backup', t: 'الحفظ والنسخ', d: 'المزامنة بين الأجهزة والنسخ الاحتياطية', c: '#047857', ic: '<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8a4 4 0 0 1 0 8"/><path d="M12 12v8M9 17l3 3 3-3"/>' }
 ];
 const PAGES = [...FLOW, ...UTILS];
 const ALL_TABS = PAGES.map(p => [p.k, p.t]);
@@ -8309,7 +8352,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796495787';
+var BUILD_ID = '1796496345';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
