@@ -283,6 +283,7 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .qb small,.acts2 .act .qb small{display:inline;font-weight:600;opacity:.75;font-size:10px;margin-right:1px}
 .wk .saved{bottom:auto;top:8px;left:24px}
 @media (max-width:520px){.acts2 .act small{display:none}.acts2 .act{padding:10px 6px}}
+.brevset{display:grid;gap:8px;background:#f7faf3;border:1px solid var(--line);border-radius:12px;padding:10px}.brevset>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.brevset>div>span{min-width:120px;font-size:13px;font-weight:700;color:var(--gd)}.brevset .seg button{padding:5px 10px;font-size:12.5px}
 .mbar{display:none}
 @media (max-width:760px){
   .actbox .act small{display:none}
@@ -590,6 +591,13 @@ textarea.el{min-height:50px}
   <h3>⚙️ بيانات المدرسة</h3>
   <p class="sub">تُحفظ مرة واحدة وتظهر في جميع الأسابيع.</p>
   <div class="grid2" id="setGrid"></div>
+  <label class="l">✂️ الاختصار وطول الصياغة <small style="font-weight:500;color:var(--mut)">— يُطبَّق على التعبئة التلقائية، وتقدر تختصر أي صف بزر «✂️ اختصار»</small></label>
+  <div class="brevset">
+    <div><span>أسلوب الصياغة</span><div class="seg" id="sBrev"><button data-v="0">كاملة</button><button data-v="1">مختصرة</button><button data-v="2">مختصرة جداً</button></div></div>
+    <div><span>العناصر لكل مجال</span><div class="seg" id="sMaxEl"><button data-v="0">بلا حد</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+    <div><span>الإجراءات لكل مجال</span><div class="seg" id="sMaxProc"><button data-v="0">بلا حد</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div class="acts" style="margin:4px 0 0"><button class="btn sm pri" id="bBrevWeek">✂️ تطبيق على هذا الأسبوع</button></div>
+  </div>
   <label class="l">شعار الترويسة (اختياري)</label>
   <div class="logo-prev"><img id="logoImg" class="hide" alt=""><input type="file" id="logoFile" accept="image/png,image/jpeg"><button class="btn sm hide" id="logoDel">حذف الشعار</button></div>
   <label class="l">نسخة احتياطية</label>
@@ -1670,6 +1678,16 @@ function tidyEl(l){
   return l; }
 let ND_STOP=null; const ndSt=s=>{ if(!ND_STOP) ND_STOP=new Set(stems("الاحتفاء اليوم يوم العالمي الوطني ببرامج وأنشطة هادفة الأسبوع أسبوع تفعيل تنفيذ")); return new Set(stems(AR_DIG(s)).filter(x=>!ND_STOP.has(x))); };
 function covers(l,p){ const A=ndSt(l), B=ndSt(p); let n=0; A.forEach(x=>{ if(B.has(x)&&!GEN_STEM.has(x)) n++; }); return n>=1; }
+const SHORT_B1=/[،؛:]|\s(?:بأساليب|بما|بحيث|من خلال|وفق|عبر|لتحقيق|بهدف|حيث|وذلك|مع|ومن ثم|ثم)\s/g, SHORT_B2=/\s(?=و[^\s]{2,})/g;
+const MEAS_TAIL=/\s*[،,]?\s*(?:و\s*)?(?:رصد أثره و)?توثيق شواهده\.?$/;
+function shortText(l,lvl,el,isEl){ let s=tidyLine(l).replace(/\s*\([^)]*\)/g,"").replace(/[.،\s]+$/,""); if(!lvl) return s;
+  if(/^الشواهد\s*:/.test(s)){ const it=s.replace(/^الشواهد\s*:\s*/,"").split(/[،,]/).map(x=>x.trim()).filter(Boolean); return "الشواهد: "+it.slice(0,lvl>1?2:3).join("، "); }
+  const tail=MEAS_TAIL.test(s)?" وتوثيق شواهده":""; s=s.replace(MEAS_TAIL,"").replace(/[.،\s]+$/,"");
+  const ok=h=>{ if(h.split(/\s+/).length<4) return false; const o=(h.match(/«/g)||[]).length, c=(h.match(/»/g)||[]).length; if(o!==c) return false; if(el&&csim(el,s)>=1&&csim(el,h)<1) return false; return true; };
+  const cuts=re=>{ const out=[]; let m; re.lastIndex=0; while((m=re.exec(s))) if(m.index>0&&!(isEl&&/^،\s*و/.test(s.slice(m.index)))) out.push(m.index); return out; };
+  let best=s; const try1=cuts(SHORT_B1).map(i=>s.slice(0,i).trim()).filter(ok); if(try1.length) best=try1[0];
+  if(lvl>1&&!isEl){ const s0=best; const c2=[]; let m; SHORT_B2.lastIndex=0; while((m=SHORT_B2.exec(s0))) if(m.index>0) c2.push(s0.slice(0,m.index).trim()); const t2=c2.filter(h=>{ const sv=s; s=s0; const r=ok(h); s=sv; return r; }); if(t2.length) best=t2[0]; }
+  return best.replace(/[،,:\s]+$/,"").replace(/\s(?:بأساليب|بأسلوب|مثل|منها|التالية|و|في|من|على|إلى|عن|ب|ل|لدى|عبر|وفق|حول|بين)$/,"").replace(/[،,:\s]+$/,"")+tail; }
 function nearDup(a,b,th){ const A=ndSt(a), B=ndSt(b); if(!A.size||!B.size) return norm(a)===norm(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size)>=(th||0.8); }
 function dedupeLines(arr,th){ const out=[]; arr.forEach(l=>{ const i=out.findIndex(o=>nearDup(o,l,th)); if(i<0) out.push(l); else if(l.length>out[i].length&&!/^الشواهد/.test(l)) out[i]=l; }); return out; }
 function polishRows(ROWS){ try{ const auto=ROWS.filter(r=>r.el&&r.el.trim()&&!(r.man&&(r.man.proc||r.man.sup)));
@@ -2785,7 +2803,7 @@ function renderRows(){
         <div><label class="l">لجان المدرسة ${r.man.comm?'<span class="man">✎ معدّل</span>':""}</label><textarea data-k="comm">${esc(r.comm)}</textarea></div>
         <div><label class="l">المشرف التربوي ${r.man.sup?'<span class="man">✎ معدّل</span>':""}</label><textarea data-k="sup">${esc(r.sup)}</textarea></div>
       </div>
-      <div class="acts">${["proc","comm","sup"].some(k=>!r[k]||!r[k].trim())?'<button class="btn sm pri" data-a="fix">🛠️ إكمال الناقص</button>':""}<button class="btn sm" data-a="regen">↻ صياغة بديلة</button><button class="btn sm ${AI?"":"hide"} ai" data-a="ai">✨ صياغة بالذكاء الاصطناعي</button></div>
+      <div class="acts">${["proc","comm","sup"].some(k=>!r[k]||!r[k].trim())?'<button class="btn sm pri" data-a="fix">🛠️ إكمال الناقص</button>':""}<button class="btn sm" data-a="brev" title="اختصار هذا الصف — اضغط مرة أخرى لاختصار أكثر">✂️ اختصار</button><button class="btn sm" data-a="regen">↻ صياغة بديلة</button><button class="btn sm ${AI?"":"hide"} ai" data-a="ai">✨ صياغة بالذكاء الاصطناعي</button></div>
     </div>`}).join("")+`<datalist id="domList">${[...new Set([...DOMAINS,...domsOfPlan(),"الإدارة المدرسية","البيئة المدرسية","الأنشطة المدرسية"])].map(d=>`<option value="${d}">`).join("")}</datalist>`;
 }
 /* إصلاح الخانات الفارغة: أي عنصر بلا إجراء أو لجنة أو مشرف يُكمَل تلقائياً */
@@ -2805,6 +2823,36 @@ function regenRow(i,force){
   const r=ROWS[i]; if(force) r.man={};
   const g=generate(r.d,r.el,r.seed);
   if(!r.man.proc) r.proc=g.proc; if(!r.man.comm) r.comm=g.comm; if(!r.man.sup) r.sup=g.sup;
+  if((+ST.brev||+ST.maxProc)&&!r.man.brev) applyBrev(r,+ST.brev||0,"noEl");
+}
+function finishFill(){ if(!(+ST.brev||+ST.maxEl||+ST.maxProc)) return; ROWS.forEach(r=>{ if(r.el&&r.el.trim()&&!(r.man&&(r.man.proc||r.man.sup))) applyBrev(r,+ST.brev||0,false); }); }
+/* ✂️ الاختصار: مستوى 0 كاملة · 1 مختصرة · 2 مختصرة جداً — مع حدود اختيارية للعناصر والإجراءات */
+function applyBrev(r,lvl,manual){
+  const MEAS=/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/, EV=x=>/^الشواهد/.test(x), dot=x=>EV(x)?x:x.replace(/[.،\s]+$/,"")+".";
+  let E=splitLines(r.el); const mE=+ST.maxEl||0;
+  if(manual!=="noEl"){
+    if(mE&&E.length>mE){ const occ=E.filter(x=>OCC_RX.test(x)), oth=E.filter(x=>!OCC_RX.test(x)); const keep=new Set(occ.slice(0,mE).concat(oth.slice(0,Math.max(0,mE-Math.min(occ.length,mE))))); E=E.filter(x=>keep.has(x)); }
+    if(lvl){ const E0=E.slice(), E1=dedupeLines(E.map(x=>shortText(x,lvl,null,true)),0.8); const bad=el=>{ const b=rowIncoherent({el,d:r.d,proc:r.proc,sup:r.sup},true); return b.proc.length+b.sup.length; }; E=bad(E1.join("\n"))>bad(E0.join("\n"))?E0:E1; } }
+  const elT=E.join("\n"), n=E.length;
+  const sh=L=>lvl?dedupeLines(L.map(x=>shortText(x,lvl,elT)),0.85):L.slice();
+  const P0=linesOf(r.proc), S0=linesOf(r.sup);
+  let P=sh(P0), S=sh(S0);
+  try{ const b=rowIncoherent({el:elT,d:r.d,proc:P.join("\n"),sup:S.join("\n")},true); const drop=(L,bad)=>{ const bs=new Set(bad), k=L.filter(x=>!bs.has(x)||EV(x)); return k.filter(x=>!EV(x)).length?k:L; }; P=drop(P,b.proc); S=drop(S,b.sup); }catch(e){}
+  const mP=+ST.maxProc||0, capP=mP?Math.max(mP,n):0;
+  if(capP){ const ev=P.filter(EV), core=P.filter(x=>!EV(x)); const keepEv=capP>2&&ev.length?1:0; P=core.slice(0,Math.max(n,capP-keepEv)).concat(ev.slice(0,keepEv)); }
+  if(S.length>Math.max(1,n)) S=S.slice(0,Math.max(1,n));
+  /* ضمان: إجراء ودور مشرف لكل عنصر */
+  const refill=(L,src)=>{ const core=()=>L.filter(x=>!EV(x)); for(const x of src){ if(core().length>=n) break; if(EV(x)) continue; const s=lvl?shortText(x,lvl,elT):x; if(L.some(y=>nearDup(y,s,0.85))) continue; if(!lineBelongs(s,elT)) continue; const k=L.length&&EV(L[L.length-1])?L.length-1:L.length; L.splice(k,0,s); } return L; };
+  P=refill(P,P0); S=refill(S,S0);
+  { const se=l=>{ l=String(lvl?shortText(l,Math.max(1,lvl),null,true):l).replace(/[.،\s]+$/,""); return l.length>60?l.slice(0,58).replace(/\s\S*$/,"")+"…":l; };
+    const weak=L=>E.map(l=>[l,Math.max(0,...L.map(p=>csim(l,p)))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    weak(P).forEach(l=>{ if(P.filter(x=>!EV(x)).length<n){ const k=P.length&&EV(P[P.length-1])?P.length-1:P.length; P.splice(k,0,`تنفيذ «${se(l)}» ورصد مؤشرات إنجازه`); } });
+    weak(S).forEach(l=>{ if(S.length<n) S.push(`متابعة تنفيذ «${se(l)}» والاطلاع على شواهده`); });
+    E.forEach(l=>{ if(false){ const k=P.length&&EV(P[P.length-1])?P.length-1:P.length; P.splice(k,0,`تنفيذ «${se(l)}» ورصد مؤشرات إنجازه`); }
+      if(S.length<n&&!S.some(s=>covers(l,s))) S.push(`متابعة تنفيذ «${se(l)}» والاطلاع على شواهده`); }); }
+  if(lvl&&P.length&&!MEAS.test(P.join(" "))){ const idx=P.map((x,i)=>EV(x)?-1:i).filter(i=>i>=0); const j=idx.length?idx[idx.length-1]:0; P[j]=P[j].replace(/[.،\s]+$/,"")+" وتوثيق شواهده"; }
+  r.el=E.join("\n"); r.proc=P.map(dot).join("\n"); r.sup=S.map(dot).join("\n");
+  if(manual===true) r.man=Object.assign({},r.man,{proc:true,sup:true,brev:true});
 }
 function refreshRow(i){
   const card=$(`.row[data-i="${i}"]`), r=ROWS[i]; if(!card) return;
@@ -2831,6 +2879,8 @@ $("#rows").addEventListener("click",e=>{
   if(a==="up" && i>0){ [ROWS[i-1],ROWS[i]]=[ROWS[i],ROWS[i-1]]; renderRows(); renderPrev(); save(); }
   if(a==="chip") addEl(i,b.dataset.v);
   if(a==="fadd"){ const v=b.dataset.v; const ls=r.proc.split("\n").filter(Boolean); if(!ls.includes(v)) ls.push(v); r.proc=ls.join("\n"); r.man.proc=true; renderRows(); renderPrev(); save(); toast("أُضيف إلى الإجراءات المنفذة"); }
+  if(a==="brev"){ const before=JSON.stringify(r); const lvl=Math.min(2,Math.max(+ST.brev||0,r._bl||0)+1); applyBrev(r,lvl,true); r._bl=lvl; renderRows(); renderPrev(); save(); updQ();
+    undoToast(()=>{ ROWS[i]=JSON.parse(before); renderRows(); renderPrev(); save(); updQ(); },lvl>1?"✂️ اختصار أقصى":"✂️ تم الاختصار — اضغط مرة أخرى لمزيد"); return; }
   if(a==="regen"){ r.seed=(r.seed||0)+1; regenRow(i,true); renderRows(); renderPrev(); save(); toast("تمت صياغة بديلة"); }
   if(a==="bank"){ bankRow=i; openBank(r.d); }
   if(a==="ai") aiRow(i,b);
@@ -2858,7 +2908,7 @@ $("#bSmart").onclick=()=>{
       if(!pick.length) cand.forEach(it=>splitLines(it.el).map(tidyEl).forEach(l=>{ if(pick.length<2&&!pick.some(p=>nearDup(p,l,0.6))) pick.push(l); }));
       if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } ROWS[i].el=pick.join("\n"); ROWS[i].man={}; regenRow(i); n++; });
     ROWS=ROWS.filter(r=>r.el.trim()||DOMAINS.includes(r.d)); ROWS.sort((a,b)=>{const x=DOMAINS.indexOf(a.d),y=DOMAINS.indexOf(b.d);return (x<0?99:x)-(y<0?99:y)});
-    addOccasions(); weekNeeds(); polishRows(ROWS); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
+    addOccasions(); weekNeeds(); polishRows(ROWS); finishFill(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
     return toast(n?`📚 تمت تعبئة ${n} مجالات من مكتبتي وخططك السابقة`:"المجالات معبأة مسبقاً أو لا توجد في مكتبتي عناصر لها",3500);
   }
   if(SCHOOL.items.length && SCH.cfg.source!=="lib"){
@@ -2867,7 +2917,7 @@ $("#bSmart").onclick=()=>{
       if(!due.length) return toast("لا توجد مبادرات مستحقة هذا الأسبوع في خطة المدرسة — أضف من «عرض الخطة كاملة»");
       const empty=!ROWS.some(r=>r.el.trim()); if(empty) ROWS=[];
       due.forEach(it=>{ if(ROWS.some(r=>splitLines(r.el).some(l=>schoolItemFor(l,r.d)===it))) return; const d=rowDomain(it); let i=ROWS.findIndex(r=>r.d===d); if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } const ls=ROWS[i].el.split("\n").filter(Boolean); ls.push(schoolElLine(it)); ROWS[i].el=ls.join("\n"); ROWS[i].man={}; n++; });
-      ROWS.forEach((r,i)=>regenRow(i)); polishRows(ROWS); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); renderCompass();
+      ROWS.forEach((r,i)=>regenRow(i)); polishRows(ROWS); finishFill(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); renderCompass();
       return toast(n?`🔒 أُدرجت ${n} مبادرات مستحقة هذا الأسبوع من خطة المدرسة`:"مبادرات هذا الأسبوع مدرجة مسبقاً");
     }
     due.forEach(it=>{ const d=rowDomain(it); let i=ROWS.findIndex(r=>r.d===d); if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } if(splitLines(ROWS[i].el).some(l=>schoolItemFor(l,d)===it)) return; if(splitLines(ROWS[i].el).length>=2) return; const ls=ROWS[i].el.split("\n").filter(Boolean); ls.push(schoolElLine(it)); ROWS[i].el=ls.join("\n"); ROWS[i].man={}; n++; });
@@ -2879,7 +2929,7 @@ $("#bSmart").onclick=()=>{
   ROWS.sort((a,b)=>{const x=DOMAINS.indexOf(a.d),y=DOMAINS.indexOf(b.d);return (x<0?99:x)-(y<0?99:y)});
   ROWS.forEach((r,i)=>{ if(!r.el.trim() && sea[r.d]&&sea[r.d].length){ r.el=freshPick(sea[r.d],2).join("\n"); r.man={}; regenRow(i); n++; } });
   addOccasions();
-  polishRows(ROWS); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
+  polishRows(ROWS); finishFill(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
   toast(n?`تمت تعبئة ${n} مجالات بأولويات الأسبوع ${W} — راجع «فحص الجودة»`:"المجالات معبأة مسبقاً — أضف من أولويات البوصلة مباشرة");
 };
 /* تدوير العناصر: لا يتكرر عنصر أكثر من 3 أسابيع متتالية — يُستبدل ببديل من أولويات الأسبوع، أو يرتقي إلى مرحلة «قياس الأثر» ثم «التعميم» */
@@ -3176,8 +3226,12 @@ function drawSettings(){
   $("#setGrid").innerHTML=SET_FIELDS.map(([k,l])=>`<label>${l}${SET_OPTS[k]?`<select class="f" data-s="${k}">${SET_OPTS[k].map(o=>`<option${o===ST[k]?" selected":""}>${o}</option>`).join("")}</select>`:`<input class="f" data-s="${k}" value="${esc(ST[k])}">`}</label>`).join("");
   $("#logoImg").classList.toggle("hide",!LOGO); $("#logoDel").classList.toggle("hide",!LOGO); if(LOGO) $("#logoImg").src=LOGO.url;
 }
-$("#bSettings").onclick=()=>{drawSettings();show("#ovSet")};
-$("#mMore").onclick=()=>{drawSettings();show("#ovSet")};
+function drawBrev(){ [["#sBrev","brev"],["#sMaxEl","maxEl"],["#sMaxProc","maxProc"]].forEach(([s,k])=>$$(s+" button").forEach(b=>b.classList.toggle("on",String(+ST[k]||0)===b.dataset.v))); }
+[["#sBrev","brev"],["#sMaxEl","maxEl"],["#sMaxProc","maxProc"]].forEach(([s,k])=>$(s).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; ST[k]=+b.dataset.v; saveSet(); drawBrev(); toast("حُفظ — يُطبَّق على التعبئة القادمة، أو اضغط «تطبيق على هذا الأسبوع»",2600); }));
+$("#bBrevWeek").onclick=()=>{ const before=JSON.stringify({rows:ROWS,rec:REC}); ROWS.forEach(r=>{ if(r.el&&r.el.trim()) applyBrev(r,+ST.brev||0,true); }); renderRows(); renderPrev(); save(); updQ(); hide("#ovSet");
+  undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); renderPrev(); save(); updQ(); },"✂️ طُبّق الاختصار على الأسبوع"); };
+$("#bSettings").onclick=()=>{drawSettings();drawBrev();show("#ovSet")};
+$("#mMore").onclick=()=>{drawSettings();drawBrev();show("#ovSet")};
 $("#goArchive").onclick=()=>{hide("#ovSet");drawArc();ARCH.ui();show("#ovArc")};
 $("#setGrid").addEventListener("input",e=>{const k=e.target.dataset.s;if(!k)return;ST[k]=e.target.value;saveSet();renderPrev();});
 $("#setGrid").addEventListener("change",e=>{if(e.target.dataset.s==="stage"){PROF=null;renderRows();renderCompass();}});
