@@ -1615,6 +1615,8 @@ html[data-theme=dark] #roleModal .rolec.rimp{background:linear-gradient(135deg,#
 .wt-a{display:flex;gap:8px;justify-content:center}.wt-a .btn{min-width:110px;min-height:44px}
 .rcbad{border:2px solid #dc2626;background:#fef2f2;border-radius:14px;padding:12px 14px;margin:0 0 12px}.rcbad>b{color:#b91c1c;font-size:15px}.rcbad p{margin:6px 0;font-size:14px;line-height:1.8}.rcbad .why{color:#7f1d1d;font-size:13px}
 .rcok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;margin:0 0 10px}
+.vibox{border:1.5px solid #c7d2fe;background:#eef2ff;border-radius:14px;padding:10px 12px;margin:8px 0 12px}.vih{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.vih b{font-size:15px;color:#3730a3}.vih span{font-size:12.5px;color:var(--mut)}
+.vitog{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0;font-size:13.5px;font-weight:700}.vitog .seg button{font-size:13px}.chip.vic{background:#e0e7ff;border-color:#a5b4fc;color:#312e81}
 </style>
 </head>
 <body>
@@ -3456,14 +3458,37 @@ function comAlign() {
   ${!okAp ? `<p class="hint">«في التوزيع» = طلاب ملف نور بأسمائهم عدا المستبعدين. الفرق عن المعتمد غالباً طلاب في ملف نور ليسوا في الإحصائية (منقولون حديثاً) — استبعدهم من اللجان أو حدّث ملف نور.</p>` : ''}</div>`;
 }
 /* الطلاب خارج اللجان (عوق بصري، أمريكي سنوي، منقول…): استبعاد وإرجاع بحرية */
-var EXQ = '';
+var EXQ = '', VIQ = '';
+/* ===== طلاب العوق البصري: تحديد مرن + خيار استبعادهم من اللجان العامة، وتنعكس أسماؤهم على كشوفهم ===== */
+const VI_WHY = 'عوق بصري';
+function viList() { return S.students.filter(x => x.vi).sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec || a.n.localeCompare(b.n, 'ar')); }
+function viStatN() { return ((S.stat || {}).tracks || []).filter(x => /بصري/.test(x.name)).reduce((a, x) => a + (x.v || []).reduce((p, q) => p + (+q || 0), 0), 0); }
+function viApply() {
+  const on = !!S.s.viEx;
+  S.students.forEach(x => { if (x.vi && on) { if (!x.ex || x.exWhy === VI_WHY) { x.ex = true; x.exWhy = VI_WHY; x.com = null; x.seat = null; } } else if (x.ex && x.exWhy === VI_WHY && (!on || !x.vi)) { delete x.ex; delete x.exWhy; } });
+  let sl = S.special.find(l => /بصري/.test(l.title || ''));
+  const vl = viList(); if (!sl && vl.length) { sl = { title: 'كشف حضور - طلاب العوق البصري', kind: 'sign', rows: [] }; S.special.push(sl); }
+  if (sl) { const man = sl.rows.filter(r => r.n && r.n.trim() && !S.students.some(s => normName(s.n) === normName(r.n))); sl.rows = vl.map(s => ({ n: s.n, g: s.g })).concat(man); }
+  S.distributed = false;
+}
+function viBox() {
+  const vl = viList(), on = !!S.s.viEx, sn = viStatN(), q = normName(VIQ || ''), res = q.length >= 2 ? S.students.filter(x => !x.vi && normName(x.n).includes(q)).slice(0, 10) : [];
+  return `<div class="vibox"><div class="vih"><b>👁 طلاب العوق البصري</b><span>${vl.length ? `${vl.length} طالباً` : 'لم يُحدَّد أحد'}${sn ? ` · في الإحصائية الرسمية: ${sn}` : ''}</span></div>
+    <div class="vitog"><span>استبعادهم من اللجان العامة وأرقام الجلوس:</span><div class="seg"><button type="button" class="${on ? 'on' : ''}" data-act="viEx" data-v="1">نعم، استبعدهم</button><button type="button" class="${on ? '' : 'on'}" data-act="viEx" data-v="0">لا، يبقون في اللجان</button></div></div>
+    <div class="exadd"><input class="in" id="viQ" placeholder="🔎 ابحث باسم الطالب لإضافته إلى طلاب العوق البصري…" value="${esc(VIQ)}" autocomplete="off"></div>
+    ${res.length ? `<div class="exres">${res.map(x => `<button type="button" class="chip" data-act="viAdd" data-k="${esc(sKey(x))}">＋ ${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}</small></button>`).join('')}</div>` : VIQ.length >= 2 ? '<p class="hint">لا نتائج</p>' : ''}
+    ${vl.length ? `<div class="exl">${vl.map(x => `<span class="chip on vic">${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}${on ? ' · خارج اللجان' : ''}</small><button type="button" class="x" data-act="viDel" data-k="${esc(sKey(x))}" title="ليس من طلاب العوق البصري">✕</button></span>`).join('')}</div>
+    <p class="hint">${on ? 'مستبعدون من اللجان العامة ومقاعدها، وأسماؤهم في «كشف حضور - طلاب العوق البصري» يوماً بيوم، وفي «كشف المستبعدين».' : 'يبقون في لجانهم العامة، وأسماؤهم أيضاً في «كشف حضور - طلاب العوق البصري».'} بعد أي تغيير: «مطابقة مقاعد اللجان» ثم «توزيع الطلاب».</p>
+    <div class="stl"><button type="button" class="btn sm" data-act="qopen" data-form="special" data-o='${esc(JSON.stringify({ li: Math.max(0, S.special.findIndex(l => /بصري/.test(l.title || ''))) }))}'>👁 كشف حضورهم اليومي</button>${on ? qbtn('exList') : ''}</div>` : ''}</div>`;
+}
 function exPanel() {
   if (!S.students.length) return ''; const ex = S.students.filter(x => x.ex), tr = ((S.stat || {}).tracks || []).filter(x => /عوق|امريكي|أمريكي/.test(x.name));
   const q = normName(EXQ || ''), res = q.length >= 2 ? S.students.filter(x => !x.ex && normName(x.n).includes(q)).slice(0, 12) : [];
   const why = `<select class="in exwhy" id="exWhy">${EX_WHY.map(w => `<option>${w}</option>`).join('')}</select>`;
-  return `<details class="expn" id="expn"${ex.length || EXQ ? ' open' : ''}><summary><b>🚫 طلاب خارج اللجان والتوزيع</b><span>${ex.length ? `${ex.length} طالباً` : 'لا أحد'} — مثل العوق البصري والأمريكي السنوي</span></summary>
+  return `<details class="expn" id="expn"${ex.length || EXQ || VIQ || S.students.some(x => x.vi) ? ' open' : ''}><summary><b>🚫 طلاب خارج اللجان والتوزيع</b><span>${ex.length ? `${ex.length} طالباً` : 'لا أحد'} — مثل العوق البصري والأمريكي السنوي</span></summary>
   ${tr.length ? `<p class="hint">في الإحصائية العامة: ${tr.map(x => `${esc(x.name)} (${GSHORT[x.g] || ''}): ${x.v.reduce((a, b) => a + b, 0)}`).join(' · ')}</p>` : ''}
-  <div class="exadd"><input class="in" id="exQ" placeholder="ابحث باسم الطالب لاستبعاده…" value="${esc(EXQ)}" autocomplete="off"><span>السبب:</span>${why}</div>
+  ${viBox()}
+  <div class="exadd"><input class="in" id="exQ" placeholder="ابحث باسم الطالب لاستبعاده لسبب آخر…" value="${esc(EXQ)}" autocomplete="off"><span>السبب:</span>${why}</div>
   ${res.length ? `<div class="exres">${res.map(x => `<button type="button" class="chip" data-act="exAdd" data-k="${esc(sKey(x))}">＋ ${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}</small></button>`).join('')}</div>` : EXQ.length >= 2 ? '<p class="hint">لا نتائج</p>' : ''}
   ${ex.length ? `<div class="exl">${ex.map(x => `<span class="chip on exc">${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec} · ${esc(x.exWhy || '')}</small><button type="button" class="x" data-act="exDel" data-k="${esc(sKey(x))}" title="إرجاعه للجان">↺</button></span>`).join('')}</div>
   <div class="stl"><button type="button" class="btn sm ghost" data-act="exAll">↺ إرجاع الجميع</button>${qbtn('exList')}</div>` : ''}
@@ -3473,7 +3498,7 @@ function qbtn(id) { return `<button type="button" class="btn sm" data-act="qopen
 function exListPages() { const ex = S.students.filter(x => x.ex).sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec); if (!ex.length) return [];
   const rows = [[H('م', { w: '6%' }), H('اسم الطالب'), H('الصف', { w: '16%' }), H('الفصل', { w: '9%' }), H('السبب', { w: '20%' })]]; ex.forEach((x, i) => rows.push([i + 1, { v: `<b>${esc(x.n)}</b>`, al: 'right' }, Gc(x.g, GSHORT[x.g]), x.sec, esc(x.exWhy || '')]));
   return [title('كشف الطلاب المختبَرين خارج اللجان العامة', yearLine()) + T(rows) + sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']])]; }
-document.addEventListener('input', e => { if (e.target && e.target.id === 'exQ') { EXQ = e.target.value; const p = e.target.selectionStart; clearTimeout(window.__exT); window.__exT = setTimeout(() => { const w = document.getElementById('exWhy'), wv = w && w.value; render(); const i = document.getElementById('exQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { } } const w2 = document.getElementById('exWhy'); if (w2 && wv) w2.value = wv; }, 220); } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'viQ') { VIQ = e.target.value; const p = e.target.selectionStart; clearTimeout(window.__viT); window.__viT = setTimeout(() => { render(); const i = document.getElementById('viQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { } } }, 220); return; } if (e.target && e.target.id === 'exQ') { EXQ = e.target.value; const p = e.target.selectionStart; clearTimeout(window.__exT); window.__exT = setTimeout(() => { const w = document.getElementById('exWhy'), wv = w && w.value; render(); const i = document.getElementById('exQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { } } const w2 = document.getElementById('exWhy'); if (w2 && wv) w2.value = wv; }, 220); } });
 function vCommittees() {
   const ct = comTotals(), gt = comBase(), src = S.students.length ? 'من ملف الطلاب المرفوع' : 'من الأعداد اليدوية في الإعدادات';
   const warn = G.filter(g => ct[g] !== gt[g]);
@@ -3580,12 +3605,13 @@ async function readStatFile(file) {
   return { rdate: dm ? `${+dm[1]}/${+dm[2]}/${dm[3]}` : '', rows: r.rows, declared: r.declared, tracks: r.tracks.map(x => ({ g: x.g, name: x.name.replace(/\s+/g, ' ').trim(), v: x.v })), ttot: r.tracks.tot || null, tsub: r.tracks.sub || ['reg', 'mun', 'reg', 'mun', 'reg', 'mun'], thdr: r.tracks.hdr && r.tracks.hdr.length === 3 ? r.tracks.hdr : ['أعداد المحولين من المدرسة', 'أعداد الطلاب المطوي قيدهم', 'أعداد المحولين إلى المدرسة'], tot: r.rows.reduce((a, x) => a + x.tot, 0), src: file.name };
 }
 /* ===== مطابقة صارمة: الإحصائية الرسمية ↔ كشف نور ↔ الإرشاد — بسبب واضح وحل بضغطة ===== */
+const isGone = s => !!(s && s.ex && /منقول/.test(s.exWhy || ''));
 function cntGap() { if (!S.stat || !S.stat.rows.length || !S.students.length) return null;
-  const by = statGs().map(g => ({ g, st: statSum(g).tot, n: S.students.filter(x => x.g === g && !x.ex).length })).filter(x => x.st !== x.n);
-  return by.length ? { by, st: S.stat.tot, n: S.students.filter(x => !x.ex).length } : null; }
+  const by = statGs().map(g => ({ g, st: statSum(g).tot, n: S.students.filter(x => x.g === g && !isGone(x)).length })).filter(x => x.st !== x.n);
+  return by.length ? { by, st: S.stat.tot, n: S.students.filter(x => !isGone(x)).length } : null; }
 function upAt(k) { const u = (S.uploads || {})[k]; return u && u.at ? String(u.at) : ''; }
 function reconBanner() { const gap = cntGap(); if (!gap) return S.stat && S.students.length ? `<p class="rcok">✓ كشف نور يطابق الإحصائية الرسمية تماماً (${S.stat.tot} طالباً)</p>` : '';
-  const extra = gap.n - gap.st, d = stuDiff(), cand = extra > 0 ? d.onlyN.filter(s => !s.ex && gap.by.some(x => x.g === s.g && x.n > x.st)) : [];
+  const extra = gap.n - gap.st, d = stuDiff(), cand = extra > 0 ? d.onlyN.filter(s => !isGone(s) && gap.by.some(x => x.g === s.g && x.n > x.st)) : [];
   const fit = extra > 0 && cand.length === extra && S.guide.length === gap.st;
   return `<div class="rcbad"><b>⚠ تباين في أعداد الطلاب — يجب معالجته قبل توزيع اللجان</b>
     <p>الإحصائية الرسمية: <b>${gap.st}</b> · كشف نور: <b>${gap.n}</b>${S.guide.length ? ` · الإرشاد: <b>${S.guide.length}</b>` : ''} — الفرق في: ${gap.by.map(x => `${GSHORT[x.g]} (${x.st} رسمياً / ${x.n} في نور)`).join('، ')}</p>
@@ -3614,15 +3640,15 @@ function statTrkPages(o) {
 }
 /* مطابقة الأعداد: الإحصائية العامة (المعتمدة) مقابل ملف نور وملف الإرشاد، لكل صف وفصل */
 function statRecon() {
-  if (!S.stat) return ''; const gs = statGs(), nN = g => S.students.filter(x => x.g === g && !x.ex).length, gm = g => S.guide.filter(x => x.g === g).length, nAct = S.students.filter(x => !x.ex).length;
-  const ph = S.students.filter(x => !x.ex && (x.ph || x.ph2)).length, d = (a, b) => a - b ? `<b class="${a - b > 0 ? 'pl' : 'mi'}">${a - b > 0 ? '+' : ''}${a - b}</b>` : '<i>✓</i>';
+  if (!S.stat) return ''; const gs = statGs(), nN = g => S.students.filter(x => x.g === g && !isGone(x)).length, gm = g => S.guide.filter(x => x.g === g).length, nAct = S.students.filter(x => !isGone(x)).length;
+  const ph = S.students.filter(x => !isGone(x) && (x.ph || x.ph2)).length, d = (a, b) => a - b ? `<b class="${a - b > 0 ? 'pl' : 'mi'}">${a - b > 0 ? '+' : ''}${a - b}</b>` : '<i>✓</i>';
   const off = g => +(S.s.secOff || {})[g] || 0;
-  const secD = g => S.stat.rows.filter(x => x.g === g).map(x => { const n = S.students.filter(s => s.g === g && !s.ex && (+s.sec === x.sec || +s.sec === x.sec + off(g))).length; return n !== x.tot ? `<span>ف${x.sec}: ${x.tot}→${n}</span>` : ''; }).filter(Boolean).join('');
+  const secD = g => S.stat.rows.filter(x => x.g === g).map(x => { const n = S.students.filter(s => s.g === g && !isGone(s) && (+s.sec === x.sec || +s.sec === x.sec + off(g))).length; return n !== x.tot ? `<span>ف${x.sec}: ${x.tot}→${n}</span>` : ''; }).filter(Boolean).join('');
   return `<div class="recon">${reconBanner()}<div class="rch"><b>مطابقة أعداد الطلاب</b><small>المعتمد: ${(S.s.cntSrc || 'stat') === 'stat' ? 'الإحصائية العامة' : 'ملف نور'}</small></div>
   <table class="et sm rct"><tr><th>الصف</th><th>الإحصائية</th>${S.students.length ? '<th>نور</th><th>الفرق</th>' : ''}${S.guide.length ? '<th>الإرشاد</th>' : ''}</tr>
   ${gs.map(g => `<tr><th style="background:${GCOL[g]}">${GSHORT[g]}</th><td><b>${statSum(g).tot}</b></td>${S.students.length ? `<td>${nN(g)}</td><td>${d(nN(g), statSum(g).tot)}</td>` : ''}${S.guide.length ? `<td>${gm(g)}</td>` : ''}</tr>${S.students.length && secD(g) ? `<tr class="rsec"><td colspan="5">${secD(g)}</td></tr>` : ''}`).join('')}
   <tr class="tot"><th>المجموع</th><td><b>${S.stat.tot}</b></td>${S.students.length ? `<td>${nAct}</td><td>${d(nAct, S.stat.tot)}</td>` : ''}${S.guide.length ? `<td>${S.guide.length}</td>` : ''}</tr></table>
-  ${S.students.length ? `<p class="rph">📱 أرقام الجوال: <b>${ph}</b> من ${nAct} طالباً${ph < nAct ? ` — ${nAct - ph} بلا رقم` : ' ✓'}${nAct < S.students.length ? ` · ${S.students.length - nAct} مستبعد من اللجان` : ''}</p>` : ''}
+  ${S.students.length ? `<p class="rph">📱 أرقام الجوال: <b>${ph}</b> من ${nAct} طالباً${ph < nAct ? ` — ${nAct - ph} بلا رقم` : ' ✓'}${S.students.some(x => x.ex && !isGone(x)) ? ` · ${S.students.filter(x => x.ex && !isGone(x)).length} خارج اللجان العامة` : ''}${S.students.some(isGone) ? ` · ${S.students.filter(isGone).length} منقول` : ''}</p>` : ''}
   <div class="stl"><span>المعتمد:</span><button type="button" class="chip${(S.s.cntSrc || 'stat') === 'stat' ? ' on' : ''}" data-act="cntSrc" data-v="stat">${(S.s.cntSrc || 'stat') === 'stat' ? '✓ ' : ''}الإحصائية العامة</button><button type="button" class="chip${S.s.cntSrc === 'noor' ? ' on' : ''}" data-act="cntSrc" data-v="noor">${S.s.cntSrc === 'noor' ? '✓ ' : ''}ملف نور</button>${S.students.length && (S.guide.length || S.students.length !== S.stat.tot) ? `<button type="button" class="btn sm" data-act="stuDiff">🔍 أسماء الفروق</button>` : ''}</div></div>`;
 }
 function statPages(o) {
@@ -5886,12 +5912,15 @@ document.addEventListener('click', async e => {
       if (!(await choiceBox(`حذف «${nm}»؟\nسيُحذف معه: ${d[0]}. لا يمكن التراجع، ويمكنك رفع ملف جديد في أي وقت.`, 'حذف', 'إلغاء'))) return;
       d[1](); delete S.uploads[sl]; FC_OPEN[sl] = true; save(true); render(); return toast('حُذف الملف وبياناته'); }
     case 'stuDiff': return stuDiffBox();
-    case 'reconEx': { const gap = cntGap(); if (!gap) return; const d = stuDiff(), extra = gap.n - gap.st, cand = d.onlyN.filter(s => !s.ex && gap.by.some(x => x.g === s.g && x.n > x.st)); if (cand.length !== extra) return stuDiffBox();
+    case 'reconEx': { const gap = cntGap(); if (!gap) return; const d = stuDiff(), extra = gap.n - gap.st, cand = d.onlyN.filter(s => !isGone(s) && gap.by.some(x => x.g === s.g && x.n > x.st)); if (cand.length !== extra) return stuDiffBox();
       if (!(await confirmBox(`استبعاد ${cand.map(s => s.n).join('، ')} من اللجان؟ (غير موجود في ملف الإرشاد الأحدث — يُعامل كمنقول، ويمكن إرجاعه من «المستبعدون»)`))) return;
       cand.forEach(s => { s.ex = true; s.exWhy = 'منقول — ليس في الإحصائية الرسمية'; s.sdOk = true; s.com = null; s.seat = null; }); S.distributed = false; save(true); render(); return toast(`✓ أصبح كشف نور مطابقاً للإحصائية الرسمية (${S.stat.tot}) — أعد توزيع الطلاب على اللجان`); }
-    case 'exAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; const w = document.getElementById('exWhy'); s.ex = true; s.exWhy = w ? w.value : 'أخرى'; s.com = null; s.seat = null; S.distributed = false; save(true); render(); return toast(`استُبعد «${s.n}» من اللجان`); }
-    case 'exDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; delete s.ex; delete s.exWhy; S.distributed = false; save(true); render(); return toast(`أُرجع «${s.n}» للجان`); }
-    case 'exAll': { S.students.forEach(x => { delete x.ex; delete x.exWhy; }); S.distributed = false; save(true); render(); return toast('أُرجع الجميع للجان'); }
+    case 'viEx': { S.s.viEx = b.dataset.v === '1'; viApply(); save(true); render(); return toast(S.s.viEx ? `استُبعد ${viList().length} من طلاب العوق البصري من اللجان العامة — اضغط «مطابقة مقاعد اللجان» ثم «توزيع الطلاب»` : 'أُرجع طلاب العوق البصري إلى لجانهم'); }
+    case 'viAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; s.vi = true; VIQ = ''; viApply(); save(true); render(); return toast(`أُضيف «${s.n}» إلى طلاب العوق البصري${S.s.viEx ? ' واستُبعد من اللجان' : ''}`); }
+    case 'viDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; delete s.vi; viApply(); save(true); render(); return toast(`أُزيل «${s.n}» من طلاب العوق البصري`); }
+    case 'exAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; const w = document.getElementById('exWhy'); s.ex = true; s.exWhy = w ? w.value : 'أخرى'; s.com = null; s.seat = null; if (s.exWhy === VI_WHY) { s.vi = true; S.s.viEx = true; viApply(); } S.distributed = false; save(true); render(); return toast(`استُبعد «${s.n}» من اللجان`); }
+    case 'exDel': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; if (s.exWhy === VI_WHY) delete s.vi; delete s.ex; delete s.exWhy; if (s.vi === undefined) viApply(); S.distributed = false; save(true); render(); return toast(`أُرجع «${s.n}» للجان`); }
+    case 'exAll': { S.students.forEach(x => { delete x.ex; delete x.exWhy; }); S.s.viEx = false; viApply(); S.distributed = false; save(true); render(); return toast('أُرجع الجميع للجان'); }
     case 'exOpen': { EXQ = ''; render(); const d = document.getElementById('expn'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } return stuDiffBox(); }
     case 'statO': { const O = statOpt(), k = b.dataset.k; if (k === 'mode') O.mode = O.mode === 'sec' ? 'grade' : 'sec'; else { if (O[k] && ['sa', 'ns', 'tot'].includes(k) && ['sa', 'ns', 'tot'].filter(x => O[x]).length <= 1) return toast('يلزم عمود واحد على الأقل', true); O[k] = !O[k]; } FC_OPEN.stat = true; save(); return render(); }
     case 'trO': { const O = statOpt().tr, k = b.dataset.k, keep = m => { toast(m, true); };
@@ -8018,7 +8047,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796486205';
+var BUILD_ID = '1796486460';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
