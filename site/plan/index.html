@@ -1651,10 +1651,19 @@ const TYPO={"مكثتف":"مكثف","العلاقاة":"العلاقة","تهئ�
 const TYPO_RE=new RegExp(Object.keys(TYPO).join("|"),"g");
 function tidyLine(l){ l=String(l||"").replace(/\s+([.،؛:!؟])/g,"$1").replace(/([.،])(?=\S)/g,"$1 ").replace(/\.\s*\./g,".").replace(/\s{2,}/g," ").trim();
   return l.replace(TYPO_RE,m=>TYPO[m]); }
+function tidyEl(l){
+  l=tidyLine(l).replace(/^\s*(المؤشر|مؤشر)\s*\(?[\d٠-٩\-\.\s]+\)?\s*[:：\-–]?\s*/,"").replace(/^\s*(العنصر|عنصر)\s*[:：\-–]\s*/,"").trim();
+  const w=l.split(/\s+/); if(w.length<6) return l;
+  for(const n of [3,2]){ const head=w.slice(0,n).join(" "); const parts=l.split(head).map(x=>x.trim()).filter(Boolean);
+    if(parts.length>=2&&l.indexOf(head,head.length)>0){
+      let pre=head; const p0=parts[0].split(/\s+/); if(parts.every(x=>x.split(/\s+/)[0]===p0[0])&&/^(في|من|على|ل|عن)$/.test(p0[0])){ pre+=" "+p0[0]; parts.forEach((x,i)=>parts[i]=x.split(/\s+/).slice(1).join(" ")); }
+      const items=[...new Set(parts.filter(Boolean))]; if(items.length<2) return pre+" "+items.join("");
+      return pre+" "+items.map((x,i)=>i?"و"+x.replace(/^و/,""):x).join("، "); } }
+  return l; }
 function nearDup(a,b,th){ const A=new Set(stems(AR_DIG(a))), B=new Set(stems(AR_DIG(b))); if(!A.size||!B.size) return norm(a)===norm(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size)>=(th||0.8); }
 function dedupeLines(arr,th){ const out=[]; arr.forEach(l=>{ const i=out.findIndex(o=>nearDup(o,l,th)); if(i<0) out.push(l); else if(l.length>out[i].length&&!/^الشواهد/.test(l)) out[i]=l; }); return out; }
 function polishRows(){ try{ const auto=ROWS.filter(r=>r.el&&r.el.trim()&&!(r.man&&(r.man.proc||r.man.sup)));
-  ROWS.forEach(r=>{ if(!r.el||!r.el.trim()) return; const L=splitLines(r.el), D=dedupeLines(L.map(tidyLine),0.75); if(D.join("\n")!==L.join("\n")){ r.el=D.join("\n"); const man=r.man&&(r.man.proc||r.man.sup);
+  ROWS.forEach(r=>{ if(!r.el||!r.el.trim()) return; const L=splitLines(r.el), D=dedupeLines(L.map(tidyEl),0.75); if(D.join("\n")!==L.join("\n")){ r.el=D.join("\n"); const man=r.man&&(r.man.proc||r.man.sup);
     if(man){ ["proc","sup"].forEach(k=>{ r[k]=dedupeLines(linesOf(r[k]).map(tidyLine)).join("\n"); }); }
     else try{ const g=generate(r.d,r.el,0); r.proc=g.proc; r.sup=g.sup; if(!r.comm) r.comm=g.comm; }catch(e){} } });
   cleanRows(auto,true); cleanRows(auto,true);
@@ -2369,7 +2378,7 @@ function qualityReview(rows, prof, history){
     if(!r.comm||!r.comm.trim()) out.push({lv:"bad",row:i,msg:`الصف ${i+1} (${r.d}): لم تُحدد لجان المدرسة المنفذة.`});
     if(!r.sup||!r.sup.trim()) out.push({lv:"bad",row:i,msg:`الصف ${i+1} (${r.d}): دور المشرف التربوي فارغ.`});
     if(/وفق خطة زمنية محددة وتوزيع المهام|إعداد خطة تنفيذية لـ|متابعة تنفيذ .* وتقديم الدعم والتغذية الراجعة\.$/.test(r.proc+"\n"+r.sup))
-      out.push({lv:"warn",row:i,msg:`الصف ${i+1} (${r.d}): صياغة عامة لعنصر غير معروف — حسّنها بـ«صياغة بالذكاء الاصطناعي» أو عدّلها بإجراء محدد قابل للقياس.`});
+      out.push({lv:"warn",row:i,msg:`الصف ${i+1} (${r.d}): صياغة عامة لعنصر غير معروف — حسّنها بـ${(typeof AI!=="undefined"&&AI)?"«صياغة بالذكاء الاصطناعي»":"«↻ صياغة بديلة»"} أو عدّلها بإجراء محدد قابل للقياس.`});
     if(pr.length>6) out.push({lv:"tip",row:i,msg:`الصف ${i+1}: ${pr.length} إجراءات — قد تتجاوز الاستمارة صفحة واحدة، اختصر أو ادمج.`});
     if(!/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/.test(r.proc)) noMeasure.push(i);
   });
@@ -2723,7 +2732,7 @@ function prettySrc(s){
 function detectHTML(r){
   if(!r.el.trim()) return "";
   const m=detectTitles(r.el,r.d);
-  if(!m.length) return "صياغة عامة — جرّب «صياغة بالذكاء الاصطناعي» لنتيجة أدق";
+  if(!m.length) return AI?"صياغة عامة — جرّب «صياغة بالذكاء الاصطناعي» لنتيجة أدق":"صياغة عامة — جرّب «↻ صياغة بديلة» أو اختر من «🔎 ابحث وأضف» لنتيجة أدق";
   const seen=new Set(), L=[]; m.forEach(x=>{ const c=prettySrc(x); const k=c.replace(/^\S+\s/,""); if(c&&!seen.has(k)){ seen.add(k); L.push(c); } });
   const sh=L.slice(0,3), more=L.length-sh.length;
   return `<span class="dt-l">المصدر:</span>${sh.map(x=>`<span class="dt-c" title="${esc(x)}">${esc(x)}</span>`).join("")}${more?`<span class="dt-c more" title="${esc(L.slice(3).join(" · "))}">+${more}</span>`:""}`;
@@ -2826,7 +2835,7 @@ $("#bSmart").onclick=()=>{
     DOMAINS.forEach(d=>{ let i=ROWS.findIndex(r=>r.d===d); if(i>=0&&ROWS[i].el.trim()) return;
       const cand=items.filter(it=>it.d===d||canonDom(it.d)===d); if(!cand.length) return;
       const pt=(pr[d]||[]).join(" "); cand.sort((a,b)=>sim(pt,b.el)-sim(pt,a.el));
-      const pick=[]; cand.forEach(it=>splitLines(it.el).map(tidyLine).forEach(l=>{ if(pick.length<2&&!pick.some(p=>nearDup(p,l,0.6))&&!ROWS.some(r=>splitLines(r.el).some(x=>nearDup(x,l,0.75)))) pick.push(l); }));
+      const pick=[]; cand.forEach(it=>splitLines(it.el).map(tidyEl).forEach(l=>{ if(pick.length<2&&!pick.some(p=>nearDup(p,l,0.6))&&!ROWS.some(r=>splitLines(r.el).some(x=>nearDup(x,l,0.75)))) pick.push(l); }));
       if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } ROWS[i].el=pick.join("\n"); ROWS[i].man={}; regenRow(i); n++; });
     ROWS=ROWS.filter(r=>r.el.trim()||DOMAINS.includes(r.d)); ROWS.sort((a,b)=>{const x=DOMAINS.indexOf(a.d),y=DOMAINS.indexOf(b.d);return (x<0?99:x)-(y<0?99:y)});
     polishRows(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
@@ -3055,7 +3064,7 @@ async function repXlsx(){
 $("#repWord").onclick=repWord; $("#repXlsx").onclick=repXlsx;
 $("#repPdf").onclick=()=>repPdf(false); $("#repPrint").onclick=()=>repPdf(true);
 /* واجهة فحص الجودة الآلي (للقراءة فقط) */
-window.IPF_QA={polish:()=>{polishRows();return ROWS.map(r=>r.el);},prettySrc,nearDup,dedupeLines,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
+window.IPF_QA={tidyEl,polish:()=>{polishRows();return ROWS.map(r=>r.el);},prettySrc,nearDup,dedupeLines,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
 
 /* ================= بنك العناصر ================= */
 function openBank(d){ BANKX.clear(); $("#bankSub").textContent=`اختر عنصراً لإضافته إلى مجال «${d||"—"}». المقترحات الأولى تناسب توقيت الأسبوع ${W}.`; $("#bankQ").value=""; drawBank(d); show("#ovBank"); }
@@ -3688,6 +3697,7 @@ function openQual(fromExport){
 $("#bQual").onclick=()=>openQual(false);
 function fixRows(idx,fromQual){
   const before=JSON.stringify({rows:ROWS,rec:REC}); let n=0,dup=0;
+  if(!idx){ const s0=JSON.stringify(ROWS); polishRows(); if(JSON.stringify(ROWS)!==s0) n++; }
   const T=idx?idx.map(i=>ROWS[i]).filter(Boolean):ROWS; n+=cleanRows(T,true); n+=repairRows(T);
   const seen=new Set();
   T.forEach(r=>{ const ls=r.proc.split("\n").filter(Boolean), keep=[]; ls.forEach(l=>{ const k=norm(l); if(k.length>11&&seen.has(k)){dup++;return;} seen.add(k); keep.push(l); }); if(keep.length) r.proc=keep.join("\n"); });
