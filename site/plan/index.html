@@ -258,7 +258,7 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .src.on .ck{display:grid}.src.on .si{background:var(--c);color:#fff}
 .src.empty .st small{color:#b3261e}
 .srcnote{margin-top:10px;font-size:12.5px;line-height:1.8;color:#3d4736;background:color-mix(in srgb,var(--acc) 7%,#fff);border:1px solid color-mix(in srgb,var(--acc) 25%,#fff);border-radius:12px;padding:8px 11px}
-.acts2{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.acts2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:1000px){.acts2{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:520px){.acts2{grid-template-columns:repeat(2,1fr)}}
 .act{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 6px;text-align:center;transition:.15s}
@@ -277,6 +277,12 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .outopts label.dim{opacity:.55}
 .hint{font-size:12.5px;color:var(--mut);background:#fbfcf8;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.85}
 /* ---------- mobile bar ---------- */
+.dt-l{color:var(--mut);font-size:12px;margin-left:4px}
+.dt-c{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;background:#f3f7ee;border:1px solid #dfe8d4;color:#3f6b1d;border-radius:999px;padding:2px 9px;margin:2px 0 2px 5px;font-size:12px;font-weight:600}
+.dt-c.more{background:#fff;color:var(--mut)}
+.qb small,.acts2 .act .qb small{display:inline;font-weight:600;opacity:.75;font-size:10px;margin-right:1px}
+.wk .saved{bottom:auto;top:8px;left:24px}
+@media (max-width:520px){.acts2 .act small{display:none}.acts2 .act{padding:10px 6px}}
 .mbar{display:none}
 @media (max-width:760px){
   .actbox .act small{display:none}
@@ -301,11 +307,12 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .src .ck{top:6px;left:6px;width:18px;height:18px;font-size:11px}
 .src.empty .st b:after{content:" ⚠";color:#b3261e;font-size:12px}
 .srcnote{margin-top:8px;font-size:12px;line-height:1.7;padding:6px 10px}
-.acts2{grid-template-columns:repeat(6,1fr);gap:6px}
+.acts2{grid-template-columns:repeat(4,1fr);gap:6px}
 .act{flex-direction:row;justify-content:center;gap:6px;padding:9px 6px;border-radius:12px}
 .act .ai{font-size:17px}.act b{font-size:13px;white-space:nowrap}.act small{display:none}
 @media (max-width:1000px){.acts2{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:520px){.acts2{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.acts2{grid-template-columns:repeat(3,1fr)}.acts2 .act.main{grid-column:span 2}}
+@media (min-width:521px) and (max-width:1000px){.acts2 .act.main{grid-column:span 2}.acts2 .act.danger{grid-column:span 1}}
 .row{padding:12px 14px}
 .row textarea,#rec{resize:none;overflow:hidden}
 .gen textarea{min-height:64px}
@@ -486,7 +493,7 @@ textarea.el{min-height:50px}
 </main>
 
 <nav class="mbar">
-  <button id="mPaste"><span>📋</span>لصق قائمة</button>
+  <button id="mPaste"><span>✨</span>تعبئة تلقائية</button>
   <button id="mView"><span>📄</span><em id="mViewTx" style="font-style:normal">المعاينة</em></button>
   <button id="mMore"><span>⚙️</span>المزيد</button>
   <button class="pri" id="mExport"><span>⬇️</span>تنزيل وطباعة</button>
@@ -2682,10 +2689,23 @@ $("#libList").addEventListener("click",e=>{const b=e.target.closest("[data-del]"
 let PROF=null;
 const prof=()=>PROF||(PROF=weekProfile(T,W,ST.stage));
 const SEA=()=>prof().prio;
+function prettySrc(s){
+  s=String(s||"");
+  const file=/^📁/.test(s); s=s.replace(/^📁\s*/,"");
+  s=s.replace(/\.(docx?|pdf|xlsx?|txt|pptx?)$/i,"").replace(/[\uFFFD\u0000-\u001F]+/g,"").replace(/[_]+/g," ")
+     .replace(/\s*-?\s*copy\s*(\[\d+\])*\s*/ig," ").replace(/\[\d+\]/g,"").replace(/\(\d+\)/g,"").replace(/^\s*نسخة\s*(من\s*)?[-–:]?\s*/,"").replace(/\s*[-–]\s*نسخة\s*$/,"")
+     .replace(/(\D)(\d+)(عام)/g,"$1 $2 $3").replace(/\s{2,}/g," ").trim();
+  if(!s) return "";
+  if(s.length>46) s=s.slice(0,44)+"…";
+  return (file?"📁 ":"")+s;
+}
 function detectHTML(r){
   if(!r.el.trim()) return "";
   const m=detectTitles(r.el,r.d);
-  return m.length?`تم التعرف على: <b>${m.map(esc).join("</b> · <b>")}</b>`:"صياغة عامة — جرّب «صياغة بالذكاء الاصطناعي» لنتيجة أدق";
+  if(!m.length) return "صياغة عامة — جرّب «صياغة بالذكاء الاصطناعي» لنتيجة أدق";
+  const seen=new Set(), L=[]; m.forEach(x=>{ const c=prettySrc(x); const k=c.replace(/^\S+\s/,""); if(c&&!seen.has(k)){ seen.add(k); L.push(c); } });
+  const sh=L.slice(0,3), more=L.length-sh.length;
+  return `<span class="dt-l">المصدر:</span>${sh.map(x=>`<span class="dt-c" title="${esc(x)}">${esc(x)}</span>`).join("")}${more?`<span class="dt-c more" title="${esc(L.slice(3).join(" · "))}">+${more}</span>`:""}`;
 }
 function fileSugHTML(r){
   if(!r.el.trim()||!USER.chunks.length||!USER.on) return "";
@@ -2708,7 +2728,7 @@ function renderRows(){
       <div class="sum">${esc(sumOf(r))}</div>
       <label class="l">العنصر / المكون / العملية المراد تحسينها <em>— كل عنصر في سطر</em></label>
       <textarea class="el" data-k="el" rows="1" placeholder="اكتب العنصر وستظهر اقتراحات تلقائية… (كل عنصر في سطر)">${esc(r.el)}</textarea>
-      <div class="chips">${sugg.map(s=>`<button class="chip src-chip k-${chipK(s.i)}" data-a="chip" data-v="${esc(s.v)}" title="${esc((s.t||"")+" — "+s.v)}"><i class="dot k-${chipK(s.i)}"></i>${esc(s.v.length>70?s.v.slice(0,68)+"…":s.v)}</button>`).join("")}<button class="chip more" data-a="bank">🔎 ابحث وأضف</button></div>
+      <div class="chips">${sugg.map(s=>`<button class="chip src-chip k-${chipK(s.i)}" data-a="chip" data-v="${esc(s.v)}" title="${esc((s.t||"")+" — "+s.v)}"><i class="dot k-${chipK(s.i)}"></i>${esc(s.v.length>140?s.v.slice(0,138)+"…":s.v)}</button>`).join("")}<button class="chip more" data-a="bank">🔎 ابحث وأضف</button></div>
       <div class="detect">${detectHTML(r)}</div>
       <div class="fs">${fileSugHTML(r)}</div>
       <div class="gen">
@@ -2828,7 +2848,7 @@ $("#bClear").onclick=()=>{
 /* ================= لصق قائمة ================= */
 let PASTE=[];
 const openPaste=()=>{ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; const has=ROWS.some(r=>r.el.trim()); const rd=document.querySelector('input[name=pmode][value='+(has?"add":"replace")+']'); if(rd) rd.checked=true; show("#ovPaste"); setTimeout(()=>$("#pasteTx").focus(),60); };
-$("#bPaste").onclick=openPaste; $("#mPaste").onclick=openPaste;
+$("#bPaste").onclick=openPaste; $("#mPaste").onclick=()=>$("#bSmart").click();
 function analyzePaste(manual){
   const lines=$("#pasteTx").value.split(/\n/).map(cleanEl).filter(x=>x.length>1);
   if(!lines.length){ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
@@ -3014,7 +3034,7 @@ async function repXlsx(){
 $("#repWord").onclick=repWord; $("#repXlsx").onclick=repXlsx;
 $("#repPdf").onclick=()=>repPdf(false); $("#repPrint").onclick=()=>repPdf(true);
 /* واجهة فحص الجودة الآلي (للقراءة فقط) */
-window.IPF_QA={rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
+window.IPF_QA={prettySrc,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
 
 /* ================= بنك العناصر ================= */
 function openBank(d){ BANKX.clear(); $("#bankSub").textContent=`اختر عنصراً لإضافته إلى مجال «${d||"—"}». المقترحات الأولى تناسب توقيت الأسبوع ${W}.`; $("#bankQ").value=""; drawBank(d); show("#ovBank"); }
@@ -3633,7 +3653,7 @@ function schBoxHTML(){
 /* ================= فحص الجودة ================= */
 function history(){ const items=[]; [1,2].forEach(t=>CAL[t].items.forEach(x=>{ if(!x.brk) items.push(t+"-"+x.w); })); const i=items.indexOf(key()); return items.slice(Math.max(0,i-3),i).map(k=>DB[k]||{rows:[]}); }
 const runQ=()=>qualityReview(ROWS,prof(),history());
-function updQ(){ const q=runQ(), b=$("#qBadge"); if(!b) return; b.textContent=ROWS.some(r=>r.el.trim())?q.score:"—"; b.className="qb "+(q.score>=85?"ok":q.score>=65?"mid":"low"); }
+function updQ(){ const q=runQ(), b=$("#qBadge"); if(!b) return; if(ROWS.some(r=>r.el.trim())) b.innerHTML=`${q.score}<small>/100</small>`; else b.textContent="—"; b.title="درجة جودة الاستمارة من 100 — اضغط لعرض الملاحظات وإصلاحها تلقائياً"; b.className="qb "+(q.score>=85?"ok":q.score>=65?"mid":"low"); }
 function openQual(fromExport){
   const q=runQ(), c=q.score>=85?"#2f8a1e":q.score>=65?"#b8860b":"#c0392b";
   $("#qRing").innerHTML=`<span style="width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;color:${c}">${q.score}</span>`; $("#qRing").style.background=`conic-gradient(${c} ${q.score*3.6}deg,#e6ebde 0)`;
