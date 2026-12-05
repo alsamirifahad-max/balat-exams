@@ -297,6 +297,10 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .gd-steps .btn{margin-inline-start:4px}.lnk{border:0;background:none;color:var(--g2);font-weight:700;text-decoration:underline;padding:0 4px;font:inherit}
 .gq{border:0;border-radius:20px;padding:3px 10px;font-weight:800;font-size:13px}.gq.ok{background:#dcfce7;color:#166534}.gq.mid{background:#fef3c7;color:#92400e}.gq.low{background:#fee2e2;color:#991b1b}
 .compass .cp-head{display:none}.srcbox .stepn,.actbox .stepn,.tools .stepn{display:none}.acts2 .act.main{grid-column:span 2}.actbox .act.x2{display:none}.actbox.toolsOpen .act.x2{display:flex}.actbox .act.more{border-style:dashed}
+.cal .period{display:none}
+.prio-l{margin:0 0 8px;font-size:12px;color:#8a5a00}.prio-l small{font-size:12px}
+.prio-b{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#fff7d6;color:#8a5a00;border:1px solid #f1d27a;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:800}
+.row.prio{border-color:#f1d27a;box-shadow:0 0 0 3px rgba(241,210,122,.25)}
 .mbar{display:none}
 @media (max-width:760px){
   .actbox .act small{display:none}
@@ -319,7 +323,7 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .src .si{width:34px;height:34px;font-size:18px;border-radius:10px}
 .src .st b{font-size:14px}.src .st small{font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .src .ck{top:6px;left:6px;width:18px;height:18px;font-size:11px}
-.src.empty .st b:after{content:" ⚠";color:#b3261e;font-size:12px}
+.src.empty{opacity:.55;border-style:dashed}.src.empty .st small{color:var(--mut)!important}
 .srcnote{margin-top:8px;font-size:12px;line-height:1.7;padding:6px 10px}
 .acts2{grid-template-columns:repeat(4,1fr);gap:6px}
 .act{flex-direction:row;justify-content:center;gap:6px;padding:9px 6px;border-radius:12px}
@@ -2793,16 +2797,19 @@ function detectHTML(r){
 function fileSugHTML(r){
   if(!r.el.trim()||!USER.chunks.length||!USER.on) return "";
   const have=norm(r.proc+" "+r.sup); const cs=userChunksFor(r.el,8).filter(c=>!have.includes(norm(c.t))).slice(0,3); if(!cs.length) return "";
-  return `<div class="fsug"><div class="h">📁 من ملفاتك — اضغط لإضافته إلى الإجراءات</div><div class="chips">${cs.map(c=>`<button class="chip file" data-a="fadd" data-v="${esc(c.t)}" title="${esc(c.src)}">＋ ${esc(c.t.length>110?c.t.slice(0,108)+"…":c.t)}</button>`).join("")}</div></div>`;
+  return `<div class="fsug"><div class="h">📁 من ملفاتك — اضغط لإضافته إلى الإجراءات</div><div class="chips">${cs.map(c=>{ const v=tidyLine(String(c.t).replace(/^\s*(?:لجنة|اللجنة)[^:：]{2,30}[:：]\s*/,"")); const sh=v.length>110?v.slice(0,108).replace(/\s\S*$/,"")+"…":v; return `<button class="chip file" data-a="fadd" data-v="${esc(v)}" title="${esc(c.src)}">＋ ${esc(sh)}</button>`; }).join("")}</div></div>`;
 }
 const chipK=i=>({"🏫＋":"schdue","🏫":"sch","🗓️":"wk","📚":"lib"}[i]||"kb");
 const sumOf=r=>{ const L=splitLines(r.el||""); return L.length?L[0]+(L.length>1?`  (+${L.length-1})`:""):"— لا عناصر —"; };
 function renderRows(){
   const sea=SEA();
   if(!ROWS.length){ $("#rows").innerHTML=`<div class="card empty"><div class="big">📝</div><h3>الاستمارة فارغة</h3>اختر المصدر من الأعلى ثم ابدأ بإحدى الطرق:<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn pri" onclick="document.getElementById('bSmart').click()">✨ تعبئة تلقائية</button><button class="btn" onclick="document.getElementById('bBuild').click()">🏗️ بناء بالاختيار</button><button class="btn" onclick="document.getElementById('bPaste').click()">📋 لصق قائمة</button></div></div>`; return; }
+  const FZ=focusDoms();
   $("#rows").innerHTML=ROWS.map((r,i)=>{
     const sugg=srcChips(r.d,sea,r.el);
-    return `<div class="card row${r.el.trim()?"":" emptyrow"}${r._f?" fold":""}" data-i="${i}">
+    const fz=FZ.has(r.d);
+    return `<div class="card row${r.el.trim()?"":" emptyrow"}${r._f?" fold":""}${fz?" prio":""}" data-i="${i}">
+      ${fz?`<div class="prio-l"><span class="prio-b">⭐ أولوية هذا الأسبوع</span> <small>${esc(focusWhy(r.d))}</small></div>`:""}
       <div class="row-h"><span class="num">${i+1}</span>
         <input class="dom" list="domList" value="${esc(r.d)}" data-k="d" aria-label="المجال" placeholder="المجال">
         <button class="icon fd" data-a="fold" title="طيّ / توسيع هذا المجال" aria-label="طيّ أو توسيع"></button>
@@ -3572,7 +3579,7 @@ function drawSrc(){
   const li=libItems(), nf=LIB.length, nw=savedKeys().filter(k=>k!==key()).length;
   const ns=SCHOOL.all.length, due=ns?schoolDueThisWeek(key()).length:0;
   const libTx=li.length?`${nf} ملفات · ${nw} أسابيع محفوظة · ${li.length} عنصراً`:"فارغة — ارفع ملفاتك أو احفظ أسابيع";
-  const schTx=ns?`${ns} مبادرة · ${due} مستحقة هذا الأسبوع`:"لا توجد خطة — ارفع ملفاتها";
+  const schTx=ns?`${ns} مبادرة · ${due} مستحقة هذا الأسبوع`:"غير مفعّل — ارفع خطة المدرسة لتفعيله";
   $("#srcLibTx").textContent=libTx; $("#srcSchTx").textContent=schTx; $("#srcBothTx").textContent=(ns||li.length)?"الخطة أولاً ثم مكتبتي، ثم بنك العناصر":"ارفع الخطة أو ملفات مكتبتي";
   $("#srcs [data-s=lib]").classList.toggle("empty",!li.length); $("#srcs [data-s=school]").classList.toggle("empty",!ns);
   const N={lib:"📚 <b>ملفات مكتبتي:</b> تُبنى الاستمارة من ملفاتك المرفوعة وخططك الأسبوعية السابقة بصياغاتها، وما لا يوجد فيها يُكمَل من بنك العناصر التربوي.",
@@ -3586,7 +3593,7 @@ function srcChips(d,sea,el){
   const s=curSrc(), have=new Set(ROWS.flatMap(r=>splitLines(r.el)).map(norm)), cand=[], has=!!(el&&el.trim());
   const haveSt=ROWS.flatMap(r=>splitLines(r.el)).map(l=>new Set(stems(l))).filter(x=>x.size);
   const near=(a,b)=>{ if(!a.size||!b.size) return false; let n=0; a.forEach(x=>{ if(b.has(x)) n++; }); return n/Math.min(a.size,b.size)>=0.6; };
-  const add=(v,i,t)=>{ if(have.has(norm(v))||cand.some(o=>o.v===v)) return; const sv=new Set(stems(v)); if(haveSt.some(h=>near(sv,h))||cand.some(o=>near(sv,o.st))) return; try{ if(i!=="＋"&&offWeekOcc(v)) return; }catch(e){} cand.push({v,i,t,st:sv,rel:has?csim(el,v):0,prim:i==="🏫＋"||i==="＋"}); };
+  const add=(v,i,t)=>{ v=tidyEl(v); if(have.has(norm(v))||cand.some(o=>o.v===v)) return; const sv=new Set(stems(v)); if(haveSt.some(h=>near(sv,h))||cand.some(o=>near(sv,o.st))) return; try{ if(i!=="＋"&&offWeekOcc(v)) return; }catch(e){} cand.push({v,i,t,st:sv,rel:has?csim(el,v):0,prim:i==="🏫＋"||i==="＋"}); };
   if(s!=="lib"&&SCHOOL.items.length){ const due=new Set(schoolDueThisWeek(key()).map(x=>x.id));
     SCHOOL.items.filter(it=>rowDomain(it)===d||it.d===d).sort((a,b)=>(due.has(b.id)-due.has(a.id))||(a.no||"").localeCompare(b.no||"")).forEach(it=>add(schoolElLine(it),due.has(it.id)?"🏫＋":"🏫",due.has(it.id)?"مستحقة هذا الأسبوع":"من خطة المدرسة")); }
   if(s!=="school") libItems().filter(it=>it.d===d||canonDom(it.d)===d).forEach(it=>splitLines(it.el).slice(0,1).forEach(l=>add(l,it.kind==="week"?"🗓️":"📚",it.src)));
@@ -3892,6 +3899,16 @@ $("#archOn").onchange=e=>{ ST.autoArch=e.target.checked; saveSet(); if(ST.autoAr
 $("#archNow").onclick=()=>ARCH.run(true);
 
 /* ================= البدء ================= */
+function focusDoms(){ try{ const f=prof().flags||{}, o=(prof().occ||[]).filter(x=>x.core&&!x.inBreak), s=new Set();
+  if(f.first||f.afterBreak||f.beforeBreak) s.add("التوجيه الطلابي");
+  if(f.preExam||f.exam||f.revision||f.mid) s.add("نواتج التعلم");
+  if(o.length||f.ramadan) s.add("النشاط الطلابي");
+  if(f.first||f.yearEnd) s.add("التطوير المهني");
+  return s; }catch(e){ return new Set(); } }
+function focusWhy(d){ const f=prof().flags||{}; if(d==="التوجيه الطلابي") return f.first?"بداية العام: الانضباط وتعريف الطلاب بالقواعد":f.afterBreak?"العودة من الإجازة: إعادة الضبط والانتظام":"قبل الإجازة: الحث على الحضور";
+  if(d==="نواتج التعلم") return f.exam?"أسبوع اختبارات":f.preExam||f.revision?"قبل الاختبارات: المراجعة والاستعداد":"منتصف الفصل: قياس التعلم";
+  if(d==="النشاط الطلابي") return "مناسبة معتمدة هذا الأسبوع: "+((prof().occ||[]).filter(x=>x.core&&!x.inBreak).map(x=>x.name).join("، ")||"البرامج الرمضانية");
+  if(d==="التطوير المهني") return f.first?"بداية العام: تهيئة المعلمين":"نهاية العام: التقويم الذاتي والتطوير"; return ""; }
 function renderGuide(){ const g=$("#guide"); if(!g) return; try{
   const p=prof(), x=wk(), filled=ROWS.filter(r=>r.el&&r.el.trim()).length, q=filled?runQ().score:null, ph=(p.phases&&p.phases[0])||{c:"#54A021",l:""};
   const srcN={lib:"📚 ملفات مكتبتي",school:"🏫 التقويم الخاص بالمدرسة",both:"🔗 الاثنان معاً"}[curSrc()]||"بنك العناصر";

@@ -337,7 +337,7 @@ function endLeave(l, iso) {
   if (l.b < l.a) D().leaves = leaves().filter(x => x !== l);
 }
 /* ---------- لوحة «من غاب اليوم؟» ---------- */
-var ABSG_OPEN = true, ABS_MODE = 'full';
+var ABSG_OPEN = true, ABS_MODE = 'full', ALL_OPEN = false;
 function mainGrade(n) { const r = ttRow(n); if (!r) return 0; const c = { 1: 0, 2: 0, 3: 0 }; Object.values(r.c).forEach(v => String(v).split(/[^0-9]+/).filter(Boolean).forEach(x => { const g = secGrade(x); if (g) c[g]++; })); const g = [1, 2, 3].sort((a, b) => c[b] - c[a])[0]; return c[g] ? g : 0; }
 function absGrid(iso) {
   const d = wdOf(iso); if (!tt0()) return `<div class="acts wrap">${pickSel(`daily.ui.addAbs`, '', [{ items: ttNames().filter(n => !absentSet(iso).has(normName(n))) }], { ph: '+ إضافة معلم غائب' })}</div>`;
@@ -346,14 +346,18 @@ function absGrid(iso) {
   const chip = n => { const pt = partOf(iso, n), on = abs.has(normName(n)) || !!pt, c = d >= 0 ? ttDayLoad(n, d) : 0, lv = leaveOf(iso, n);
     return `<button type="button" class="achip${on ? ' on' : ''}${pt ? ' part' : ''}${c ? '' : ' zero'}" data-act="wAbs" data-n="${esc(n)}" aria-pressed="${on}">${lv ? '🕘 ' : pt ? '⏱ ' : ''}${esc(n)}<i>${c}</i></button>`; };
   const bl0 = (D().wait[iso] || { blocks: [] }).blocks, nAbs = bl0.length, nPart = bl0.filter(x => x.part).length;
+  const fq = {}; Object.entries(D().wait || {}).forEach(([k, w]) => { if (k === iso) return; ((w && w.blocks) || []).forEach(b => { if (b && b.abs) { const z = normName(b.abs); fq[z] = (fq[z] || 0) + 1; } }); });
+  const freq = names.filter(n => fq[normName(n)]).sort((a, b) => fq[normName(b)] - fq[normName(a)]).slice(0, 8);
   return `<details class="absg"${ABSG_OPEN || !nAbs ? ' open' : ''} ontoggle="ABSG_OPEN=this.open"><summary><b>من غاب اليوم؟</b> <span>${nAbs ? `${nAbs - nPart ? (nAbs - nPart) + ' غائب' : ''}${nAbs - nPart && nPart ? ' · ' : ''}${nPart ? nPart + ' مستأذن/متأخر' : ''}` : 'المس اسم الغائب'}</span><button type="button" class="hlp" data-help="المس اسم الغائب فتظهر حصصه لهذا اليوم، والمسه ثانية للإلغاء. الرقم = حصصه اليوم." aria-label="شرح">؟</button></summary>
 
     <div class="amode seg" role="radiogroup" aria-label="عند لمس الاسم">${[['full', '✕ غائب'], ['out', '⏱ استأذن'], ['late', '⏰ تأخر']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${ABS_MODE === k}" class="${ABS_MODE === k ? 'on m-' + k : ''}" data-act="absMode" data-v="${k}">${t}</button>`).join('')}</div>
     <p class="alegend">① اختر النوع: <b>غائب</b> أو <b>استأذن</b> أو <b>تأخر</b> ② المس اسم المعلم — <span class="lgn">الرقم</span> = عدد حصصه اليوم</p>
-    <div class="asrch"><input class="in" type="search" placeholder="🔎 ابحث باسم المعلم…" oninput="const q=normName(this.value),bx=this.closest('.absg');bx.querySelectorAll('.agrp .achip').forEach(e=>e.hidden=!!q&&!normName(e.dataset.n).includes(q));bx.querySelectorAll('.agrp').forEach(g=>g.hidden=!!q&&!g.querySelector('.achip:not([hidden])'))"></div>
+    <div class="asrch"><input class="in" type="search" placeholder="🔎 ابحث باسم المعلم…" oninput="const q=normName(this.value),bx=this.closest('.absg');const al=bx.querySelector('.aall');if(al&&q)al.open=true;bx.querySelectorAll('.agrp .achip').forEach(e=>e.hidden=!!q&&!normName(e.dataset.n).includes(q));bx.querySelectorAll('.agrp').forEach(g=>g.hidden=!!q&&!g.querySelector('.achip:not([hidden])'))"></div>
     ${nAbs ? `<div class="apick">${bl0.map(x => `<button type="button" class="apk${x.part ? ' part' : ''}" data-act="wAbs" data-n="${esc(x.abs)}" title="إلغاء">${x.part ? '⏱ ' : ''}${esc(x.abs)} <i>✕</i></button>`).join('')}</div>` : ''}
     ${nAbs ? `<button type="button" class="absdone" data-act="absDone">✓ انتهيت من تسجيل الغائبين (${nAbs}) — إلى التوزيع</button>` : ''}
-    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GLONG[g] : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}</details>`;
+    ${freq.length ? `<div class="afreq"><small class="wgl">⏱ الأكثر غياباً — للتسجيل السريع</small><div class="wchips">${freq.map(chip).join('')}</div></div>` : ''}
+    <details class="aall"${freq.length && !ALL_OPEN ? '' : ' open'} ontoggle="ALL_OPEN=this.open"><summary>👥 كل المعلمين (${names.length}) — مرتبون حسب الصف</summary>
+    ${[1, 2, 3, 0].filter(g => grp[g].length).map(g => `<div class="agrp g${g}"><small class="wgl g${g}">${g ? 'معلمو ' + GLONG[g] : 'آخرون'}</small><div class="wchips">${grp[g].map(chip).join('')}</div></div>`).join('')}</details></details>`;
 }
 var NOW_P = 0, NOW_OPEN = false, RULE_OPEN = false, TT_FOCUS = false;
 function guessP(iso) { if (iso !== todayIso()) return 3; const d = wdOf(iso); return Math.max(1, Math.min(d >= 0 ? lastP(d) : 7, curP())); }
@@ -421,7 +425,7 @@ function wBoard(iso) {
     const head = `<header><button type="button" class="wcn" data-act="wSetOpen" data-v="${bi}"><b>${b.part ? '⏱ ' : lv ? '🕘 ' : ''}${esc(b.abs)}</b><small>${b.part ? esc(partLbl(b, L)) : lv ? 'غياب لعدة أيام' : 'غائب اليوم'} · ⚙ تعديل</small></button><i class="${my.length && md === my.length ? 'ok' : ''}">${my.length ? (md === my.length ? '✓ ' : '') + md + ' من ' + my.length : 'لا حصص عليه'}</i></header>`;
     const set = WSET === bi ? `<div class="wsetp"><div class="acts wrap" style="margin:0 0 6px"><span class="sp1"></span><button class="btn sm ghost" data-act="wDel" data-v="${bi}" type="button">حذف من الغياب</button><button class="btn sm ghost" data-act="wSetOpen" data-v="-1" type="button">إغلاق</button></div>${partCtl(iso, b, bi)}${b.part ? '' : leaveCtl(iso, b, bi)}</div>` : '';
     const rows = my.map(x => { const r = (b.rows || {})[x.p] || {}, sc = ttSecs(b.abs, d, x.p), g = secGrade(sc[0]), iss = subIssue(iso, bi, x.p, r.t), now = iso === todayIso() && curP() === x.p;
-      return `<button type="button" class="wslot g${g}${r.t ? ' ok' : ''}${iss ? ' bad' : ''}${now ? ' now' : ''}" data-act="wOpen" data-bi="${bi}" data-p="${x.p}"><span class="pp"><b>${x.p}</b><small>${t12(((bellNow()[g === 1 ? 1 : 23] || [])[x.p - 1] || [])[0])}</small></span><span class="gp">${GCL[g] || ''} <b>${esc(sc.join('، '))}</b></span><span class="tn">${r.t ? `${iss ? '⚠' : '✓'} ${esc(r.t)}${(cnt[normName(r.t)] || 0) > 1 ? `<i class="dbl" title="عليه ${cnt[normName(r.t)]} انتظارات اليوم">×${cnt[normName(r.t)]}</i>` : ''}` : 'اختر منتظراً ←'}</span>${now ? '<em class="nowtag">الآن</em>' : ''}</button>`; }).join('');
+      return `<button type="button" class="wslot g${g}${r.t ? ' ok' : ''}${iss ? ' bad' : ''}${now ? ' now' : ''}" data-act="wOpen" data-bi="${bi}" data-p="${x.p}"><span class="pp"><b>${x.p}</b><small>${t12(((bellNow()[g === 1 ? 1 : 23] || [])[x.p - 1] || [])[0])}</small></span><span class="gp">${GCL[g] ? GCL[g] + ' ثانوي' : ''}<small>شعبة ${esc(sc.join('، '))}</small></span><span class="tn">${r.t ? `${iss ? '⚠' : '✓'} ${esc(r.t)}${(cnt[normName(r.t)] || 0) > 1 ? `<i class="dbl" title="عليه ${cnt[normName(r.t)]} انتظارات اليوم">×${cnt[normName(r.t)]}</i>` : ''}` : 'اختر منتظراً ←'}</span>${now ? '<em class="nowtag">الآن</em>' : ''}</button>`; }).join('');
     const full = my.length && md === my.length;
     if (full && WEXP !== bi && WSET !== bi) return sec + `<article class="wcard g${ag} full fold">${head}<button type="button" class="wfold" data-act="wExp" data-v="${bi}">${my.map(x => `<span class="g${secGrade(ttSecs(b.abs, d, x.p)[0])}"><b>ح${x.p}</b> ${esc(slotT(x))}${(cnt[normName(slotT(x))] || 0) > 1 ? `<i class="dbl">×${cnt[normName(slotT(x))]}</i>` : ''}</span>`).join('')}<em>تعديل</em></button></article>`;
     return sec + `<article class="wcard g${ag}${full ? ' full' : ''}">${head}${set}${rows || '<p class="hint" style="margin:6px 4px">لا حصص تحتاج تسديداً.</p>'}</article>`; }).join('');
@@ -532,7 +536,7 @@ function vWait(iso) {
     ${!w.blocks.length ? '<p class="hint" style="margin-top:10px">لا يوجد غائبون مسجلون لهذا اليوم. المس أسماء الغائبين أعلاه للبدء.</p>' : ''}
     ${w.blocks.length && !board ? `${tt0() ? '<div class="acts wrap"><button class="btn" data-act="wAuto" type="button">تعبئة تلقائية للمتاحين</button></div>' : ''}<div class="wsum"><span><b>${w.blocks.filter(b => !b.part).length}</b> غائب</span>${w.blocks.some(b => b.part) ? `<span><b>${w.blocks.filter(b => b.part).length}</b> مستأذن/متأخر</span>` : ''}<span><b>${w.blocks.reduce((a, b) => a + Object.values(b.rows || {}).filter(r => r && r.t).length, 0)}</b> حصة مسددة</span>${empty ? `<span class="warn"><b>${empty}</b> بلا منتظر</span>` : ''}${issues ? `<span class="bad"><b>${issues}</b> تعارض</span>` : ''}</div>` : ''}
     ${w.blocks.length && tt0() && !board ? `<div class="wlegend" aria-label="دليل الرموز"><span><b class="lg st">★</b>الأنسب (حتى 3)</span><span><b class="lg">◆</b>يدرّس الشعبة</span><span><b class="lg n">3</b>حصصه اليوم</span><span><b class="lg">⏱</b>خرج قبل الحصة</span><span><b class="lg">🏁</b>أنهى حصصه</span><button type="button" class="hlp" data-help="ترتيب الأنسب: من يدرّس الشعبة نفسها، ثم من يدرّس الصف، ثم الأقل حصصاً اليوم، ثم الأقل انتظاراً في الفصل. يُؤخَّر من بلغ 5 حصص اليوم ومن أنهى حصصه. المس «★ الأنسب» لاختياره مباشرة، أو أي اسم آخر." aria-label="شرح الترتيب">؟</button></div>` : ''}
-    ${board ? wBoard(iso) : `<div class="wblks">${blocks}</div>`}
+    ${board ? wBoard(iso) : `<div class="wblks">${blocks}</div>`}${wTour()}
     <div class="woutbar"><button class="btn pri" data-act="dPrint" data-v="wait" type="button">🖨 معاينة وطباعة</button><button class="btn wa" data-act="waOpen" data-v="wait" type="button">📲 واتساب</button></div>
     ${d >= 0 && !holOf(iso) && tt0() ? `<details class="wopts"${WOPT ? ' open' : ''} ontoggle="WOPT=this.open"><summary>⚙ خيارات الانتظار</summary>
       <div class="wopt"><button type="button" class="wtog${oneWait() ? ' on' : ''}" data-act="wOne" aria-pressed="${oneWait()}"><i></i>انتظار واحد لكل معلم في اليوم</button><button type="button" class="wtog${skipDone() ? ' on' : ''}" data-act="wSkipDone" aria-pressed="${skipDone()}"><i></i>🏁 تأخير من أنهى حصصه</button></div>
@@ -542,11 +546,18 @@ function vWait(iso) {
 function tt0() { return !!D().tt; }
 /* خطوات واضحة من أول نظرة: ① من غاب ② توزيع الحصص ③ الإرسال */
 const hsN = n => n === 1 ? 'حصة واحدة' : n === 2 ? 'حصتان' : n >= 3 && n <= 10 ? n + ' حصص' : n + ' حصة';
+var WTOUR = -1;
+function wTourSeen(v) { try { if (v) localStorage.setItem('balat-exams-v1-wtour', '1'); return localStorage.getItem('balat-exams-v1-wtour') === '1'; } catch (e) { return true; } }
+function wTour() { if (WTOUR < 0) return '';
+  const S3 = [['1', '🚫', 'سجّل من غاب', 'اختر النوع (غائب أو استأذن أو تأخر) ثم المس اسم المعلم. يظهر تحت الخطوة الأولى عدد من سجّلتهم.'], ['2', '⚡', 'وزّع حصصه', 'اضغط «وزّع تلقائياً» فيختار النظام الأنسب لكل حصة: من يدرّس الشعبة نفسها والأقل انشغالاً. أو اضغط «أختار بنفسي» لتختار حصة حصة.'], ['3', '📲', 'أرسل أو اطبع', 'بعد اكتمال التوزيع اضغط «واتساب» لإرسال الاستمارة للمعلمين، أو «طباعة».']];
+  const [n, ic, h, d] = S3[WTOUR];
+  return `<div class="wsh-bg" data-act="wTourX"></div><div class="wtour" role="dialog" aria-label="شرح سريع"><div class="wt-ic">${ic}</div><div class="wt-n">الخطوة ${n} من 3</div><h3>${h}</h3><p>${d}</p><div class="wt-dots">${S3.map((_, i) => `<i class="${i === WTOUR ? 'on' : ''}"></i>`).join('')}</div><div class="wt-a">${WTOUR > 0 ? '<button class="btn" data-act="wTourP" type="button">→ السابق</button>' : '<button class="btn ghost" data-act="wTourX" type="button">تخطّي</button>'}<button class="btn pri" data-act="${WTOUR < 2 ? 'wTourN' : 'wTourX'}" type="button">${WTOUR < 2 ? 'التالي ←' : 'فهمت، لنبدأ ✓'}</button></div></div>`; }
 function wSteps(iso) {
   const w = D().wait[iso] || { blocks: [] }, nA = w.blocks.length, S2 = wSlots(iso), tot = S2.length, dn = S2.filter(slotT).length, left = tot - dn;
   const s1 = nA ? 'ok' : 'cur', s2 = !nA ? 'wait' : left ? 'cur' : 'ok', s3 = nA && !left ? 'cur' : 'wait';
   const st = (n, cls, t, sub, act) => `<div class="wst ${cls}"><span class="n">${cls === 'ok' ? '✓' : n}</span><div><b>${t}</b><small>${sub}</small>${act || ''}</div></div>`;
-  return `<div class="wsteps" aria-label="خطوات العمل">
+  if (WTOUR < 0 && !wTourSeen()) WTOUR = 0;
+  return `<div class="wsteps" aria-label="خطوات العمل"><button type="button" class="wt-open" data-act="wTourO">🎓 شرح سريع للصفحة</button>
     ${st(1, s1, 'من غاب اليوم؟', nA ? `سُجّل ${nA} — المس أي اسم بالأسفل لإضافته أو إلغائه` : 'المس اسم المعلم الغائب في القائمة بالأسفل')}
     ${st(2, s2, 'وزّع حصصه على المنتظرين', !nA ? 'بعد تسجيل الغائب' : left ? `تم ${dn} من ${hsN(tot)} — باقي ${left}` : `اكتمل: ${hsN(tot)} لها منتظر`, nA && left ? `<div class="wst-a"><button class="btn sm pri" data-act="wAuto" type="button">⚡ وزّع تلقائياً</button><button class="btn sm" data-act="wOpenNext" type="button">✋ أختار بنفسي</button></div>` : '')}
     ${st(3, s3, 'أرسل أو اطبع', nA && !left ? 'جاهز للإرسال' : 'بعد اكتمال التوزيع', nA && !left ? `<div class="wst-a"><button class="btn sm pri" data-act="waOpen" data-v="wait" type="button">📲 واتساب</button><button class="btn sm" data-act="dPrint" data-v="wait" type="button">🖨 طباعة</button></div>` : '')}
@@ -733,6 +744,10 @@ document.addEventListener('click', async e => {
   if (a === 'wOpenNext') { const em = wSlots(iso).filter(x => !slotT(x)), n = em[0]; if (n) { WSHEET = { bi: n.bi, p: n.p }; render(); } return; }
   if (a === 'wClose') { WSHEET = null; render(); return; }
   if (a === 'ttFoc') { TT_FOCUS = b.dataset.v === '1'; render(); return; }
+  if (a === 'wTourO') { WTOUR = 0; render(); return; }
+  if (a === 'wTourN') { WTOUR = Math.min(2, WTOUR + 1); render(); return; }
+  if (a === 'wTourP') { WTOUR = Math.max(0, WTOUR - 1); render(); return; }
+  if (a === 'wTourX') { WTOUR = -1; wTourSeen(1); render(); return; }
   if (a === 'absDone') { ABSG_OPEN = false; render(); setTimeout(() => { const el = document.querySelector('.wprog') || document.querySelector('.wblks'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return; }
   if (a === 'wNav') { const AL = wSlots(iso), i = AL.findIndex(x => x.bi === WSHEET.bi && x.p === WSHEET.p), n = AL[i + +b.dataset.v]; if (n) { WMORE = false; WSHEET = { bi: n.bi, p: n.p }; render(); } return; }
   if (a === 'wJump') { WMORE = false; WSHEET = { bi: +b.dataset.bi, p: +b.dataset.p }; render(); return; }
