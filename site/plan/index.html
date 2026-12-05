@@ -1238,6 +1238,14 @@ const KB = [
  s:["متابعة تفعيل حصص الأندية والبرامج المخصصة للطلاب ذوي الإعاقة.",
     "الاطلاع على شواهد دمج الطلاب ذوي الإعاقة في الأنشطة وتقديم مقترحات التطوير."]},
 
+{d:"النشاط الطلابي", t:"الأنشطة المحفزة والجاذبة",
+ k:["المحفزه والجاذبه","الانشطه المحفزه","الانشطه الجاذبه","تكثيف الانشطه"],
+ p:["تكثيف الأنشطة المحفزة والجاذبة طوال الأسبوع وفق جدول يومي معلن يشمل جميع الفصول.",
+    "ربط الأنشطة المحفزة والجاذبة بالمقررات ونواتج التعلم، وتخصيص حوافز معنوية للفصول الأكثر تفاعلاً.",
+    "قياس أثر الأنشطة المحفزة والجاذبة على تفاعل الطلاب وتوثيق شواهدها يومياً."],
+ c:"رائد النشاط / الموجه الطلابي / المعلمين",
+ s:["الاطلاع على جدول الأنشطة المحفزة والجاذبة وشواهد تنفيذها، وتقديم مقترحات لرفع تفاعل الطلاب.",
+    "متابعة أثر الأنشطة المحفزة والجاذبة ومناقشة نتائجها مع قيادة المدرسة."]},
 {d:"النشاط الطلابي", t:"الإذاعة المدرسية",
  k:["اذاع","الطابور الصباحي","البرنامج الصباحي"],
  p:["تفعيل الإذاعة المدرسية اليومية وفق الخطة الإذاعية المعتمدة.",
@@ -1616,13 +1624,13 @@ const TOPICS=[
  ["إذاعة",["اذاع","طابور","اصطفاف"]],
  ["سلامة",["اخلاء","احترازي","طوارئ","دفاع مدني"]],
  ["اختبارات",["اختبار","نافس","قدرات","تحصيلي"]],
- ["صحة",["صحي","تغذيه","مقصف"]],
- ["مهني",["مجتمعات مهنيه","تبادل زيارات","رخصه مهنيه","تطوير مهني","نمو مهني","تدريبيه للمعلمين","ورشه تدريبيه","ورش تدريبيه"]],
+ ["صحة",["صحي","تغذيه صحيه","تغذيه سليمه","غذاء","مقصف"]],
+ ["مهني",["مهني","مهنيه","مجتمعات تعلم","مجتمعات التعلم","مجتمع تعلم","تبادل زيارات","رخصه مهنيه","تطوير مهني","نمو مهني","تدريبيه للمعلمين","ورشه تدريبيه","ورش تدريبيه"]],
  ["موهبة",["موهب","نادي","نوادي"]],
- ["حضور",["غياب","تاخر","انضباط","مواظبه","حضور"]]
+ ["حضور",["غياب","تاخر","انضباط","مواظبه","نسب الحضور","نسبه الحضور","الحث على الحضور","حضور الطلاب","الحضور المبكر","الحضور والانصراف"]]
 ].map(([n,ks])=>[n,ks.map(norm)]);
 function clustersOf(text){ const t=norm(text), s=new Set(); TOPICS.forEach(([n,ks])=>{ if(ks.some(k=>findK(t,k))) s.add(n); }); return s; }
-function foreignTopic(line,el){ const a=clustersOf(line); if(!a.size) return false; const b=clustersOf(el); for(const x of a) if(!b.has(x)) return true; return false; }
+function foreignTopic(line,el){ const a=clustersOf(line); if(!a.size) return false; const b=clustersOf(el); if(/الاحتفاء|اليوم العالمي|الاسبوع العالمي|يوم التاسيس|اليوم الوطني|المحفزه والجاذبه|البرامج الرمضانيه/.test(norm(el))){ b.add("إذاعة"); b.add("مسابقات"); } for(const x of a) if(!b.has(x)) return true; return false; }
 const EVID_LINE=/^\s*الشواهد/;
 const isBoiler=l=>/وفق ما يُعتمد في خطة المدرسة\.?$/.test(l)||/^متابعة تنفيذ .+ وتقديم الدعم والتغذية الراجعة\.?$/.test(l);
 const boilerCore=l=>l.replace(/وفق ما يُعتمد في خطة المدرسة|وتقديم الدعم والتغذية الراجعة|^متابعة تنفيذ|^تنفيذ|^إعداد/g," ");
@@ -1647,9 +1655,9 @@ function cleanRows(rows,strict){ let n=0;
   return n; }
 /* تلميع تلقائي بعد التعبئة: كل سطر إجراء ودور مشرف مشتق من عناصر صفه، دون المساس بما عدّلته يدوياً */
 const AR_DIG=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-const TYPO={"مكثتف":"مكثف","العلاقاة":"العلاقة","تهئيت":"تهيئت","تهئية":"تهيئة","الايجابي":"الإيجابي","المتميزوم":"المتميزون","احياجيات":"احتياجات","احتياجيات":"احتياجات","الالكتروني":"الإلكتروني","الاسبوع":"الأسبوع","الاداء":"الأداء","الانشطة":"الأنشطة"};
+const TYPO={"مكثتف":"مكثف","العلاقاة":"العلاقة","تهئيت":"تهيئت","تهئية":"تهيئة","الايجابي":"الإيجابي","المتميزوم":"المتميزون","احياجيات":"احتياجات","احتياجيات":"احتياجات","توعية المتعلمون":"توعية المتعلمين","الالكتروني":"الإلكتروني","الاسبوع":"الأسبوع","الاداء":"الأداء","الانشطة":"الأنشطة"};
 const TYPO_RE=new RegExp(Object.keys(TYPO).join("|"),"g");
-function tidyLine(l){ l=String(l||"").replace(/\s+([.،؛:!؟])/g,"$1").replace(/([.،])(?=\S)/g,"$1 ").replace(/\.\s*\./g,".").replace(/\s{2,}/g," ").trim();
+function tidyLine(l){ l=String(l||"").replace(/بـ(?=ال)/g,"ب").replace(/\s+([.،؛:!؟])/g,"$1").replace(/([.،])(?=\S)/g,"$1 ").replace(/\.\s*\./g,".").replace(/\s{2,}/g," ").trim();
   return l.replace(TYPO_RE,m=>TYPO[m]); }
 function tidyEl(l){
   l=tidyLine(l).replace(/^\s*(المؤشر|مؤشر)\s*\(?[\d٠-٩\-\.\s]+\)?\s*[:：\-–]?\s*/,"").replace(/^\s*(العنصر|عنصر)\s*[:：\-–]\s*/,"").trim();
@@ -1660,15 +1668,24 @@ function tidyEl(l){
       const items=[...new Set(parts.filter(Boolean))]; if(items.length<2) return pre+" "+items.join("");
       return pre+" "+items.map((x,i)=>i?"و"+x.replace(/^و/,""):x).join("، "); } }
   return l; }
-function nearDup(a,b,th){ const A=new Set(stems(AR_DIG(a))), B=new Set(stems(AR_DIG(b))); if(!A.size||!B.size) return norm(a)===norm(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size)>=(th||0.8); }
+let ND_STOP=null; const ndSt=s=>{ if(!ND_STOP) ND_STOP=new Set(stems("الاحتفاء اليوم يوم العالمي الوطني ببرامج وأنشطة هادفة الأسبوع أسبوع تفعيل تنفيذ")); return new Set(stems(AR_DIG(s)).filter(x=>!ND_STOP.has(x))); };
+function covers(l,p){ const A=ndSt(l), B=ndSt(p); let n=0; A.forEach(x=>{ if(B.has(x)&&!GEN_STEM.has(x)) n++; }); return n>=1; }
+function nearDup(a,b,th){ const A=ndSt(a), B=ndSt(b); if(!A.size||!B.size) return norm(a)===norm(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size)>=(th||0.8); }
 function dedupeLines(arr,th){ const out=[]; arr.forEach(l=>{ const i=out.findIndex(o=>nearDup(o,l,th)); if(i<0) out.push(l); else if(l.length>out[i].length&&!/^الشواهد/.test(l)) out[i]=l; }); return out; }
-function polishRows(){ try{ const auto=ROWS.filter(r=>r.el&&r.el.trim()&&!(r.man&&(r.man.proc||r.man.sup)));
+function polishRows(ROWS){ try{ const auto=ROWS.filter(r=>r.el&&r.el.trim()&&!(r.man&&(r.man.proc||r.man.sup)));
   ROWS.forEach(r=>{ if(!r.el||!r.el.trim()) return; const L=splitLines(r.el), D=dedupeLines(L.map(tidyEl),0.75); if(D.join("\n")!==L.join("\n")){ r.el=D.join("\n"); const man=r.man&&(r.man.proc||r.man.sup);
     if(man){ ["proc","sup"].forEach(k=>{ r[k]=dedupeLines(linesOf(r[k]).map(tidyLine)).join("\n"); }); }
     else try{ const g=generate(r.d,r.el,0); r.proc=g.proc; r.sup=g.sup; if(!r.comm) r.comm=g.comm; }catch(e){} } });
   cleanRows(auto,true); cleanRows(auto,true);
   auto.forEach(r=>{ const b=rowIncoherent(r,true); ["proc","sup"].forEach(k=>{ if(!b[k].length) return; const bad=new Set(b[k]), keep=linesOf(r[k]).filter(l=>!bad.has(l)||EVID_LINE.test(l)); if(keep.filter(l=>!EVID_LINE.test(l)).length) r[k]=keep.join("\n"); }); });
-  const seen=new Set(); auto.forEach(r=>{ ["proc","sup"].forEach(k=>{ const keep=[]; linesOf(r[k]).forEach(l=>{ const q=norm(l); if(q.length>11&&seen.has(k+q)) return; seen.add(k+q); keep.push(l); }); if(keep.length) r[k]=keep.join("\n"); }); }); }catch(e){} }
+  const seen=new Set(); auto.forEach(r=>{ ["proc","sup"].forEach(k=>{ const keep=[]; linesOf(r[k]).forEach(l=>{ const q=norm(l); if(q.length>11&&seen.has(k+q)) return; seen.add(k+q); keep.push(l); }); if(keep.length) r[k]=keep.join("\n"); }); }); 
+  auto.forEach(r=>{ const els=splitLines(r.el); let P=linesOf(r.proc); const core=()=>P.filter(l=>!/^الشواهد/.test(l));
+    const se=l=>{ l=String(l||"").replace(/[.،\s]+$/,""); return l.length>70?l.slice(0,68).replace(/\s\S*$/,"")+"…":l; };
+    els.forEach(l=>{ if(core().length>=els.length) return; if(P.some(p=>covers(l,p))) return; const c=`تنفيذ «${se(l)}» وفق برنامج محدد المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`; const k=P.length&&/^الشواهد/.test(P[P.length-1])?P.length-1:P.length; P.splice(k,0,c); });
+    if(P.length&&!/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/.test(P.join(" "))){ const k=core().length-1; if(k>=0){ const x=P.indexOf(core()[k]); P[x]=P[x].replace(/[.،\s]+$/,"")+"، ورصد أثره وتوثيق شواهده."; } }
+    r.proc=P.join("\n");
+    let S=linesOf(r.sup); els.forEach(l=>{ if(S.length>=els.length) return; if(S.some(s=>covers(l,s))) return; S.push(`الاطلاع على شواهد تنفيذ «${se(l)}» ومناقشة نتائجها مع قيادة المدرسة، وتقديم الدعم الفني اللازم.`); }); r.sup=S.join("\n"); });
+}catch(e){ try{console.warn("polishRows",e);}catch(_){} } }
 function weakEntry(ue,line){ const L=linesOf(ue.proc).filter(l=>l.length>=12&&l.length<=200&&lineBelongs(l,line)); return !L.length||L.every(l=>l.length<28); }
 
 /* الفئة المستهدفة في العنصر: «لطلاب الصف الأول ثانوي» */
@@ -1713,13 +1730,13 @@ function supPool(el){ const E=String(el).replace(/[.،]+$/,""); const t=typeOf(E
   return tp.concat(supPool0(E)); }
 function procPool0(el){ const E=String(el).replace(/[.،]+$/,"");
   return [
-   `تنفيذ ${E} وفق خطة زمنية محددة وتوزيع المهام على المعنيين.`,
+   `تنفيذ أنشطة ${E} بمشاركة الطلاب والمعلمين وفق الجدول المعلن.`,
+   `رصد مؤشرات الأداء الخاصة بتنفيذ ${E} قبل التنفيذ وبعده لقياس التحسن.`,
    `توثيق تنفيذ ${E} بالشواهد وقياس أثره على الطلاب.`,
+   `تنفيذ ${E} وفق خطة زمنية محددة وتوزيع المهام على المعنيين.`,
    `إعداد خطة تنفيذية لتنفيذ ${E} تتضمن الأهداف والمسؤوليات وآلية المتابعة.`,
    `عقد اجتماع تنسيقي للجنة المعنية لتوزيع المهام وتحديد مؤشرات نجاح ${E}.`,
    `تهيئة الموارد والأدوات اللازمة وتحديد المستفيدين والمنفذين في ${E}.`,
-   `تنفيذ أنشطة ${E} بمشاركة الطلاب والمعلمين وفق الجدول المعلن.`,
-   `رصد مؤشرات الأداء الخاصة بتنفيذ ${E} قبل التنفيذ وبعده لقياس التحسن.`,
    `متابعة سير العمل في ${E} ميدانياً ومعالجة المعوقات أولاً بأول.`,
    `تقويم ما نُفِّذ في ${E} وتحليل نقاط القوة وفرص التحسين ورفع التوصيات اللازمة.`,
    `توثيق ${E} بالمحاضر والصور وسجلات الحضور وحفظها في ملف الشواهد.`,
@@ -1728,14 +1745,14 @@ function procPool0(el){ const E=String(el).replace(/[.،]+$/,"");
   ]; }
 function supPool0(el){ const E=String(el).replace(/[.،]+$/,"");
   return [
-   `متابعة تنفيذ ${E} وتقديم الدعم والتغذية الراجعة.`,
    `الاطلاع على شواهد ${E} وتقديم مقترحات التطوير.`,
+   `التحقق من قياس أثر ${E} على الطلاب وربطه بخطة التحسين.`,
+   `متابعة تنفيذ ${E} وتقديم الدعم والتغذية الراجعة.`,
    `مراجعة خطة ${E} وتقديم ملحوظات حول وضوح الأهداف والمسؤوليات.`,
    `زيارة ميدانية لمتابعة تنفيذ ${E} ومناقشة المنفذين.`,
    `التأكد من اكتمال شواهد ${E} ومواءمتها للمؤشرات المعتمدة.`,
    `تقديم الدعم الفني والاستشاري للمدرسة لرفع جودة تنفيذ ${E}.`,
-   `مناقشة نتائج ${E} مع إدارة المدرسة والاتفاق على مقترحات التحسين.`,
-   `التحقق من قياس أثر ${E} على الطلاب وربطه بخطة التحسين.`
+   `مناقشة نتائج ${E} مع إدارة المدرسة والاتفاق على مقترحات التحسين.`
   ]; }
 /* نافذة دوّارة: كل ضغطة «صياغة بديلة» تعرض سطوراً مختلفة (من المعرفة ثم المركّبة) دون تكرار */
 function pickWin(pool,per,seed){ const out=[]; const n=pool.length; if(!n) return out; const st=(seed*per)%n; for(let j=0;j<per&&j<n;j++){ const v=pool[(st+j)%n]; if(!out.includes(v)) out.push(v); } return out; }
@@ -1859,9 +1876,9 @@ function generate(domain, element, seed){
     const shortEl=l=>{ l=String(l||"").replace(/[.،\s]+$/,""); return l.length>70?l.slice(0,68).replace(/\s\S*$/,"")+"…":l; };
     const okLine=(l,kind)=>{ const r=rowIncoherent({el:element,d:domain,proc:kind==="p"?l:"",sup:kind==="s"?l:""},true); return !(kind==="p"?r.proc:r.sup).length; };
     P=keep(P,b.proc); S=keep(S,b.sup);
-    const covered=l=>P.some(p=>csim(l,p)>=1);
+    const covered=l=>P.some(p=>covers(l,p));
     units.forEach(u=>{ if(covered(u.line)) return;
-      let c=u.e?rankBy(u.e.p,u.line).map(s=>fill(s,audience(u.line),occasionOf(u.line))).find(s=>!P.includes(s)&&okLine(s,"p")):null;
+      let c=u.e?rankBy(u.e.p,u.line).map(s=>fill(s,audience(u.line),occasionOf(u.line))).find(s=>!P.some(x=>nearDup(x,s,0.8))&&okLine(s,"p")):null;
       if(!c) c=`تنفيذ «${shortEl(u.line)}» من خلال اللجنة المختصة، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`;
       P.push(c); });
     if(S.length<units.length) units.forEach(u=>{ if(S.length>=units.length) return; const c=u.e?rankBy(u.e.s,u.line).map(s=>fill(s,audience(u.line),occasionOf(u.line))).find(s=>!S.includes(s)&&okLine(s,"s")):null; if(c) S.push(c); });
@@ -1869,6 +1886,8 @@ function generate(domain, element, seed){
     if(!P.length) P.push(`تنفيذ «${shortEl(element)}» من خلال اللجنة المختصة، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`);
   }catch(e){}
   P=dedupeLines(P.map(tidyLine)); S=dedupeLines(S.map(tidyLine));
+  if(P.filter(l=>!/^الشواهد/.test(l)).length<units.length){ const se=l=>{ l=String(l||"").replace(/[.،\s]+$/,""); return l.length>70?l.slice(0,68).replace(/\s\S*$/,"")+"…":l; };
+    units.slice().reverse().forEach(u=>{ if(P.filter(l=>!/^الشواهد/.test(l)).length>=units.length) return; const kb=u.e?rankBy(u.e.p,u.line).map(s=>tidyLine(fill(s,audience(u.line),occasionOf(u.line)))).find(s=>!P.some(x=>nearDup(x,s,0.8))):null; const c=kb||`تنفيذ «${se(u.line)}» وفق برنامج محدد المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`; if(!P.includes(c)) P.splice(Math.max(0,P.length-(/^الشواهد/.test(P[P.length-1]||"")?1:0)),0,c); }); }
   /* قابلية القياس: إن خلت الإجراءات من مؤشر قياس أو توثيق أُضيف إلى آخر إجراء */
   if(P.length&&!/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/.test(P.join(" "))){ const i=P.length-1; P[i]=P[i].replace(/[.،\s]+$/,"")+"، ورصد أثره وتوثيق شواهده."; }
   return {proc:P.join("\n"), comm:comm.slice(0,cap).join(" / "), sup:S.join("\n"), matched};
@@ -2405,7 +2424,7 @@ function qualityReview(rows, prof, history){
   if(f.preExam && !has("مراجع","التهيئه","الاختبار")) out.push({lv:TL,msg:"الأسبوع السابق للاختبارات بلا مراجعة أو تهيئة للاختبارات."});
   if(f.exam && !has("الاختبار","اللجان","رصد")) out.push({lv:TL,msg:"أسبوع الاختبارات بلا عنصر لتنظيم الاختبارات ولجانها."});
   if(f.mid && !has("تحليل","نتائج")) out.push({lv:"tip",msg:"منتصف الفصل: يُستحسن تضمين تحليل نتائج الفترة وبناء الخطط العلاجية."});
-  (prof.occ||[]).filter(o=>o.core).forEach(o=>{ const key=N(o.name).replace(/^اليوم العالمي ل?/,"").split(" ").slice(-2).join(" "); if(!all.includes(key)) out.push({lv:"tip",msg:`مناسبة معتمدة هذا الأسبوع لم تُدرج: ${o.name}${o.inBreak?" (تقع في الإجازة)":""}.`}); });
+  (prof.occ||[]).filter(o=>o.core&&!o.inBreak).forEach(o=>{ const key=N(o.name).replace(/^اليوم العالمي ل?/,"").split(" ").slice(-2).join(" "); if(!all.includes(key)) out.push({lv:"tip",msg:`مناسبة معتمدة هذا الأسبوع لم تُدرج: ${o.name}${o.inBreak?" (تقع في الإجازة)":""}.`}); });
   // 5) قراءة عبر الأسابيع
   const STRICT=(typeof SCHOOL!=="undefined"&&SCHOOL.cfg.strict&&SCHOOL.items.length);
   if(history && history.length){
@@ -2835,10 +2854,11 @@ $("#bSmart").onclick=()=>{
     DOMAINS.forEach(d=>{ let i=ROWS.findIndex(r=>r.d===d); if(i>=0&&ROWS[i].el.trim()) return;
       const cand=items.filter(it=>it.d===d||canonDom(it.d)===d); if(!cand.length) return;
       const pt=(pr[d]||[]).join(" "); cand.sort((a,b)=>sim(pt,b.el)-sim(pt,a.el));
-      const pick=[]; cand.forEach(it=>splitLines(it.el).map(tidyEl).forEach(l=>{ if(pick.length<2&&!pick.some(p=>nearDup(p,l,0.6))&&!ROWS.some(r=>splitLines(r.el).some(x=>nearDup(x,l,0.75)))) pick.push(l); }));
+      const pick=[]; cand.forEach(it=>splitLines(it.el).map(tidyEl).forEach(l=>{ if(pick.length<2&&repWeeksOf(l)<3&&!offWeekOcc(l)&&!pick.some(p=>nearDup(p,l,0.6))&&!ROWS.some(r=>splitLines(r.el).some(x=>nearDup(x,l,0.75)))) pick.push(l); }));
+      if(!pick.length) cand.forEach(it=>splitLines(it.el).map(tidyEl).forEach(l=>{ if(pick.length<2&&!pick.some(p=>nearDup(p,l,0.6))) pick.push(l); }));
       if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } ROWS[i].el=pick.join("\n"); ROWS[i].man={}; regenRow(i); n++; });
     ROWS=ROWS.filter(r=>r.el.trim()||DOMAINS.includes(r.d)); ROWS.sort((a,b)=>{const x=DOMAINS.indexOf(a.d),y=DOMAINS.indexOf(b.d);return (x<0?99:x)-(y<0?99:y)});
-    polishRows(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
+    addOccasions(); weekNeeds(); polishRows(ROWS); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
     return toast(n?`📚 تمت تعبئة ${n} مجالات من مكتبتي وخططك السابقة`:"المجالات معبأة مسبقاً أو لا توجد في مكتبتي عناصر لها",3500);
   }
   if(SCHOOL.items.length && SCH.cfg.source!=="lib"){
@@ -2847,7 +2867,7 @@ $("#bSmart").onclick=()=>{
       if(!due.length) return toast("لا توجد مبادرات مستحقة هذا الأسبوع في خطة المدرسة — أضف من «عرض الخطة كاملة»");
       const empty=!ROWS.some(r=>r.el.trim()); if(empty) ROWS=[];
       due.forEach(it=>{ if(ROWS.some(r=>splitLines(r.el).some(l=>schoolItemFor(l,r.d)===it))) return; const d=rowDomain(it); let i=ROWS.findIndex(r=>r.d===d); if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } const ls=ROWS[i].el.split("\n").filter(Boolean); ls.push(schoolElLine(it)); ROWS[i].el=ls.join("\n"); ROWS[i].man={}; n++; });
-      ROWS.forEach((r,i)=>regenRow(i)); polishRows(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); renderCompass();
+      ROWS.forEach((r,i)=>regenRow(i)); polishRows(ROWS); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); renderCompass();
       return toast(n?`🔒 أُدرجت ${n} مبادرات مستحقة هذا الأسبوع من خطة المدرسة`:"مبادرات هذا الأسبوع مدرجة مسبقاً");
     }
     due.forEach(it=>{ const d=rowDomain(it); let i=ROWS.findIndex(r=>r.d===d); if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } if(splitLines(ROWS[i].el).some(l=>schoolItemFor(l,d)===it)) return; if(splitLines(ROWS[i].el).length>=2) return; const ls=ROWS[i].el.split("\n").filter(Boolean); ls.push(schoolElLine(it)); ROWS[i].el=ls.join("\n"); ROWS[i].man={}; n++; });
@@ -2857,10 +2877,30 @@ $("#bSmart").onclick=()=>{
   const sea=SEA(); let n=0;
   DOMAINS.forEach(d=>{ if(!ROWS.some(r=>r.d===d)) ROWS.push(newRow(d)); });
   ROWS.sort((a,b)=>{const x=DOMAINS.indexOf(a.d),y=DOMAINS.indexOf(b.d);return (x<0?99:x)-(y<0?99:y)});
-  ROWS.forEach((r,i)=>{ if(!r.el.trim() && sea[r.d]&&sea[r.d].length){ r.el=sea[r.d].slice(0,2).join("\n"); r.man={}; regenRow(i); n++; } });
-  polishRows(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
+  ROWS.forEach((r,i)=>{ if(!r.el.trim() && sea[r.d]&&sea[r.d].length){ r.el=freshPick(sea[r.d],2).join("\n"); r.man={}; regenRow(i); n++; } });
+  addOccasions();
+  polishRows(ROWS); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
   toast(n?`تمت تعبئة ${n} مجالات بأولويات الأسبوع ${W} — راجع «فحص الجودة»`:"المجالات معبأة مسبقاً — أضف من أولويات البوصلة مباشرة");
 };
+/* تدوير العناصر: لا يتكرر عنصر أكثر من 3 أسابيع متتالية — يُستبدل ببديل من أولويات الأسبوع، أو يرتقي إلى مرحلة «قياس الأثر» ثم «التعميم» */
+const OCC_RX=/الاحتفاء|اليوم العالمي|الأسبوع العالمي|اليوم الوطني|يوم الوطن|يوم التأسيس|يوم المعلم|اليوم الخليجي|رمضان|اليوم العربي/;
+function offWeekOcc(line){ const m=String(line).match(/اليوم العالمي ل?\S+|الأسبوع العالمي ل?\S+|اليوم الوطني|يوم الوطن|يوم التأسيس|يوم المعلم|اليوم الخليجي ل?\S+|رمضان|اليوم العربي ل?\S+/); if(!m) return false;
+  const x=wk(), here=norm(((prof().occ||[]).map(o=>o.name).join(" "))+" "+(x.ev||"")+" "+(x.n||"")); const key=norm(m[0]).split(" ").slice(-1)[0].replace(/^ل/,"");
+  if(/رمضان/.test(m[0])) return !/رمضان/.test(here)&&!/رمضان/.test(norm(JSON.stringify(x))); return !here.includes(key); }
+function repWeeksOf(line){ const k=norm(line); return history().slice(-3).filter(h=>(h.rows||[]).some(x=>norm(x.el||"").includes(k))).length; }
+function freshPick(list,k){ const ok=list.filter(l=>repWeeksOf(l)<3), out=ok.slice(0,k);
+  list.filter(l=>repWeeksOf(l)>=3).forEach(l=>{ if(out.length>=k) return; const base=String(l).replace(/[.،]+$/,"");
+    const steps=[`قياس أثر ${base} وتطويره`,`تعميم الممارسات المتميزة في ${base}`]; const s=steps.find(x=>repWeeksOf(x)<3&&!out.includes(x)); if(s) out.push(s); });
+  return out.length?out:list.slice(0,k); }
+function weekNeeds(){ try{ const sea=SEA(), q=runQ(); const need=(q.issues||q.items||q.out||[]).filter(i=>/يسبق إجازة|أسبوع البداية|بعد الإجازة|العودة|السابق للاختبارات|الاختبارات بلا/.test(i.msg||""));
+  if(!need.length) return; const dom=need.some(i=>/الاختبارات/.test(i.msg))?"نواتج التعلم":"التوجيه الطلابي"; const v=(sea[dom]||[])[0]; if(!v) return;
+  let i=ROWS.findIndex(r=>r.d===dom); if(i<0){ ROWS.push(newRow(dom)); i=ROWS.length-1; } const ls=splitLines(ROWS[i].el); if(ls.some(x=>nearDup(x,v,0.75))) return;
+  if(ls.length>=2) ls.pop(); ls.unshift(v); ROWS[i].el=ls.join("\n"); ROWS[i].man={}; regenRow(i); }catch(e){} }
+function addOccasions(){ try{ const occ=(prof().occ||[]).filter(o=>o.core&&!o.inBreak); if(!occ.length) return;
+  const all=norm(ROWS.map(r=>r.el+" "+r.proc).join(" "));
+  occ.forEach(o=>{ const key=norm(o.name).replace(/^اليوم العالمي ل?/,"").split(" ").slice(-2).join(" "); if(all.includes(key)) return;
+    let i=ROWS.findIndex(r=>r.d==="النشاط الطلابي"); if(i<0){ ROWS.push(newRow("النشاط الطلابي")); i=ROWS.length-1; }
+    const ls=splitLines(ROWS[i].el); if(ls.length>=3){ let k=-1; ls.forEach((x,j)=>{ if(!OCC_RX.test(x)) k=j; }); if(k<0) return; ls.splice(k,1); } ls.push(`الاحتفاء ب${o.name}`); ROWS[i].el=ls.join("\n"); if(!(ROWS[i].man&&(ROWS[i].man.proc||ROWS[i].man.sup))){ ROWS[i].man={}; regenRow(i); } }); }catch(e){} }
 $("#bCopyPrev").onclick=()=>{
   const items=CAL[T].items.filter(x=>!x.brk); const idx=items.findIndex(x=>x.w===W);
   let src=null; for(let j=idx-1;j>=0&&!src;j--) src=DB[T+"-"+items[j].w];
@@ -3064,7 +3104,7 @@ async function repXlsx(){
 $("#repWord").onclick=repWord; $("#repXlsx").onclick=repXlsx;
 $("#repPdf").onclick=()=>repPdf(false); $("#repPrint").onclick=()=>repPdf(true);
 /* واجهة فحص الجودة الآلي (للقراءة فقط) */
-window.IPF_QA={tidyEl,polish:()=>{polishRows();return ROWS.map(r=>r.el);},prettySrc,nearDup,dedupeLines,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
+window.IPF_QA={tidyEl,polish:()=>{polishRows(ROWS);return ROWS.map(r=>r.el);},prettySrc,nearDup,dedupeLines,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
 
 /* ================= بنك العناصر ================= */
 function openBank(d){ BANKX.clear(); $("#bankSub").textContent=`اختر عنصراً لإضافته إلى مجال «${d||"—"}». المقترحات الأولى تناسب توقيت الأسبوع ${W}.`; $("#bankQ").value=""; drawBank(d); show("#ovBank"); }
@@ -3697,7 +3737,7 @@ function openQual(fromExport){
 $("#bQual").onclick=()=>openQual(false);
 function fixRows(idx,fromQual){
   const before=JSON.stringify({rows:ROWS,rec:REC}); let n=0,dup=0;
-  if(!idx){ const s0=JSON.stringify(ROWS); polishRows(); if(JSON.stringify(ROWS)!==s0) n++; }
+  if(!idx){ const s0=JSON.stringify(ROWS); polishRows(ROWS); if(JSON.stringify(ROWS)!==s0) n++; }
   const T=idx?idx.map(i=>ROWS[i]).filter(Boolean):ROWS; n+=cleanRows(T,true); n+=repairRows(T);
   const seen=new Set();
   T.forEach(r=>{ const ls=r.proc.split("\n").filter(Boolean), keep=[]; ls.forEach(l=>{ const k=norm(l); if(k.length>11&&seen.has(k)){dup++;return;} seen.add(k); keep.push(l); }); if(keep.length) r.proc=keep.join("\n"); });
