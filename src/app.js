@@ -1894,6 +1894,7 @@ const SLOT_DEL = {
   gs: ['بيان توزيع الدرجات المرفوع (يعود البيان المعتمد)', () => { if (S.s.gs) { S.s.gs.file = null; S.s.gs.src = 'def'; } }],
   com: ['سجل ملف اللجان (تبقى اللجان كما هي)', () => { }]
 };
+var STSEC = {}; document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.sts) STSEC[d.dataset.sts] = d.open; }, true);
 /* ===== إحصائية الطلاب (تقرير نور: أعداد الطلاب حسب الصف والفصل، سعودي/غير سعودي) — أي صيغة ===== */
 function statRowsFrom(rows) {
   const out = []; let prev = 99, gi = 0, declared = 0; const order = IS_ADULT ? G.slice().sort((a, b) => a - b) : G.slice();
@@ -2010,11 +2011,11 @@ function statCard(n) {
   return fileCard('stat', { n, c: '#b45309', t: 'إحصائية الطلاب العامة (نور)', d: 'تقرير «إحصائيات عامة عن المدرسة»: الأعداد المعتمدة حسب الصف والفصل والمسار.', fmt: 'PDF أو Word أو Excel — كما يُصدَّر من نور', accept: '.pdf,.docx,.xls,.xlsx,.csv',
     facts: s ? `<b>${s.tot}</b><span>طالباً</span><em>${statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join(' · ')}</em>${statStale() ? `<em class="stale">⏳ أقدم من كشف الطلاب — غير معتمد حالياً (المعتمد ${S.students.filter(x => !isGone(x)).length})</em>` : cntMode() === 'stat' && S.students.length ? '<em class="cur">✓ المعتمد في الحصر واللجان</em>' : ''}` : '<span class="fnone">لم يُرفع بعد</span>',
     out: s ? `<div class="statbox">${statRecon()}
-      <details class="stsec" open><summary>📊 حسب الصف والفصل</summary>
+      <details class="stsec" data-sts="g"${STSEC.g ? ' open' : ''}><summary>📊 تقرير حسب الصف والفصل <small>(خيارات وطباعة)</small></summary>
       <div class="stl"><span>العرض:</span>${chip('statO', 'mode', 'تفصيل الفصول', O.mode === 'sec')}${chip('statO', 'mode', 'إجمالي الصفوف', O.mode !== 'sec')}</div>
       <div class="stl"><span>الأعمدة:</span>${chip('statO', 'sa', 'سعودي', O.sa)}${chip('statO', 'ns', 'غير سعودي', O.ns)}${chip('statO', 'tot', 'المجموع', O.tot)}${S.students.length ? chip('statO', 'cmp', 'مقارنة بنور', O.cmp) : ''}</div>
       <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statRep, 'qG', 'statRep')}</div>${outs('statRep')}</details>
-      ${hasTr ? `<details class="stsec" open><summary>🧭 حسب المسار ونوع الدراسة</summary>
+      ${hasTr ? `<details class="stsec" data-sts="t"${STSEC.t ? ' open' : ''}><summary>🧭 تقرير حسب المسار ونوع الدراسة <small>(خيارات وطباعة)</small></summary>
       <div class="stl"><span>المسارات:</span>${trackNames().map(nm => chip('trO', 'off', nm, !T2.off.includes(nm), ` data-n="${esc(nm)}"`)).join('')}</div>
       <div class="stl"><span>البيانات:</span>${s.thdr.map((h, i) => `<span class="fxit">${chip('trO', 'grp', trHdr(i).replace(/^(أعداد|اعداد)\s*/, ''), T2.grp[i], ` data-i="${i}"`)}<button type="button" class="fxren" data-act="trLbl" data-i="${i}" title="تعديل العنوان">✎</button></span>`).join('')}</div>
       <div class="stl"><span>الدراسة:</span>${chip('trO', 'reg', 'منتظم', T2.reg)}${chip('trO', 'mun', 'منتسب كلي', T2.mun)}<span class="sep"></span>${chip('trO', 'sa', 'سعودي', T2.sa)}${chip('trO', 'ns', 'غير سعودي', T2.ns)}</div>

@@ -592,7 +592,7 @@ function morningCard() {
   const wk = termWeek(iso);
   const tile = (x, act, lbl) => `<button type="button" class="mtile ${x.st}" ${act}><b>${x.t}</b><span>${x.s}</span><em>${lbl} ←</em></button>`;
   const canDaily = typeof roleAllows !== 'function' || roleAllows('daily'), canEx = typeof roleAllows !== 'function' || roleAllows(ex.go);
-  return `<section class="card morning"><div class="mhead"><h2>☀︎ ملخص ${iso === real ? 'اليوم' : 'اليوم الدراسي القادم'} — ${dayAr(iso)} ${hijriOf(iso)} هـ</h2>${wk && wk.n ? `<span class="wkchip">${esc(wk.txt)}</span>` : ''}</div>${note ? `<p class="hint">${esc(note)}</p>` : ''}
+  return `<section class="card morning"><div class="mhead"><h2>☀︎ ملخص ${iso === real ? 'اليوم' : 'اليوم الدراسي القادم'}<small class="mdate">${dayAr(iso)} <bdi>${hijriOf(iso)}</bdi> هـ</small></h2>${wk && wk.n ? `<span class="wkchip">${esc(wk.txt)}</span>` : ''}</div>${note ? `<p class="hint">${esc(note)}</p>` : ''}
     <div class="mgrid">${canDaily ? tile(wt, `data-tact="mGo" data-v="wait" data-d="${iso}"`, 'الانتظار') + tile(dy, `data-tact="mGo" data-v="duty" data-d="${iso}"`, 'المناوبة') : ''}${canEx ? tile(ex, `data-tab="${ex.go}"`, ex.go === 'today' ? 'لوحة الاختبار' : 'الجدول') : ''}</div></section>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tact="mGo"]'); if (!b) return; DAILY_DATE = b.dataset.d; DAILY_TAB = b.dataset.v; go('daily'); });

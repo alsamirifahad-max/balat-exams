@@ -1635,6 +1635,59 @@ html[data-theme=dark] #roleModal .rolec.rimp{background:linear-gradient(135deg,#
 .vplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}.vst{display:flex;gap:6px;align-items:center;text-align:right;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font:inherit;font-size:13px}.vst i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#eef2ff;color:#4338ca;font-style:normal;font-weight:800}.vst.on{border-color:#6366f1;background:#eef2ff;font-weight:700}.vst.on i{background:#4f46e5;color:#fff}
 .vieff{background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}.vieff ul{margin:4px 0 0;padding-inline-start:18px;line-height:1.9}
 .exfile .expn{border:0}.exfile .expn>summary{display:none}
+
+/* ===== الهوية البصرية 2: ألوان حيّة ووضوح أعلى — للشاشة فقط (الطباعة والنماذج الرسمية لا تتغير) ===== */
+@media screen{
+:root{--navy:#0f2a4d;--navy2:#133a66;--accent:#0ea372;--bg:#f2f5fa;--surface:#fff;--surface2:#f7f9fd;--ink:#14213a;--muted:#5a6680;--line:#e1e7f0;--soft:#eef2f8;
+  --info:#0b6b84;--info-bg:#e8f6fa;--info-line:#a6dbe8;--pri:#2457d6;--pri2:#0e9fb8;--vio:#6d4aff;--sun:#f59e0b;--rose:#e1306c;
+  --shadow:0 1px 2px rgba(16,36,80,.05),0 8px 24px rgba(16,36,80,.07);--shadow2:0 10px 30px rgba(16,36,80,.14);--r:16px}
+:root[data-theme="dark"]{--pri:#4f7dff;--pri2:#22c3dd;--bg:#0d1526;--surface:#141f35;--surface2:#1a2741;--line:#263656;--soft:#1c2a46;--ink:#e8eefc;--muted:#a3b0cc;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pri:#4f7dff;--pri2:#22c3dd;--bg:#0d1526;--surface:#141f35;--surface2:#1a2741;--line:#263656;--soft:#1c2a46;--ink:#e8eefc;--muted:#a3b0cc;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}}
+body{background:radial-gradient(1200px 420px at 100% -80px,color-mix(in srgb,var(--pri) 9%,transparent),transparent 70%),radial-gradient(900px 380px at 0 -60px,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+.top{background:linear-gradient(120deg,#0f2a4d 0%,#1a3d8a 50%,#0b6d84 100%)!important}
+nav#nav{background:linear-gradient(120deg,#0b2140 0%,#15336f 50%,#08566a 100%)!important;border-top:1px solid rgba(255,255,255,.08)}
+body.pf-adult .top{background:linear-gradient(120deg,#24124d 0%,#4b2a99 55%,#7b2f8f 100%)!important}body.pf-adult nav#nav{background:linear-gradient(120deg,#1b0e3b 0%,#3a2079 55%,#5e246f 100%)!important}
+.step.on i{background:linear-gradient(135deg,var(--pri),var(--pri2))!important;border-color:transparent!important}
+.shero{border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
+.sico{box-shadow:0 6px 16px color-mix(in srgb,var(--sc,var(--pri)) 35%,transparent)}
+.schbar.m{background:linear-gradient(90deg,#0b2140,#15336f 55%,#08566a)}
+.morning h2 .mdate{display:block;font-size:.8rem;font-weight:700;color:var(--pri);margin-top:2px}
+.morning{background:linear-gradient(160deg,color-mix(in srgb,#f59e0b 7%,var(--surface)),var(--surface) 45%)}
+.top::before{height:4px;background:linear-gradient(90deg,#6d4aff,#2457d6,#0ea5e9,#10b981,#f59e0b,#e1306c)}
+.navb.on{border-bottom-color:#34d3a0}
+.card{border-radius:var(--r);border-color:var(--line);box-shadow:var(--shadow)}
+.card > h2{position:relative;padding-inline-start:12px}
+.card > h2::before{content:"";position:absolute;inset-inline-start:0;top:.25em;bottom:.25em;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--pri),var(--pri2))}
+.btn{border-radius:11px;min-height:40px;transition:transform .12s,box-shadow .12s,filter .12s,background .12s}
+.btn.sm{min-height:34px;border-radius:10px}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--pri) 35%,transparent)}
+.btn.pri:hover{filter:brightness(1.06);box-shadow:0 6px 18px color-mix(in srgb,var(--pri) 45%,transparent)}
+.btn:not(.pri):not(.danger):hover{border-color:color-mix(in srgb,var(--pri) 55%,var(--line));background:color-mix(in srgb,var(--pri) 6%,var(--soft))}
+.in{border-radius:10px;min-height:40px;transition:border-color .12s,box-shadow .12s}
+textarea.in{min-height:0}
+.in:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+.chip{border-radius:999px}
+.chip.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 11%,var(--surface));color:var(--ink)}
+.seg{border-radius:12px;overflow:hidden}
+.seg button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+details summary{color:var(--pri)}
+.hint{line-height:1.7}
+.modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal .box{border-radius:20px;box-shadow:var(--shadow2);border:0}
+.toast{border-radius:14px;box-shadow:var(--shadow2);background:linear-gradient(135deg,#0f2a4d,#133a66)}
+.toast.bad{background:linear-gradient(135deg,#9f1239,#be123c)}
+.fcard,.hcard{border-radius:var(--r)!important;box-shadow:var(--shadow)}
+.hcard:hover{box-shadow:var(--shadow2)}
+.drop{border-radius:14px}
+.dic{background:linear-gradient(135deg,var(--pri),var(--pri2))}
+.vplist{max-height:46vh;overflow:auto;padding:2px;border-radius:12px;overscroll-behavior:contain}
+.vibox,.vicbox{border-radius:var(--r)}
+.vst.on{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 10%,#fff)}.vst.on i{background:var(--vio)}
+table.et th{background:color-mix(in srgb,var(--pri) 7%,var(--surface2))}
+::selection{background:color-mix(in srgb,var(--pri) 25%,transparent)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
+}
 </style>
 </head>
 <body>
@@ -3704,6 +3757,7 @@ const SLOT_DEL = {
   gs: ['بيان توزيع الدرجات المرفوع (يعود البيان المعتمد)', () => { if (S.s.gs) { S.s.gs.file = null; S.s.gs.src = 'def'; } }],
   com: ['سجل ملف اللجان (تبقى اللجان كما هي)', () => { }]
 };
+var STSEC = {}; document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.sts) STSEC[d.dataset.sts] = d.open; }, true);
 /* ===== إحصائية الطلاب (تقرير نور: أعداد الطلاب حسب الصف والفصل، سعودي/غير سعودي) — أي صيغة ===== */
 function statRowsFrom(rows) {
   const out = []; let prev = 99, gi = 0, declared = 0; const order = IS_ADULT ? G.slice().sort((a, b) => a - b) : G.slice();
@@ -3820,11 +3874,11 @@ function statCard(n) {
   return fileCard('stat', { n, c: '#b45309', t: 'إحصائية الطلاب العامة (نور)', d: 'تقرير «إحصائيات عامة عن المدرسة»: الأعداد المعتمدة حسب الصف والفصل والمسار.', fmt: 'PDF أو Word أو Excel — كما يُصدَّر من نور', accept: '.pdf,.docx,.xls,.xlsx,.csv',
     facts: s ? `<b>${s.tot}</b><span>طالباً</span><em>${statGs().map(g => `${GSHORT[g]} ${statSum(g).tot}`).join(' · ')}</em>${statStale() ? `<em class="stale">⏳ أقدم من كشف الطلاب — غير معتمد حالياً (المعتمد ${S.students.filter(x => !isGone(x)).length})</em>` : cntMode() === 'stat' && S.students.length ? '<em class="cur">✓ المعتمد في الحصر واللجان</em>' : ''}` : '<span class="fnone">لم يُرفع بعد</span>',
     out: s ? `<div class="statbox">${statRecon()}
-      <details class="stsec" open><summary>📊 حسب الصف والفصل</summary>
+      <details class="stsec" data-sts="g"${STSEC.g ? ' open' : ''}><summary>📊 تقرير حسب الصف والفصل <small>(خيارات وطباعة)</small></summary>
       <div class="stl"><span>العرض:</span>${chip('statO', 'mode', 'تفصيل الفصول', O.mode === 'sec')}${chip('statO', 'mode', 'إجمالي الصفوف', O.mode !== 'sec')}</div>
       <div class="stl"><span>الأعمدة:</span>${chip('statO', 'sa', 'سعودي', O.sa)}${chip('statO', 'ns', 'غير سعودي', O.ns)}${chip('statO', 'tot', 'المجموع', O.tot)}${S.students.length ? chip('statO', 'cmp', 'مقارنة بنور', O.cmp) : ''}</div>
       <div class="stl"><span>الصفوف:</span>${gradeChips(QG.statRep, 'qG', 'statRep')}</div>${outs('statRep')}</details>
-      ${hasTr ? `<details class="stsec" open><summary>🧭 حسب المسار ونوع الدراسة</summary>
+      ${hasTr ? `<details class="stsec" data-sts="t"${STSEC.t ? ' open' : ''}><summary>🧭 تقرير حسب المسار ونوع الدراسة <small>(خيارات وطباعة)</small></summary>
       <div class="stl"><span>المسارات:</span>${trackNames().map(nm => chip('trO', 'off', nm, !T2.off.includes(nm), ` data-n="${esc(nm)}"`)).join('')}</div>
       <div class="stl"><span>البيانات:</span>${s.thdr.map((h, i) => `<span class="fxit">${chip('trO', 'grp', trHdr(i).replace(/^(أعداد|اعداد)\s*/, ''), T2.grp[i], ` data-i="${i}"`)}<button type="button" class="fxren" data-act="trLbl" data-i="${i}" title="تعديل العنوان">✎</button></span>`).join('')}</div>
       <div class="stl"><span>الدراسة:</span>${chip('trO', 'reg', 'منتظم', T2.reg)}${chip('trO', 'mun', 'منتسب كلي', T2.mun)}<span class="sep"></span>${chip('trO', 'sa', 'سعودي', T2.sa)}${chip('trO', 'ns', 'غير سعودي', T2.ns)}</div>
@@ -8089,7 +8143,7 @@ function morningCard() {
   const wk = termWeek(iso);
   const tile = (x, act, lbl) => `<button type="button" class="mtile ${x.st}" ${act}><b>${x.t}</b><span>${x.s}</span><em>${lbl} ←</em></button>`;
   const canDaily = typeof roleAllows !== 'function' || roleAllows('daily'), canEx = typeof roleAllows !== 'function' || roleAllows(ex.go);
-  return `<section class="card morning"><div class="mhead"><h2>☀︎ ملخص ${iso === real ? 'اليوم' : 'اليوم الدراسي القادم'} — ${dayAr(iso)} ${hijriOf(iso)} هـ</h2>${wk && wk.n ? `<span class="wkchip">${esc(wk.txt)}</span>` : ''}</div>${note ? `<p class="hint">${esc(note)}</p>` : ''}
+  return `<section class="card morning"><div class="mhead"><h2>☀︎ ملخص ${iso === real ? 'اليوم' : 'اليوم الدراسي القادم'}<small class="mdate">${dayAr(iso)} <bdi>${hijriOf(iso)}</bdi> هـ</small></h2>${wk && wk.n ? `<span class="wkchip">${esc(wk.txt)}</span>` : ''}</div>${note ? `<p class="hint">${esc(note)}</p>` : ''}
     <div class="mgrid">${canDaily ? tile(wt, `data-tact="mGo" data-v="wait" data-d="${iso}"`, 'الانتظار') + tile(dy, `data-tact="mGo" data-v="duty" data-d="${iso}"`, 'المناوبة') : ''}${canEx ? tile(ex, `data-tab="${ex.go}"`, ex.go === 'today' ? 'لوحة الاختبار' : 'الجدول') : ''}</div></section>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tact="mGo"]'); if (!b) return; DAILY_DATE = b.dataset.d; DAILY_TAB = b.dataset.v; go('daily'); });
@@ -8219,7 +8273,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796493441';
+var BUILD_ID = '1796495011';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
