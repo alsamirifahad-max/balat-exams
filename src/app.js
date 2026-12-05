@@ -2109,7 +2109,8 @@ async function processSlot(slot, file) {
       }
     }
   } catch (e) { ok = false; msg = `${file.name}: ${e.message || e}`; }
-  save(true); render();
+  if (ok && ['stat', 'noor', 'guide'].includes(slot)) { exForce(true); if (SYNC_CODE) msg += ' — اعتُمد وسيُنشر لكل الأجهزة.'; }
+  save(true); render(); if (ok && exForce() && SYNC_CODE) setTimeout(() => { try { syncNow(); } catch (e) { } }, 300);
   const box = $('#upMsg_' + slot) || $('#upMsg'); if (box) box.innerHTML = `<p class="upnote ${ok ? 'ok' : 'bad'}">${ok ? `<b>[${schName()}]</b> ` : ''}${esc(msg)}</p>`;
   toast(ok ? 'تم الرفع بنجاح' : 'تعذر رفع الملف', !ok);
 }
@@ -3711,6 +3712,8 @@ async function pullSec(sec) {
   const txt = await ungz(new Uint8Array(await r.arrayBuffer()), enc);
   return { at, data: JSON.parse(txt), by: byLabel(r.headers.get('x-by')), byRaw: r.headers.get('x-by') || '' };
 }
+/* ملفات الطلاب المرفوعة قرار مقصود: تُعتمد على هذا الجهاز وتُنشر لكل الأجهزة ولا تطغى عليها نسخة سحابية أقدم */
+function exForce(v) { try { if (v === true) localStorage.setItem(LS_KEY + '-exforce', String(Date.now())); else if (v === false) localStorage.removeItem(LS_KEY + '-exforce'); return !!localStorage.getItem(LS_KEY + '-exforce'); } catch (e) { return false; } }
 async function pushSec(sec, force) {
   let d = secData(sec), str = JSON.stringify(d), note = '';
   let p = await gz(str);
@@ -3732,6 +3735,7 @@ async function syncNow(opts = {}) {
       if (sec === 'actimg' && pristine('actimg')) { if (rm && rm.at !== lm.at) { const p = await pullSec('actimg'); if (p && p.data) { applySec('actimg', p.data); SYNC.actimg = { at: p.at, h: hashStr(JSON.stringify(p.data)), t: Date.now() }; syncSave(); changed = true; } } continue; }
       if (sec === 'act' && !(S.act && Array.isArray(S.act.rows))) { if (rm && rm.at !== lm.at) { const p = await pullSec('act'); if (p && p.data && Array.isArray(p.data.rows)) { applySec('act', p.data); SYNC.act = { at: p.at, h: hashStr(JSON.stringify(p.data)), t: Date.now() }; syncSave(); changed = true; } } continue; }
       /* جهاز يعمل على «حفظ الوكيل»: قسم الاختبارات للقراءة فقط، فلا يمس عمله بيانات الاختبارات */
+      if (sec === 'ex' && exForce()) { if ((await pushSec('ex', true)) === 'ok') { exForce(false); if (PENDING.ex) { delete PENDING.ex; pendShow(); } } continue; }
       if (sec === 'ex' && exReadOnly()) { if (rm && (rm.at !== lm.at || dirty)) { const p = await pullSec('ex'); if (p) { applySec('ex', p.data); SYNC.ex = { at: p.at, h: hashStr(JSON.stringify(secData('ex'))), t: Date.now() }; syncSave(); changed = true; } } continue; }
       if (PENDING[sec] && rm && rm.at === lm.at) { delete PENDING[sec]; pendShow(); }
       if (rm && rm.at !== lm.at) {
