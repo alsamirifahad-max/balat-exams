@@ -2680,6 +2680,28 @@ const key=()=>T+"-"+W, wk=()=>weekOf(T,W);
 const title=x=>`استمارة المدرسة (2): تنفيذ خطة التحسين في مجالات الممارسات الإشرافية - الفترة من ${x.h[0]} إلى ${x.h[1]} هـ`;
 const newRow=d=>({d:d||"",el:"",proc:"",comm:"",sup:"",seed:0,man:{}});
 const emptyRows=()=>DOMAINS.map(newRow);
+/* ⚡ الوصول بالجودة إلى 100 تلقائياً: إصلاح آمن ثم إعادة صياغة الصفوف المولّدة آلياً فقط (لا تُمس تعديلاتك اليدوية)، ويُعتمد أفضل ناتج */
+function autoPerfect(){ try{
+  if(!ROWS.some(r=>r.el&&r.el.trim())) return null;
+  const q0=runQ().score; if(q0>=100) return {from:q0,to:q0};
+  let best={s:q0,rows:JSON.stringify(ROWS)};
+  const keep=()=>{ const s=runQ().score; if(s>best.s) best={s,rows:JSON.stringify(ROWS)}; return s; };
+  const dedupe=()=>{ const seen=new Set(); ROWS.forEach(r=>{ const ls=(r.proc||"").split("\n").filter(Boolean), k2=[]; ls.forEach(l=>{ const k=norm(l); if(k.length>11&&seen.has(k)) return; seen.add(k); k2.push(l); }); if(k2.length) r.proc=k2.join("\n"); }); };
+  { const q=runQ(); if(q.items.some(o=>o.row===undefined&&/بلا عنصر هذا الأسبوع/.test(o.msg))&&window.__smart0){ const _t=window.toast; try{ window.toast=()=>{}; window.__smart0(); }finally{ window.toast=_t; } }
+    if(q.items.some(o=>o.row===undefined)){ try{ addOccasions(); weekNeeds(); }catch(e){} } }
+  polishRows(ROWS); cleanRows(ROWS,true); repairRows(ROWS); dedupe(); let sc=keep();
+  for(let pass=0;pass<6&&sc<100;pass++){
+    const q=runQ(), idx=[...new Set(q.items.filter(o=>o.row!==undefined).map(o=>o.row))].filter(i=>ROWS[i]&&!(ROWS[i].man&&(ROWS[i].man.proc||ROWS[i].man.sup)));
+    if(!idx.length) break;
+    idx.forEach(i=>{ ROWS[i].seed=(ROWS[i].seed||0)+1; regenRow(i,false); });
+    polishRows(ROWS); cleanRows(ROWS,true); repairRows(ROWS); dedupe(); sc=keep();
+  }
+  ROWS=JSON.parse(best.rows); return {from:q0,to:best.s};
+ }catch(e){ return null; } }
+function perfectNow(silent){ const before=JSON.stringify({rows:ROWS,rec:REC}), r=autoPerfect(); if(!r||r.to<=r.from) return r;
+  renderRows(); renderPrev(); save(); updQ();
+  if(!silent) undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); renderPrev(); save(); updQ(); },`⚡ رُفعت الجودة من ${r.from} إلى ${r.to}`);
+  return r; }
 function load(){ const s=DB[key()]; if(s){ROWS=JSON.parse(JSON.stringify(s.rows));REC=s.rec||""; const _snap=JSON.stringify(ROWS), _cl=cleanRows(ROWS); if(_cl) setTimeout(()=>undoToast(()=>{ROWS=JSON.parse(_snap);renderRows();renderPrev();save();},`🧹 نُظِّف ${_cl} سطراً لا يخص عناصر الصف`),900); let ch=repairRows(ROWS); if(_cl) ch=1; ROWS.forEach(r=>{ const c=stripNo(r.el); if(c!==r.el){ r.el=c; ch=1; } }); if(/المبادرات \([\d،, ]+\)/.test(REC)){ REC=suggestRec(ROWS,wk()); ch=1; } if(ch) save();} else {ROWS=emptyRows();REC=suggestRec(ROWS,wk());} if(!REC||!REC.trim()) REC=suggestRec(ROWS,wk()); }
 let saveT;
 /* الحفظ يلتقط الأسبوع وصفوفه لحظة التعديل — فالتنقل السريع بين الأسابيع لا يُضيع تعديلاً */
@@ -2720,7 +2742,7 @@ function renderStrip(keep){
 }
 $("#strip").addEventListener("click",e=>{const b=e.target.closest(".wk");if(!b)return;saveFlush();W=+b.dataset.w;afterNav()});
 $("#termSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;saveFlush();T=+b.dataset.t;W=(CUR.t===T)?CUR.w:1;afterNav()});
-function afterNav(){setTimeout(drawSrc,0);PROF=null;LS.set("ipf2.sel",{t:T,w:W});applySchool();load();applyLib();ARCH.flushSoon();renderCompass();renderStrip();renderRows();$("#rec").value=REC;renderPrev();}
+function afterNav(){setTimeout(drawSrc,0);PROF=null;LS.set("ipf2.sel",{t:T,w:W});applySchool();load();applyLib();ARCH.flushSoon();renderCompass();renderStrip();renderRows();$("#rec").value=REC;renderPrev();setTimeout(()=>perfectNow(false),60);}
 
 /* ================= مكتبة الملفات ================= */
 function weekEntries(){
@@ -2955,6 +2977,7 @@ $("#bSmart").onclick=()=>{
   polishRows(ROWS); finishFill(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
   toast(n?`تمت تعبئة ${n} مجالات بأولويات الأسبوع ${W} — راجع «فحص الجودة»`:"المجالات معبأة مسبقاً — أضف من أولويات البوصلة مباشرة");
 };
+{ const _smart=$("#bSmart").onclick; window.__smart0=_smart; $("#bSmart").onclick=e=>{ _smart(e); setTimeout(()=>perfectNow(true),30); }; }
 /* تدوير العناصر: لا يتكرر عنصر أكثر من 3 أسابيع متتالية — يُستبدل ببديل من أولويات الأسبوع، أو يرتقي إلى مرحلة «قياس الأثر» ثم «التعميم» */
 const OCC_RX=/الاحتفاء|اليوم العالمي|الأسبوع العالمي|اليوم الوطني|يوم الوطن|يوم التأسيس|يوم المعلم|اليوم الخليجي|رمضان|اليوم العربي/;
 function offWeekOcc(line){ const m=String(line).match(/اليوم العالمي ل?\S+|الأسبوع العالمي ل?\S+|اليوم الوطني|يوم الوطن|يوم التأسيس|يوم المعلم|اليوم الخليجي ل?\S+|رمضان|اليوم العربي ل?\S+/); if(!m) return false;
@@ -3177,7 +3200,7 @@ async function repXlsx(){
 $("#repWord").onclick=repWord; $("#repXlsx").onclick=repXlsx;
 $("#repPdf").onclick=()=>repPdf(false); $("#repPrint").onclick=()=>repPdf(true);
 /* واجهة فحص الجودة الآلي (للقراءة فقط) */
-window.IPF_QA={tidyEl,polish:()=>{polishRows(ROWS);return ROWS.map(r=>r.el);},prettySrc,nearDup,dedupeLines,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
+window.IPF_QA={tidyEl,perfect:()=>perfectNow(true),polish:()=>{polishRows(ROWS);return ROWS.map(r=>r.el);},prettySrc,nearDup,dedupeLines,rows:()=>ROWS, runQ:()=>runQ(), lines:s=>splitLines(s), setRep:x=>{REP_T=x;}};
 
 /* ================= بنك العناصر ================= */
 function openBank(d){ BANKX.clear(); $("#bankSub").textContent=`اختر عنصراً لإضافته إلى مجال «${d||"—"}». المقترحات الأولى تناسب توقيت الأسبوع ${W}.`; $("#bankQ").value=""; drawBank(d); show("#ovBank"); }
@@ -3823,7 +3846,7 @@ function fixRows(idx,fromQual){
   if(n||dup) undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; $("#rec").value=REC; renderRows(); renderPrev(); save(); updQ(); },`✓ أُكمل ${n} وحُذف ${dup} مكرر`);
   else toast("لا شيء يحتاج إصلاحاً آلياً — عدّل الخانة يدوياً إن لزم");
 }
-$("#qFix").onclick=()=>fixRows(null,true);
+$("#qFix").onclick=()=>{ perfectNow(true); fixRows(null,true); };
 $("#qList").addEventListener("click",e=>{ const f=e.target.closest("[data-fixrow]"); if(!f) return; e.stopPropagation(); fixRows([+f.dataset.fixrow],true); },true);
 $("#qExport").onclick=()=>{ hide("#ovQual"); openExport(); };
 $("#qList").addEventListener("click",e=>{ const b=e.target.closest("[data-row]"); if(!b) return; hide("#ovQual"); setView("edit"); const c=$(`.row[data-i="${b.dataset.row}"]`); if(c){ c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1500); } });
@@ -3929,7 +3952,7 @@ const TOOLS_OPEN=()=>!!LS.get("ipf2.toolsOpen",false);
 function drawTools(){ const on=TOOLS_OPEN(); $(".actbox").classList.toggle("toolsOpen",on); const b=$("#bMoreTools b"); if(b) b.textContent=on?"إخفاء الأدوات الأخرى":"أدوات أخرى"; }
 $("#bMoreTools").onclick=()=>{ LS.set("ipf2.toolsOpen",!TOOLS_OPEN()); drawTools(); };
 function renderAll(){ PROF=null; drawSrc(); renderStrip(); renderCompass(); renderRows(); $("#rec").value=REC; renderPrev(); renderGuide(); drawTools(); }
-applySchool(); applyLib(); load(); renderAll(); syncPill();
+applySchool(); applyLib(); load(); renderAll(); syncPill(); setTimeout(()=>perfectNow(false),400);
 (async()=>{ try{ if(window.claude&&claude.use){
   claude.use("downloads").then(d=>{DL=d;}).catch(()=>{});
   claude.use("sample").then(a=>{AI=a; if(a) $$(".ai").forEach(b=>b.classList.remove("hide"));}).catch(()=>{});
