@@ -2562,7 +2562,7 @@ async function cloudInit(){
       applyLib(); load(); renderAll();
     }
     if(SCHOOL.items.length){ load(); renderAll(); }
-    syncPill();
+    syncPill(); CLOUD.done=1; setTimeout(planSum,50);
   }catch(e){ CLOUD.on=false; syncPill(); }
 }
 
@@ -2602,7 +2602,8 @@ function save(){
   saveT=setTimeout(()=>saveFn&&saveFn(),350);
 }
 function planSum(){ try{ const W=repWeeks(0), due=W.filter(w=>w.t<CUR.t||(w.t===CUR.t&&w.w<=CUR.w)), cw=W.find(w=>w.t===CUR.t&&w.w===CUR.w);
-  localStorage.setItem("ipf2.sum",JSON.stringify({at:Date.now(),done:W.filter(w=>w.done).length,total:W.length,due:due.length,dueDone:due.filter(w=>w.done).length,miss:due.filter(w=>!w.done).slice(-4).map(w=>"ف"+w.t+"/"+w.w),cur:CUR&&{t:CUR.t,w:CUR.w,done:!!(cw&&cw.done)},els:W.reduce((a,w)=>a+w.rows.length,0)})); }catch(e){} }
+  const s=({at:Date.now(),done:W.filter(w=>w.done).length,total:W.length,due:due.length,dueDone:due.filter(w=>w.done).length,miss:due.filter(w=>!w.done).slice(-4).map(w=>"ف"+w.t+"/"+w.w),cur:CUR&&{t:CUR.t,w:CUR.w,done:!!(cw&&cw.done)},els:W.reduce((a,w)=>a+w.rows.length,0)});
+  const sig=JSON.stringify(Object.assign({},s,{at:0})); localStorage.setItem("ipf2.sum",JSON.stringify(s)); if(sig!==planSum.sig&&CLOUD.on&&CLOUD.done){ planSum.sig=sig; cloudPut("app/summary",s); } }catch(e){} }
 setTimeout(planSum,1500);
 function saveFlush(){ if(saveFn){ clearTimeout(saveT); saveFn(); } }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") saveFlush(); });

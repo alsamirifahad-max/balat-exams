@@ -2326,6 +2326,12 @@ function vBackup() {
     <div class="acts wrap"><button class="btn pri" data-act="exportJson" type="button">تصدير نسخة احتياطية</button>
     <label class="btn" for="jsonIn" role="button" tabindex="0">استيراد نسخة احتياطية…</label><input type="file" class="vh" id="jsonIn" accept=".json" tabindex="-1"></div>
   </section>
+  <section class="card yarc">
+    <h2>🗄️ أرشيف العام الموحد</h2>
+    <p class="hint">ملف واحد يجمع كل أعمال السنة: الثانوية وتعليم الكبار (الاختبارات، الإسناد، اليومي، النشاط وصوره، أرشيف الفصول) واستمارة خطة التحسين (الأسابيع، المكتبة، التقويم، الإعدادات) — من هذا الجهاز ومن السحابة معاً. احفظه نهاية كل فصل وعام، وتستطيع استعادته كاملاً على أي جهاز. لا يتضمن رمز المزامنة.</p>
+    <div class="acts wrap"><button class="btn pri" data-act="yearExport" type="button">⬇️ تنزيل أرشيف العام</button><label class="btn" for="yearIn" role="button" tabindex="0">استعادة أرشيف…</label><input type="file" class="vh" id="yearIn" accept=".json" tabindex="-1"></div>
+    <p class="hint" id="yearInfo"></p>
+  </section>
   <section class="card"><h2>إعادة الضبط</h2><p class="hint">يعيد الإعدادات والجدول واللجان إلى البيانات الأصلية من نماذج المدرسة، ويحذف الطلاب. يتطلب الرمز الخاص.</p>
   <button class="btn danger" data-act="resetAll" type="button">إعادة ضبط كل البيانات</button></section>`;
 }
@@ -3782,6 +3788,41 @@ function planSyncCard() {
     <div class="syncgrid">${Object.entries(PLAN_SECS).map(([s, n]) => `<div class="synccard"><b>${n}</b><span id="planAt_${s}">${SYNC_CODE ? 'جارٍ التحقق…' : 'فعّل المزامنة بالرمز لتظهر على كل أجهزتك'}</span>${SYNC_CODE ? `<button class="btn sm ghost" data-act="planHist" data-v="${s}" type="button">سجل النسخ</button>` : ''}</div>`).join('')}</div>
     <div class="acts wrap"><button class="btn pri" data-act="planOpen" type="button">فتح الاستمارة</button></div></section>`;
 }
+const YEAR_SKIP = /-(code|role|dev|tour|tab|whint|conflict-.*)$/;
+function yearKeys() { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || k === 'balat-plan-bridge' || k === 'ipf2.syncMeta') continue; if ((k.startsWith(BASE_KEY) && !YEAR_SKIP.test(k)) || k.startsWith('ipf2.')) out[k] = localStorage.getItem(k); } return out; }
+async function cloudSec(sec) {
+  const r = await fetch(API + '?sec=' + sec, { cache: 'no-store', headers: { 'x-code': SYNC_CODE, 'x-by': whoAmI() } });
+  if ((r.headers.get('content-type') || '').includes('json')) return null;
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const txt = (r.headers.get('x-enc') || 'gzip') === 'gzip' ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(buf);
+  return { at: r.headers.get('x-at') || '', data: JSON.parse(txt) };
+}
+async function yearExport() {
+  save(true); toast('جارٍ تجهيز أرشيف العام…');
+  const arc = { kind: 'balat-year', v: 1, at: new Date().toISOString(), device: devName(), keys: yearKeys(), cloud: {} };
+  if (SYNC_CODE && typeof DecompressionStream !== 'undefined') {
+    const secs = ['ex', ...TA_SETS, 'daily', 'act', 'actimg', 'ipf', 'ipflib'];
+    for (const s of secs) { try { const c = await cloudSec(s); if (c) arc.cloud[s] = c; } catch (e) { } }
+    for (const pre of ['a-', 'am-', 'ab-']) for (const s of ['ex', ...TA_SETS]) { try { const c = await cloudSec(pre + s); if (c) arc.cloud[pre + s] = c; } catch (e) { } }
+  }
+  const nK = Object.keys(arc.keys).length, nC = Object.keys(arc.cloud).length;
+  const blob = new Blob([JSON.stringify(arc)], { type: 'application/json' });
+  download(blob, `أرشيف العام - منصة الإدارة المدرسية - ${dateToIso(new Date())}.json`);
+  const el = $('#yearInfo'); if (el) el.textContent = `تم: ${nK} عنصراً محلياً${nC ? ` + ${nC} قسماً من السحابة` : SYNC_CODE ? '' : ' (فعّل المزامنة ليُضمَّن ما على السحابة أيضاً)'} — الحجم ${(blob.size / 1048576).toFixed(1)} م.ب`;
+  toast('تم تنزيل أرشيف العام ✓');
+}
+async function yearImport(f) {
+  let d; try { d = JSON.parse(await f.text()); } catch (e) { return toast('الملف غير صالح', true); }
+  if (!d || d.kind !== 'balat-year' || !d.keys) return toast('هذا ليس ملف «أرشيف العام»', true);
+  if (!(await unlock('استعادة أرشيف العام'))) return;
+  if (!confirm(`استعادة أرشيف ${String(d.at || '').slice(0, 10)}؟ ستُستبدل بيانات هذا الجهاز بمحتوى الأرشيف (تُحفظ نسخة من الحالية تلقائياً أولاً).`)) return;
+  try { download(new Blob([JSON.stringify({ kind: 'balat-year', v: 1, at: new Date().toISOString(), device: devName(), keys: yearKeys(), cloud: {} })], { type: 'application/json' }), `نسخة قبل الاستعادة - ${dateToIso(new Date())}.json`); } catch (e) { }
+  Object.entries(d.keys).forEach(([k, v]) => { if ((k.startsWith(BASE_KEY) && !YEAR_SKIP.test(k)) || k.startsWith('ipf2.')) try { localStorage.setItem(k, v); } catch (e) { } });
+  const ip = d.cloud && d.cloud.ipf && d.cloud.ipf.data && d.cloud.ipf.data.docs, il = d.cloud && d.cloud.ipflib && d.cloud.ipflib.data && d.cloud.ipflib.data.docs;
+  if (ip && !d.keys['ipf2.weeks']) { const w = {}; Object.entries(ip).forEach(([p, v]) => { if (p.startsWith('weeks/') && v) w[p.slice(6)] = Object.assign({ ts: Date.now() }, v); }); localStorage.setItem('ipf2.weeks', JSON.stringify(w)); if (ip['app/settings']) localStorage.setItem('ipf2.settings', JSON.stringify(ip['app/settings'])); }
+  if (il && !d.keys['ipf2.lib']) localStorage.setItem('ipf2.lib', JSON.stringify(Object.values(il).filter(Boolean)));
+  toast('تمت الاستعادة ✓ — جارٍ إعادة التحميل'); setTimeout(() => location.reload(), 900);
+}
 async function planSyncInfo() {
   if (!SYNC_CODE || !document.getElementById('planAt_ipf')) return;
   try { const m = await (await fetch(API + '?meta&secs=ipf,ipflib', { cache: 'no-store', headers: { 'x-code': SYNC_CODE, 'x-by': whoAmI() } })).json();
@@ -3927,6 +3968,7 @@ document.addEventListener('change', async e => {
     if (iso) { S.days[i].g = iso; S.days[i].h = h; save(); render(); } else toast('تاريخ هجري غير صالح', true);
   }
   if (el.classList.contains('slotfile') && el.files.length) { const f = el.files[0]; el.value = ''; if (await unlock('رفع ' + SLOT_NAMES[el.dataset.slot])) processSlot(el.dataset.slot, f); return; }
+  if (el.id === 'yearIn' && el.files[0]) { const f = el.files[0]; el.value = ''; return yearImport(f); }
   if (el.id === 'jsonIn' && el.files[0]) {
     if (!(await unlock('استيراد نسخة احتياطية'))) { el.value = ''; return; }
     try { const d = JSON.parse(await el.files[0].text());
@@ -4103,6 +4145,7 @@ document.addEventListener('click', async e => {
     case 'syncOff': if (await confirmBox('إيقاف المزامنة على هذا الجهاز؟ تبقى البيانات محفوظة عليه، ولن تصله تحديثات الأجهزة الأخرى.')) { SYNC_CODE = ''; try { localStorage.removeItem(BASE_KEY + '-code'); } catch (e) { } syncBadge(); render(); } return;
     case 'restoreConf': { const c = JSON.parse(localStorage.getItem(LS_KEY + '-conflict-' + b.dataset.v) || 'null'); if (c && await confirmBox('استعادة هذه النسخة؟ ستحل محل القسم الحالي وتُرفع للسحابة.')) { applySec(b.dataset.v, c.data); localStorage.removeItem(LS_KEY + '-conflict-' + b.dataset.v); save(true); render(); toast('تمت الاستعادة'); } return; }
     case 'dropConf': localStorage.removeItem(LS_KEY + '-conflict-' + b.dataset.v); return render();
+    case 'yearExport': return yearExport();
     case 'exportJson': return download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `نسخة احتياطية - الاختبارات - ${dateToIso(new Date())}.json`);
     case 'importJson': $('#jsonIn').click(); return;
     case 'resetAll': if (await askCode('إعادة ضبط كل البيانات')) { S = clone(DEF_NOW()); S.days.forEach(fixDay); save(true); await drawBrand(); toast('تمت إعادة الضبط'); render(); } return;

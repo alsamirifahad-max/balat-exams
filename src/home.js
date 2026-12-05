@@ -100,9 +100,26 @@ function pfSwitch() {
   if (!(IS_ADULT || !ROLE || ROLE === 'admin')) return '';
   return `<div class="pfhome" role="group" aria-label="المدرسة"><button type="button" class="${IS_ADULT ? '' : 'on'}" ${IS_ADULT ? 'data-act="profile"' : 'disabled'}><b>🏫 بلاط الشهداء الثانوية</b><small>${IS_ADULT ? 'اضغط للانتقال' : 'أنت هنا — مسؤول الاختبارات'}</small></button><button type="button" class="${IS_ADULT ? 'on' : ''}" ${IS_ADULT ? 'disabled' : 'data-act="profile"'}><b>🌙 مجمع أبي محجن للتعليم المستمر</b><small>${IS_ADULT ? 'أنت هنا — مسؤول التعليم المستمر' : 'قسم مستقل — اضغط للانتقال'}</small></button></div>`;
 }
+let PLAN_SUM_T = 0;
+async function planSumFetch() {
+  if (IS_ADULT || !SYNC_CODE || Date.now() - PLAN_SUM_T < 120000 || typeof DecompressionStream === 'undefined') return;
+  PLAN_SUM_T = Date.now();
+  try {
+    const r = await fetch(API + '?sec=ipf', { cache: 'no-store', headers: { 'x-code': SYNC_CODE, 'x-by': whoAmI() } });
+    if ((r.headers.get('content-type') || '').includes('json')) return;
+    let buf = new Uint8Array(await r.arrayBuffer()), txt;
+    if ((r.headers.get('x-enc') || 'gzip') === 'gzip') txt = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); else txt = new TextDecoder().decode(buf);
+    const s = ((JSON.parse(txt) || {}).docs || {})['app/summary']; if (!s || !s.at) return;
+    let loc = null; try { loc = JSON.parse(localStorage.getItem('ipf2.sum') || 'null'); } catch (e) { }
+    if (loc && loc.at >= s.at) return;
+    localStorage.setItem('ipf2.sum', JSON.stringify(s));
+    const el = document.querySelector('.plancard'); if (el) { const d = document.createElement('div'); d.innerHTML = planHomeCard(); el.replaceWith(d.firstElementChild); }
+  } catch (e) { }
+}
 function planHomeCard() {
   if (IS_ADULT) return '';
   let s = null; try { s = JSON.parse(localStorage.getItem('ipf2.sum') || 'null'); } catch (e) { }
+  planSumFetch();
   if (!s) return `<section class="card plancard"><h2>${svgI(IMP_IC)} خطة التحسين</h2><p class="muted">لم تُفتح الاستمارة على هذا الجهاز بعد — افتحها مرة ليظهر هنا ملخص الإنجاز الأسبوعي.</p><button type="button" class="btn sm" data-act="planOpen">فتح الاستمارة</button></section>`;
   const pct = s.due ? Math.round(s.dueDone / s.due * 100) : 100, ok = pct >= 90 && (!s.cur || s.cur.done);
   const ago = Math.max(0, Math.round((Date.now() - s.at) / 864e5));
