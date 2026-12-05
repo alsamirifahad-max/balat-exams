@@ -318,7 +318,8 @@ var TODAY_ONE = [
   { id: 'cheat', t: 'محضر حالة غش', ic: '⚠️', d: 'نموذج فارغ جاهز' },
   { id: 'absence', t: 'محضر غياب طالب', ic: '🚫', d: 'نموذج فارغ جاهز' },
   { id: 'late15', t: 'تعهد تأخر طالب', ic: '⏱', d: 'لا يتجاوز 15 دقيقة' },
-  { id: 'violation', t: 'محضر مخالفة', ic: '📝', d: 'مخالفة الأنظمة والتعليمات' }
+  { id: 'violation', t: 'محضر مخالفة', ic: '📝', d: 'مخالفة الأنظمة والتعليمات' },
+  { id: 'viCom', t: 'لجنة العوق البصري', ic: '👁', d: 'الجلوس والقارئ والكاتب والملاحظ', when: () => typeof vicAll === 'function' && vicAll().length > 0 }
 ];
 function vToday() {
   if (!S.days.length) return `<section class="card empty"><h2>لا يوجد جدول اختبارات بعد</h2><p class="hint">أدخل أيام الاختبار في «جدول الاختبارات» لتظهر هنا أوراق كل يوم.</p>${roleAllows('schedule') ? '<button class="btn pri" data-tab="schedule" type="button">فتح جدول الاختبارات</button>' : ''}</section>`;
@@ -328,8 +329,9 @@ function vToday() {
   const when = diff === 0 ? '<em class="tdy now">اليوم</em>' : diff === 1 ? '<em class="tdy">غداً</em>' : diff > 1 ? `<em class="tdy">بعد ${diff} أيام</em>` : '<em class="tdy past">انتهى</em>';
   const chips = S.days.map((x, i) => `<button type="button" class="dchip${i === di ? ' on' : ''}${x.g === t ? ' today' : ''}" data-act="todayDay" data-v="${i}"><b>${dayName(x)}</b><small>${dateShort(x)}</small></button>`).join('');
   const pers = d.p.map((p, pi) => `<div class="tper"><div class="tph"><b>الفترة ${esc(p.n || pi + 1)}</b><span>${esc(p.t || '')}</span></div><div class="tsubs">${G.map(g => (p.s[g] || '').trim() ? `<span class="tsub" style="--gc:${GCOL[g]}"><small>${GSHORT[g]}</small>${esc(p.s[g])}</span>` : '').join('') || '<span class="hint">لا مواد</span>'}</div></div>`).join('');
-  const tile = (id, ttl, ic, sub, extra = '') => `<article class="ttile"><div class="tti">${ic}</div><div class="ttx"><b>${ttl}</b><small>${sub}</small></div><div class="tta"><button class="btn sm pri" data-act="todayForm" data-op="pv" data-f="${id}"${extra} type="button">🖨 معاينة وطباعة</button></div></article>`;
-  const dayTiles = DAY_ITEMS.map(it => tile(it.k, it.t, it.per === 'day' ? '📅' : '🕘', it.per === 'day' ? 'لهذا اليوم' : (d.p.length > 1 ? `لكل فترة (${d.p.length})` : 'لفترة اليوم'))).join('');
+  const HUE = ['#2457d6', '#0e9fb8', '#7c3aed', '#0ea372', '#e1306c', '#f59e0b', '#0891b2', '#db2777'];
+  let hi = 0; const tile = (id, ttl, ic, sub, extra = '') => `<button type="button" class="ttile2" style="--th:${HUE[hi++ % HUE.length]}" data-act="todayForm" data-op="pv" data-f="${id}"${extra}><span class="tti2">${ic}</span><b>${ttl}</b><small>${sub}</small><em>🖨 معاينة وطباعة</em></button>`;
+  const dayTiles = DAY_ITEMS.map(it => tile(it.k, it.t, ({ openEnv: '📂', agree: '🤝', daily: '🧾', obsNames: '✍️', obsTable: '📥', qEnv: '✉️', aEnv: '📦', dailyAbs: '📅' })[it.k] || '📄', it.per === 'day' ? 'لهذا اليوم' : (d.p.length > 1 ? `لكل فترة (${d.p.length})` : 'لفترة اليوم'))).join('');
   return `<section class="card todayhero">
     <div class="tdays" role="tablist" aria-label="أيام الاختبار">${chips}</div>
     <div class="tmain"><div><small>${pd.today && di === pd.i ? 'اختبارات اليوم' : 'يوم الاختبار المختار'}</small><h2 class="tday">${dayName(d)} ${when}</h2><p class="tdate">${dateTxt(d, ' — ')}</p></div>
@@ -337,8 +339,8 @@ function vToday() {
     <div class="tpers">${pers}</div>
   </section>
   ${typeof boardHtml === 'function' ? boardHtml(di) : ''}
-  <section class="card"><h2>أوراق هذا اليوم</h2><div class="ttiles">${dayTiles}</div></section>
-  <section class="card"><h2>نماذج تحتاجها أثناء الاختبار</h2><div class="ttiles">${TODAY_ONE.map(x => tile(x.id, x.t, x.ic, x.d)).join('')}</div></section>`;
+  <section class="card"><h2>أوراق هذا اليوم</h2><p class="hint">المس أي ورقة لمعاينتها وطباعتها.</p><div class="ttiles2">${dayTiles}</div></section>
+  <section class="card"><h2>نماذج تحتاجها أثناء الاختبار</h2><div class="ttiles2">${(hi = 0, TODAY_ONE.filter(x => !x.when || x.when()).map(x => tile(x.id, x.t, x.ic, x.d)).join(''))}</div></section>`;
 }
 function todayGroups(fid) {
   const d = S.days[TODAY_DI], f = fById(fid); if (!d || !f) return [];

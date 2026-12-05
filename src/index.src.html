@@ -1688,12 +1688,42 @@ table.et th{background:color-mix(in srgb,var(--pri) 7%,var(--surface2))}
 ::selection{background:color-mix(in srgb,var(--pri) 25%,transparent)}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
 }
+
+@media screen{
+/* الشعار الفاخر: شارة كحلية بإطار ذهبي ومبنى كلاسيكي بأعمدة ونجمة */
+.hometop{background:none!important;box-shadow:none!important;padding:0!important;min-width:0!important;width:auto!important;height:auto!important;border-radius:14px!important;color:inherit;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(246,207,90,.25));transition:transform .2s,filter .2s}
+.hometop span{display:none!important}
+.hometop .lgo{display:block;width:50px;height:50px}
+.hometop:hover{transform:translateY(-1px) scale(1.03);filter:drop-shadow(0 8px 18px rgba(0,0,0,.4)) drop-shadow(0 0 16px rgba(246,207,90,.45))}
+@media (max-width:600px){.hometop .lgo{width:44px;height:44px}}
+.impbar .hometop .lgo{width:38px;height:38px}
+/* لوحة الملاحظين المدمجة */
+.bflt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bflt button{font:inherit;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}.bflt button b{display:inline-block;min-width:1.4em;padding:0 5px;border-radius:999px;background:var(--soft);margin-inline-start:4px}.bflt button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));border-color:transparent;color:#fff}.bflt button.on b{background:rgba(255,255,255,.25)}
+.bgrid2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:7px!important}
+@media (max-width:600px){.bgrid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.bcard{padding:7px!important;gap:5px!important;border-radius:12px!important;border-width:1.5px!important;position:relative}
+.bcard header{flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;min-width:0}.bcard header b{font-size:1.05rem!important;min-width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--pri) 10%,var(--surface));color:var(--pri)!important}
+.bcard header span{font-size:.72rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.bcard header small{font-size:.66rem!important;white-space:nowrap}
+.bcard .bst{width:9px;height:9px;border-radius:50%;flex:none;background:#cbd5e1}.bcard.ok .bst{background:#16a34a}.bcard.part .bst{background:#f59e0b}.bcard.wait .bst{background:#f59e0b55}.bcard.none .bst{background:#dc2626}
+.bcard.ok header b{background:#16a34a;color:#fff!important}.bcard.none header b{background:#fee2e2;color:#b91c1c!important}
+.bname{min-height:36px!important;padding:5px 7px!important;font-size:.78rem!important}
+.bob.bfill{font:inherit;font-size:.74rem;font-weight:700;color:#b91c1c;border:1.5px dashed #f19999;background:#fff5f5;border-radius:9px;padding:6px;min-height:36px;cursor:pointer;text-align:center;width:100%;display:block}
+:root[data-theme="dark"] .bob.bfill{background:#3a1520;border-color:#7f1d1d;color:#fca5a5}
+/* بطاقات الأوراق: البطاقة كلها زر */
+.bbar{display:flex;flex-wrap:wrap;gap:6px!important;align-items:center}.bbar>span:first-child{flex:1 1 100%}.bbar .sp1{display:none}.bbar .btn{flex:1 1 auto}
+.ttiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+@media (max-width:600px){.ttiles2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ttile2{font:inherit;text-align:right;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1.5px solid color-mix(in srgb,var(--th) 25%,var(--line));border-radius:14px;padding:10px 11px;background:linear-gradient(160deg,color-mix(in srgb,var(--th) 9%,var(--surface)),var(--surface) 60%);color:var(--ink);cursor:pointer;min-height:112px;transition:transform .12s,box-shadow .12s,border-color .12s;position:relative;overflow:hidden}
+.ttile2:hover{border-color:var(--th);box-shadow:0 8px 20px color-mix(in srgb,var(--th) 22%,transparent)}.ttile2:active{transform:scale(.97)}
+.tti2{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;background:color-mix(in srgb,var(--th) 16%,var(--surface));margin-bottom:3px}
+.ttile2 b{font-size:.84rem;line-height:1.35}.ttile2 small{font-size:.7rem;color:var(--muted)}.ttile2 em{font-style:normal;font-size:.7rem;font-weight:800;color:var(--th);margin-top:auto;padding-top:4px}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top"><div class="topin">
-    <button type="button" class="hometop" data-act="homeRoles" title="القائمة الرئيسية — كل الأدوار والأقسام" aria-label="القائمة الرئيسية"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v3.2"/><path d="M12 2.6h3.4l-.9 1.1.9 1.1H12"/><path d="M3 10.2 12 5.7l9 4.5"/><path d="M4.5 9.6V20.5h15V9.6"/><path d="M2.5 20.5h19"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/><path d="M7 12.5h1.6M15.4 12.5H17M7 16h1.6M15.4 16H17"/><circle cx="12" cy="11.3" r="1.25"/></svg><span>الرئيسية</span></button>
+    <button type="button" class="hometop" data-act="homeRoles" title="القائمة الرئيسية — كل الأدوار والأقسام" aria-label="القائمة الرئيسية"><svg class="lgo" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><defs><linearGradient id="lgGa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d5"/><stop offset=".45" stop-color="#f6cf5a"/><stop offset=".75" stop-color="#d99a1b"/><stop offset="1" stop-color="#f3c34c"/></linearGradient><linearGradient id="lgNa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3f8c"/><stop offset="1" stop-color="#0a1c40"/></linearGradient><radialGradient id="lgSa" cx=".3" cy=".15" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#lgNa)" stroke="url(#lgGa)" stroke-width="2"/><rect x="4.5" y="4.5" width="39" height="39" rx="10.5" fill="none" stroke="url(#lgGa)" stroke-opacity=".35" stroke-width=".8"/><path d="M24 8.2l1.05 2.13 2.35.34-1.7 1.66.4 2.34L24 13.56l-2.1 1.11.4-2.34-1.7-1.66 2.35-.34z" fill="url(#lgGa)"/><path d="M9.5 21.2 24 15.3l14.5 5.9z" fill="url(#lgGa)"/><rect x="10" y="22.3" width="28" height="2.2" rx=".6" fill="url(#lgGa)"/><g fill="url(#lgGa)"><rect x="11.6" y="25.6" width="2.7" height="9.6" rx=".7"/><rect x="17.2" y="25.6" width="2.7" height="9.6" rx=".7"/><rect x="22.65" y="25.6" width="2.7" height="9.6" rx=".7"/><rect x="28.1" y="25.6" width="2.7" height="9.6" rx=".7"/><rect x="33.7" y="25.6" width="2.7" height="9.6" rx=".7"/></g><rect x="9" y="36.2" width="30" height="2" rx=".6" fill="url(#lgGa)"/><rect x="7.2" y="39.1" width="33.6" height="2.1" rx=".6" fill="url(#lgGa)"/><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#lgSa)"/></svg></button>
     <div><h1 title="الإسناد · الاختبارات واللجان · النشاط الطلابي · خطة التحسين">منصة الإدارة المدرسية المتكاملة</h1><div class="sub" id="topSub">مدرسة بلاط الشهداء الثانوية</div></div>
     <span class="sp1"></span><button type="button" class="topsrch simbtn" data-act="simple" title="العرض المبسّط / الكامل" aria-label="العرض المبسّط"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg></button><button type="button" class="topsrch" data-act="palette" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> بحث <kbd>Ctrl K</kbd></button><div class="topchips"><button type="button" class="pfchip" id="pfChip" data-act="profile" title="التبديل بين الثانوية وتعليم الكبار"></button><span class="wkchip" id="wkChip" hidden></span><button type="button" class="rolechip" id="roleChip" title="دورك على هذا الجهاز — اضغط للتغيير"></button><button type="button" class="setchip" id="setChip" data-tab="assign" title="الإسناد الذي تعمل عليه الآن"></button><button type="button" class="helpbtn themebtn" id="themeBtn" title="المظهر: تلقائي / فاتح / ليلي" aria-label="تغيير المظهر">◐</button><button type="button" class="helpbtn" id="helpBtn" title="جولة تعريفية ومساعدة" aria-label="المساعدة">؟</button><span class="savestate ok" id="saveState">محفوظ على هذا الجهاز</span></div>
   </div></header>

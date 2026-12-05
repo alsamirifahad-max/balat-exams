@@ -536,7 +536,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== لوحة يوم الاختبار: حضور الملاحظين على اللجان ===================== */
-var BOARD_PI = 0;
+var BOARD_PI = 0, BOARD_F = 'all';
 function attOf(sk) { const d = D(); d.att = d.att || {}; return d.att[sk] = d.att[sk] || {}; }
 function boardHtml(di) {
   const day = S.days[di]; if (!day || !S.com.length) return '';
@@ -546,20 +546,23 @@ function boardHtml(di) {
   let tot = 0, here = 0, emptyC = 0;
   const cards = comsOrdered().map(c => {
     const key = `${sk}_${c.no}`, L = obsList(key), n = Math.max(L.length, obsNeed(c.no)); let ok = 0, cnt = 0;
-    const people = Array.from({ length: n }, (_, i) => { const nm = L[i]; if (!nm) { emptyC++; return `<div class="bob empty"><span>— لا يوجد ملاحظ —</span>${canEdit ? `<button type="button" class="btn sm" data-tact="bFill" data-k="${key}" data-i="${i}">من الاحتياط</button>` : ''}</div>`; }
+    const people = Array.from({ length: n }, (_, i) => { const nm = L[i]; if (!nm) { emptyC++; return canEdit ? `<button type="button" class="bob bfill" data-tact="bFill" data-k="${key}" data-i="${i}">＋ من الاحتياط</button>` : '<div class="bob bfill">— لا يوجد ملاحظ —</div>'; }
       cnt++; tot++; const a = att[`${c.no}_${i}`]; if (a && a.n === nm) { ok++; here++; }
       const on = a && a.n === nm;
       return `<div class="bob${on ? ' on' : ''}"><button type="button" class="bname" data-tact="bAtt" data-s="${sk}" data-c="${c.no}" data-i="${i}" data-n="${esc(nm)}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${esc(nm)}${on ? `<small>${esc(a.at)}</small>` : ''}</button>${!on && canEdit ? `<button type="button" class="ic rep" data-tact="bRep" data-k="${key}" data-i="${i}" title="غائب ← استبدال من الاحتياط">↺</button>` : ''}</div>`; });
     const st = !cnt ? 'none' : ok === cnt ? 'ok' : ok ? 'part' : 'wait';
-    return `<article class="bcard ${st}"><header><b>${c.no}</b><span>${esc(bldOf(c))}</span><small>${comSum(c)} طالباً</small></header>${people.join('')}</article>`;
+    if (BOARD_F === 'todo' && st === 'ok') return ''; if (BOARD_F === 'empty' && st !== 'none' && !people.some(x => x.includes('bfill'))) return '';
+    return `<article class="bcard ${st}"><header><b>${c.no}</b><span>${esc(bldOf(c))}</span><small>${comSum(c)} طالب</small><i class="bst"></i></header>${people.join('')}</article>`;
   }).join('');
+  const cnt = { all: S.com.length }; { let t = 0, e = 0; comsOrdered().forEach(c => { const L = obsList(`${sk}_${c.no}`), nm = L.filter(Boolean).length, ok = L.filter((x, i) => x && (att[`${c.no}_${i}`] || {}).n === x).length; if (nm < obsNeed(c.no)) e++; if (!nm || ok < nm) t++; }); cnt.todo = t; cnt.empty = e; }
+  const fl = `<div class="bflt" role="group" aria-label="عرض اللجان">${[['all', 'كل اللجان'], ['todo', 'لم يكتمل حضورها'], ['empty', 'بلا ملاحظ']].map(([k, t]) => `<button type="button" class="${BOARD_F === k ? 'on' : ''}" data-tact="bF" data-v="${k}">${t} <b>${cnt[k]}</b></button>`).join('')}</div>`;
   const pct = tot ? Math.round(100 * here / tot) : 0;
   return `<section class="card board"><div class="bhead"><div><h2>لوحة الملاحظين — ${dayName(day)} ${dateShort(day)}</h2><p class="hint">المس اسم الملاحظ عند حضوره فيصبح أخضر. ↺ يستبدل الغائب بأول اسم في الاحتياط. التحديث يظهر على أجهزة الجميع.</p></div>
     <div class="bcount"><b>${here}</b><span>من ${tot} حضروا</span><i style="--p:${pct}%"></i></div></div>
     ${day.p.length > 1 ? `<div class="semchips" role="group">${day.p.map((p, i) => `<button type="button" class="${i === BOARD_PI ? 'on' : ''}" data-tact="bPer" data-v="${i}">الفترة ${esc(p.n || i + 1)}</button>`).join('')}</div>` : ''}
     <div class="bbar"><span>الاحتياط المتاح: <b>${res.length}</b>${res.length ? ` — ${res.slice(0, 4).map(esc).join('، ')}${res.length > 4 ? '…' : ''}` : ''}</span>${emptyC ? `<span class="bad">${emptyC} لجنة بلا ملاحظ</span>` : ''}
       <span class="sp1"></span><button class="btn sm" data-tact="bAll" data-s="${sk}" type="button">تأشير الكل حاضر</button><button class="btn sm ghost" data-tact="bClr" data-s="${sk}" type="button">مسح التأشير</button><button class="btn sm pri" data-tact="bPrint" data-s="${sk}" type="button">طباعة كشف الملاحظين</button></div>
-    <div class="bgrid2">${cards}</div></section>`;
+    ${fl}<div class="bgrid2">${cards || '<p class="hint">✓ لا توجد لجان في هذا التصنيف.</p>'}</div></section>`;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-tact]'); if (!b) return; const a = b.dataset.tact;
@@ -569,6 +572,7 @@ document.addEventListener('click', async e => {
   else if (a === 'bAll') { const sk = b.dataset.s, att = attOf(sk); S.com.forEach(c => obsList(`${sk}_${c.no}`).forEach((n, i) => { if (n) att[`${c.no}_${i}`] = att[`${c.no}_${i}`] && att[`${c.no}_${i}`].n === n ? att[`${c.no}_${i}`] : { n, at: stamp().split(' ')[1] }; })); save(); render(); }
   else if (a === 'bClr') { if (await confirmBox('مسح تأشير الحضور لهذه الفترة؟')) { D().att[b.dataset.s] = {}; save(); render(); } }
   else if (a === 'bPer') { BOARD_PI = +b.dataset.v; render(); }
+  else if (a === 'bF') { BOARD_F = b.dataset.v; render(); }
   else if (a === 'bPrint') { const f = FORMS.find(x => x.id === 'obsNames'); openPreview([{ land: false, pages: buildForm(f, { ses: b.dataset.s }), t: 'أسماء الملاحظين على اللجان' }], fname('أسماء الملاحظين على اللجان')); }
 });
 
