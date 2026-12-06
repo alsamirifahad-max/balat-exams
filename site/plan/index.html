@@ -404,6 +404,23 @@ textarea.el{min-height:50px}
 .pdoms-w .pdoms{margin:6px 0}
 .pst-det{margin:6px 0 10px}.pst-det summary{cursor:pointer;font-size:13px;color:var(--mut,#667)}
 .pst-acts{display:grid;gap:8px;padding-top:4px}.pastedlg [hidden]{display:none!important}.pastedlg.has .pst-how,.pastedlg.has .pst-clip,.pastedlg.has .pst-or{display:none}.pastedlg.has #pasteTx{min-height:150px}.pst-ok{min-height:52px;font-size:17px!important;border-radius:14px!important}.pst-add{font-size:13px!important}
+
+/* الخطوات الثلاث: البطاقة الوحيدة التي يحتاجها المستخدم */
+.gd-steps.g3 li>div{flex:1;display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0}
+.gd-steps.g3 small{color:var(--mut,#667);font-size:12.5px;line-height:1.6}
+.gd-sub{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--mut,#667)}
+.gd-paste,.gd-dl{width:100%;min-height:52px;font-size:17px!important;font-weight:800!important;border-radius:14px!important;color:#fff!important;border:0!important;margin:4px 0}
+.gd-paste{background:linear-gradient(135deg,#16a34a,#0d9488)!important;box-shadow:0 10px 22px -10px #16a34aaa}
+.gd-dl{background:linear-gradient(135deg,#2457d6,#0e9fb8)!important;box-shadow:0 10px 22px -10px #2457d6aa}
+.gd-steps.g3 li.wait{opacity:.6}
+.moreopts{margin:12px 0;border:1.5px dashed var(--line,#dfe3d8);border-radius:18px;background:var(--card,#fff)}
+.moreopts>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.moreopts>summary::-webkit-details-marker{display:none}
+.moreopts>summary>span:nth-child(2){flex:1;display:flex;flex-direction:column}.moreopts>summary small{color:var(--mut,#667);font-size:12px}
+.mo-i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#eef2ea;font-size:18px}.mo-c{font-style:normal;transition:transform .2s;color:var(--mut,#667)}.moreopts[open] .mo-c{transform:rotate(180deg)}
+.moreopts[open]{border-style:solid;padding-bottom:4px}.moreopts>.card{margin:0 10px 10px;box-shadow:none}
+#libCount,#schCount{font-size:11.5px;padding:2px 8px;white-space:nowrap}
+
+@media (max-width:600px){.top .brand .mark{display:none}.top .brand p{font-size:12px;line-height:1.5}.top .brand h1{font-size:19px}}
 </style>
 </head>
 <body>
@@ -446,6 +463,7 @@ textarea.el{min-height:50px}
 
   <section class="card guide" id="guide"></section>
 
+  <details class="moreopts" id="moreOpts"><summary><span class="mo-i">⚙️</span><span><b>طرق أخرى وأدوات</b><small>مصدر التعبئة · بناء بالاختيار · الفحص · التقرير الفصلي · النسخ والتفريغ</small></span><i class="mo-c">▾</i></summary>
   <section class="card srcbox">
     <div class="sb-h"><span class="stepn">1</span><div><b>مصدر بناء الاستمارة</b><small>اختر من أين تُبنى استمارة هذا الأسبوع — وتعمل كل الأدوات بعده وفق اختيارك.</small></div></div>
     <div class="srcs" id="srcs">
@@ -459,8 +477,8 @@ textarea.el{min-height:50px}
   <section class="card actbox">
     <div class="sb-h"><span class="stepn">2</span><div><b>أدوات البناء</b><small id="actSub">كل أداة تعمل الآن من: التقويم الخاص بالمدرسة</small></div></div>
     <div class="acts2">
-      <button class="act main pastemain" id="bPaste"><span class="ai">📋</span><b>لصق قائمة العناصر</b><small>انسخ عناصر الأسبوع والصقها — ونكمل الباقي</small></button>
-      <button class="act" id="bSmart"><span class="ai">✨</span><b>تعبئة تلقائية</b><small id="smartTx">المبادرات المستحقة هذا الأسبوع</small></button>
+      <button class="act" id="bPaste"><span class="ai">📋</span><b>لصق قائمة العناصر</b><small>توزيع تلقائي على المجالات</small></button>
+      <button class="act main" id="bSmart"><span class="ai">✨</span><b>تعبئة تلقائية</b><small id="smartTx">المبادرات المستحقة هذا الأسبوع</small></button>
       <button class="act" id="bBuild"><span class="ai">🏗️</span><b>بناء بالاختيار</b><small>تختار العناصر وإجراءاتها</small></button>
       <button class="act x2" id="bExc"><span class="ai">🏅</span><b>إطار التميز المدرسي</b><small>مجالات التقويم ومعاييره</small></button>
       <button class="act x2" id="bRep"><span class="ai">📊</span><b>التقرير الفصلي</b><small>تغطية المجالات والمعايير</small></button>
@@ -470,6 +488,7 @@ textarea.el{min-height:50px}
       <button class="act danger x2" id="bClear"><span class="ai">🧹</span><b>تفريغ</b><small>مسح الأسبوع (مع تراجع)</small></button>
     </div>
   </section>
+  </details>
 
   <section class="card compass min" id="compass" style="--ph: #c0392b;"><div class="cp-h"><div style="flex:1;min-width:240px"><div class="cp-t">🧭 بوصلة الأسبوع 12 · <span class="ph" style="background:#c0392b">قبل إجازة الخريف</span></div>
     <div class="cp-head">الأسبوع الذي يسبق إجازة الخريف: لا غياب حتى آخر يوم</div></div>
@@ -2726,7 +2745,7 @@ function save(){
     const filled=rows.some(r=>r.el.trim());
     if(filled){ const b=DB[k]&&DB[k].build; DB[k]={rows,rec,ts:Date.now()}; if(b) DB[k].build=b; cloudPut("weeks/"+k,DB[k]); }
     else if(DB[k]){ delete DB[k]; cloudPut("weeks/"+k,null); }
-    LS.set("ipf2.weeks",DB); planSum(); renderStrip(true); $("#libCount").textContent=LIB.length+savedKeys().length; ARCH.schedule();
+    LS.set("ipf2.weeks",DB); planSum(); renderStrip(true); $("#libCount").textContent=nWord(LIB.length+savedKeys().length,"ملف"); ARCH.schedule();
   };
   saveT=setTimeout(()=>saveFn&&saveFn(),350);
 }
@@ -2763,7 +2782,8 @@ function weekEntries(){
     (DB[k].rows||[]).forEach(r=>{ if(r.el&&r.el.trim()&&r.proc&&r.proc.trim()&&r.comm&&r.comm.trim()&&r.sup&&r.sup.trim()) out.push({d:r.d,el:r.el,proc:r.proc,comm:r.comm||"",sup:r.sup||"",src:`خطة الأسبوع ${w} – الفصل ${t==1?"الأول":"الثاني"}`}); }); });
   return out;
 }
-function applyLib(){ setUserLib(LIB, ST.useLib!==false, weekEntries()); $("#libCount").textContent=LIB.length+savedKeys().length; }
+function nWord(n,w){ n=+n||0; return n===0?"فارغة":n===1?w+" واحد":n===2?w+"ان":n<=10?n+" "+({"ملف":"ملفات","مبادرة":"مبادرات"}[w]||w):n+" "+({"ملف":"ملفاً","مبادرة":"مبادرة"}[w]||w); }
+function applyLib(){ setUserLib(LIB, ST.useLib!==false, weekEntries()); $("#libCount").textContent=nWord(LIB.length+savedKeys().length,"ملف"); }
 function libBytes(o){ return new Blob([JSON.stringify(o)]).size; }
 function fitDoc(o){ // حد المستند 256KB
   o=JSON.parse(JSON.stringify(o));
@@ -3443,7 +3463,7 @@ function applySchool(){
   { const mm=(SCH.plans.find(p=>p.meta)||{}).meta; if(mm&&mm.anchor&&!SCH.cfg.anchorSet&&SCH.cfg.anchor!==mm.anchor) SCH.cfg.anchor=mm.anchor; }
   setSchool(items,SCH.cfg); SCHOOL.meta=(SCH.plans.find(p=>p.meta)||{}).meta||null; SCHOOL.wk=key();
   const due=SCHOOL.items.length?schoolDueThisWeek(key()).length:0;
-  $("#schCount").textContent=SCHOOL.items.length?(due?due+"/"+SCHOOL.items.length:SCHOOL.items.length):"0";
+  $("#schCount").textContent=SCHOOL.items.length?(due?`${due} مستحقة من ${SCHOOL.items.length}`:nWord(SCHOOL.items.length,"مبادرة")):"لم تُرفع";
   $("#bSch").classList.toggle("strict",!!(SCH.cfg.strict&&SCHOOL.items.length));
 }
 const domsOfPlan=()=>[...new Set(SCHOOL.all.map(i=>i.dplan||i.d).filter(Boolean))];
@@ -3962,20 +3982,25 @@ function renderGuide(){ const g=$("#guide"); if(!g) return; try{
   const srcN={lib:"📚 ملفات مكتبتي",school:"🏫 التقويم الخاص بالمدرسة",both:"🔗 الاثنان معاً"}[curSrc()]||"بنك العناصر";
   const st=(n,cls,body)=>`<li class="${cls}"><span class="gn">${cls==="ok"?"✓":n}</span><div>${body}</div></li>`;
   g.style.setProperty("--ph",ph.c);
+  const doms=new Set(ROWS.filter(r=>r.el&&r.el.trim()).map(r=>r.d)).size, nEl=ROWS.reduce((a,r)=>a+splitLines(r.el||"").length,0);
   g.innerHTML=`<div class="gd-top"><span class="gd-wk">الأسبوع <b>${W}</b></span><div><b class="gd-h">${esc(p.head||"")}</b><small>${p.phases.map(z=>`<span class="ph" style="background:${z.c}">${esc(z.l)}</span>`).join(" ")} ${esc(x.h[0])} – ${esc(x.h[1])} هـ</small></div></div>
-  <ol class="gd-steps">
-   ${st(1,"ok",`<b>المصدر:</b> ${srcN} <button class="lnk" data-gd="src">تغيير</button>`)}
-   ${st(2,filled?"ok":"cur",filled?`<b>تمت التعبئة:</b> ${filled} مجالات — عدّل أي سطر بالضغط عليه <button class="lnk" data-gd="fill">إعادة التعبئة</button>`:`<b>املأ الاستمارة بضغطة:</b> <button class="btn sm pri" data-gd="fill">✨ تعبئة تلقائية</button><small>تختار ما يناسب هذا الأسبوع وموقعه من العام</small>`)}
-   ${st(3,filled?"cur":"wait",`<b>راجع ثم نزّل:</b> ${q!=null?`<button class="gq ${q>=85?"ok":q>=65?"mid":"low"}" data-gd="qual">الجودة ${q}/100</button>`:""} <button class="btn sm ${filled?"pri":""}" data-gd="dl"${filled?"":" disabled"}>⬇️ تنزيل وطباعة</button>`)}
+  <ol class="gd-steps g3">
+   ${st(1,filled?"ok":"cur",filled?`<b>تمت التعبئة:</b> ${nEl} عناصر على ${doms} مجالات<div class="gd-sub"><button class="lnk" data-gd="paste">📋 لصق قائمة جديدة</button><button class="lnk" data-gd="fill">✨ تعبئة تلقائية</button></div>`
+     :`<b>الصق قائمة عناصر الأسبوع</b><small>انسخها من واتساب أو ملف — ونكتب الإجراءات واللجان ودور المشرف تلقائياً</small><button class="btn gd-paste" data-gd="paste">📋 الصق قائمتك</button><div class="gd-sub">ليس لديك قائمة؟ <button class="lnk" data-gd="fill">✨ تعبئة تلقائية من ${srcN}</button></div>`)}
+   ${st(2,!filled?"wait":q>=100?"ok":"cur",`<b>راجع</b>${filled?`<div class="gd-sub">${q!=null?`<button class="gq ${q>=85?"ok":q>=65?"mid":"low"}" data-gd="qual">الجودة ${q}/100</button>`:""}<button class="lnk" data-gd="pv">📄 معاينة الاستمارة</button></div><small>عدّل أي سطر بالضغط عليه في «استمارة الأسبوع» بالأسفل</small>`:`<small>تظهر هنا درجة الجودة ومعاينة الاستمارة بعد التعبئة</small>`}`)}
+   ${st(3,filled?"cur":"wait",`<b>نزّل واطبع</b>${filled?`<button class="btn gd-dl" data-gd="dl">⬇️ تنزيل وطباعة</button>`:`<small>بعد التعبئة</small>`}`)}
   </ol>`;
  }catch(e){} }
 $("#guide").addEventListener("click",e=>{ const b=e.target.closest("[data-gd]"); if(!b) return; const a=b.dataset.gd;
-  if(a==="fill"){ if(ROWS.some(r=>r.el&&r.el.trim())){ $("#bClear").click(); setTimeout(()=>$("#bSmart").click(),60); } else $("#bSmart").click(); }
-  if(a==="src") $(".srcbox").scrollIntoView({behavior:"smooth",block:"center"});
+  if(a==="fill") $("#bSmart").click();
+  if(a==="src"){ $("#moreOpts").open=true; $(".srcbox").scrollIntoView({behavior:"smooth",block:"center"}); }
+  if(a==="paste") openPaste();
+  if(a==="pv"){ const t=document.querySelector('.tab[data-v="prev"]'); if(t){ t.click(); t.scrollIntoView({behavior:"smooth",block:"start"}); } }
   if(a==="dl") openExport(); if(a==="qual") openQual(); });
 const TOOLS_OPEN=()=>!!LS.get("ipf2.toolsOpen",false);
 function drawTools(){ const on=TOOLS_OPEN(); $(".actbox").classList.toggle("toolsOpen",on); const b=$("#bMoreTools b"); if(b) b.textContent=on?"إخفاء الأدوات الأخرى":"أدوات أخرى"; }
 $("#bMoreTools").onclick=()=>{ LS.set("ipf2.toolsOpen",!TOOLS_OPEN()); drawTools(); };
+{ const mo=$("#moreOpts"); if(mo){ mo.open=!!LS.get("ipf2.moreOpen",false); mo.addEventListener("toggle",()=>LS.set("ipf2.moreOpen",mo.open)); } }
 function renderAll(){ PROF=null; drawSrc(); renderStrip(); renderCompass(); renderRows(); $("#rec").value=REC; renderPrev(); renderGuide(); drawTools(); }
 applySchool(); applyLib(); load(); renderAll(); syncPill(); setTimeout(()=>perfectNow(false),400);
 (async()=>{ try{ if(window.claude&&claude.use){

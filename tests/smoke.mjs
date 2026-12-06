@@ -19,6 +19,7 @@ for (const prof of ['main', 'adult']) {
   p.errs.length ? bad(`${prof}: أخطاء الصفحة ${p.errs.join(' | ')}`) : ok(`${prof}: لا أخطاء برمجية`);
 }
 { const p = await page(); await p.goto(`${BASE}/plan/`); await p.waitForTimeout(2000);
+  await p.evaluate(() => { const m = document.getElementById('moreOpts'); if (m) m.open = true; });
   for (const w of [1, 2, 3, 4]) { await p.click(`#strip .wk[data-w="${w}"]`); await p.click('#bSmart'); await p.waitForTimeout(150); }
   const q = await p.evaluate(() => { const R = window.IPF_QA.rows(); return { n: R.length, miss: R.filter(r => r.el.trim() && (!r.proc.trim() || !r.sup.trim())).length }; });
   q.n && !q.miss ? ok(`الاستمارة: التعبئة الآلية كاملة (${q.n} صفاً)`) : bad(`الاستمارة: صفوف ناقصة ${q.miss}/${q.n}`);
