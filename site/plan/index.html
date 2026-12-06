@@ -421,6 +421,35 @@ textarea.el{min-height:50px}
 #libCount,#schCount{font-size:11.5px;padding:2px 8px;white-space:nowrap}
 
 @media (max-width:600px){.top .brand .mark{display:none}.top .brand p{font-size:12px;line-height:1.5}.top .brand h1{font-size:19px}}
+
+/* ===== اللمسة الأخيرة: شريط سفلي بحسب الخطوة، رأس مضغوط، بوصلة بسطر واحد ===== */
+@media (max-width:860px){
+  .mbar #mPaste{flex:2;background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;font-size:15px}
+  .mbar:not(.filled) #mView,.mbar:not(.filled) #mExport{display:none}
+  .mbar.filled #mPaste{flex:1;background:#f0f4ea;color:var(--gd);font-size:13px}
+  .mbar.filled #mExport{flex:2;font-size:15px;background:linear-gradient(135deg,#2457d6,#0e9fb8)}
+  .mbar button{min-height:54px}
+  .top{padding:12px 14px 58px!important}
+  .top .brand{gap:10px;align-items:center}
+  .top .brand h1{font-size:17px!important;line-height:1.35;margin:0}
+  .top .brand p{display:none}
+  .top .brand .pill{margin-top:4px;font-size:11px;padding:2px 9px}
+  .top .homeb{flex:none}
+  .top .tb{width:100%;flex-wrap:nowrap;gap:6px}
+  .top .tb .btn{flex:1;min-width:0;padding:7px 8px;font-size:13px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .tb .btn .badge{font-size:10.5px}
+  .compass.min{padding:10px 12px!important}
+  .compass.min .cp-h{flex-wrap:nowrap;align-items:center}
+  .compass.min .cp-h>div:first-child{min-width:0!important}
+  .compass.min .cp-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .compass.min #cpApply{display:none}
+  .compass.min .cp-tog{white-space:nowrap}
+}
+@media (min-width:861px){
+  .gd-steps.g3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .gd-steps.g3 li{height:100%}
+  .gd-paste,.gd-dl{margin-top:auto}
+}
 </style>
 </head>
 <body>
@@ -3982,6 +4011,7 @@ function renderGuide(){ const g=$("#guide"); if(!g) return; try{
   const srcN={lib:"📚 ملفات مكتبتي",school:"🏫 التقويم الخاص بالمدرسة",both:"🔗 الاثنان معاً"}[curSrc()]||"بنك العناصر";
   const st=(n,cls,body)=>`<li class="${cls}"><span class="gn">${cls==="ok"?"✓":n}</span><div>${body}</div></li>`;
   g.style.setProperty("--ph",ph.c);
+  { const mb=document.querySelector(".mbar"); if(mb) mb.classList.toggle("filled",!!filled); const mp=$("#mPaste"); if(mp) mp.innerHTML=filled?'<span>📋</span>لصق جديد':'<span>📋</span>الصق قائمتك'; }
   const doms=new Set(ROWS.filter(r=>r.el&&r.el.trim()).map(r=>r.d)).size, nEl=ROWS.reduce((a,r)=>a+splitLines(r.el||"").length,0);
   g.innerHTML=`<div class="gd-top"><span class="gd-wk">الأسبوع <b>${W}</b></span><div><b class="gd-h">${esc(p.head||"")}</b><small>${p.phases.map(z=>`<span class="ph" style="background:${z.c}">${esc(z.l)}</span>`).join(" ")} ${esc(x.h[0])} – ${esc(x.h[1])} هـ</small></div></div>
   <ol class="gd-steps g3">
