@@ -465,6 +465,17 @@ textarea.el{min-height:50px}
 .ex-pv.big{cursor:zoom-out}.ex-pv-in{width:1056px}.ex-pv.big{max-height:66vh}.ex-pv-in .sheet{margin:0!important;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .ex-zoom{position:sticky;bottom:4px;float:left;background:rgba(20,40,20,.75);color:#fff;font-size:11.5px;border-radius:999px;padding:3px 9px;pointer-events:none}
 .ex-fix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.ex-fix #exQual{flex:1}.ex-fix #exQual .qi{margin:0!important}
+
+/* ترتيب نافذة العناصر: الخانة أولاً ثم الاقتراحات ملاصقة لها */
+.pastedlg #pasteTx{margin-top:4px;min-height:96px}
+.pst-sug{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px;margin:8px 0 4px}
+.pst-sug .ps{flex:0 1 auto!important;max-width:100%!important;flex-direction:row!important;align-items:center;gap:6px;padding:7px 11px;font-size:14px;font-weight:700;color:#1f3a12;border-radius:999px;line-height:1.45;white-space:normal}
+.pst-sug .ps i{font-style:normal;width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e4f2d8;color:#2f6b10;font-size:13px}
+.ps-h{flex:1 1 100%!important;max-width:none!important;font-size:12.5px}
+.pst-what{background:none;border:0;padding:2px 2px 0;margin:4px 0;font-size:12.5px;color:var(--mut,#667);line-height:1.7}
+.pastedlg.has .pst-what{display:none}
+.pst-clip{width:100%;min-height:44px;margin-top:10px;font-size:13.5px!important;font-weight:700!important;background:#f3f8ee!important;color:#2f6b10!important;border:1.5px dashed #b9d9a0!important;border-radius:12px!important;box-shadow:none!important;white-space:normal;line-height:1.5}
+.pastedlg.has .pst-clip{display:none}
 </style>
 </head>
 <body>
@@ -715,22 +726,17 @@ textarea.el{min-height:50px}
 
 <!-- لصق قائمة -->
 <div class="ov" id="ovPaste"><div class="card dlg pastedlg">
-  <div class="pst-h"><span class="pst-i">📋</span><div><h3>الصق عناصر هذا الأسبوع</h3><p>ونحن نكمل الباقي تلقائياً</p></div><button class="btn sm ghost" data-close="" aria-label="إغلاق">✕</button></div>
-  <ol class="pst-how"><li><b>انسخ</b> قائمة العناصر من واتساب أو ملف أو رسالة — كل عنصر في سطر.</li><li><b>الصقها</b> بالزر الأخضر أو في الخانة.</li><li><b>اعتمد</b> — فنوزّعها على المجالات، ونكتب الإجراءات واللجان ودور المشرف.</li></ol>
-  <button class="btn pri pst-clip" id="bClip">📋 لصق من الحافظة واعتماد فوراً</button>
-  <div class="pst-or"><span>أو اكتبها / الصقها هنا</span></div>
-  <div class="pst-what"><b>✍️ ماذا أكتب؟</b> عناوين الموضوعات التي ستعمل المدرسة على تحسينها هذا الأسبوع — <b>كل عنصر في سطر</b>. مثل: <i>الانضباط المدرسي</i> · <i>الاختبارات الوطنية «نسمو»</i> · <i>الزيارات الصفية</i>.<br><small>💡 اكتب أول كلمة أو حروفها فتظهر لك عناصر جاهزة — المس المناسب منها.</small></div>
-  <textarea id="pasteTx" rows="4" placeholder="مثال:
-تفعيل حصص النوادي لطلاب العوق البصري
-مجتمعات مهنية لتحليل نتائج الفترة الأولى
-مشاركة الطلاب في الاختبارات الخارجية «نسمو»"></textarea>
+  <div class="pst-h"><span class="pst-i">📋</span><div><h3>عناصر هذا الأسبوع</h3><p>اكتب أو الصق — كل عنصر في سطر، ونكمل الباقي</p></div><button class="btn sm ghost" data-close="" aria-label="إغلاق">✕</button></div>
+  <textarea id="pasteTx" rows="4" placeholder="اكتب هنا أول عنصر… مثل: الانضباط المدرسي"></textarea>
   <div class="pst-sug" id="pstSug" aria-live="polite"></div>
-  <div class="pst-ct"><span class="pct" id="pasteCt">لم يُلصق شيء بعد</span><button class="btn sm ghost" id="bAnalyze" hidden>🔍 تحديث</button></div>
+  <p class="pst-what">💡 <b>العنصر</b> = الموضوع الذي ستعمل المدرسة على تحسينه هذا الأسبوع. اكتب حروفه الأولى وستظهر لك عناصر جاهزة — المس المناسب.</p>
+  <div class="pst-ct"><span class="pct" id="pasteCt">لم يُكتب شيء بعد</span><button class="btn sm ghost" id="bAnalyze" hidden>🔍 تحديث</button></div>
   <div id="pasteRes" class="hide">
     <div class="pdoms-w"></div>
     <details class="pst-det"><summary>عرض التوزيع على المجالات وتعديله (اختياري)</summary><div class="list" id="pasteList"></div></details>
     <div class="pst-acts"><button class="btn pri pst-ok" id="bApplyPaste">✓ اعتماد الآن</button><button class="btn pst-add" id="bAddPaste" hidden>＋ إضافتها إلى عناصر الأسبوع الحالية بدل استبدالها</button></div>
   </div>
+  <button class="btn pst-clip" id="bClip">📋 نسختَ القائمة من واتساب أو ملف؟ المس هنا للصقها واعتمادها فوراً</button>
 </div></div>
 
 <!-- التقرير الفصلي -->
@@ -3095,14 +3101,14 @@ $("#bClear").onclick=()=>{
 
 /* ================= لصق قائمة ================= */
 let PASTE=[];
-const openPaste=()=>{ $("#pasteTx").value=""; PASTE=[]; $(".pastedlg").classList.remove("has"); setTimeout(pstSugDraw,30); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; $("#bAddPaste").hidden=!ROWS.some(r=>r.el.trim()); show("#ovPaste"); };
+const openPaste=()=>{ $("#pasteTx").value=""; PASTE=[]; $(".pastedlg").classList.remove("has"); setTimeout(pstSugDraw,30); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; $("#bAddPaste").hidden=!ROWS.some(r=>r.el.trim()); show("#ovPaste"); };
 $("#bClip").onclick=async()=>{ let t=""; try{ t=await navigator.clipboard.readText(); }catch(e){}
   if(!t||!t.trim()){ toast("لم أتمكن من قراءة الحافظة — الصق القائمة في الخانة بالضغط المطوّل ثم «لصق»",4500); return $("#pasteTx").focus(); }
   $("#pasteTx").value=t; analyzePaste(false); if(!PASTE.length) return toast("لم أجد عناصر في النص المنسوخ",3000); applyPaste("replace"); };
 $("#bPaste").onclick=openPaste; $("#mPaste").onclick=openPaste;
 function analyzePaste(manual){
   const lines=$("#pasteTx").value.split(/\n/).map(cleanEl).filter(x=>x.length>1);
-  if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
+  if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
   PASTE=lines.map(l=>{ const si=schoolItemFor(l,null); if(si) return {l:/^\d{1,2}\s/.test(l)?l:schoolElLine(si),d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")}; if(SCH.cfg.strict&&SCHOOL.items.length){ const c=classify(l); return {l,d:c.d,t:"⛔ خارج خطة المدرسة"}; } const ue=userEntryFor(l,null); if(ue&&DOMAINS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src}; const c=classify(l); return {l,d:c.d,t:c.t}; });
   drawPaste();
   $("#pasteRes").classList.remove("hide");
@@ -3150,17 +3156,17 @@ function pstSearch(q){ const full=acSearch(q), M=new Map(); full.forEach((x,i)=>
   return [...M.values()].sort((a,b)=>b.n-a.n).slice(0,5); }
 function pstSugDraw(){ const ta=$("#pasteTx"), box=$("#pstSug"); if(!ta||!box) return;
   const L=acLine(ta), q=L.text.replace(/^[\s\-–•*\d.)]+/,"").trim(); let list=[], head="";
-  if(q.length>=2){ list=pstSearch(q); head=list.length?"اقتراحات تناسب ما كتبت — المس لإكماله":"لا يوجد اقتراح مطابق — أكمل كتابته بنفسك"; }
-  else if(!ta.value.trim()){ const pri=[...document.querySelectorAll("#compass [data-cp-v]")].map(b=>({v:b.dataset.cpV,s:"أولوية هذا الأسبوع",k:"pri"})); const seen=new Set(); list=pri.filter(x=>x.v&&!seen.has(x.v)&&seen.add(x.v)).slice(0,6); head=list.length?"عناصر مقترحة لهذا الأسبوع — المس لإضافتها":""; }
+  if(q.length>=2){ list=pstSearch(q); head=list.length?"🔎 هل تقصد؟ المس لإكماله":"لا يوجد اقتراح مطابق — أكمل كتابته بنفسك"; }
+  else { const have=new Set(ta.value.split("\n").map(l=>norm(l.trim())).filter(Boolean)); const pri=[...document.querySelectorAll("#compass [data-cp-v]")].map(b=>({v:b.dataset.cpV,s:"أولوية هذا الأسبوع",k:"pri"})); const seen=new Set(); list=pri.filter(x=>x.v&&!have.has(norm(x.v))&&!seen.has(x.v)&&seen.add(x.v)).slice(0,6); head=list.length?(have.size?"⭐ أضف عنصراً آخر، أو اكتب في سطر جديد":"⭐ مقترحة لهذا الأسبوع — المس لإضافتها"):""; }
   if(!list.length&&!head){ box.innerHTML=""; return; }
-  box.innerHTML=(head?`<div class="ps-h">${head}</div>`:"")+list.map((x,i)=>`<button type="button" class="ps" data-i="${i}"><b>${esc(x.v)}</b><small>${esc(x.s||"")}</small></button>`).join("");
+  box.innerHTML=(head?`<div class="ps-h">${head}</div>`:"")+list.map((x,i)=>`<button type="button" class="ps" data-i="${i}" title="${esc(x.s||"")}"><i>＋</i>${esc(x.v)}</button>`).join("");
   box._list=list; box._line=q.length>=2; }
 $("#pasteTx").addEventListener("input",pstSugDraw); $("#pasteTx").addEventListener("click",pstSugDraw); $("#pasteTx").addEventListener("keyup",e=>{ if(/Arrow/.test(e.key)) pstSugDraw(); });
 $("#pstSug").addEventListener("mousedown",e=>{ if(e.target.closest(".ps")) e.preventDefault(); });
 $("#pstSug").addEventListener("click",e=>{ const b=e.target.closest(".ps"); if(!b) return; const box=$("#pstSug"), x=box._list[+b.dataset.i], ta=$("#pasteTx"); if(!x) return;
   if(box._line){ const L=acLine(ta), v=ta.value; ta.value=v.slice(0,L.a)+x.v+"\n"+v.slice(L.b).replace(/^\n/,""); const p=L.a+x.v.length+1; ta.setSelectionRange(p,p); }
   else { ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,"\n"):"")+x.v+"\n"; ta.setSelectionRange(ta.value.length,ta.value.length); }
-  ta.focus(); ta.dispatchEvent(new Event("input",{bubbles:true})); });
+  ta.focus(); ta.dispatchEvent(new Event("input",{bubbles:true})); clearTimeout(pasteT); analyzePaste(false); });
 
 $("#bAddPaste").onclick=()=>applyPaste("add");
 
