@@ -476,6 +476,24 @@ textarea.el{min-height:50px}
 .pastedlg.has .pst-what{display:none}
 .pst-clip{width:100%;min-height:44px;margin-top:10px;font-size:13.5px!important;font-weight:700!important;background:#f3f8ee!important;color:#2f6b10!important;border:1.5px dashed #b9d9a0!important;border-radius:12px!important;box-shadow:none!important;white-space:normal;line-height:1.5}
 .pastedlg.has .pst-clip{display:none}
+
+/* المعاينة داخل خطوة «راجع» + نافذة المعاينة */
+.gd-pv{all:unset;box-sizing:border-box;display:block;width:100%;max-width:100%;contain:inline-size;position:relative;cursor:zoom-in;border:1.5px solid var(--line,#ddd);border-radius:12px;overflow:hidden;background:#eef1ea;max-height:210px;margin:4px 0}
+.gd-pv-in{display:block;width:1056px;pointer-events:none;transform-origin:top right}.gd-pv-in .sheet{margin:0!important;box-shadow:none!important}
+.gd-pv::after{content:"";position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(transparent,rgba(238,241,234,.96))}
+.gd-pv-cap{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:1;background:rgba(31,58,18,.88);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.gd-pv:active{transform:scale(.99)}
+.pvdlg{width:min(1120px,100%);max-height:94vh;display:flex;flex-direction:column;padding:12px!important}
+.pvh{display:flex;align-items:center;gap:8px}.pvh>div{flex:1;min-width:0}.pvh h3{margin:0}.pvh .sub{margin:2px 0 0;font-size:12.5px}
+.pvbody{flex:1;overflow:auto;contain:inline-size;min-width:0;background:#eef1ea;border-radius:12px;padding:8px;margin:10px 0;-webkit-overflow-scrolling:touch;min-height:40vh}
+.pvin{width:1056px}.pvin .sheet{margin:0!important}
+.pvf{display:grid;grid-template-columns:1fr 2fr;gap:8px}.pvf .btn{min-height:50px;font-size:16px!important;font-weight:800;border-radius:14px!important}
+.pvf .btn.pri{background:linear-gradient(135deg,#2457d6,#0e9fb8)!important;border:0!important;color:#fff!important}
+/* أزرار رأس الصفحة على الجوال: اسم فوق، وعدد تحت — يظهر كاملاً */
+@media (max-width:860px){
+  .top .tb .btn{flex-direction:column!important;gap:3px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;padding:7px 6px!important;line-height:1.3;min-height:58px}
+  .top .tb .btn .badge{display:inline-block;max-width:100%;white-space:nowrap;font-size:11px!important;padding:1px 8px}
+}
 </style>
 </head>
 <body>
@@ -725,6 +743,12 @@ textarea.el{min-height:50px}
 </div></div>
 
 <!-- لصق قائمة -->
+<div class="ov" id="ovPv"><div class="card dlg pvdlg">
+  <div class="pvh"><div><h3>معاينة الاستمارة</h3><p class="sub" id="pvSub"></p></div><button class="btn sm" id="pvZoom">🔍 تكبير</button><button class="btn sm ghost" data-close="" aria-label="إغلاق">✕</button></div>
+  <div class="pvbody" id="pvBody"><div class="pvin" id="pvIn"></div></div>
+  <div class="pvf"><button class="btn" id="pvEdit">✍️ تعديل</button><button class="btn pri" id="pvDl">⬇️ تنزيل وطباعة</button></div>
+</div></div>
+
 <div class="ov" id="ovPaste"><div class="card dlg pastedlg">
   <div class="pst-h"><span class="pst-i">📋</span><div><h3>عناصر هذا الأسبوع</h3><p>اكتب أو الصق — كل عنصر في سطر، ونكمل الباقي</p></div><button class="btn sm ghost" data-close="" aria-label="إغلاق">✕</button></div>
   <textarea id="pasteTx" rows="4" placeholder="اكتب هنا أول عنصر… مثل: الانضباط المدرسي"></textarea>
@@ -1717,7 +1741,7 @@ function splitLines(el){
     .map(cleanEl).filter(s=>s.length>1);
 }
 function cleanEl(x){
-  return (x||"").replace(/^\s*(?:[-–•*▪●]|\d+[\-\.\)]|[٠-٩]+[\-\.\)])\s*/,"")
+  return (x||"").replace(/^\s*(?:[-–•*▪●]\s*|[\(\[]?[0-9٠-٩]{1,3}(?:[.\-_\/][0-9٠-٩]{1,3})*[\)\]]?\s*[-–.):_]?\s*(?=[^\s0-9٠-٩]))+/,"")
     .replace(/\s+/g," ").replace(/\s+([.،:])/g,"$1").trim().replace(/[.،\s]+$/,"");
 }
 
@@ -2676,8 +2700,8 @@ function schoolDueThisWeek(key){
   return SCHOOL.items.filter(it=>{ const s=itemWeeks(it); return s&&s.keys.includes(key); }).sort((a,b)=>(a.no||'').localeCompare(b.no||''));
 }
 
-function schoolElLine(it){ return it.el; }
-const NO_RX=/^\s*(?:0\d|1\d)\s*[-–.)]?\s+/;
+function schoolElLine(it){ return stripNo(it.el); }
+const NO_RX=/^\s*(?:[\(\[]?[0-9٠-٩]{1,3}(?:[.\-_\/][0-9٠-٩]{1,3})*[\)\]]?\s*[-–.):_]?\s+|[-–•*▪●]\s*)+/;
 function stripNo(t){ return (t||"").split("\n").map(l=>l.replace(NO_RX,"")).join("\n"); }
 function phaseOf(it,key){ const w=itemWeeks(it); if(!w||!w.keys.includes(key)) return null; return (w.phase||[]).includes(key)?"تأسيس / تشخيص":"تنفيذ ومتابعة"; }
 
@@ -2789,6 +2813,7 @@ function perfectNow(silent){ const before=JSON.stringify({rows:ROWS,rec:REC}), r
   renderRows(); renderPrev(); save(); updQ();
   if(!silent) undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); renderPrev(); save(); updQ(); },`⚡ رُفعت الجودة من ${r.from} إلى ${r.to}`);
   return r; }
+function noCodes(rows){ (rows||[]).forEach(r=>{ if(r&&r.el) r.el=r.el.split("\n").map(l=>l.trim()?cleanEl(stripNo(l)):l).join("\n"); }); }
 function load(){ const s=DB[key()]; if(s){ROWS=JSON.parse(JSON.stringify(s.rows));REC=s.rec||""; const _snap=JSON.stringify(ROWS), _cl=cleanRows(ROWS); if(_cl) setTimeout(()=>undoToast(()=>{ROWS=JSON.parse(_snap);renderRows();renderPrev();save();},`🧹 نُظِّف ${_cl} سطراً لا يخص عناصر الصف`),900); let ch=repairRows(ROWS); if(_cl) ch=1; ROWS.forEach(r=>{ const c=stripNo(r.el); if(c!==r.el){ r.el=c; ch=1; } }); if(/المبادرات \([\d،, ]+\)/.test(REC)){ REC=suggestRec(ROWS,wk()); ch=1; } if(ch) save();} else {ROWS=emptyRows();REC=suggestRec(ROWS,wk());} if(!REC||!REC.trim()) REC=suggestRec(ROWS,wk()); }
 let saveT;
 /* الحفظ يلتقط الأسبوع وصفوفه لحظة التعديل — فالتنقل السريع بين الأسابيع لا يُضيع تعديلاً */
@@ -2911,7 +2936,7 @@ function fileSugHTML(r){
 }
 const chipK=i=>({"🏫＋":"schdue","🏫":"sch","🗓️":"wk","📚":"lib"}[i]||"kb");
 const sumOf=r=>{ const L=splitLines(r.el||""); return L.length?L[0]+(L.length>1?`  (+${L.length-1})`:""):"— لا عناصر —"; };
-function renderRows(){
+function renderRows(){ noCodes(ROWS);
   const sea=SEA();
   if(!ROWS.length){ $("#rows").innerHTML=`<div class="card empty"><div class="big">📝</div><h3>الاستمارة فارغة</h3>اختر المصدر من الأعلى ثم ابدأ بإحدى الطرق:<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn pri" onclick="document.getElementById('bPaste').click()">📋 لصق قائمة العناصر</button><button class="btn" onclick="document.getElementById('bSmart').click()">✨ تعبئة تلقائية</button><button class="btn" onclick="document.getElementById('bBuild').click()">🏗️ بناء بالاختيار</button></div></div>`; return; }
   const FZ=focusDoms();
@@ -3109,7 +3134,7 @@ $("#bPaste").onclick=openPaste; $("#mPaste").onclick=openPaste;
 function analyzePaste(manual){
   const lines=$("#pasteTx").value.split(/\n/).map(cleanEl).filter(x=>x.length>1);
   if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
-  PASTE=lines.map(l=>{ const si=schoolItemFor(l,null); if(si) return {l:/^\d{1,2}\s/.test(l)?l:schoolElLine(si),d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")}; if(SCH.cfg.strict&&SCHOOL.items.length){ const c=classify(l); return {l,d:c.d,t:"⛔ خارج خطة المدرسة"}; } const ue=userEntryFor(l,null); if(ue&&DOMAINS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src}; const c=classify(l); return {l,d:c.d,t:c.t}; });
+  PASTE=lines.map(l=>{ const si=schoolItemFor(l,null); if(si) return {l:schoolElLine(si),d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")}; if(SCH.cfg.strict&&SCHOOL.items.length){ const c=classify(l); return {l,d:c.d,t:"⛔ خارج خطة المدرسة"}; } const ue=userEntryFor(l,null); if(ue&&DOMAINS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src}; const c=classify(l); return {l,d:c.d,t:c.t}; });
   drawPaste();
   $("#pasteRes").classList.remove("hide");
   $(".pastedlg").classList.add("has");
@@ -3152,8 +3177,8 @@ $("#bApplyPaste").onclick=()=>applyPaste("replace");
 function pstSearch(q){ const full=acSearch(q), M=new Map(); full.forEach((x,i)=>M.set(x.v,{...x,n:99-i}));
   const toks=q.split(/\s+/).filter(t=>t.replace(/^ال/,"").length>=2);
   if(full.length<5&&toks.length>1) toks.forEach(t=>acSearch(t).forEach((x,i)=>{ const o=M.get(x.v); if(o) o.n+=10-i*.1; else M.set(x.v,{...x,n:10-i*.1}); }));
-  const st=toks.map(t=>norm(t).replace(/^ال/,"")); M.forEach(o=>{ const nv=norm(o.v); st.forEach((t,j)=>{ if(nv.includes(t)) o.n+=j?15:22; }); });
-  return [...M.values()].sort((a,b)=>b.n-a.n).slice(0,5); }
+  const st=toks.map(t=>norm(t).replace(/^ال/,"")), nq=norm(q); M.forEach(o=>{ const nv=norm(o.v); if(nv.startsWith(nq)) o.n+=40; else if(st[0]&&nv.replace(/^ال/,"").startsWith(st[0])) o.n+=25; st.forEach((t,j)=>{ if(nv.includes(t)) o.n+=j?15:22; }); });
+  const out=[]; [...M.values()].sort((a,b)=>b.n-a.n).forEach(o=>{ if(out.length>=5) return; const k=norm(o.v); if(out.some(x=>{ const kx=norm(x.v); if(kx===k) return true; try{ return typeof nearDup==="function"&&nearDup(x.v,o.v); }catch(e){ return false; } })) return; out.push(o); }); return out; }
 function pstSugDraw(){ const ta=$("#pasteTx"), box=$("#pstSug"); if(!ta||!box) return;
   const L=acLine(ta), q=L.text.replace(/^[\s\-–•*\d.)]+/,"").trim(); let list=[], head="";
   if(q.length>=2){ list=pstSearch(q); head=list.length?"🔎 هل تقصد؟ المس لإكماله":"لا يوجد اقتراح مطابق — أكمل كتابته بنفسك"; }
@@ -3381,7 +3406,7 @@ function fitPrev(){ const w=$("#pvWrap"), s=$("#sheet"); if(w.offsetParent===nul
 addEventListener("resize",fitPrev);
 function setView(v){ setTimeout(growSoon,30); $$(".tab").forEach(x=>x.classList.toggle("on",x.dataset.v===v)); $("#vEdit").classList.toggle("hide",v!=="edit"); $("#vPrev").classList.toggle("hide",v!=="prev"); $("#mViewTx").textContent=v==="edit"?"المعاينة":"التعبئة"; renderPrev(); }
 $$(".tab").forEach(b=>b.onclick=()=>setView(b.dataset.v));
-$("#mView").onclick=()=>setView($("#vEdit").classList.contains("hide")?"edit":"prev");
+$("#mView").onclick=()=>openPv();
 
 /* ================= الحوارات العامة ================= */
 $$(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))o.classList.remove("on")}));
@@ -3437,7 +3462,17 @@ function fitExPv(big){ const box=$("#exPvBox"), pv=$("#exPv"); if(!pv.firstChild
 addEventListener("resize",()=>{ if($("#ovExport").classList.contains("on")) fitExPv($("#exPvBox").classList.contains("big")); });
 $("#exPvBox").onclick=()=>fitExPv(!$("#exPvBox").classList.contains("big"));
 $("#exEdit").onclick=()=>{ hide("#ovExport"); const t=document.querySelector('.tab[data-v="edit"]'); if(t) t.click(); const r=$("#rows"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); toast("المس أي سطر في الاستمارة لتعديله، ثم «تنزيل وطباعة» من جديد",3500); };
-$("#bExport").onclick=openExport; $("#mExport").onclick=openExport;
+$("#bExport").onclick=openExport;
+/* معاينة الاستمارة: نافذة كاملة بتكبير وتصغير */
+function openPv(){ try{ renderPrev(); }catch(e){} const x=wk(); $("#pvSub").textContent=`الأسبوع ${W} · ${x.h[0]} – ${x.h[1]} هـ — كما ستُطبع تماماً`;
+  const pv=$("#pvIn"); pv.innerHTML=""; const c=$("#sheet").cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(z=>z.removeAttribute("id")); pv.appendChild(c);
+  PVBIG=false; show("#ovPv"); requestAnimationFrame(fitPv); }
+let PVBIG=false; function fitPv(){ const b=$("#pvBody"), w=b.clientWidth-16; $("#pvIn").style.zoom=PVBIG?Math.max(w/1056,.75):Math.min(1,w/1056); $("#pvZoom").textContent=PVBIG?"↙ ملء الشاشة":"🔍 تكبير"; }
+$("#pvZoom").onclick=()=>{ PVBIG=!PVBIG; fitPv(); };
+addEventListener("resize",()=>{ if($("#ovPv").classList.contains("on")) fitPv(); });
+$("#pvEdit").onclick=()=>{ hide("#ovPv"); const t=document.querySelector('.tab[data-v="edit"]'); if(t) t.click(); const r=$("#rows"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); };
+$("#pvDl").onclick=()=>{ hide("#ovPv"); openExport(); };
+ $("#mExport").onclick=openExport;
 $("#ovExport").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;const x=b.dataset.x;
   const all=savedKeys(); if((x==="wordAll"||x==="pdfAll")&&!all.length) return toast("لا توجد أسابيع محفوظة بعد");
   hide("#ovExport");
@@ -4068,15 +4103,17 @@ function renderGuide(){ const g=$("#guide"); if(!g) return; try{
   <ol class="gd-steps g3">
    ${st(1,filled?"ok":"cur",filled?`<b>تمت التعبئة:</b> ${nEl} عناصر على ${doms} مجالات<div class="gd-sub"><button class="lnk" data-gd="paste">📋 لصق قائمة جديدة</button><button class="lnk" data-gd="fill">✨ تعبئة تلقائية</button></div>`
      :`<b>الصق قائمة عناصر الأسبوع</b><small>انسخها من واتساب أو ملف — ونكتب الإجراءات واللجان ودور المشرف تلقائياً</small><button class="btn gd-paste" data-gd="paste">📋 الصق قائمتك</button><div class="gd-sub">ليس لديك قائمة؟ <button class="lnk" data-gd="fill">✨ تعبئة تلقائية من ${srcN}</button></div>`)}
-   ${st(2,!filled?"wait":q>=100?"ok":"cur",`<b>راجع</b>${filled?`<div class="gd-sub">${q!=null?`<button class="gq ${q>=85?"ok":q>=65?"mid":"low"}" data-gd="qual">الجودة ${q}/100</button>`:""}<button class="lnk" data-gd="pv">📄 معاينة الاستمارة</button></div><small>عدّل أي سطر بالضغط عليه في «استمارة الأسبوع» بالأسفل</small>`:`<small>تظهر هنا درجة الجودة ومعاينة الاستمارة بعد التعبئة</small>`}`)}
+   ${st(2,!filled?"wait":q>=100?"ok":"cur",`<b>راجع الاستمارة</b>${filled?`<button type="button" class="gd-pv" data-gd="pv" aria-label="معاينة الاستمارة كاملة"><span class="gd-pv-in" id="gdPv"></span><span class="gd-pv-cap">🔍 المس للمعاينة كاملة</span></button><div class="gd-sub">${q!=null?`<button class="gq ${q>=85?"ok":q>=65?"mid":"low"}" data-gd="qual">الجودة ${q}/100</button>`:""}<button class="lnk" data-gd="edit">✍️ تعديل سطر</button></div>`:`<small>تظهر هنا الاستمارة مصغّرة ودرجة جودتها بعد التعبئة</small>`}`)}
    ${st(3,filled?"cur":"wait",`<b>نزّل واطبع</b>${filled?`<button class="btn gd-dl" data-gd="dl">⬇️ تنزيل وطباعة</button>`:`<small>بعد التعبئة</small>`}`)}
   </ol>`;
+  if(filled) requestAnimationFrame(()=>{ const box=$("#gdPv"), sh=$("#sheet"); if(!box||!sh) return; const c=sh.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id")); box.innerHTML=""; box.appendChild(c); const W0=(box.closest("li")||box.parentNode).clientWidth-56; box.style.zoom=Math.max(.2,Math.min(1,W0/1056)); });
  }catch(e){} }
 $("#guide").addEventListener("click",e=>{ const b=e.target.closest("[data-gd]"); if(!b) return; const a=b.dataset.gd;
   if(a==="fill") $("#bSmart").click();
   if(a==="src"){ $("#moreOpts").open=true; $(".srcbox").scrollIntoView({behavior:"smooth",block:"center"}); }
   if(a==="paste") openPaste();
-  if(a==="pv"){ const t=document.querySelector('.tab[data-v="prev"]'); if(t){ t.click(); t.scrollIntoView({behavior:"smooth",block:"start"}); } }
+  if(a==="pv") openPv();
+  if(a==="edit"){ const t=document.querySelector('.tab[data-v="edit"]'); if(t) t.click(); const r=$("#rows"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); }
   if(a==="dl") openExport(); if(a==="qual") openQual(); });
 const TOOLS_OPEN=()=>!!LS.get("ipf2.toolsOpen",false);
 function drawTools(){ const on=TOOLS_OPEN(); $(".actbox").classList.toggle("toolsOpen",on); const b=$("#bMoreTools b"); if(b) b.textContent=on?"إخفاء الأدوات الأخرى":"أدوات أخرى"; }
@@ -4108,7 +4145,7 @@ const acStem=w=>norm(w).replace(/^ال/,"");
 function acSearch(q,domain){
   const toks=norm(q).split(/\s+/).map(x=>x.replace(/^ال/,"")).filter(x=>x.length>=2); if(!toks.length) return [];
   const nq=norm(q), have=new Set(ROWS.flatMap(r=>splitLines(r.el)).map(norm)), seen=new Set(), res=[], src=curSrc();
-  const consider=(v,k,sr,d,pr,extra)=>{ if(!v||v.length>110) return; const nv=norm(v); if(nv===nq||have.has(nv)||seen.has(nv)) return;
+  const consider=(v,k,sr,d,pr,extra)=>{ v=cleanEl(stripNo((v||"").replace(/^\s*(المؤشر|مؤشر)\s*\(?[\d٠-٩\-\.\s]+\)?\s*[:：\-–]?\s*/,"").replace(/^\s*(العنصر|عنصر)\s*[:：\-–]\s*/,""))); if(!v||v.length>110) return; const nv=norm(v); if(nv===nq||have.has(nv)||seen.has(nv)) return;
     const ws=(nv+" "+(extra||"")).split(/\s+/).map(w=>w.replace(/^ال/,"")); let n=0; toks.forEach(t=>{ if(ws.some(w=>w.startsWith(t))) n++; });
     if(n<toks.length&&!(toks.length>=3&&n>=toks.length-1)) return; seen.add(nv); res.push({v,k,s:sr,sc:n*10+(d===domain?3:0)+pr-v.length/200}); };
   if(src!=="lib") SCHOOL.items.forEach(it=>splitLines(it.el).forEach(l=>consider(stripNo(l).trim(),"sch","خطة المدرسة",rowDomain(it),5)));
