@@ -389,6 +389,21 @@ textarea.el{min-height:50px}
 .sheet.rep ul{margin:4px 0;padding-inline-start:20px;font-weight:700;font-size:14.5px;line-height:1.7}.sheet.rep .st-ok{color:#2f7d17}.sheet.rep .st-mid{color:#a16207}.sheet.rep .st-no{color:#b91c1c}
 @media (max-width:640px){.repwrap{max-height:none;padding:6px}}
 .cp-plat{border:1px dashed #0e7490;background:#ecfeff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px;line-height:1.8;color:#0b3a46}.cp-plat-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cp-plat-c button{border:1px solid #0e7490;background:#fff;color:#0e7490;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.cp-plat-ok{font-size:12.5px;color:#2f7d17;font-weight:700;padding:4px 6px}
+
+/* لصق القائمة: الطريقة الأولى والأوضح */
+.acts2 .act.pastemain small{display:block!important;font-size:12px}
+.acts2 .act.pastemain{background:linear-gradient(135deg,#16a34a,#0d9488);border-color:transparent;padding:14px 8px}
+.pastedlg{width:min(560px,100%)}
+.pst-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.pst-h>div{flex:1}.pst-h h3{margin:0}.pst-h p{margin:2px 0 0;color:var(--mut,#667);font-size:13px}
+.pst-i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#16a34a,#0d9488);box-shadow:0 8px 18px -6px #16a34a99}
+.pst-how{margin:8px 0 12px;padding:0 20px 0 0;display:grid;gap:5px;font-size:14px;line-height:1.6}.pst-how li::marker{color:#16a34a;font-weight:800}
+.pst-clip{width:100%;min-height:54px;font-size:17px!important;border-radius:14px!important;background:linear-gradient(135deg,#16a34a,#0d9488)!important;border-color:transparent!important}
+.pst-or{display:flex;align-items:center;gap:8px;margin:12px 0 8px;color:var(--mut,#667);font-size:12.5px}.pst-or::before,.pst-or::after{content:"";flex:1;height:1px;background:var(--line,#ddd)}
+#pasteTx{width:100%;border-radius:12px;font-size:15px;line-height:1.8}
+.pst-ct{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+.pdoms-w .pdoms{margin:6px 0}
+.pst-det{margin:6px 0 10px}.pst-det summary{cursor:pointer;font-size:13px;color:var(--mut,#667)}
+.pst-acts{display:grid;gap:8px;padding-top:4px}.pastedlg [hidden]{display:none!important}.pastedlg.has .pst-how,.pastedlg.has .pst-clip,.pastedlg.has .pst-or{display:none}.pastedlg.has #pasteTx{min-height:150px}.pst-ok{min-height:52px;font-size:17px!important;border-radius:14px!important}.pst-add{font-size:13px!important}
 </style>
 </head>
 <body>
@@ -444,9 +459,9 @@ textarea.el{min-height:50px}
   <section class="card actbox">
     <div class="sb-h"><span class="stepn">2</span><div><b>أدوات البناء</b><small id="actSub">كل أداة تعمل الآن من: التقويم الخاص بالمدرسة</small></div></div>
     <div class="acts2">
-      <button class="act main" id="bSmart"><span class="ai">✨</span><b>تعبئة تلقائية</b><small id="smartTx">المبادرات المستحقة هذا الأسبوع</small></button>
+      <button class="act main pastemain" id="bPaste"><span class="ai">📋</span><b>لصق قائمة العناصر</b><small>انسخ عناصر الأسبوع والصقها — ونكمل الباقي</small></button>
+      <button class="act" id="bSmart"><span class="ai">✨</span><b>تعبئة تلقائية</b><small id="smartTx">المبادرات المستحقة هذا الأسبوع</small></button>
       <button class="act" id="bBuild"><span class="ai">🏗️</span><b>بناء بالاختيار</b><small>تختار العناصر وإجراءاتها</small></button>
-      <button class="act" id="bPaste"><span class="ai">📋</span><b>لصق قائمة</b><small>توزيع تلقائي على المجالات</small></button>
       <button class="act x2" id="bExc"><span class="ai">🏅</span><b>إطار التميز المدرسي</b><small>مجالات التقويم ومعاييره</small></button>
       <button class="act x2" id="bRep"><span class="ai">📊</span><b>التقرير الفصلي</b><small>تغطية المجالات والمعايير</small></button>
       <button class="act x2" id="bCopyPrev"><span class="ai">⤵️</span><b>من الأسبوع السابق</b><small>نسخ آخر أسبوع محفوظ</small></button>
@@ -514,7 +529,7 @@ textarea.el{min-height:50px}
 </main>
 
 <nav class="mbar">
-  <button id="mPaste"><span>✨</span>تعبئة تلقائية</button>
+  <button id="mPaste"><span>📋</span>لصق قائمة</button>
   <button id="mView"><span>📄</span><em id="mViewTx" style="font-style:normal">المعاينة</em></button>
   <button id="mMore"><span>⚙️</span>المزيد</button>
   <button class="pri" id="mExport"><span>⬇️</span>تنزيل وطباعة</button>
@@ -633,22 +648,20 @@ textarea.el{min-height:50px}
 </div></div>
 
 <!-- لصق قائمة -->
-<div class="ov" id="ovPaste"><div class="card dlg">
-  <h3>📋 لصق قائمة العناصر</h3>
-  <div class="steps3"><span class="on">١ الصق</span><i>←</i><span id="pst2">٢ راجع التوزيع</span><i>←</i><span id="pst3">٣ اعتمد</span></div>
-  <p class="sub" style="margin-top:8px">الصق العناصر كما هي — كل عنصر في سطر، بشرطة أو رقم أو بدونهما. يُحلَّل النص فور اللصق ويُوزَّع على المجالات.</p>
-  <textarea id="pasteTx" rows="8" placeholder="- تفعيل حصص النوادي لطلاب العوق البصري.
-- مجتمعات مهنية لتحليل نتائج الطلاب في الفترة الأولى.
-- مشاركة الطلاب في اجراء الاختبارات الخارجية &quot;نسمو&quot;."></textarea>
-  <div class="acts" style="justify-content:space-between"><span class="pct" id="pasteCt">لم يُلصق شيء بعد</span><button class="btn sm" id="bAnalyze">🔍 تحديث التحليل</button></div>
+<div class="ov" id="ovPaste"><div class="card dlg pastedlg">
+  <div class="pst-h"><span class="pst-i">📋</span><div><h3>الصق عناصر هذا الأسبوع</h3><p>ونحن نكمل الباقي تلقائياً</p></div><button class="btn sm ghost" data-close="" aria-label="إغلاق">✕</button></div>
+  <ol class="pst-how"><li><b>انسخ</b> قائمة العناصر من واتساب أو ملف أو رسالة — كل عنصر في سطر.</li><li><b>الصقها</b> بالزر الأخضر أو في الخانة.</li><li><b>اعتمد</b> — فنوزّعها على المجالات، ونكتب الإجراءات واللجان ودور المشرف.</li></ol>
+  <button class="btn pri pst-clip" id="bClip">📋 لصق من الحافظة واعتماد فوراً</button>
+  <div class="pst-or"><span>أو الصق يدوياً هنا</span></div>
+  <textarea id="pasteTx" rows="6" placeholder="مثال:
+تفعيل حصص النوادي لطلاب العوق البصري
+مجتمعات مهنية لتحليل نتائج الفترة الأولى
+مشاركة الطلاب في الاختبارات الخارجية «نسمو»"></textarea>
+  <div class="pst-ct"><span class="pct" id="pasteCt">لم يُلصق شيء بعد</span><button class="btn sm ghost" id="bAnalyze" hidden>🔍 تحديث</button></div>
   <div id="pasteRes" class="hide">
-    <label class="l">التوزيع المقترح <em>— غيّر المجال إن رغبت</em></label>
-    <div class="list" id="pasteList"></div>
-    <div class="acts">
-      <label style="font-size:13px"><input type="radio" name="pmode" value="replace" checked=""> استبدال عناصر الأسبوع</label>
-      <label style="font-size:13px;margin-inline-start:10px"><input type="radio" name="pmode" value="add"> إضافة إلى الموجود</label>
-    </div>
-    <div class="acts stk"><button class="btn pri" id="bApplyPaste">✓ اعتماد وتوليد الاستمارة</button><button class="btn" data-close="">إلغاء</button></div>
+    <div class="pdoms-w"></div>
+    <details class="pst-det"><summary>عرض التوزيع على المجالات وتعديله (اختياري)</summary><div class="list" id="pasteList"></div></details>
+    <div class="pst-acts"><button class="btn pri pst-ok" id="bApplyPaste">✓ اعتماد الآن</button><button class="btn pst-add" id="bAddPaste" hidden>＋ إضافتها إلى عناصر الأسبوع الحالية بدل استبدالها</button></div>
   </div>
 </div></div>
 
@@ -2825,7 +2838,7 @@ const chipK=i=>({"🏫＋":"schdue","🏫":"sch","🗓️":"wk","📚":"lib"}[i]
 const sumOf=r=>{ const L=splitLines(r.el||""); return L.length?L[0]+(L.length>1?`  (+${L.length-1})`:""):"— لا عناصر —"; };
 function renderRows(){
   const sea=SEA();
-  if(!ROWS.length){ $("#rows").innerHTML=`<div class="card empty"><div class="big">📝</div><h3>الاستمارة فارغة</h3>اختر المصدر من الأعلى ثم ابدأ بإحدى الطرق:<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn pri" onclick="document.getElementById('bSmart').click()">✨ تعبئة تلقائية</button><button class="btn" onclick="document.getElementById('bBuild').click()">🏗️ بناء بالاختيار</button><button class="btn" onclick="document.getElementById('bPaste').click()">📋 لصق قائمة</button></div></div>`; return; }
+  if(!ROWS.length){ $("#rows").innerHTML=`<div class="card empty"><div class="big">📝</div><h3>الاستمارة فارغة</h3>اختر المصدر من الأعلى ثم ابدأ بإحدى الطرق:<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn pri" onclick="document.getElementById('bPaste').click()">📋 لصق قائمة العناصر</button><button class="btn" onclick="document.getElementById('bSmart').click()">✨ تعبئة تلقائية</button><button class="btn" onclick="document.getElementById('bBuild').click()">🏗️ بناء بالاختيار</button></div></div>`; return; }
   const FZ=focusDoms();
   $("#rows").innerHTML=ROWS.map((r,i)=>{
     const sugg=srcChips(r.d,sea,r.el);
@@ -3013,21 +3026,25 @@ $("#bClear").onclick=()=>{
 
 /* ================= لصق قائمة ================= */
 let PASTE=[];
-const openPaste=()=>{ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; const has=ROWS.some(r=>r.el.trim()); const rd=document.querySelector('input[name=pmode][value='+(has?"add":"replace")+']'); if(rd) rd.checked=true; show("#ovPaste"); setTimeout(()=>$("#pasteTx").focus(),60); };
-$("#bPaste").onclick=openPaste; $("#mPaste").onclick=()=>$("#bSmart").click();
+const openPaste=()=>{ $("#pasteTx").value=""; PASTE=[]; $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; $("#bAddPaste").hidden=!ROWS.some(r=>r.el.trim()); show("#ovPaste"); };
+$("#bClip").onclick=async()=>{ let t=""; try{ t=await navigator.clipboard.readText(); }catch(e){}
+  if(!t||!t.trim()){ toast("لم أتمكن من قراءة الحافظة — الصق القائمة في الخانة بالضغط المطوّل ثم «لصق»",4500); return $("#pasteTx").focus(); }
+  $("#pasteTx").value=t; analyzePaste(false); if(!PASTE.length) return toast("لم أجد عناصر في النص المنسوخ",3000); applyPaste("replace"); };
+$("#bPaste").onclick=openPaste; $("#mPaste").onclick=openPaste;
 function analyzePaste(manual){
   const lines=$("#pasteTx").value.split(/\n/).map(cleanEl).filter(x=>x.length>1);
-  if(!lines.length){ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
+  if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُلصق شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
   PASTE=lines.map(l=>{ const si=schoolItemFor(l,null); if(si) return {l:/^\d{1,2}\s/.test(l)?l:schoolElLine(si),d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")}; if(SCH.cfg.strict&&SCHOOL.items.length){ const c=classify(l); return {l,d:c.d,t:"⛔ خارج خطة المدرسة"}; } const ue=userEntryFor(l,null); if(ue&&DOMAINS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src}; const c=classify(l); return {l,d:c.d,t:c.t}; });
   drawPaste();
   $("#pasteRes").classList.remove("hide");
+  $(".pastedlg").classList.add("has");
 }
 function drawPaste(){
   $("#pasteList").innerHTML=PASTE.map((p,i)=>`<div class="li"><select class="pl-sel" data-i="${i}">${[...new Set([...(SCH.cfg.strict?domsOfPlan():[]),...DOMAINS,p.d])].map(d=>`<option${d===p.d?" selected":""}>${d}</option>`).join("")}</select><div class="grow">${esc(p.l)}<div class="t">${p.t?"↳ "+esc(p.t):"↳ صياغة عامة"}</div></div><button class="x" data-rm="${i}" title="استبعاد هذا السطر" aria-label="استبعاد">✕</button></div>`).join("");
   const by={}; PASTE.forEach(p=>by[p.d]=(by[p.d]||0)+1);
   $("#pasteCt").textContent=`${PASTE.length} عناصر على ${Object.keys(by).length} مجالات`;
   let el=$("#pdoms"); if(!el){ el=document.createElement("div"); el.id="pdoms"; el.className="pdoms"; $("#pasteList").before(el); }
-  el.innerHTML=Object.entries(by).map(([d,n])=>`<span>${esc(d)} · ${n}</span>`).join("");
+  el.innerHTML=Object.entries(by).map(([d,n])=>`<span>${esc(d)} · ${n}</span>`).join(""); { const w=document.querySelector(".pdoms-w"); if(w&&el.parentNode!==w) w.appendChild(el); }
   $("#bApplyPaste").disabled=!PASTE.length;
 }
 $("#bAnalyze").onclick=()=>analyzePaste(true);
@@ -3035,8 +3052,8 @@ let pasteT; $("#pasteTx").addEventListener("input",()=>{ clearTimeout(pasteT); p
 $("#pasteTx").addEventListener("paste",()=>{ clearTimeout(pasteT); pasteT=setTimeout(()=>analyzePaste(false),80); });
 $("#pasteList").addEventListener("click",e=>{ const x=e.target.closest("[data-rm]"); if(!x) return; PASTE.splice(+x.dataset.rm,1); if(!PASTE.length){ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="استُبعدت كل الأسطر"; } else drawPaste(); });
 $("#pasteList").addEventListener("change",e=>{const s=e.target.closest(".pl-sel"); if(s) PASTE[+s.dataset.i].d=s.value;});
-$("#bApplyPaste").onclick=()=>{
-  const mode=document.querySelector('input[name=pmode]:checked').value;
+function applyPaste(mode){
+  const before=JSON.stringify({rows:ROWS,rec:REC});
   const by={}; PASTE.forEach(p=>(by[p.d]=by[p.d]||[]).push(p.l));
   const ORD=[...new Set([...DOMAINS,...domsOfPlan(),...Object.keys(by)])];
   if(mode==="replace") ROWS=ORD.filter(d=>by[d]).map(d=>({...newRow(d),el:by[d].join("\n")}));
@@ -3046,9 +3063,17 @@ $("#bApplyPaste").onclick=()=>{
     const ex=r.el.split("\n").map(s=>s.trim()).filter(Boolean); by[d].forEach(l=>{ if(!ex.includes(l)) ex.push(l); }); r.el=ex.join("\n"); r.man={};
   });
   ROWS.forEach((r,i)=>regenRow(i,mode==="replace"));
+  try{ polishRows(ROWS); finishFill(); }catch(e){}
   REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); hide("#ovPaste");
-  toast(`تم توزيع ${PASTE.length} عناصر على ${Object.keys(by).length} مجالات وتوليد بياناتها ✓`,3500);
-};
+  const d0=new Set(ROWS.filter(r=>r.el.trim()).map(r=>r.d));
+  try{ autoPerfect(); renderRows(); renderPrev(); save(); updQ(); }catch(e){}
+  const added=ROWS.filter(r=>r.el.trim()&&!d0.has(r.d)).map(r=>r.d);
+  const n=PASTE.length, m=Object.keys(by).length;
+  undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); $("#rec").value=REC; renderPrev(); save(); try{updQ();}catch(e){} },`✓ اعتُمدت ${n} عناصر على ${m} مجالات${mode==="add"?" (أُضيفت إلى الموجود)":""}${added.length?`، وأُكمل ${added.length===1?"مجال":added.length===2?"مجالا":"مجالات"} «${added.join("» و«")}» ليكتمل النموذج`:""} — راجع ثم «تنزيل وطباعة»`);
+  try{ $("#rows").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+}
+$("#bApplyPaste").onclick=()=>applyPaste("replace");
+$("#bAddPaste").onclick=()=>applyPaste("add");
 
 
 /* ================= إطار التقويم والتميز المدرسي =================
@@ -3987,7 +4012,7 @@ function acSearch(q,domain){
 }
 function acLine(ta){ const v=ta.value,p=ta.selectionStart,a=v.lastIndexOf("\n",p-1)+1; let b=v.indexOf("\n",p); if(b<0) b=v.length; return {a,b,p,text:v.slice(a,b)}; }
 function acShow(ta){
-  if(AC.skip) return; const L=acLine(ta); const q=L.text.replace(/^[\s\-–•*\d.)]+/,"").trim();
+  if(AC.skip||ta.id==="pasteTx"){ acHide(); return; } const L=acLine(ta); const q=L.text.replace(/^[\s\-–•*\d.)]+/,"").trim();
   if(q.length<2||L.p<L.b){ acHide(); return; }
   const card=ta.closest(".row"); const dom=card?(ROWS[+card.dataset.i]||{}).d:null;
   AC.items=acSearch(q,dom); if(!AC.items.length){ acHide(); return; }
