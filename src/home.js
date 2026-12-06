@@ -74,6 +74,14 @@ function bagBtns(kind, arg, big) {
 function alerts() {
   const A = []; const add = (lvl, t, tab) => A.push({ lvl, t, tab });
   const gt = comBase(), ct = comTotals();
+  /* ⏰ تنبيهات استباقية: ما سيحتاج تدخلاً قبل أن يقع */
+  try { { const t = todayIso(), days = S.days.filter(d => d.g >= t).sort((a, b) => a.g < b.g ? -1 : 1), nx = days[0];
+    if (nx) { const dn = Math.round((isoToDate(nx.g) - isoToDate(t)) / 864e5), when = dn === 0 ? 'اليوم' : dn === 1 ? 'غداً' : `بعد ${dn} أيام`;
+      if (dn <= 10) {
+        const lack = []; if (S.students.length && !S.distributed) lack.push('توزيع الطلاب على اللجان'); if (!Object.keys(S.obs).some(k => obsList(k).some(Boolean))) lack.push('توزيع الملاحظين');
+        if (lack.length) add(dn <= 3 ? 'bad' : 'warn', `⏰ الاختبارات تبدأ ${when} (${dayName(nx)} ${dateShort(nx)}) ولم يكتمل: ${lack.join(' و')}.`, lack[0].includes('الطلاب') ? 'committees' : 'staff');
+        if (dn <= 1) { const di = S.days.indexOf(nx); let miss = 0; nx.p.forEach((p, pi) => S.com.forEach(c => { if (obsList(`${di}_${pi}_${c.no}`).filter(Boolean).length < obsNeed(c.no)) miss++; })); if (miss && Object.keys(S.obs).length) add('bad', `⏰ ${when}: ${miss} موضع ملاحظة بلا ملاحظ في فترات ${dayName(nx)} — أكملها قبل بدء الاختبار.`, 'staff'); }
+      } } } } catch (e) { }
   if (!S.students.length) add('warn', 'لم يُرفع ملف الإرشاد الطلابي بعد؛ الأعداد مأخوذة من الإدخال اليدوي.', 'students');
   { const gp = typeof cntGap === 'function' ? cntGap() : null; if (gp) add('bad', `تباين في أعداد الطلاب: الإحصائية الرسمية ${gp.st} وكشف الطلاب ${gp.n} (${gp.by.map(x => `${GSHORT[x.g]} ${x.st}/${x.n}`).join('، ')}) — عالجه قبل توزيع اللجان.`, 'students'); }
   { const vg = typeof viGap === 'function' && !IS_ADULT ? viGap() : null; if (vg && vg.n < vg.st) add('bad', `طلاب العوق البصري: الإحصائية الرسمية فيها ${vg.st} وحدّدتَ ${vg.n} فقط${vg.by.length ? ` (${vg.by.map(z => `${GSHORT[z.g]} ${z.st}/${z.n}`).join('، ')})` : ''} — حدّد الباقين من «الملفات الأساسية» ← 👁 طلاب العوق البصري.`, 'files'); }

@@ -126,6 +126,28 @@ function toast(msg, bad) {
 
 /* ===================== التاريخ الهجري / الميلادي ===================== */
 const HFMT = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' });
+/* ===== صحة المنصة: رصد ذاتي للأخطاء والاستخدام — مجهول الهوية، بلا أسماء ولا بيانات طلاب ===== */
+const TEL = (() => {
+  const K = 'balat-tel'; let q; try { q = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { q = {}; } q.err = q.err || []; q.use = q.use || {}; q.ev = q.ev || {};
+  let dev; try { dev = localStorage.getItem(K + '-d') || Math.random().toString(36).slice(2, 10); localStorage.setItem(K + '-d', dev); } catch (e) { dev = 'x'; }
+  const keep = () => { try { localStorage.setItem(K, JSON.stringify(q)); } catch (e) { } };
+  const err = (m, st) => { m = String(m || '').replace(/[ء-ي]{2,}(\s[ء-ي]{2,}){2,}/g, '…').slice(0, 240); if (!m || /ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError/i.test(m)) return;
+    let pg = 'home'; try { pg = (typeof TAB !== 'undefined' && TAB) || location.hash.slice(1) || 'home'; } catch (e) { }
+    const o = q.err.find(z => z.m === m && z.p === pg); if (o) o.n++; else if (q.err.length < 30) q.err.push({ m, s: String(st || '').slice(0, 400), p: pg, n: 1, v: (typeof BUILD_ID !== 'undefined' ? BUILD_ID : ''), ua: (navigator.userAgent.match(/iPhone|iPad|Android|Windows|Macintosh/) || ['?'])[0] }); keep(); };
+  addEventListener('error', e => err(e.message, e.error && e.error.stack));
+  addEventListener('unhandledrejection', e => { const r = e.reason || {}; err('Promise: ' + (r.message || r), r.stack); });
+  const use = k => { q.use[k] = (q.use[k] || 0) + 1; keep(); };
+  const ev = k => { q.ev[k] = (q.ev[k] || 0) + 1; keep(); };
+  let busy = false;
+  const flush = async () => { if (busy || !navigator.onLine) return; let code = ''; try { code = SYNC_CODE; } catch (e) { } if (!code) return;
+    if (!q.err.length && !Object.keys(q.use).length && !Object.keys(q.ev).length) return;
+    busy = true; const send = q; q = { err: [], use: {}, ev: {} }; keep();
+    try { const r = await fetch('/api/sync?tel', { method: 'POST', keepalive: true, headers: { 'x-code': code, 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ d: dev }, send)) }); if (!r.ok) throw 0; }
+    catch (e) { send.err.forEach(x => q.err.length < 30 && q.err.push(x)); for (const g of ['use', 'ev']) for (const [k, v] of Object.entries(send[g])) q[g][k] = (q[g][k] || 0) + v; keep(); }
+    busy = false; };
+  setInterval(flush, 120000); addEventListener('visibilitychange', () => { if (document.hidden) flush(); }); setTimeout(flush, 25000);
+  return { err, use, ev, flush, local: () => q };
+})();
 function isoToDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); }
 function dateToIso(dt) { return dt.toISOString().slice(0, 10); }
 function toHijri(iso) {
@@ -1371,7 +1393,7 @@ function stageNext(p) {
   const prev = RF[i - 1], next = RF[i + 1];
   return `<nav class="snext" aria-label="التنقل بين المراحل">${prev ? `<button type="button" class="btn ghost" data-tab="${prev.k}">→ ${prev.t}</button>` : '<span></span>'}${next ? `<button type="button" class="btn nx" style="--sc:${next.c}" data-tab="${next.k}">التالي: ${next.t} ←</button>` : ''}</nav>`;
 }
-function go(tab) { tab = ALIAS[tab] || tab; if (!TABS.some(x => x[0] === tab)) tab = TABS[0] ? TABS[0][0] : 'files'; TAB = tab; try { localStorage.setItem(LS_KEY + '-tab', tab); } catch (e) { } renderNav(); render(); window.scrollTo({ top: 0 }); if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); }
+function go(tab) { tab = ALIAS[tab] || tab; if (!TABS.some(x => x[0] === tab)) tab = TABS[0] ? TABS[0][0] : 'files'; TAB = tab; try { TEL.use((IS_ADULT ? 'a:' : '') + tab); } catch (e) { } try { localStorage.setItem(LS_KEY + '-tab', tab); } catch (e) { } renderNav(); render(); window.scrollTo({ top: 0 }); if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); }
 function flowBar() {
   const st = [
     ['settings', 'الإعدادات', !!S.s.yearTxt], ['schedule', 'الجدول', S.days.length > 0], ['students', 'ملف نور', S.students.length > 0],
@@ -1523,10 +1545,38 @@ function teacherDatalist() {
 }
 
 /* ----- الإعدادات ----- */
+/* ===== 🩺 صحة المنصة: تقرير ذاتي عن الأخطاء والاستخدام من كل الأجهزة ===== */
+let HLTH = null;
+const EV_T = { paste_open: 'فتح نافذة لصق العناصر', paste_apply: 'اعتماد عناصر ملصوقة', fill_auto: 'تعبئة تلقائية', pv_open: 'فتح معاينة الاستمارة', export_open: 'فتح التنزيل والطباعة', export_done: 'تنزيل/طباعة الاستمارة', quality_fix: 'رفع الجودة تلقائياً', sug_pick: 'اختيار اقتراح جاهز' };
+function arN(n, one, two, few, many) { n = +n || 0; return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many; }
+function healthCard() {
+  if (!SYNC_CODE) return `<section class="card hlth"><h2>🩺 صحة المنصة</h2><p class="hint">فعّل المزامنة بين الأجهزة ليظهر هنا تقرير الأخطاء والاستخدام من كل الأجهزة.</p></section>`;
+  const d = HLTH; let body = '';
+  if (d === 'load') body = '<p class="hint">⏳ جارٍ تحميل التقرير…</p>';
+  else if (d === 'err') body = '<p class="hint">تعذر تحميل التقرير — تحقق من الاتصال.</p>';
+  else if (d) {
+    const err = {}, use = {}, ev = {}, dev = new Set(); d.forEach(day => { (day.err || []).forEach(e => { const o = err[e.id] || (err[e.id] = Object.assign({}, e, { n: 0 })); o.n += e.n; if (e.last > (o.last || '')) o.last = e.last; }); for (const [k, v] of Object.entries(day.use || {})) use[k] = (use[k] || 0) + v; for (const [k, v] of Object.entries(day.ev || {})) ev[k] = (ev[k] || 0) + v; Object.keys(day.dev || {}).forEach(x => dev.add(x)); });
+    const E = Object.values(err).sort((a, b) => b.n - a.n), tot = Object.values(use).reduce((a, b) => a + b, 0) || 1;
+    const tName = k => { const a = k.startsWith('a:'), kk = a ? k.slice(2) : k, p = PAGES.find(x => x.k === kk); return (p ? p.t : kk) + (a ? ' (الكبار)' : ''); };
+    const U = Object.entries(use).sort((a, b) => b[1] - a[1]), mx = U.length ? U[0][1] : 1;
+    const unused = PAGES.filter(p => !use[p.k] && !['home'].includes(p.k)).map(p => p.t);
+    const ins = [];
+    if (!E.length) ins.push(['ok', 'لا توجد أخطاء مسجلة على أي جهاز خلال هذه الفترة.']); else ins.push(['bad', `${arN(E.length, 'خطأ واحد', 'خطآن', 'أخطاء', 'خطأً')} ظهر ${arN(E.reduce((a, b) => a + b.n, 0), 'مرة واحدة', 'مرتين', 'مرات', 'مرة')} — أرسل لقطة هذه البطاقة لأعالجها.`]);
+    if (ev.paste_open > 2 && (ev.paste_apply || 0) / ev.paste_open < .5) ins.push(['warn', `من فتحوا نافذة لصق العناصر ${ev.paste_open} مرة اعتمدوا ${ev.paste_apply || 0} فقط — قد يحتاج المستخدمون توضيحاً.`]);
+    if (ev.export_open > 2 && (ev.export_done || 0) / ev.export_open < .5) ins.push(['warn', `فُتحت نافذة التنزيل ${ev.export_open} مرة ونُزّلت الاستمارة ${ev.export_done || 0} فقط.`]);
+    if (unused.length) ins.push(['info', `أقسام لم تُفتح خلال آخر 14 يوماً: ${unused.slice(0, 6).join('، ')}${unused.length > 6 ? '…' : ''}.`]);
+    body = `<div class="hk"><div><b>${dev.size}</b><small>جهاز نشط</small></div><div><b>${tot === 1 && !U.length ? 0 : tot}</b><small>فتح للأقسام</small></div><div class="${E.length ? 'bad' : 'ok'}"><b>${E.length}</b><small>خطأ مختلف</small></div></div>
+      <div class="hins">${ins.map(([l, t]) => `<p class="${l}">${l === 'ok' ? '✓' : l === 'bad' ? '⚠' : l === 'warn' ? '⚡' : 'ℹ'} ${esc(t)}</p>`).join('')}</div>
+      ${E.length ? `<details class="hdet" open><summary>الأخطاء (${E.length})</summary>${E.slice(0, 12).map(e => `<div class="herr"><b>${esc(e.m)}</b><small>${esc(tName(e.p))} · ${arN(e.n, 'مرة واحدة', 'مرتان', 'مرات', 'مرة')} · آخرها ${esc((e.last || '').slice(0, 16).replace('T', ' '))} · ${esc(e.ua || '')}${e.v ? ' · إصدار ' + esc(e.v) : ''}</small></div>`).join('')}</details>` : ''}
+      ${U.length ? `<details class="hdet"><summary>أكثر الأقسام استخداماً</summary>${U.slice(0, 14).map(([k, v]) => `<div class="hbar"><span>${esc(tName(k))}</span><i style="width:${Math.max(4, v / mx * 100)}%"></i><b>${v}</b></div>`).join('')}</details>` : ''}
+      ${Object.keys(ev).length ? `<details class="hdet"><summary>استمارة خطة التحسين</summary>${Object.entries(ev).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="hbar"><span>${esc(EV_T[k] || k)}</span><i style="width:${Math.max(4, v / Math.max(...Object.values(ev)) * 100)}%"></i><b>${v}</b></div>`).join('')}</details>` : ''}`;
+  } else body = '<p class="hint">تقرير ذاتي: يرصد الأخطاء التي تظهر على أي جهاز، والأقسام الأكثر استخداماً، وأين يتوقف المستخدمون — دون أسماء أو بيانات طلاب.</p>';
+  return `<section class="card hlth"><h2>🩺 صحة المنصة <small>آخر 14 يوماً · كل الأجهزة</small></h2>${body}<div class="stl"><button type="button" class="btn sm pri" data-act="hlthLoad">${d && d !== 'load' && d !== 'err' ? '↻ تحديث' : '📊 عرض التقرير'}</button></div></section>`;
+}
 function vSettings() {
   const s = S.s;
   const fc = [['doc', 'تصميم الملف المرفق (أزرق ← أخضر)'], ['green', 'أخضر'], ['ministry', 'أزرق ← أخضر (هوية الوزارة)'], ['crimson', 'قرمزي'], ['greencrimson', 'أخضر ← قرمزي']];
-  return `
+  return `${healthCard()}
   <section class="card">
     <h2>الكليشة الموحدة</h2>
     <p class="hint">تظهر هذه الكليشة أعلى كل نموذج، والشريط السفلي يحمل العام الدراسي. أي تعديل هنا ينعكس على جميع النماذج.</p>
@@ -4274,6 +4324,7 @@ document.addEventListener('click', async e => {
       if (!(await confirmBox(`استبعاد ${cand.map(s => s.n).join('، ')} من اللجان؟ (غير موجود في ملف الإرشاد الأحدث — يُعامل كمنقول، ويمكن إرجاعه من «المستبعدون»)`))) return;
       cand.forEach(s => { s.ex = true; s.exWhy = 'منقول — ليس في الإحصائية الرسمية'; s.sdOk = true; s.com = null; s.seat = null; }); const m = exAfterChange(); save(true); render(); return toast(`✓ أصبح كشف الطلاب مطابقاً للإحصائية الرسمية (${S.stat.tot})${m}`); }
     case 'stuAct': return stuSheet(b.dataset.k);
+    case 'hlthLoad': { HLTH = 'load'; render(); await TEL.flush(); try { const r = await fetch(API + '?tel&days=14', { cache: 'no-store', headers: { 'x-code': SYNC_CODE } }); if (!r.ok) throw 0; HLTH = await r.json(); } catch (e) { HLTH = 'err'; } return render(); }
     case 'exUndo': return exUndo();
     case 'viEx': { exMark(); S.s.viEx = b.dataset.v === '1'; S.students.forEach(x => { if (x.vm && x.vm !== 'part') delete x.vm; }); viApply(); const m = exAfterChange(); save(true); render(); return toastU((S.s.viEx ? `استُبعد ${viList().filter(x => exScope(x) === 'full').length} من طلاب العوق البصري من اللجان العامة` : 'أُرجع طلاب العوق البصري إلى لجانهم') + m); }
     case 'viG': { VIG = +b.dataset.v; VISEC = 0; return render(); }

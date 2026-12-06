@@ -2,6 +2,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مُنشئ استمارة تنفيذ خطة التحسين (2) – 1448هـ</title>
+<script>
+/* صحة المنصة: رصد ذاتي مجهول الهوية للأخطاء والاستخدام في الاستمارة */
+window.IPF_TEL=(function(){ var K='balat-tel-plan',q; try{ q=JSON.parse(localStorage.getItem(K))||{}; }catch(e){ q={}; } q.err=q.err||[]; q.use=q.use||{}; q.ev=q.ev||{};
+  var dev; try{ dev=localStorage.getItem('balat-tel-d')||Math.random().toString(36).slice(2,10); localStorage.setItem('balat-tel-d',dev); }catch(e){ dev='x'; }
+  function keep(){ try{ localStorage.setItem(K,JSON.stringify(q)); }catch(e){} }
+  function err(m,st){ m=String(m||'').replace(/[\u0621-\u064A]{2,}(\s[\u0621-\u064A]{2,}){2,}/g,'…').slice(0,240); if(!m||/ResizeObserver|Script error|Load failed|Failed to fetch|NetworkError|AbortError/i.test(m)) return; var o=q.err.filter(function(z){return z.m===m;})[0]; if(o) o.n++; else if(q.err.length<30) q.err.push({m:m,s:String(st||'').slice(0,400),p:'plan',n:1,ua:(navigator.userAgent.match(/iPhone|iPad|Android|Windows|Macintosh/)||['?'])[0]}); keep(); }
+  addEventListener('error',function(e){ err(e.message,e.error&&e.error.stack); });
+  addEventListener('unhandledrejection',function(e){ var r=e.reason||{}; err('Promise: '+(r.message||r),r.stack); });
+  function ev(k){ q.ev[k]=(q.ev[k]||0)+1; keep(); }
+  var busy=false; function flush(){ var code=''; try{ code=localStorage.getItem('balat-exams-v1-code')||''; }catch(e){} if(busy||!code||!navigator.onLine) return; if(!q.err.length&&!Object.keys(q.ev).length&&!Object.keys(q.use).length) return;
+    busy=true; var send=q; q={err:[],use:{},ev:{}}; keep();
+    fetch('/api/sync?tel',{method:'POST',keepalive:true,headers:{'x-code':code,'content-type':'application/json'},body:JSON.stringify({d:dev,err:send.err,use:send.use,ev:send.ev})}).then(function(r){ if(!r.ok) throw 0; }).catch(function(){ send.err.forEach(function(x){ q.err.push(x); }); ['use','ev'].forEach(function(g){ for(var k in send[g]) q[g][k]=(q[g][k]||0)+send[g][k]; }); keep(); }).then(function(){ busy=false; }); }
+  q.use.plan=(q.use.plan||0)+1; keep();
+  setInterval(flush,120000); addEventListener('visibilitychange',function(){ if(document.hidden) flush(); }); setTimeout(flush,25000);
+  return {ev:ev,err:err,flush:flush};
+})();
+</script>
 <script src="/plan/sync.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;700&amp;display=swap" rel="stylesheet">
@@ -494,6 +511,10 @@ textarea.el{min-height:50px}
   .top .tb .btn{flex-direction:column!important;gap:3px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;padding:7px 6px!important;line-height:1.3;min-height:58px}
   .top .tb .btn .badge{display:inline-block;max-width:100%;white-space:nowrap;font-size:11px!important;padding:1px 8px}
 }
+
+/* لمسات أخيرة: شريط أسابيع أنحف، رأس المعاينة بسطر واحد */
+@media (max-width:860px){ .wk{min-width:96px!important;padding:6px 9px!important;border-radius:12px!important} .wk b{font-size:14.5px} .wk span{font-size:13px} .wk small{font-size:10.5px;line-height:1.3} .wk .now{font-size:10px!important;padding:1px 7px!important} }
+.pvh h3{white-space:nowrap}.pvh .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvh #pvZoom{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -2809,7 +2830,7 @@ function autoPerfect(){ try{
   }
   ROWS=JSON.parse(best.rows); return {from:q0,to:best.s};
  }catch(e){ return null; } }
-function perfectNow(silent){ const before=JSON.stringify({rows:ROWS,rec:REC}), r=autoPerfect(); if(!r||r.to<=r.from) return r;
+function perfectNow(silent){ const before=JSON.stringify({rows:ROWS,rec:REC}), r=autoPerfect(); if(!r||r.to<=r.from) return r; try{IPF_TEL.ev("quality_fix");}catch(e){} 
   renderRows(); renderPrev(); save(); updQ();
   if(!silent) undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); renderPrev(); save(); updQ(); },`⚡ رُفعت الجودة من ${r.from} إلى ${r.to}`);
   return r; }
@@ -3090,7 +3111,7 @@ $("#bSmart").onclick=()=>{
   polishRows(ROWS); finishFill(); REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save();
   toast(n?`تمت تعبئة ${n} مجالات بأولويات الأسبوع ${W} — راجع «فحص الجودة»`:"المجالات معبأة مسبقاً — أضف من أولويات البوصلة مباشرة");
 };
-{ const _smart=$("#bSmart").onclick; window.__smart0=_smart; $("#bSmart").onclick=e=>{ _smart(e); setTimeout(()=>perfectNow(true),30); }; }
+{ const _smart=$("#bSmart").onclick; window.__smart0=_smart; $("#bSmart").onclick=e=>{ try{IPF_TEL.ev("fill_auto");}catch(e){} _smart(e); setTimeout(()=>perfectNow(true),30); }; }
 /* تدوير العناصر: لا يتكرر عنصر أكثر من 3 أسابيع متتالية — يُستبدل ببديل من أولويات الأسبوع، أو يرتقي إلى مرحلة «قياس الأثر» ثم «التعميم» */
 const OCC_RX=/الاحتفاء|اليوم العالمي|الأسبوع العالمي|اليوم الوطني|يوم الوطن|يوم التأسيس|يوم المعلم|اليوم الخليجي|رمضان|اليوم العربي/;
 function offWeekOcc(line){ const m=String(line).match(/اليوم العالمي ل?\S+|الأسبوع العالمي ل?\S+|اليوم الوطني|يوم الوطن|يوم التأسيس|يوم المعلم|اليوم الخليجي ل?\S+|رمضان|اليوم العربي ل?\S+/); if(!m) return false;
@@ -3126,7 +3147,7 @@ $("#bClear").onclick=()=>{
 
 /* ================= لصق قائمة ================= */
 let PASTE=[];
-const openPaste=()=>{ $("#pasteTx").value=""; PASTE=[]; $(".pastedlg").classList.remove("has"); setTimeout(pstSugDraw,30); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; $("#bAddPaste").hidden=!ROWS.some(r=>r.el.trim()); show("#ovPaste"); };
+const openPaste=()=>{ try{IPF_TEL.ev("paste_open");}catch(e){} $("#pasteTx").value=""; PASTE=[]; $(".pastedlg").classList.remove("has"); setTimeout(pstSugDraw,30); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; $("#bAddPaste").hidden=!ROWS.some(r=>r.el.trim()); show("#ovPaste"); };
 $("#bClip").onclick=async()=>{ let t=""; try{ t=await navigator.clipboard.readText(); }catch(e){}
   if(!t||!t.trim()){ toast("لم أتمكن من قراءة الحافظة — الصق القائمة في الخانة بالضغط المطوّل ثم «لصق»",4500); return $("#pasteTx").focus(); }
   $("#pasteTx").value=t; analyzePaste(false); if(!PASTE.length) return toast("لم أجد عناصر في النص المنسوخ",3000); applyPaste("replace"); };
@@ -3152,7 +3173,7 @@ let pasteT; $("#pasteTx").addEventListener("input",()=>{ clearTimeout(pasteT); p
 $("#pasteTx").addEventListener("paste",()=>{ clearTimeout(pasteT); pasteT=setTimeout(()=>analyzePaste(false),80); });
 $("#pasteList").addEventListener("click",e=>{ const x=e.target.closest("[data-rm]"); if(!x) return; PASTE.splice(+x.dataset.rm,1); if(!PASTE.length){ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="استُبعدت كل الأسطر"; } else drawPaste(); });
 $("#pasteList").addEventListener("change",e=>{const s=e.target.closest(".pl-sel"); if(s) PASTE[+s.dataset.i].d=s.value;});
-function applyPaste(mode){
+function applyPaste(mode){ try{IPF_TEL.ev("paste_apply");}catch(e){} learnPicks(PASTE.map(x=>x.l));
   const before=JSON.stringify({rows:ROWS,rec:REC});
   const by={}; PASTE.forEach(p=>(by[p.d]=by[p.d]||[]).push(p.l));
   const ORD=[...new Set([...DOMAINS,...domsOfPlan(),...Object.keys(by)])];
@@ -3169,20 +3190,23 @@ function applyPaste(mode){
   try{ autoPerfect(); renderRows(); renderPrev(); save(); updQ(); }catch(e){}
   const added=ROWS.filter(r=>r.el.trim()&&!d0.has(r.d)).map(r=>r.d);
   const n=PASTE.length, m=Object.keys(by).length;
-  undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); $("#rec").value=REC; renderPrev(); save(); try{updQ();}catch(e){} },`✓ اعتُمدت ${n} عناصر على ${m} مجالات${mode==="add"?" (أُضيفت إلى الموجود)":""}${added.length?`، وأُكمل ${added.length===1?"مجال":added.length===2?"مجالا":"مجالات"} «${added.join("» و«")}» ليكتمل النموذج`:""} — راجع ثم «تنزيل وطباعة»`);
+  undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); $("#rec").value=REC; renderPrev(); save(); try{updQ();}catch(e){} },`✓ ${mode==="add"?"أُضيف":"اعتُمد"} ${n===1?"عنصر واحد":n===2?"عنصران":n<=10?n+" عناصر":n+" عنصراً"}${added.length?` · وأُكمل ${added.length===1?"مجال واحد":added.length===2?"مجالان":added.length+" مجالات"}`:""}`);
   try{ $("#rows").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
 }
 $("#bApplyPaste").onclick=()=>applyPaste("replace");
 /* اقتراحات ذكية أثناء الكتابة في خانة اللصق: تطابق الحروف الأولى لكل كلمة، من خطة المدرسة ومكتبتي وبنك العناصر */
+/* تعلّم من الاختيارات: العناصر التي تختارونها كثيراً تصعد أولاً */
+function picksGet(){ try{ return JSON.parse(localStorage.getItem("ipf2.picks")||"{}"); }catch(e){ return {}; } }
+function learnPicks(list){ const P=picksGet(); (list||[]).forEach(v=>{ const k=norm(cleanEl(stripNo(v||""))).slice(0,90); if(k) P[k]=Math.min((P[k]||0)+1,50); }); const ks=Object.keys(P); if(ks.length>400) ks.sort((a,b)=>P[a]-P[b]).slice(0,ks.length-400).forEach(k=>delete P[k]); try{ localStorage.setItem("ipf2.picks",JSON.stringify(P)); }catch(e){} }
 function pstSearch(q){ const full=acSearch(q), M=new Map(); full.forEach((x,i)=>M.set(x.v,{...x,n:99-i}));
   const toks=q.split(/\s+/).filter(t=>t.replace(/^ال/,"").length>=2);
   if(full.length<5&&toks.length>1) toks.forEach(t=>acSearch(t).forEach((x,i)=>{ const o=M.get(x.v); if(o) o.n+=10-i*.1; else M.set(x.v,{...x,n:10-i*.1}); }));
-  const st=toks.map(t=>norm(t).replace(/^ال/,"")), nq=norm(q); M.forEach(o=>{ const nv=norm(o.v); if(nv.startsWith(nq)) o.n+=40; else if(st[0]&&nv.replace(/^ال/,"").startsWith(st[0])) o.n+=25; st.forEach((t,j)=>{ if(nv.includes(t)) o.n+=j?15:22; }); });
+  const st=toks.map(t=>norm(t).replace(/^ال/,"")), nq=norm(q), PK=picksGet(); M.forEach(o=>{ const nv=norm(o.v); const pk=PK[nv.slice(0,90)]||0; if(pk){ o.n+=Math.min(pk,10)*6; o.s=(o.s?o.s+" · ":"")+"اخترته "+(pk===1?"مرة":pk===2?"مرتين":pk+" مرات"); } if(nv.startsWith(nq)) o.n+=40; else if(st[0]&&nv.replace(/^ال/,"").startsWith(st[0])) o.n+=25; st.forEach((t,j)=>{ if(nv.includes(t)) o.n+=j?15:22; }); });
   const out=[]; [...M.values()].sort((a,b)=>b.n-a.n).forEach(o=>{ if(out.length>=5) return; const k=norm(o.v); if(out.some(x=>{ const kx=norm(x.v); if(kx===k) return true; try{ return typeof nearDup==="function"&&nearDup(x.v,o.v); }catch(e){ return false; } })) return; out.push(o); }); return out; }
 function pstSugDraw(){ const ta=$("#pasteTx"), box=$("#pstSug"); if(!ta||!box) return;
   const L=acLine(ta), q=L.text.replace(/^[\s\-–•*\d.)]+/,"").trim(); let list=[], head="";
   if(q.length>=2){ list=pstSearch(q); head=list.length?"🔎 هل تقصد؟ المس لإكماله":"لا يوجد اقتراح مطابق — أكمل كتابته بنفسك"; }
-  else { const have=new Set(ta.value.split("\n").map(l=>norm(l.trim())).filter(Boolean)); const pri=[...document.querySelectorAll("#compass [data-cp-v]")].map(b=>({v:b.dataset.cpV,s:"أولوية هذا الأسبوع",k:"pri"})); const seen=new Set(); list=pri.filter(x=>x.v&&!have.has(norm(x.v))&&!seen.has(x.v)&&seen.add(x.v)).slice(0,6); head=list.length?(have.size?"⭐ أضف عنصراً آخر، أو اكتب في سطر جديد":"⭐ مقترحة لهذا الأسبوع — المس لإضافتها"):""; }
+  else { const have=new Set(ta.value.split("\n").map(l=>norm(l.trim())).filter(Boolean)); const pri=[...document.querySelectorAll("#compass [data-cp-v]")].map(b=>({v:b.dataset.cpV,s:"أولوية هذا الأسبوع",k:"pri"})); const seen=new Set(); const PK=picksGet(); list=pri.filter(x=>x.v&&!have.has(norm(x.v))&&!seen.has(x.v)&&seen.add(x.v)).sort((a,b)=>(PK[norm(b.v).slice(0,90)]||0)-(PK[norm(a.v).slice(0,90)]||0)).slice(0,6); head=list.length?(have.size?"⭐ أضف عنصراً آخر، أو اكتب في سطر جديد":"⭐ مقترحة لهذا الأسبوع — المس لإضافتها"):""; }
   if(!list.length&&!head){ box.innerHTML=""; return; }
   box.innerHTML=(head?`<div class="ps-h">${head}</div>`:"")+list.map((x,i)=>`<button type="button" class="ps" data-i="${i}" title="${esc(x.s||"")}"><i>＋</i>${esc(x.v)}</button>`).join("");
   box._list=list; box._line=q.length>=2; }
@@ -3191,7 +3215,7 @@ $("#pstSug").addEventListener("mousedown",e=>{ if(e.target.closest(".ps")) e.pre
 $("#pstSug").addEventListener("click",e=>{ const b=e.target.closest(".ps"); if(!b) return; const box=$("#pstSug"), x=box._list[+b.dataset.i], ta=$("#pasteTx"); if(!x) return;
   if(box._line){ const L=acLine(ta), v=ta.value; ta.value=v.slice(0,L.a)+x.v+"\n"+v.slice(L.b).replace(/^\n/,""); const p=L.a+x.v.length+1; ta.setSelectionRange(p,p); }
   else { ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,"\n"):"")+x.v+"\n"; ta.setSelectionRange(ta.value.length,ta.value.length); }
-  ta.focus(); ta.dispatchEvent(new Event("input",{bubbles:true})); clearTimeout(pasteT); analyzePaste(false); });
+  try{IPF_TEL.ev("sug_pick");}catch(e){} ta.focus(); ta.dispatchEvent(new Event("input",{bubbles:true})); clearTimeout(pasteT); analyzePaste(false); });
 
 $("#bAddPaste").onclick=()=>applyPaste("add");
 
@@ -3450,7 +3474,8 @@ $("#arcList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");
 $("#arcExport").onclick=()=>{hide("#ovArc");openExport();};
 
 /* ================= التنزيل والطباعة ================= */
-function openExport(){
+document.addEventListener("click",e=>{ const b=e.target.closest("#ovExport .ex[data-x]"); if(b) try{IPF_TEL.ev("export_done");}catch(_){} },true);
+function openExport(){ try{IPF_TEL.ev("export_open");}catch(e){} 
   const n=savedKeys().length; const x=wk();
   $("#exSub").textContent=`الأسبوع ${W} – ${CAL[T].name} (${x.h[0]} – ${x.h[1]} هـ) · الأسابيع المحفوظة: ${n}`;
   const q=runQ(); $("#exQual").innerHTML=q.items.some(i=>i.lv!=="tip")?`<div class="qi ${q.items.some(i=>i.lv==="bad")?"bad":"warn"}" style="margin-bottom:10px"><span class="ic">🩺</span><span>درجة جودة الاستمارة ${q.score}/100 — توجد ${q.items.filter(i=>i.lv!=="tip").length} ملاحظات تستحق المراجعة قبل الاعتماد. <u style="cursor:pointer" id="exGoQ">اعرضها</u></span></div>`:`<div class="qi tip" style="margin-bottom:10px"><span class="ic">✅</span><span>درجة جودة الاستمارة ${q.score}/100 — جاهزة للاعتماد.</span></div>`; const g=$("#exGoQ"); if(g) g.onclick=()=>{hide("#ovExport");openQual(true);};
@@ -3464,7 +3489,7 @@ $("#exPvBox").onclick=()=>fitExPv(!$("#exPvBox").classList.contains("big"));
 $("#exEdit").onclick=()=>{ hide("#ovExport"); const t=document.querySelector('.tab[data-v="edit"]'); if(t) t.click(); const r=$("#rows"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); toast("المس أي سطر في الاستمارة لتعديله، ثم «تنزيل وطباعة» من جديد",3500); };
 $("#bExport").onclick=openExport;
 /* معاينة الاستمارة: نافذة كاملة بتكبير وتصغير */
-function openPv(){ try{ renderPrev(); }catch(e){} const x=wk(); $("#pvSub").textContent=`الأسبوع ${W} · ${x.h[0]} – ${x.h[1]} هـ — كما ستُطبع تماماً`;
+function openPv(){ try{IPF_TEL.ev("pv_open");}catch(e){} try{ renderPrev(); }catch(e){} const x=wk(); $("#pvSub").textContent=`الأسبوع ${W} · كما ستُطبع`;
   const pv=$("#pvIn"); pv.innerHTML=""; const c=$("#sheet").cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(z=>z.removeAttribute("id")); pv.appendChild(c);
   PVBIG=false; show("#ovPv"); requestAnimationFrame(fitPv); }
 let PVBIG=false; function fitPv(){ const b=$("#pvBody"), w=b.clientWidth-16; $("#pvIn").style.zoom=PVBIG?Math.max(w/1056,.75):Math.min(1,w/1056); $("#pvZoom").textContent=PVBIG?"↙ ملء الشاشة":"🔍 تكبير"; }

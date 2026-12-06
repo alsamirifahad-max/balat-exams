@@ -85,6 +85,30 @@ export async function handle(req, ip, store, env) {
     const out = {}; for (const s of BASE_SECS) out[s] = (await store.get('meta/' + (s === 'daily' && pre ? 'a-' : pre) + s, { type: 'json' })) || null;
     return json(out);
   }
+  /* صحة المنصة: سجل أخطاء مجهول الهوية وعدّادات استخدام يومية (بلا أسماء ولا بيانات طلاب) */
+  if (url.searchParams.has('tel')) {
+    const dayKey = d => 'tel/' + d.toISOString().slice(0, 10);
+    if (req.method === 'POST') {
+      const raw = await req.text(); if (raw.length > 40000) return json({ error: 'size' }, 413);
+      let inc; try { inc = JSON.parse(raw) || {}; } catch (e) { return json({ error: 'json' }, 400); }
+      const k = dayKey(new Date()), cur = (await store.get(k, { type: 'json' })) || { err: [], use: {}, ev: {} };
+      const clip = (x, n) => String(x == null ? '' : x).slice(0, n);
+      for (const e of (Array.isArray(inc.err) ? inc.err : []).slice(0, 30)) {
+        const m = clip(e.m, 240), st = clip(e.s, 400), pg = clip(e.p, 40), id = sha(m + '|' + pg).slice(0, 16);
+        const o = cur.err.find(z => z.id === id);
+        if (o) { o.n += Math.min(+e.n || 1, 999); o.last = new Date().toISOString(); o.v = clip(e.v, 20) || o.v; }
+        else if (cur.err.length < 150) cur.err.push({ id, m, s: st, p: pg, v: clip(e.v, 20), ua: clip(e.ua, 60), n: Math.min(+e.n || 1, 999), first: new Date().toISOString(), last: new Date().toISOString() });
+      }
+      for (const [grp, obj] of [['use', inc.use], ['ev', inc.ev]]) if (obj && typeof obj === 'object') for (const [kk, v] of Object.entries(obj).slice(0, 80)) { const key2 = clip(kk, 40).replace(/[^\w\u0600-\u06FF:.\-]/g, ''); if (key2) cur[grp][key2] = (cur[grp][key2] || 0) + Math.min(Math.max(+v || 0, 0), 5000); }
+      cur.dev = cur.dev || {}; const dv = clip(inc.d, 16).replace(/[^a-z0-9]/gi, ''); if (dv) cur.dev[dv] = 1;
+      await store.setJSON(k, cur); return json({ ok: true });
+    }
+    if (req.method === 'GET') {
+      const days = Math.min(Math.max(+url.searchParams.get('days') || 14, 1), 60), out = [];
+      for (let i = 0; i < days; i++) { const d = new Date(Date.now() - i * 864e5), v = await store.get(dayKey(d), { type: 'json' }); if (v) out.push(Object.assign({ day: d.toISOString().slice(0, 10) }, v)); }
+      return json(out);
+    }
+  }
   const sec = url.searchParams.get('sec');
   if (!SECS.includes(sec)) return json({ error: 'sec' }, 400);
   if (EXTRA_SECS.includes(sec)) { try { await ensureSeed(store, env); } catch (e) { } }
