@@ -58,6 +58,7 @@
       '.vx-ex{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px}.vx-ex button{font:inherit;font-size:.78rem;border:1px dashed #cbd5e1;background:#fff;color:#475569;border-radius:999px;padding:5px 10px;cursor:pointer}' +
       '.vx-fd{font-size:.78rem;color:#6366f1;margin:6px 0 0;text-align:right}.vx-hist{text-align:right;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px}.vx-hist button{display:block;width:100%;text-align:right;font:inherit;font-size:.82rem;border:0;background:none;color:#475569;padding:4px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
     document.head.appendChild(s);
+    var s2 = document.createElement('style'); s2.textContent = '.vx-pulse{animation:vxpl 1s ease-in-out 6;position:relative;z-index:2}@keyframes vxpl{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.9)}50%{box-shadow:0 0 0 12px rgba(250,204,21,0);transform:scale(1.06)}}'; document.head.appendChild(s2);
   }
   function speak(t, after) {
     try {
@@ -134,6 +135,7 @@
     var r = core(q, raw); if (r) return r;
     /* متابعة السياق: «وبكرة؟» «والحصة الرابعة؟» تعيد آخر سؤال بالتعديل الجديد */
     if (X.last && /^و/.test(q) && q.split(' ').length <= 4) {
+      var alone = CFG.run(q, raw, X.ctx, {}); if (alone && (alone.ok || alone.ask) && !/^و(بكره|غدا|امس|الحصه|الفتره|اليوم|الاسبوع|الفصل|بعد)/.test(q)) { if (!alone.noCtx) X.last = q; return alone; }
       var tail = q.replace(/^و/, ''), base = X.last;
       SLOTS.forEach(function (re) { if (re.test(tail)) base = base.replace(new RegExp(re.source, 'g'), ' '); });
       var nq = N(base + ' ' + tail); r = CFG.run(nq, nq, X.ctx, { follow: tail }); if (r && r.ok) { X.last = nq; return r; } }

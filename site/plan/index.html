@@ -2902,6 +2902,7 @@ function phaseOf(it,key){ const w=itemWeeks(it); if(!w||!w.keys.includes(key)) r
       '.vx-ex{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px}.vx-ex button{font:inherit;font-size:.78rem;border:1px dashed #cbd5e1;background:#fff;color:#475569;border-radius:999px;padding:5px 10px;cursor:pointer}' +
       '.vx-fd{font-size:.78rem;color:#6366f1;margin:6px 0 0;text-align:right}.vx-hist{text-align:right;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px}.vx-hist button{display:block;width:100%;text-align:right;font:inherit;font-size:.82rem;border:0;background:none;color:#475569;padding:4px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
     document.head.appendChild(s);
+    var s2 = document.createElement('style'); s2.textContent = '.vx-pulse{animation:vxpl 1s ease-in-out 6;position:relative;z-index:2}@keyframes vxpl{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.9)}50%{box-shadow:0 0 0 12px rgba(250,204,21,0);transform:scale(1.06)}}'; document.head.appendChild(s2);
   }
   function speak(t, after) {
     try {
@@ -2978,6 +2979,7 @@ function phaseOf(it,key){ const w=itemWeeks(it); if(!w||!w.keys.includes(key)) r
     var r = core(q, raw); if (r) return r;
     /* متابعة السياق: «وبكرة؟» «والحصة الرابعة؟» تعيد آخر سؤال بالتعديل الجديد */
     if (X.last && /^و/.test(q) && q.split(' ').length <= 4) {
+      var alone = CFG.run(q, raw, X.ctx, {}); if (alone && (alone.ok || alone.ask) && !/^و(بكره|غدا|امس|الحصه|الفتره|اليوم|الاسبوع|الفصل|بعد)/.test(q)) { if (!alone.noCtx) X.last = q; return alone; }
       var tail = q.replace(/^و/, ''), base = X.last;
       SLOTS.forEach(function (re) { if (re.test(tail)) base = base.replace(new RegExp(re.source, 'g'), ' '); });
       var nq = N(base + ' ' + tail); r = CFG.run(nq, nq, X.ctx, { follow: tail }); if (r && r.ok) { X.last = nq; return r; } }
@@ -4702,9 +4704,9 @@ if(window.visualViewport) visualViewport.addEventListener("resize",()=>{ if(AC.e
       return {t:`أُضيف «${short(v)}» إلى مجال ${d}، وكُتبت إجراءاته.`,ok:1,und:{l:"إضافة العنصر",f:()=>{ ROWS=JSON.parse(before); renderRows(); renderPrev(); save(); }}}; }
     /* المعاينة والتصدير */
     if(has(q,/عاين|معاينه|شكل الاستماره|وريني الاستماره/)) return {t:"معاينة الاستمارة كما ستُطبع.",ok:1,go:()=>openPv()};
-    if(has(q,/وورد|word|ورد/)) return {t:"ملف Word جاهز للتنزيل.",ok:1,acts:[{l:"⬇️ نزّل Word",p:1,close:1,f:()=>exportWord([key()])}]};
-    if(has(q,/اطبع|طباعه/)) return {t:"جاهزة للطباعة.",ok:1,acts:[{l:"🖨️ اطبع الآن",p:1,close:1,f:()=>exportPdf([key()],true)}]};
-    if(has(q,/pdf|بي دي اف|نزل|تنزيل|حمل|صدر/)) return {t:"ملف PDF جاهز للتنزيل.",ok:1,acts:[{l:"⬇️ نزّل PDF",p:1,close:1,f:()=>exportPdf([key()])},{l:"خيارات أكثر",close:1,f:()=>openExport()}]};
+    if(has(q,/وورد|word|ورد/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; return {t:"ملف Word"+sc+" جارٍ تنزيله.",ok:1,go:()=>exportWord(ks)}; }
+    if(has(q,/اطبع|طباعه/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); return ios?{t:"الاستمارة"+sc+" جاهزة — المس الزر للطباعة (الآيفون يشترط لمستك).",ok:1,acts:[{l:"🖨️ اطبع الآن",p:1,close:1,f:()=>exportPdf(ks,true)}]}:{t:"تُجهَّز الاستمارة"+sc+" للطباعة.",ok:1,go:()=>exportPdf(ks,true)}; }
+    if(has(q,/pdf|بي دي اف|نزل|تنزيل|حمل|صدر/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; return {t:"ملف PDF"+sc+" جارٍ تجهيزه.",ok:1,go:()=>exportPdf(ks),acts:[{l:"خيارات أكثر",close:1,f:()=>openExport()}]}; }
     /* المناسبات */
     if(has(q,/مناسب|اليوم العالمي|الايام العالميه|يوم عالمي/)){ if(has(q,/كل|جميع|القايمه/)) return {t:"قائمة المناسبات الوطنية والعالمية.",ok:1,go:()=>openOccAll()};
       const L=(prof().occ||[]).filter(o=>!o.inBreak).map(o=>o.name), M=(missedOcc()||[]).map(o=>o.name);

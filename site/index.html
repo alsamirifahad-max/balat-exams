@@ -8423,7 +8423,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796760107';
+var BUILD_ID = '1796762378';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -9902,6 +9902,7 @@ PAGES.push(UTILS[0]); ALL_TABS.push(['dash', 'لوحة المدير']);
       '.vx-ex{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px}.vx-ex button{font:inherit;font-size:.78rem;border:1px dashed #cbd5e1;background:#fff;color:#475569;border-radius:999px;padding:5px 10px;cursor:pointer}' +
       '.vx-fd{font-size:.78rem;color:#6366f1;margin:6px 0 0;text-align:right}.vx-hist{text-align:right;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px}.vx-hist button{display:block;width:100%;text-align:right;font:inherit;font-size:.82rem;border:0;background:none;color:#475569;padding:4px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
     document.head.appendChild(s);
+    var s2 = document.createElement('style'); s2.textContent = '.vx-pulse{animation:vxpl 1s ease-in-out 6;position:relative;z-index:2}@keyframes vxpl{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.9)}50%{box-shadow:0 0 0 12px rgba(250,204,21,0);transform:scale(1.06)}}'; document.head.appendChild(s2);
   }
   function speak(t, after) {
     try {
@@ -9978,6 +9979,7 @@ PAGES.push(UTILS[0]); ALL_TABS.push(['dash', 'لوحة المدير']);
     var r = core(q, raw); if (r) return r;
     /* متابعة السياق: «وبكرة؟» «والحصة الرابعة؟» تعيد آخر سؤال بالتعديل الجديد */
     if (X.last && /^و/.test(q) && q.split(' ').length <= 4) {
+      var alone = CFG.run(q, raw, X.ctx, {}); if (alone && (alone.ok || alone.ask) && !/^و(بكره|غدا|امس|الحصه|الفتره|اليوم|الاسبوع|الفصل|بعد)/.test(q)) { if (!alone.noCtx) X.last = q; return alone; }
       var tail = q.replace(/^و/, ''), base = X.last;
       SLOTS.forEach(function (re) { if (re.test(tail)) base = base.replace(new RegExp(re.source, 'g'), ' '); });
       var nq = N(base + ' ' + tail); r = CFG.run(nq, nq, X.ctx, { follow: tail }); if (r && r.ok) { X.last = nq; return r; } }
@@ -10046,8 +10048,82 @@ PAGES.push(UTILS[0]); ALL_TABS.push(['dash', 'لوحة المدير']);
   function schedOf(n, iso) { const wd = wdOf(iso); if (wd < 0) return null; const L = []; for (let p = 1; p <= 8; p++) { const c = ttCell(n, wd, p); if (c) L.push({ p, c }); } return L; }
   function gradesIn(q) { const out = []; G.forEach(g => { const nm = N(GNAME[g] || ''); const ord = nm.split(' ').slice(1, 2)[0]; if (ord && (q.includes(' ' + ord) || q.includes(ord.replace(/^ال/, '')))) out.push(g); }); return out; }
 
+  /* ===================== 🖨 الإخراج: اطبع / عاين / PDF / Word / Excel / واتساب لأي نموذج أو تقرير أو حقيبة ===================== */
+  const OP = [['print', /(^|\s)(اطبع|اطبعه|اطبعها|اطبعلي|اطبعو|طباعه|طبع|اطبعي)(\s|$)/], ['pdf', /pdf|بي دي اف|بيدي اف|(^|\s)(نزل|نزلي|نزله|حمل|حملي|تنزيل|تحميل|صدر)(\s|$)/], ['word', /(^|\s)(وورد|ورد|word)(\s|$)/], ['xls', /اكسل|اكسيل|excel/], ['wa', /واتساب|واتس|(^|\s)ارسل(\s|$)/], ['pv', /(^|\s)(عاين|معاينه|اعرض|اعرضه|وريني|ورني|استعرض|شوفني)(\s|$)/]];
+  const OPW = /^(اطبع|اطبعه|اطبعها|اطبعلي|اطبعو|طباعه|طبع|اطبعي|pdf|بي|دي|اف|نزل|نزلي|نزله|حمل|حملي|تنزيل|تحميل|صدر|وورد|ورد|word|اكسل|اكسيل|excel|واتساب|واتس|ارسل|عاين|معاينه|اعرض|اعرضه|وريني|ورني|استعرض|شوفني|ملف|لي|لنا|الي|علي|ب|من|في|ابي|ابغي|اريد|بصيغه|صيغه|نسخه|اليوم|بكره|غدا|امس|بعد|الحين|الان|حق|تبع|حقت|ل|لل|و|الفتره|الحصه|حصه|فتره|الاولي|الثانيه|الثالثه|الرابعه|الخامسه|السادسه|السابعه|للصف|الصف|صف|الاول|الثاني|الثالث|ثانوي|متوسط|ابتدايي)$/;
+  const FSYN = { schedule: 'جدول الاختبارات جدول الامتحانات الجدول العام', comSchedule: 'جدول اللجنه جدول اللجان باب اللجنه', qFile: 'توزيع الاسيله نماذج الاجابه', comCounts: 'اعداد اللجان', comPlaces: 'مقرات اللجان اماكن اللجان', sticker: 'كروكي ملصق الباب ملصقات اللجان', callSheet: 'المناداه كشف المناداه التسليم', deliver: 'لوحات التسليم', daily: 'كشف الملاحظين استلام الاوراق', obsNames: 'توقيع الملاحظين اسماء الملاحظين', obsTable: 'استلام اوراق الاجابات', gradeStmt: 'توزيع الدرجات', openEnv: 'فتح المظروف محضر فتح', agree: 'اتفاقيه التصحيح', qEnv: 'ظرف الاسيله ظروف الاسيله', aEnv: 'ظرف الاجابات ظروف الاجابه', specialRoll: 'القوايم الخاصه', special: 'الانتساب العوق البصري', taSheet: 'الاسناد كشف الاسناد', taLoad: 'النصاب نصاب المعلمين', stList: 'واضعو الاسيله معلمو المواد', exList: 'خارج اللجان المستبعدين', viCom: 'لجنه العوق البصري المكفوفين', statRep: 'احصاييه الطلاب اعداد الطلاب', statTrk: 'المسارات احصاييه المسار', tList: 'كشف المعلمين توقيع المعلمين', receipt: 'استلام الاسيله', assign: 'تكليف وضع الاسيله التكليفات', complete: 'انهاء المقرر', correct: 'التصحيح توزيع التصحيح', obsInstr: 'تعليمات الملاحظين', absence: 'محضر غياب طالب', violation: 'مخالفه', cheat: 'غش', dailyAbs: 'الغياب اليومي', late15: 'تعهد تاخر', lateMore: 'محضر تاخر', lateList: 'المتاخرين', absBySub: 'الغايبين حسب المواد', errQ: 'خطا في الاسيله', errA: 'خطا في الاجابه النموذجيه', qData: 'بيانات ورقه الاسيله', qOrig: 'اصل الاسيله', gradeEst: 'تقدير الدرجات', stuGuide: 'ارشادات الطلاب تعليمات الطلاب' };
+  function targets() {
+    const L = FORMS.map(f => ({ k: 'f', id: f.id, t: f.t, s: FSYN[f.id] || '', f }));
+    L.push({ k: 'd', id: 'wait', t: 'استمارة حصص الانتظار', s: 'الانتظار الاحتياط حصص الانتظار' }, { k: 'd', id: 'duty', t: 'تقرير الإشراف والمناوبة اليومي', s: 'المناوبه الاشراف تقرير المناوبه' }, { k: 'd', id: 'tt', t: 'الجدول المدرسي', s: 'جدول الحصص الجدول المدرسي' }, { k: 'd', id: 'stats', t: 'تقرير عدالة توزيع الانتظار', s: 'عداله الانتظار احصاييه الانتظار' });
+    L.push({ k: 'b', id: 'day', t: 'حقيبة أوراق يوم الاختبار', s: 'اوراق اليوم حقيبه اليوم اوراق الاختبار ملف اليوم' }, { k: 'b', id: 'alldays', t: 'ملف أوراق كل أيام الاختبارات', s: 'كل الايام جميع الايام' }, { k: 'b', id: 'full', t: 'الملف الشامل لأعمال الاختبارات', s: 'الملف الشامل كل النماذج جميع النماذج' });
+    try { STAGES.forEach(st => L.push({ k: 'b', id: 'stage', arg: st.k, t: 'ملف ' + st.t, s: N(st.t) })); } catch (e) { }
+    L.push({ k: 's', id: 'stu', t: 'كشف أسماء الطلاب', s: 'قايمه الطلاب اسماء الطلاب كشف الطلاب' });
+    return L;
+  }
+  function pickTarget(q) {
+    const L = targets(), qn = ' ' + q + ' ';
+    const ex = L.filter(x => qn.includes(' ' + N(x.t) + ' ')).sort((a, b) => b.t.length - a.t.length)[0]; if (ex) return { x: ex, sure: 1 };
+    const PHR = [['اصل الاسيله', 'f:qOrig'], ['ظرف الاسيله', 'f:qEnv'], ['ظروف الاسيله', 'f:qEnv'], ['ظرف اسيله', 'f:qEnv'], ['ظرف الاجابات', 'f:aEnv'], ['ظروف الاجابات', 'f:aEnv'], ['ظرف اوراق الاجابه', 'f:aEnv'], ['ظرف الاجابه', 'f:aEnv'], ['اوراق اليوم', 'b:day'], ['حقيبه اليوم', 'b:day'], ['اوراق يوم', 'b:day'], ['حقيبه', 'b:day'], ['اوراق الاختبار', 'b:day'], ['كل الايام', 'b:alldays'], ['الملف الشامل', 'b:full'], ['كل النماذج', 'b:full'], ['جميع النماذج', 'b:full'],
+      ['الانتظار', 'd:wait'], ['الاحتياط', 'd:wait'], ['عداله', 'd:stats'], ['المناوبه', 'd:duty'], ['الاشراف اليومي', 'd:duty'], ['جدول الحصص', 'd:tt'], ['الجدول المدرسي', 'd:tt'],
+      ['جدول الاختبارات', 'f:schedule'], ['جدول الامتحانات', 'f:schedule'], ['جدول اللجنه', 'f:comSchedule'], ['جدول اللجان', 'f:comSchedule'], ['المناداه', 'f:callSheet'], ['كروكي', 'f:sticker'], ['ملصق', 'f:sticker'], ['كشف الطلاب', 's:stu'], ['اسماء الطلاب', 's:stu'], ['قايمه الطلاب', 's:stu']];
+    for (const [ph, id] of PHR) if (qn.includes(' ' + ph + ' ') || qn.includes(' ل' + ph + ' ')) { const [k, i] = id.split(':'), y = L.find(z => z.k === k && z.id === i); if (y && !(k === 'd' && /عداله|احصاييه/.test(q) && i === 'wait')) return { x: y, sure: 1 }; }
+    const W0 = q.split(' ').filter(w => w.length > 1 && !OPW.test(w)).map(w => w.replace(/^(لل|ل)(?=ال)/, '').replace(/^لل/, 'ال')); if (!W0.length) return null;
+    let best = null, bs = 0, second = 0;
+    L.forEach(x => { const r = V.best(W0, [x.t + ' ' + x.s], 2); const s = r ? r.s + (N(x.t).split(' ').length <= W0.length + 2 ? .3 : 0) : 0; if (s > bs) { second = bs; bs = s; best = x; } else if (s > second) second = s; });
+    if (!best) return null; const alts = L.map(x => ({ x, r: V.best(W0, [x.t + ' ' + x.s], 2) })).filter(o => o.r && o.x !== best && o.r.s >= bs - .6).slice(0, 3).map(o => o.x);
+    return { x: best, sure: bs - second >= 1 || W0.length >= 2 && bs >= W0.length * 2.5, alts };
+  }
+  const OPL = { print: 'للطباعة', pv: 'للمعاينة', pdf: 'كملف PDF', word: 'كملف Word', xls: 'كملف Excel', wa: 'للإرسال بواتساب' };
+  function hit(act, ds) { const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = act; Object.entries(ds || {}).forEach(([k, v]) => { b.dataset[k] = typeof v === 'object' ? JSON.stringify(v) : v; }); document.body.appendChild(b); b.click(); setTimeout(() => b.remove(), 50); }
+  /* بعد فتح المعاينة: الطباعة مباشرة (وعلى الآيفون يُبرز زر الطباعة لأن النظام يشترط لمسة منك) */
+  function thenPrint() { let n = 0; const tick = () => { const m = document.getElementById('pvModal'), btn = m && m.querySelector('[data-act="pvPrint"]'); if (m && PV && getComputedStyle(m).display !== 'none' && btn) { if (printViaPdf()) { btn.classList.add('vx-pulse'); toast('🖨 اضغط «طباعة» — يتطلب الآيفون لمسة منك للطباعة'); } else btn.click(); return; } if (++n < 40) setTimeout(tick, 150); }; setTimeout(tick, 250); }
+  function output(op, q, raw, ctx, wn) {
+    let p = pickTarget(q);
+    if (!p) { if (op === 'print' || op === 'pdf' || op === 'word') { if (typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none') return { t: 'جارٍ إخراج المعاينة المفتوحة.', ok: 1, go: () => hit({ print: 'pvPrint', pdf: 'pvPdf', word: 'pvWord' }[op]) };
+        return { t: 'ماذا تريد أن أطبع؟', ask: 1, acts: ['جدول الاختبارات العام', 'كشف المناداة وتسليم أوراق الإجابة', 'أوراق اليوم', 'استمارة حصص الانتظار'].map(x => ({ l: x, cmd: ({ print: 'اطبع ', pdf: 'نزل pdf ', word: 'وورد ' }[op] || 'اطبع ') + x })) }; } return null; }
+    const x = p.x, explicit = !wn.def || /(^|\s)اليوم(\s|$)/.test(q), iso = wn.iso, dl = wn.def ? 'اليوم' : wn.l, gs = gradesIn(q), per = V.num(q, '(?:الفتره|فتره|الحصه)');
+    if (!p.sure && p.alts && p.alts.length) return { t: `أي نموذج تقصد ${OPL[op]}؟`, ask: 1, acts: [x, ...p.alts].slice(0, 4).map(y => ({ l: y.t, cmd: raw.replace(/\s+.*/, '') + ' ' + y.t + (wn.def ? '' : ' ' + wn.l) })) };
+    const title = x.t + (gs.length && x.k === 'f' && (x.f.opts || []).includes('grade') ? ' — ' + gs.map(g => GNAME[g]).join(' و') : '');
+    const after = op === 'print' ? thenPrint : () => { };
+    if (x.k === 'd') {
+      if (op === 'xls' && x.id !== 'stats' && x.id !== 'wait') op = 'pv';
+      const act = { print: 'dPrint', pv: 'dPrint', pdf: 'dPdf', word: 'dWord', xls: 'dXls', wa: 'waOpen' }[op];
+      if (op === 'wa' && !['wait', 'duty'].includes(x.id)) return { t: 'الإرسال بواتساب متاح لاستمارة الانتظار وتقرير المناوبة.' };
+      return { t: `«${x.t}» ${dl} ${OPL[op]}.`, ok: 1, go: () => { DAILY_DATE = iso; hit(act, { v: x.id }); after(); } };
+    }
+    if (x.k === 'b') {
+      let arg = x.arg; if (x.id === 'day') { const di = (S.days || []).findIndex(d => d.g === iso); if (di < 0) { const nx = (S.days || []).findIndex(d => d.g >= iso); if (!explicit && nx >= 0) arg = nx; else return { t: `لا يوجد اختبار ${dl}.` }; } else arg = di; }
+      const bop = op === 'print' ? 'pv' : op === 'xls' || op === 'wa' ? 'pv' : op;
+      const nm = x.id === 'day' ? `أوراق يوم ${dayName(S.days[arg])} ${dateShort(S.days[arg])}` : x.t;
+      return { t: `«${nm}» ${OPL[op]}.`, ok: 1, go: () => { runBag(bop, x.id, arg); after(); } };
+    }
+    if (x.k === 's') { const act = { print: 'stuPrint', pv: 'stuPrint', pdf: 'stuPdf', word: 'stuWord', xls: 'stuExcel' }[op] || 'stuPrint'; return { t: `«${x.t}» ${OPL[op]}.`, ok: 1, go: () => { go('files'); setTimeout(() => hit(act), 300); } }; }
+    /* نموذج من المطبوعات */
+    const f = x.f, opts = f.opts || [], o = {}; if (gs.length && opts.includes('grade')) o.g = gs;
+    const sesOK = opts.includes('ses') || opts.includes('day');
+    if (sesOK && (explicit || per)) { const di = (S.days || []).findIndex(d => d.g === iso); if (di < 0) return { t: `لا يوجد اختبار ${dl} — قل «${raw.split(' ')[0]} ${x.t}» لكل الأيام.` }; const d = S.days[di];
+      if (per && d.p[per - 1]) o.ses = di + '_' + (per - 1); else if (d.p.length === 1 || opts.includes('day')) o.ses = di + '_0';
+      else { /* يوم بعدة فترات: كل الفترات معاً */ return { t: `«${x.t}» ${dl} (${d.p.length} فترات) ${OPL[op]}.`, ok: 1, go: () => { const g = d.p.flatMap((pp, pi) => groupsOf(f.id, Object.assign({}, o, { ses: di + '_' + pi }))); const nm = fname(f.t + ' - ' + dayName(d)); if (op === 'pdf') return downloadPdf(g, nm); if (op === 'word') return wordDoc(g, nm); openPreview(g, nm); after(); } }; } }
+    if (f.needs === 'dist' && !S.distributed) return { t: `«${f.t}» يحتاج توزيع الطلاب على اللجان أولاً.`, acts: [{ l: 'وزّع الطلاب الآن', cmd: 'وزع الطلاب على اللجان' }] };
+    if (op === 'wa') op = 'pv';
+    const act = { print: 'qopen', pv: 'qopen', pdf: 'qpdf', word: 'qword', xls: 'qxls' }[op];
+    return { t: `«${title}»${o.ses ? ' ' + dl + (per ? ' — الفترة ' + ORD[per] : '') : ''} ${OPL[op]}.`, ok: 1, go: () => { hit(act, Object.assign({ form: f.id }, Object.keys(o).length ? { o } : {})); after(); } };
+  }
+  /* ===================== ⚙️ أعمال الاختبارات بأمر واحد (مع تراجع) ===================== */
+  function snapUndo(l) { const snap = JSON.stringify({ students: S.students, obs: S.obs, com: S.com, distributed: S.distributed }); return { l, f: () => { Object.assign(S, JSON.parse(snap)); save(true); render(); } }; }
+  function examOps(q) {
+    if (has(q, /(وزع|توزيع|وزعلي|رتب).*(الطلاب|طلاب|ارقام الجلوس|الجلوس)/) && !has(q, /اطبع|عاين|pdf/)) { if (!S.com || !S.com.length) return { t: 'أضف اللجان أولاً.' };
+      return { t: S.distributed ? 'الطلاب موزّعون مسبقاً — إعادة التوزيع تغيّر أرقام الجلوس. أتابع؟' : 'سيُوزَّع الطلاب على اللجان وتُعطى أرقام الجلوس.', ask: 1, acts: [{ l: S.distributed ? '✓ نعم، أعد التوزيع' : '✓ وزّع الآن', p: 1, f: () => { const u = snapUndo('توزيع الطلاب'); const r = distributeStudents(); if (!r.ok) return { t: r.msg }; VXUI.x.und.push(u); save(true); render(); return { t: '✓ وُزّع الطلاب على اللجان وأُعطيت أرقام الجلوس. قل «تراجع» للإلغاء.', ok: 1 }; } }] }; }
+    if (has(q, /(وزع|توزيع|عبي|رتب).*(الاعداد|اعداد اللجان)/)) { const u = snapUndo('توزيع الأعداد'); autoCounts(); save(true); render(); return { t: '✓ وُزّعت الأعداد على اللجان حسب السعة.', ok: 1, und: u }; }
+    if (has(q, /(وزع|توزيع|عبي|رتب|وزعلي).*(الملاحظين|الملاحظه|المراقبين)/)) { return { t: 'سيُوزَّع الملاحظون على جميع الفترات (يُستبدل التوزيع الحالي).', ask: 1, acts: [{ l: '✓ وزّع الملاحظين', p: 1, f: () => { const u = snapUndo('توزيع الملاحظين'); if (!autoObservers()) return { t: 'أضف أسماء المعلمين أولاً.' }; VXUI.x.und.push(u); save(true); render(); return { t: '✓ وُزّع الملاحظون على جميع الفترات. قل «تراجع» للإلغاء.', ok: 1 }; } }] }; }
+    if (has(q, /(^|\s)(زامن|مزامنه|احفظ في السحابه|ارفع البيانات)(\s|$)/)) return { t: 'جارٍ المزامنة…', ok: 1, go: () => hit('syncNow') };
+    if (has(q, /نسخه احتياطيه|نسخ احتياطي|باك اب|backup/) && !has(q, /افتح|صفحه/)) return { t: 'نسخة احتياطية من بيانات الاختبارات جاهزة للتنزيل.', ok: 1, acts: [{ l: '⬇️ نزّل النسخة', p: 1, close: 1, f: () => hit('exportJson') }] };
+    return null;
+  }
   function run(q, raw, ctx) {
     const wn = when(q), iso = wn.iso, wd = typeof wdOf === 'function' ? wdOf(iso) : -1, dl = wn.def ? 'اليوم' : wn.l;
+    { const r0 = examOps(q); if (r0) return r0; }
+    { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
 
     /* ===== التنقل ===== */
     const SYN = { 'الانتظار': 'daily', 'الاحتياط': 'daily', 'المناوبه': 'daily', 'الحصص': 'daily', 'جدول الحصص': 'daily', 'الطلاب': 'files', 'الملفات': 'files', 'نور': 'files', 'الملاحظين': 'staff', 'الملاحظه': 'staff', 'الاعدادات': 'settings', 'الرييسيه': 'home', 'اللوحه': 'home', 'البدايه': 'home', 'المطبوعات': 'forms', 'النماذج': 'forms', 'يوم الاختبار': 'today', 'جدول الاختبارات': 'schedule', 'اللجان': 'committees', 'النسخ الاحتياطي': 'backup', 'النسخه الاحتياطيه': 'backup', 'النشاط': 'act', 'الاسناد': 'ta' };
@@ -10057,7 +10133,7 @@ PAGES.push(UTILS[0]); ALL_TABS.push(['dash', 'لوحة المدير']);
       let k = Object.entries(SYN).find(([w]) => t.includes(w)); k = k ? k[1] : null;
       if (!k || !TABS.some(x => x[0] === k)) { const p = V.best(t, PAGES.filter(x => TABS.some(y => y[0] === x.k)).map(x => x.t), 2); k = p && PAGES.find(x => x.t === p.v).k; }
       if (k && TABS.some(x => x[0] === k)) return { t: `فتحت «${(PAGES.find(x => x.k === k) || {}).t || k}».`, ok: 1, go: () => go(k) };
-      const f = V.best(t, FORMS.map(x => x.t), 2); if (f) return run(N('اطبع ' + f.v), raw, ctx);
+      const f = V.best(t, FORMS.map(x => x.t), 2); if (f) return run(N('عاين ' + f.v), raw, ctx);
     }
     /* ===== إلغاء غياب ===== */
     if (has(q, /(^|\s)(الغ|الغي|الغاء|شيل|احذف|امسح)\s.*(غياب|غايب)|(^|\s)(حضر|وصل|جاء|جا)(\s|$)/) && !has(q, /^من /)) {
@@ -10145,11 +10221,6 @@ PAGES.push(UTILS[0]); ALL_TABS.push(['dash', 'لوحة المدير']);
       const st = V.best(q, S.students.map(x => x.n)); if (st) return stuAns(S.students.find(y => y.n === st.v), ctx);
       if (has(q, /طالب|جلوس/)) return { t: 'لم أجد هذا الطالب — قل اسمه الثلاثي.' };
     }
-    /* ===== طباعة نموذج ===== */
-    if (has(q, /^(اطبع|طباعه|نموذج|كشف|عاين|افتح نموذج|استماره)/) || has(q, /(اطبع|طباعه)\s/)) {
-      const f = V.best(q.replace(/^(اطبع|طباعه|افتح نموذج|نموذج|عاين)\s*/, ''), FORMS.map(x => x.t), 2), F = f && FORMS.find(x => x.t === f.v);
-      if (F) return { t: `«${F.t}» جاهز للمعاينة والطباعة.`, ok: 1, go: () => { const b = document.createElement('button'); b.dataset.act = 'qopen'; b.dataset.form = F.id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } };
-    }
     /* ===== اسم فقط: معلم أو طالب ===== */
     const bt = V.best(q, tchs()), bs = V.best(q, S.students.map(x => x.n));
     if (bt && (!bs || bt.s >= bs.s)) { ctx.tch = bt.v; const L = wd >= 0 ? schedOf(bt.v, iso) || [] : [], ab = absentSet(iso).has(normName(bt.v));
@@ -10172,8 +10243,8 @@ PAGES.push(UTILS[0]); ALL_TABS.push(['dash', 'لوحة المدير']);
   V.init({
     run,
     catalog, bottom: '84px',
-    examples: ['سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من الغائبون اليوم؟', 'من المناوب اليوم؟', 'جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'أين لجنة الطالب …', 'ما اختبارات بكرة؟', 'متى اختبار الرياضيات؟', 'كم عدد طلاب الصف الثالث؟', 'من ملاحظ لجنة 5؟', 'افتح يوم الاختبار', 'اطبع كشف المناداة'],
-    help: 'أفهم كلامك العادي، مثلاً:\n• الغياب: «فلان غايب اليوم» أو «بكرة» أو «من الحصة الثالثة إلى الخامسة»، و«ألغِ غيابه»\n• الانتظار والمناوبة: «من الاحتياط الآن؟»، «والحصة الرابعة؟»، «من المناوب بكرة؟»\n• المعلمون: «جدول فلان»، «فلان فاضي الحين؟»، «من المتفرغون في الحصة الخامسة؟»\n• الاختبارات: «ما اختبارات بكرة؟»، «متى اختبار الكيمياء للصف الثاني؟»، «من ملاحظ لجنة 3؟»\n• الطلاب: «وين لجنة الطالب فلان؟»، «كم عدد طلاب الصف الأول فصل 2؟»\n• التنقل والطباعة: «افتح الانتظار»، «اطبع كشف المناداة»\n• الإملاء: المس أي خانة ثم قل «اكتب …»\n• «تراجع» يلغي آخر أمر. وفعّل 🔁 للمحادثة المتواصلة.',
+    examples: ['اطبع جدول الاختبارات', 'اطبع أوراق اليوم', 'نزّل كشف المناداة PDF', 'سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من الغائبون اليوم؟', 'من المناوب اليوم؟', 'جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'أين لجنة الطالب …', 'ما اختبارات بكرة؟', 'متى اختبار الرياضيات؟', 'كم عدد طلاب الصف الثالث؟', 'من ملاحظ لجنة 5؟', 'وزّع الملاحظين', 'افتح يوم الاختبار'],
+    help: 'أفهم كلامك العادي، مثلاً:\n• الغياب: «فلان غايب اليوم» أو «بكرة» أو «من الحصة الثالثة إلى الخامسة»، و«ألغِ غيابه»\n• الانتظار والمناوبة: «من الاحتياط الآن؟»، «والحصة الرابعة؟»، «من المناوب بكرة؟»\n• المعلمون: «جدول فلان»، «فلان فاضي الحين؟»، «من المتفرغون في الحصة الخامسة؟»\n• الاختبارات: «ما اختبارات بكرة؟»، «متى اختبار الكيمياء للصف الثاني؟»، «من ملاحظ لجنة 3؟»\n• الطلاب: «وين لجنة الطالب فلان؟»، «كم عدد طلاب الصف الأول فصل 2؟»\n• الطباعة والإخراج لأي نموذج: «اطبع جدول الاختبارات للصف الثالث»، «اطبع كشف المناداة بكرة الفترة الثانية»، «اطبع أوراق اليوم»، «نزّل تقرير المناوبة PDF»، «الانتظار Word»، «أرسل الانتظار واتساب»\n• أعمال الاختبارات: «وزّع الطلاب على اللجان»، «وزّع الملاحظين»، «زامن الآن»، «نسخة احتياطية»\n• التنقل: «افتح الانتظار»\n• الإملاء: المس أي خانة ثم قل «اكتب …»\n• «تراجع» يلغي آخر أمر. وفعّل 🔁 للمحادثة المتواصلة.',
     tel: ev => { try { TEL.ev(ev); } catch (e) { } }, err: e => { try { TEL.err('voice: ' + e.message, e.stack); } catch (_) { } }
   });
 })();
