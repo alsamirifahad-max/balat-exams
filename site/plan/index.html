@@ -539,6 +539,15 @@ textarea.el{min-height:50px}
   .gd-occ .oc{flex:0 0 auto;max-width:78%;scroll-snap-align:start;padding:5px 9px}.gd-occ .oc b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
   .gd-occ-all{flex:0 0 auto;white-space:nowrap}
 }
+
+/* المجالات + السجل + الاستعادة + المناسبات الفائتة */
+.domsbox{padding:12px!important}.dm-h{display:flex;flex-direction:column;margin-bottom:8px}.dm-h small{color:var(--mut,#667);font-size:12px}
+.dm-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dm{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line,#ddd);border-radius:999px;padding:6px 12px;background:#fff;display:inline-flex;flex-direction:column;align-items:center;line-height:1.35}.dm small{font-size:10.5px;font-weight:600;color:var(--mut,#667)}
+.dm.lock{background:#f0f4ea;color:#2f5a14;border-color:#cfe3bd}.dm.act{cursor:pointer;background:#f0f4ea;border-color:#9fcf7d}.dm.act.off{background:#fdecee;border-color:#f3b6bf;color:#8e1532}
+.dm.opt{cursor:pointer;border-style:dashed}.dm.opt.on{border-style:solid;background:#eef5ff;border-color:#7aa7e8;color:#1d4f9a}.dm.add{cursor:pointer;border-style:dashed;color:var(--mut,#667)}
+.hs{margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:8px}.hs summary{cursor:pointer;font-weight:800;font-size:14px}.hs-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line,#eee)}.hs-r span{flex:1;display:flex;flex-direction:column;font-size:13px}.hs-r small{color:var(--mut,#667);font-size:11px}
+.gd-rest{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff7e6;border:1.5px solid #f3d19b;color:#6b4300;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13.5px}.gd-rest span{flex:1;min-width:180px}
+.oc.late{border-style:dashed;border-color:#e0a030;background:linear-gradient(160deg,#fff8ea,#fff)}.oc.late small{color:#a15c00;font-weight:700}
 </style>
 </head>
 <body>
@@ -582,6 +591,7 @@ textarea.el{min-height:50px}
   <section class="card guide" id="guide"></section>
 
   <details class="moreopts" id="moreOpts"><summary><span class="mo-i">⚙️</span><span><b>طرق أخرى وأدوات</b><small>مصدر التعبئة · بناء بالاختيار · الفحص · التقرير الفصلي · النسخ والتفريغ</small></span><i class="mo-c">▾</i></summary>
+  <section class="card domsbox"><div id="domsBox"></div><div id="histBox"></div></section>
   <section class="card srcbox">
     <div class="sb-h"><span class="stepn">1</span><div><b>مصدر بناء الاستمارة</b><small>اختر من أين تُبنى استمارة هذا الأسبوع — وتعمل كل الأدوات بعده وفق اختيارك.</small></div></div>
     <div class="srcs" id="srcs">
@@ -913,7 +923,11 @@ const CAL = {
   ]}
 };
 
-const DOMAINS = ["التدريس","نواتج التعلم","التوجيه الطلابي","النشاط الطلابي","التطوير المهني"];
+const CORE_DOMS = ["التدريس","نواتج التعلم","التوجيه الطلابي","النشاط الطلابي","التطوير المهني"];
+const OPT_DOMS = ["البيئة المدرسية","الشراكة المجتمعية","القيادة والإدارة المدرسية"];
+/* المجالات الفعّالة: الخمسة الأساسية ثابتة (مع خيار إخفاء النشاط الطلابي) + ما تختاره من المجالات الإضافية */
+const DOMAINS = CORE_DOMS.slice();
+function applyDoms(){ let s={}; try{ s=ST||{}; }catch(e){} DOMAINS.length=0; CORE_DOMS.forEach(d=>{ if(!(s.hideAct&&d==="النشاط الطلابي")) DOMAINS.push(d); }); (s.extraDoms||[]).forEach(d=>{ if(d&&!DOMAINS.includes(d)) DOMAINS.push(d); }); }
 const DOMAIN_DEFAULT_COMM = {
   "التدريس":"لجنة التميز / المعلمين",
   "نواتج التعلم":"لجنة التحصيل الدراسي / المعلمين",
@@ -2845,6 +2859,7 @@ async function cloudInit(){
       try{ const ck=await db.doc("app/checklists").get(); if(ck.exists){ Object.assign(CHK,ck.data()); LS.set("ipf2.chk",CHK); } }catch(e){}
       try{ const dv=await db.doc("app/drive").get(); if(dv.exists){ Object.assign(ARCH.st,dv.data()); LS.set("ipf2.drive",ARCH.st); } }catch(e){}
       LOGO=l.exists?l.data():null;
+      try{ const hs=await db.collection("hist").get(); hs.docs.forEach(d=>{ if(!d.exists) return; const L=HIST[d.id]=HIST[d.id]||[]; ((d.data()||{}).v||[]).forEach(x=>{ if(x&&x.ts&&!L.some(y=>y.ts===x.ts)) L.push(x); }); L.sort((a,b)=>a.ts-b.ts); while(L.length>8) L.shift(); }); LS.set("ipf2.hist",HIST); }catch(e){}
       const nd={}; w.docs.forEach(d=>{ if(d.exists) nd[d.id]=JSON.parse(JSON.stringify(d.data())); });
       Object.entries(DB).forEach(([k,v])=>{ if(!nd[k]||((v.ts||0)>(nd[k].ts||0))){ nd[k]=v; cloudPut("weeks/"+k,v);} });
       DB=nd;
@@ -2905,14 +2920,25 @@ function noCodes(rows){ (rows||[]).forEach(r=>{ if(r&&r.el) r.el=r.el.split("\n"
 function load(){ const s=DB[key()]; if(s){ROWS=JSON.parse(JSON.stringify(s.rows));REC=s.rec||""; const _snap=JSON.stringify(ROWS), _cl=cleanRows(ROWS); if(_cl) setTimeout(()=>undoToast(()=>{ROWS=JSON.parse(_snap);renderRows();renderPrev();save();},`🧹 نُظِّف ${_cl} سطراً لا يخص عناصر الصف`),900); let ch=repairRows(ROWS); if(_cl) ch=1; ROWS.forEach(r=>{ const c=stripNo(r.el); if(c!==r.el){ r.el=c; ch=1; } }); if(/المبادرات \([\d،, ]+\)/.test(REC)){ REC=suggestRec(ROWS,wk()); ch=1; } if(ch) save();} else {ROWS=emptyRows();REC=suggestRec(ROWS,wk());} if(!REC||!REC.trim()) REC=suggestRec(ROWS,wk()); }
 let saveT;
 /* الحفظ يلتقط الأسبوع وصفوفه لحظة التعديل — فالتنقل السريع بين الأسابيع لا يُضيع تعديلاً */
-let saveFn=null;
+let saveFn=null, CLEAR_OK=false;
+/* 🕘 سجل نسخ كل أسبوع: آخر 8 نسخ على الجهاز وآخر 5 في الحساب — للاستعادة عند أي فقد */
+let HIST=LS.get("ipf2.hist",{});
+function histSig(v){ return (v.rows||[]).map(r=>r.d+"|"+r.el+"|"+r.proc).join("#"); }
+function histPush(k,v,force){ try{ if(!v||!(v.rows||[]).some(r=>r.el&&r.el.trim())) return; const L=HIST[k]=HIST[k]||[], last=L[L.length-1], sig=histSig(v), now=Date.now();
+  if(last&&histSig(last)===sig) return; const snap={rows:JSON.parse(JSON.stringify(v.rows)),rec:v.rec||"",ts:now};
+  if(last&&!force&&now-last.ts<90000) L[L.length-1]=snap; else L.push(snap); while(L.length>8) L.shift();
+  LS.set("ipf2.hist",HIST); clearTimeout(histPush.t); histPush.t=setTimeout(()=>cloudPut("hist/"+k,{v:L.slice(-5)}),4000); }catch(e){} }
+function histOf(k){ return (HIST[k]||[]).slice().sort((a,b)=>b.ts-a.ts); }
+function histRestore(k,ts){ const v=(HIST[k]||[]).find(x=>x.ts===ts); if(!v) return; const before=JSON.stringify({rows:ROWS,rec:REC}); ROWS=JSON.parse(JSON.stringify(v.rows)); REC=v.rec||""; renderRows(); $("#rec").value=REC; renderPrev(); save(); try{updQ();}catch(e){}
+  undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; if(!ROWS.some(r=>r.el.trim())) CLEAR_OK=true; renderRows(); $("#rec").value=REC; renderPrev(); save(); },`♻️ استُعيدت نسخة ${new Date(ts).toLocaleString("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short"})}`); }
 function save(){
   clearTimeout(saveT);
-  const k=key(), rows=ROWS, rec=REC;
+  const k=key(), rows=JSON.parse(JSON.stringify(ROWS)), rec=REC; /* نسخة مستقلة: تعديل الصفوف لاحقاً لا يمسّ المحفوظ */
   saveFn=()=>{ saveFn=null;
     const filled=rows.some(r=>r.el.trim());
-    if(filled){ const b=DB[k]&&DB[k].build; DB[k]={rows,rec,ts:Date.now()}; if(b) DB[k].build=b; cloudPut("weeks/"+k,DB[k]); }
-    else if(DB[k]){ delete DB[k]; cloudPut("weeks/"+k,null); }
+    if(filled){ const b=DB[k]&&DB[k].build; DB[k]={rows,rec,ts:Date.now()}; if(b) DB[k].build=b; cloudPut("weeks/"+k,DB[k]); histPush(k,DB[k]); }
+    else if(DB[k]){ /* لا يُحذف أسبوع محفوظ إلا بأمر «تفريغ» صريح — ويُحفظ قبله في السجل */ if(CLEAR_OK){ histPush(k,DB[k],true); delete DB[k]; cloudPut("weeks/"+k,null); } }
+    CLEAR_OK=false;
     LS.set("ipf2.weeks",DB); planSum(); renderStrip(true); $("#libCount").textContent=nWord(LIB.length+savedKeys().length,"ملف"); ARCH.schedule();
   };
   saveT=setTimeout(()=>saveFn&&saveFn(),350);
@@ -3208,7 +3234,7 @@ $("#bCopyPrev").onclick=()=>{
 let clearArm=0;
 $("#bClear").onclick=()=>{
   if(Date.now()-clearArm>2500){clearArm=Date.now();toast("اضغط «تفريغ» مرة أخرى للتأكيد");return;}
-  const old={rows:ROWS,rec:REC}; ROWS=emptyRows();REC=suggestRec(ROWS,wk());renderRows();$("#rec").value=REC;renderPrev();save();
+  const old={rows:ROWS,rec:REC}; ROWS=emptyRows();REC=suggestRec(ROWS,wk());renderRows();$("#rec").value=REC;renderPrev();CLEAR_OK=true;save();
   undoToast(()=>{ROWS=old.rows;REC=old.rec;renderRows();$("#rec").value=REC;renderPrev();save();});
 };
 
@@ -3479,7 +3505,7 @@ function outProc(p){
   if(ST.showMeth===false) L=L.map(l=>l.replace(/ بأساليب: [^\n]*?\.\s*$/,"."));
   return {t:L.filter(l=>l.trim()).join("\n"),has};
 }
-const visRows=rows=>(rows||ROWS).filter(r=>r.el.trim()).map(r=>Object.assign({},r,{el:stripNo(r.el),proc:outProc(r.proc).t}));
+const visRows=rows=>(rows||ROWS).filter(r=>r.el.trim()&&!(ST.hideAct&&r.d==="النشاط الطلابي")).map(r=>Object.assign({},r,{el:stripNo(r.el),proc:outProc(r.proc).t}));
 function drawOutOpts(){
   const any={evid:false,meth:false}; ROWS.forEach(r=>{ const h=outProc(r.proc).has; any.evid=any.evid||h.evid; any.meth=any.meth||h.meth; });
   $$("[data-oo]").forEach(box=>{
@@ -3555,6 +3581,27 @@ addEventListener("resize",()=>{ if($("#ovExport").classList.contains("on")) fitE
 $("#exPvBox").onclick=()=>fitExPv(!$("#exPvBox").classList.contains("big"));
 $("#exEdit").onclick=()=>{ hide("#ovExport"); const t=document.querySelector('.tab[data-v="edit"]'); if(t) t.click(); const r=$("#rows"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); toast("المس أي سطر في الاستمارة لتعديله، ثم «تنزيل وطباعة» من جديد",3500); };
 $("#bExport").onclick=openExport;
+/* ⏪ مناسبات فاتت: لم تُضف في أسبوعها (آخر أسبوعين) أو وقعت في الإجازة السابقة — تُقترح في الأسبوع الحالي */
+function occKey(o){ return norm(o.name).replace(/^اليوم (العالمي|الدولي|العربي|الخليجي|الوطني) ?ل?/,"").split(" ").slice(-2).join(" "); }
+function weekHas(rows,o){ const t=norm((rows||[]).map(r=>r.el||"").join(" ")); return t.includes(occKey(o))||t.includes(norm(o.el).split(" ").slice(0,4).join(" ")); }
+function missedOcc(){ try{ const its=CAL[T].items, i=its.findIndex(x=>!x.brk&&x.w===W); if(i<0) return []; const out=[], seen=new Set((prof().occ||[]).map(o=>o.name));
+  for(let j=i-1,n=0;j>=0&&n<2;j--){ const it=its[j];
+    if(it.brk){ const lst=(OCC_BY_WEEK[T+"-"+W]||[]).filter(o=>o.inBreak); lst.forEach(o=>{ if(!seen.has(o.name)&&!weekHas(ROWS,o)){ seen.add(o.name); out.push(Object.assign({},o,{why:"وقعت في الإجازة"})); } }); continue; }
+    n++; const k=T+"-"+it.w, saved=DB[k]; (OCC_BY_WEEK[k]||[]).filter(o=>!o.inBreak&&(n===1||o.core||o.inc)).forEach(o=>{ if(seen.has(o.name)) return; if(saved&&weekHas(saved.rows,o)) return; if(weekHas(ROWS,o)) return; seen.add(o.name); out.push(Object.assign({},o,{why:`فاتت من الأسبوع ${it.w}`})); }); }
+  return out.sort((a,b)=>(b.inc?2:b.core?1:0)-(a.inc?2:a.core?1:0)).slice(0,4); }catch(e){ return []; } }
+/* 🧩 مجالات الاستمارة */
+function drawDoms(){ const el=$("#domsBox"); if(!el) return; const ex=ST.extraDoms||[];
+  el.innerHTML=`<div class="dm-h"><b>🧩 مجالات الاستمارة</b><small>الخمسة الأساسية ثابتة — أضف ما تريد من المجالات الأخرى</small></div>
+  <div class="dm-l">${CORE_DOMS.map(d=>d==="النشاط الطلابي"?`<button type="button" class="dm act${ST.hideAct?" off":""}" data-dm="act">${ST.hideAct?"🚫":"✓"} ${d}<small>${ST.hideAct?"مخفي — المس لإظهاره":"المس لإخفائه"}</small></button>`:`<span class="dm lock">🔒 ${d}</span>`).join("")}</div>
+  <div class="dm-l">${[...new Set([...OPT_DOMS,...ex])].map(d=>`<button type="button" class="dm opt${ex.includes(d)?" on":""}" data-dm="opt" data-d="${esc(d)}">${ex.includes(d)?"✓":"＋"} ${esc(d)}</button>`).join("")}<button type="button" class="dm add" data-dm="new">＋ مجال آخر…</button></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-dm]"); if(!b) return; const a=b.dataset.dm;
+  if(a==="act"){ ST.hideAct=!ST.hideAct; toast(ST.hideAct?"🚫 أُخفي «النشاط الطلابي» من الاستمارة والتعبئة — بياناته محفوظة وتعود بإظهاره":"✓ عاد «النشاط الطلابي» إلى الاستمارة",3200); }
+  else if(a==="opt"){ const d=b.dataset.d, ex=ST.extraDoms=(ST.extraDoms||[]).slice(); const i=ex.indexOf(d); if(i>=0) ex.splice(i,1); else ex.push(d); toast(i>=0?`أُزيل «${d}» من التعبئة التلقائية — ما كتبته فيه يبقى`:`✓ أُضيف «${d}» — المس «تعبئة تلقائية» أو الصق عناصره`,3200); }
+  else if(a==="new"){ const d=(prompt("اسم المجال الجديد:")||"").trim(); if(!d) return; ST.extraDoms=[...new Set([...(ST.extraDoms||[]),d])]; toast(`✓ أُضيف مجال «${d}»`); }
+  saveSet(); applyDoms(); if(ST.hideAct===false||a!=="act") ROWS.forEach(()=>{}); if(!ST.hideAct&&a==="act"&&!ROWS.some(r=>r.d==="النشاط الطلابي")){ ROWS.push(newRow("النشاط الطلابي")); ROWS.sort((x,y)=>{const i=DOMAINS.indexOf(x.d),j=DOMAINS.indexOf(y.d);return (i<0?99:i)-(j<0?99:j)}); }
+  drawDoms(); renderRows(); renderPrev(); save(); try{ updQ(); }catch(_){} });
+function drawHist(){ const el=$("#histBox"); if(!el) return; const L=histOf(key()); el.innerHTML=L.length?`<details class="hs"><summary>🕘 النسخ السابقة لهذا الأسبوع (${L.length})</summary>${L.map(v=>`<div class="hs-r"><span>${new Date(v.ts).toLocaleString("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short"})}<small>${v.rows.filter(r=>r.el.trim()).map(r=>r.d).join("، ")}</small></span><button class="btn sm" data-gd="rest" data-ts="${v.ts}">استعادة</button></div>`).join("")}</details>`:""; }
+
 /* المناسبات: إضافة مناسبة إلى الاستمارة + بيان كل المناسبات المعتمدة للعام */
 function occDay(o){ return new Date(o.date+"T12:00").toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"}); }
 function addOccEl(o){ const d=o.d; let i=ROWS.findIndex(r=>r.d===d); if(i<0){ ROWS.push(newRow(d)); ROWS.sort((a,b)=>{const x=DOMAINS.indexOf(a.d),y=DOMAINS.indexOf(b.d);return (x<0?99:x)-(y<0?99:y)}); i=ROWS.findIndex(r=>r.d===d); }
@@ -3694,7 +3741,7 @@ function applySchool(){
   $("#bSch").classList.toggle("strict",!!(SCH.cfg.strict&&SCHOOL.items.length));
 }
 const domsOfPlan=()=>[...new Set(SCHOOL.all.map(i=>i.dplan||i.d).filter(Boolean))];
-const rowDomain=it=>SCH.cfg.strict?(it.dplan||it.d):(DOMAINS.includes(it.d)?it.d:(it.dplan||it.d));
+const rowDomain=it=>{ const d=SCH.cfg.strict?(it.dplan||it.d):(DOMAINS.includes(it.d)?it.d:(it.dplan||it.d)); if(DOMAINS.includes(d)) return d; const c=canonDom(d); return DOMAINS.includes(c)?c:(DOMAINS.includes(it.d)?it.d:c); };
 function weeksLabel(keys){
   if(!keys||!keys.length) return "غير مجدول";
   const by={1:[],2:[]}; keys.forEach(k=>{const[t,w]=k.split("-").map(Number); by[t].push(w);});
@@ -4211,9 +4258,11 @@ function renderGuide(){ const g=$("#guide"); if(!g) return; try{
   g.style.setProperty("--ph",ph.c);
   { const mb=document.querySelector(".mbar"); if(mb) mb.classList.toggle("filled",!!filled); const mp=$("#mPaste"); if(mp) mp.innerHTML=filled?'<span>📋</span>لصق جديد':'<span>📋</span>الصق قائمتك'; }
   const doms=new Set(ROWS.filter(r=>r.el&&r.el.trim()).map(r=>r.d)).size, nEl=ROWS.reduce((a,r)=>a+splitLines(r.el||"").length,0);
-  const occ=(p.occ||[]).filter(o=>!o.inBreak).sort((a,b)=>(b.inc?2:b.core?1:0)-(a.inc?2:a.core?1:0)||(a.date<b.date?-1:1)), have=norm(ROWS.map(r=>r.el||"").join(" "));
+  const hv=!filled?histOf(key()):[];
+  const missed=missedOcc(), occ=(p.occ||[]).filter(o=>!o.inBreak).sort((a,b)=>(b.inc?2:b.core?1:0)-(a.inc?2:a.core?1:0)||(a.date<b.date?-1:1)), have=norm(ROWS.map(r=>r.el||"").join(" "));
   g.innerHTML=`<div class="gd-top"><span class="gd-wk">الأسبوع <b>${W}</b></span><div><b class="gd-h">${esc(p.head||"")}</b><small>${p.phases.map(z=>`<span class="ph" style="background:${z.c}">${esc(z.l)}</span>`).join(" ")} ${esc(x.h[0])} – ${esc(x.h[1])} هـ</small></div></div>
-  ${occ.length?`<div class="gd-occ"><span class="gd-occ-h">📅 مناسبات هذا الأسبوع</span>${occ.map((o,i)=>{ const inn=have.includes(norm(o.name).replace(/^اليوم (العالمي|الدولي) ل?/,"").split(" ").slice(-2).join(" ")); return `<button type="button" class="oc${o.core?" core":""}${o.inc?" inc":""}${inn?" in":""}" data-gd="occ" data-n="${esc(o.name)}" title="${inn?"موجودة في الاستمارة":"المس لإضافتها إلى الاستمارة"}"><b>${o.inc?"♿ ":o.core?"⭐ ":""}${esc(o.name)}</b><small>${occDay(o)} · ${inn?"✓ في الاستمارة":"＋ أضفها"}</small></button>`; }).join("")}<button type="button" class="lnk gd-occ-all" data-gd="occAll">كل المناسبات المعتمدة للعام ←</button></div>`:`<div class="gd-occ"><button type="button" class="lnk gd-occ-all" data-gd="occAll">📅 كل المناسبات المعتمدة للعام ←</button></div>`}
+  ${hv.length?`<div class="gd-rest">♻️ <span>لهذا الأسبوع استمارة محفوظة سابقاً (${new Date(hv[0].ts).toLocaleString("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short"})} · ${hv[0].rows.filter(r=>r.el.trim()).length} مجالات)</span><button class="btn sm pri" data-gd="rest" data-ts="${hv[0].ts}">استعادتها</button></div>`:""}
+  ${occ.length||missed.length?`<div class="gd-occ"><span class="gd-occ-h">📅 مناسبات هذا الأسبوع</span>${occ.map((o,i)=>{ const inn=have.includes(norm(o.name).replace(/^اليوم (العالمي|الدولي) ل?/,"").split(" ").slice(-2).join(" ")); return `<button type="button" class="oc${o.core?" core":""}${o.inc?" inc":""}${inn?" in":""}" data-gd="occ" data-n="${esc(o.name)}" title="${inn?"موجودة في الاستمارة":"المس لإضافتها إلى الاستمارة"}"><b>${o.inc?"♿ ":o.core?"⭐ ":""}${esc(o.name)}</b><small>${occDay(o)} · ${inn?"✓ في الاستمارة":"＋ أضفها"}</small></button>`; }).join("")}${missed.map(o=>`<button type="button" class="oc late${o.inc?" inc":""}${o.core?" core":""}" data-gd="occLate" data-n="${esc(o.name)}" title="لم تُضف في أسبوعها — المس لإضافتها هنا"><b>${o.inc?"♿ ":o.core?"⭐ ":""}${esc(o.name)}</b><small>⏪ ${esc(o.why)} · ＋ أضفها</small></button>`).join("")}<button type="button" class="lnk gd-occ-all" data-gd="occAll">كل المناسبات المعتمدة للعام ←</button></div>`:`<div class="gd-occ"><button type="button" class="lnk gd-occ-all" data-gd="occAll">📅 كل المناسبات المعتمدة للعام ←</button></div>`}
   <ol class="gd-steps g3">
    ${st(1,filled?"ok":"cur",filled?`<b>تمت التعبئة:</b> ${nEl} عناصر على ${doms} مجالات<div class="gd-sub"><button class="lnk" data-gd="paste">📋 لصق قائمة جديدة</button><button class="lnk" data-gd="fill">✨ تعبئة تلقائية</button></div>`
      :`<b>الصق قائمة عناصر الأسبوع</b><small>انسخها من واتساب أو ملف — ونكتب الإجراءات واللجان ودور المشرف تلقائياً</small><button class="btn gd-paste" data-gd="paste">📋 الصق قائمتك</button><div class="gd-sub">ليس لديك قائمة؟ <button class="lnk" data-gd="fill">✨ تعبئة تلقائية من ${srcN}</button></div>`)}
@@ -4228,6 +4277,8 @@ $("#guide").addEventListener("click",e=>{ const b=e.target.closest("[data-gd]");
   if(a==="paste") openPaste();
   if(a==="occAll") openOccAll();
   if(a==="occ"){ const o=(prof().occ||[]).find(z=>z.name===b.dataset.n); if(o) addOccEl(o); }
+  if(a==="occLate"){ const o=missedOcc().find(z=>z.name===b.dataset.n); if(o) addOccEl(o); }
+  if(a==="rest") histRestore(key(),+b.dataset.ts);
   if(a==="pv") openPv();
   if(a==="edit"){ const t=document.querySelector('.tab[data-v="edit"]'); if(t) t.click(); const r=$("#rows"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); }
   if(a==="dl") openExport(); if(a==="qual") openQual(); });
@@ -4235,7 +4286,7 @@ const TOOLS_OPEN=()=>!!LS.get("ipf2.toolsOpen",false);
 function drawTools(){ const on=TOOLS_OPEN(); $(".actbox").classList.toggle("toolsOpen",on); const b=$("#bMoreTools b"); if(b) b.textContent=on?"إخفاء الأدوات الأخرى":"أدوات أخرى"; }
 $("#bMoreTools").onclick=()=>{ LS.set("ipf2.toolsOpen",!TOOLS_OPEN()); drawTools(); };
 { const mo=$("#moreOpts"); if(mo){ mo.open=!!LS.get("ipf2.moreOpen",false); mo.addEventListener("toggle",()=>LS.set("ipf2.moreOpen",mo.open)); } }
-function renderAll(){ PROF=null; drawSrc(); renderStrip(); renderCompass(); renderRows(); $("#rec").value=REC; renderPrev(); renderGuide(); drawTools(); }
+function renderAll(){ applyDoms(); try{ drawDoms(); drawHist(); }catch(e){} PROF=null; drawSrc(); renderStrip(); renderCompass(); renderRows(); $("#rec").value=REC; renderPrev(); renderGuide(); drawTools(); }
 applySchool(); applyLib(); load(); renderAll(); syncPill(); setTimeout(()=>perfectNow(false),400);
 (async()=>{ try{ if(window.claude&&claude.use){
   claude.use("downloads").then(d=>{DL=d;}).catch(()=>{});
