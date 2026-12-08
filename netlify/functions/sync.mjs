@@ -109,6 +109,19 @@ export async function handle(req, ip, store, env) {
       return json(out);
     }
   }
+  /* شواهد خطة التحسين بالصور: صورة JPEG مضغوطة لكل شاهد (محمية بالرمز) */
+  if (url.searchParams.has('img')) {
+    const id = String(url.searchParams.get('img') || '').replace(/[^\w-]/g, '').slice(0, 40); if (!id) return json({ error: 'id' }, 400);
+    const k = 'img/' + id;
+    if (req.method === 'PUT' || req.method === 'POST') {
+      const b = new Uint8Array(await req.arrayBuffer()); if (!b.byteLength || b.byteLength > 1.5 * 1024 * 1024) return json({ error: 'size' }, 413);
+      if (!(b[0] === 0xFF && b[1] === 0xD8)) return json({ error: 'type' }, 415);
+      await store.set(k, b, { metadata: { at: Date.now() } }); return json({ ok: true });
+    }
+    if (req.method === 'GET') { const b = await store.get(k, { type: 'arrayBuffer' }); if (!b) return json({ error: 'none' }, 404); return new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=31536000, immutable' } }); }
+    if (req.method === 'DELETE') { await store.delete(k); return json({ ok: true }); }
+    return json({ error: 'method' }, 405);
+  }
   const sec = url.searchParams.get('sec');
   if (!SECS.includes(sec)) return json({ error: 'sec' }, 400);
   if (EXTRA_SECS.includes(sec)) { try { await ensureSeed(store, env); } catch (e) { } }
