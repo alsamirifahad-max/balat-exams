@@ -191,11 +191,12 @@ var HOL_DEF = [
   { n: 'إجازة يوم التأسيس', a: '2027-02-21', b: '2027-02-22' },
   { n: 'إجازة عيد الفطر', a: '2027-02-26', b: '2027-03-13' },
   { n: 'إجازة عيد الأضحى', a: '2027-04-30', b: '2027-05-22' },
-  { n: 'إجازة نهاية العام الدراسي', a: '2027-07-02', b: '2027-08-21' }
+  { n: 'إجازة نهاية العام الدراسي', a: '2027-07-02', b: '2027-08-28' }
 ];
 function hols() { const c = CAL(); if (!Array.isArray(c.hol)) c.hol = c.y === '1448' ? clone(HOL_DEF) : []; if (c.y === '1448' && !c.holV2) { HOL_DEF.forEach(h => { if (!c.hol.some(x => x.a === h.a)) c.hol.push(clone(h)); }); c.hol.sort((a, b) => String(a.a).localeCompare(String(b.a))); c.holV2 = 1; } return c.hol; }
+function holFix() { try { const c = CAL(); (c.hol || []).forEach(h => { if (h.a === '2027-07-02' && h.b === '2027-08-21') h.b = '2027-08-28'; }); } catch (e) { } }
 function holOf(iso) {
-  const c = CAL(); if (c.mida && c.midb && iso >= c.mida && iso <= c.midb) return 'إجازة منتصف العام';
+  holFix(); const c = CAL(); if (c.mida && c.midb && iso >= c.mida && iso <= c.midb) return 'إجازة منتصف العام';
   const h = hols().find(x => x.a && iso >= x.a && iso <= (x.b || x.a)); return h ? (h.n || 'إجازة') : '';
 }
 function isSchoolDay(iso) { return wdOf(iso) >= 0 && !holOf(iso); }
