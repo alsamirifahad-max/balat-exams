@@ -1,7 +1,7 @@
 import pathlib
 d = pathlib.Path(__file__).parent
 src = (d / 'index.src.html').read_text(encoding='utf-8')
-app = ((d / 'app.js').read_text(encoding='utf-8') + '\n' + (d / 'home.js').read_text(encoding='utf-8') + '\n' + (d / 'daily.js').read_text(encoding='utf-8') + '\n' + (d / 'term.js').read_text(encoding='utf-8') + '\n' + (d / 'plan.js').read_text(encoding='utf-8') + '\n' + (d / 'road.js').read_text(encoding='utf-8') + '\n' + (d / 'activity.js').read_text(encoding='utf-8') + '\n' + (d / 'dash.js').read_text(encoding='utf-8') + '\n' + (d / 'voice.js').read_text(encoding='utf-8')).replace('__LOGO__', (d / 'logo_white.b64').read_text().strip())
+app = ((d / 'app.js').read_text(encoding='utf-8') + '\n' + (d / 'home.js').read_text(encoding='utf-8') + '\n' + (d / 'daily.js').read_text(encoding='utf-8') + '\n' + (d / 'term.js').read_text(encoding='utf-8') + '\n' + (d / 'plan.js').read_text(encoding='utf-8') + '\n' + (d / 'road.js').read_text(encoding='utf-8') + '\n' + (d / 'activity.js').read_text(encoding='utf-8') + '\n' + (d / 'dash.js').read_text(encoding='utf-8') + '\n' + (d / 'vxui.js').read_text(encoding='utf-8') + '\n' + (d / 'voice.js').read_text(encoding='utf-8')).replace('__LOGO__', (d / 'logo_white.b64').read_text().strip())
 import time
 BUILD = str(int(time.time()))
 app = app.replace('__BUILD__', BUILD)
@@ -45,6 +45,13 @@ i = one.rindex('</body>'); one = one[:i] + '<script type="text/plain" id="pdfwor
 out1 = d.parent/'single'; out1.mkdir(exist_ok=True)
 (out1/'index.html').write_text(one, encoding='utf-8')
 print('single', len(one))
+
+# واجهة المساعد الصوتي المشتركة تُضمَّن في صفحة الاستمارة (تعمل بلا نت كملف واحد)
+import re as _re
+_pp = d.parent / 'site' / 'plan' / 'index.html'; _ph = _pp.read_text(encoding='utf-8')
+_vx = (d / 'vxui.js').read_text(encoding='utf-8')
+_ph2 = _re.sub(r'/\*VXUI\*/.*?/\*/VXUI\*/', lambda m: '/*VXUI*/\n' + _vx + '\n/*/VXUI*/', _ph, flags=_re.S)
+if _ph2 != _ph: _pp.write_text(_ph2, encoding='utf-8')
 
 # عامل الخدمة للعمل بدون إنترنت
 import json as _j
