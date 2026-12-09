@@ -8,9 +8,9 @@
 /* ---------- ١) المراحل ---------- */
 const PF_STG = [
   { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
-  { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out'] },
-  { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms'] },
-  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files'] },
+  { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out', 'story'] },
+  { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap'] },
+  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'ba', 'voices'] },
   { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'vers'] }
 ];
 function portStage() { let k = ''; try { k = localStorage.getItem('pf-stage') || ''; } catch (e) { } return PF_STG.some(s => s.k === k) ? k : 'id'; }
@@ -26,6 +26,9 @@ function portStagePct(k) {
 function portStaged(hero, body, card) {
   const P = PO(), st = portStage(), map = {};
   body.split(/(?=<section class="card pf-c" data-pf=")/).forEach(h => { const m = /data-pf="([^"]+)"/.exec(h); if (m) map[m[1]] = h; });
+  if (st === 'num') map.story = card('story', '📖 قصة العام', portStoryCard(), 'صفحة تروي رحلة المدرسة: أين كنا ← ماذا صنعنا ← أين وصلنا');
+  if (st === 'dom') map.gmap = card('gmap', '🗺️ خريطة الأثر', portGmapCard(), 'كل هدف ← البرامج التي خدمته ← شواهدها');
+  if (st === 'ev') { map.ba = card('ba', '🔁 قبل وبعد', portBACard(), 'صورتان متقابلتان لكل تحسين ملموس'); map.voices = card('voices', '💬 صوت المستفيدين', portVoicesCard(), 'اقتباسات الطلاب والمعلمين وأولياء الأمور'); }
   if (st === 'id') map.cover = card('cover', '🎆 صفحة الغلاف', portCoverCard(), 'العنوان والتاريخ وبيانات المدرسة — بمعاينة حيّة');
   if (st === 'out') {
     map.ready = portReadyCard().replace('<section', '<section data-pf="ready"');
@@ -74,7 +77,7 @@ const pfIsImgRec = f => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.
 function portDomCovId(d) { if (d.cov === 'none') return ''; if (d.cov) return d.cov; const P = PO(), TH = P.thumbs || {};
   const f = P.files.filter(x => x.dom === d.id && pfIsImgRec(x) && String(x.txt || '').length < 80).map(x => ({ x, a: PF_ASP[(TH[x.id] || [])[0]] || 0 })).filter(o => o.a > 1.15).sort((a, b) => b.a - a.a)[0]; return f ? f.x.id : ''; }
 async function portMediaLoad() {
-  const P = PO(), ids = [P.cover, ...portDoms().map(portDomCovId)].filter(Boolean);
+  const P = PO(), ids = [P.cover, ...portDoms().map(portDomCovId), ...(P.ba || []).flatMap(x => [x.b, x.a]), ...P.files.filter(f => f.star).map(f => f.id)].filter(id => id && pfIsImgRec([...P.files, ...(P.media || [])].find(f => f.id === id) || {}));
   for (const id of ids) if (!PF_MED[id]) { const u = await pfImgData(id, 1600); if (u) PF_MED[id] = u; }
 }
 function portCoversCard() {
@@ -234,7 +237,7 @@ async function portSnapRestore(id) {
 }
 
 /* ---------- ٨) التعديل المباشر على المعاينة + ترتيب الأقسام ---------- */
-const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['doms', 'المحاور الشاملة'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['end', 'الختام']];
+const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['voices', 'صوت المستفيدين'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
 function portOrder() { const P = PO(), def = PF_ORD.map(x => x[0]), o = (P.order || []).filter(k => def.includes(k)); def.forEach(k => { if (!o.includes(k)) o.splice(def.indexOf(k), 0, k); }); return o; }
 function portOrderHtml() { const o = portOrder(); return `<div class="pf-ord"><small>ترتيب أقسام الملف — حرّك أي قسم بالأسهم:</small>${o.map((k, i) => `<div class="pf-or"><span>${i + 1}</span><b>${(PF_ORD.find(x => x[0] === k) || [])[1]}</b><button type="button" data-pa="ordMv" data-k="${k}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="ordMv" data-k="${k}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'}>▼</button></div>`).join('')}<button type="button" class="btn sm ghost" data-pa="ordReset">↺ الترتيب الافتراضي</button></div>`; }
 let PF_PVED = false;

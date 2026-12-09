@@ -2082,6 +2082,41 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 #pfShow .pev-f.pfs-a,#pfShow .ppo-c.pfs-a{animation-name:pfsDrop}@keyframes pfsDrop{from{opacity:0;translate:0 -18px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
 @media (prefers-reduced-motion:reduce){#pfShow .pfs-a{animation:none}}
 @media print{body.pf-print #printRoot .page.land{page:auto;zoom:1!important;margin:0!important;box-shadow:none!important;min-height:210mm;width:297mm;border-radius:0!important}body.pf-print #printRoot .page.land>.ps{margin:0!important}}
+/* ===== قصة العام ===== */
+.pst{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8mm;padding:10mm 2mm 2mm;align-items:start;align-content:center}
+.pst-p{position:absolute;left:0;right:0;top:9mm;height:16mm;width:100%}
+.pst-c{position:relative;background:#fff;border-radius:6mm;padding:13mm 5mm 4mm;border-top:1.8mm solid var(--c);box-shadow:0 5mm 12mm -6mm rgba(15,23,42,.45);display:flex;flex-direction:column}
+.pst-n{position:absolute;top:-8mm;right:50%;margin-right:-9mm;width:18mm;height:18mm;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:0 0 0 1.6mm #fff,0 3mm 7mm -2mm rgba(0,0,0,.4)}.pst-n b{color:#fff;font-size:20pt}
+.pst-c h3{margin:0;text-align:center;font-size:19pt;color:var(--c)}.pst-c>small{text-align:center;color:#94a3b8;font-weight:700;font-size:10pt}.pst-c>p{margin:2.5mm 0 0;font-size:11pt;line-height:1.7;color:#334155;text-align:center;font-weight:600}
+.pst-c ul{list-style:none;margin:4mm 0 0;padding:0;display:flex;flex-direction:column;gap:2.6mm}.pst-c li{display:flex;align-items:center;gap:3mm;background:#f8fafc;border-radius:3.5mm;padding:2.4mm 3mm}.pst-c li>span{flex:none;width:10mm;height:10mm;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1mm 3mm -1mm rgba(0,0,0,.25)}.pst-c li>span svg{width:5.4mm;height:5.4mm}.pst-c li b{display:block;font-size:13pt;color:#0f172a;line-height:1.3}.pst-c li small{font-size:9.5pt;color:#64748b;font-weight:600}
+/* ===== قبل وبعد ===== */
+.pba{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 16mm minmax(0,1fr);align-items:center;gap:4mm;padding:0 4mm}
+.pba-f{margin:0;height:100%;max-height:128mm;position:relative;background:#fff;padding:2.6mm;border-radius:3mm;box-shadow:0 6mm 14mm -6mm rgba(15,23,42,.55)}.pba-f.b{transform:rotate(-1.2deg)}.pba-f.a{transform:rotate(1.2deg)}
+.pba-i{width:100%;height:100%;background-size:cover;background-position:center;border-radius:1.6mm;background-color:#f1f5f9}.pba-f.b .pba-i{filter:saturate(.75)}
+.pba-f figcaption{position:absolute;top:5mm;right:5mm;font-size:13pt;font-weight:800;color:#fff;background:#64748b;border-radius:99px;padding:1mm 6mm;box-shadow:0 2mm 5mm -2mm rgba(0,0,0,.45)}.pba-f.a figcaption{background:var(--c)}
+.pba-m{display:grid;place-items:center}.pba-m span{width:16mm;height:16mm;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:0 0 0 1.6mm #fff,0 3mm 8mm -2mm rgba(0,0,0,.45)}.pba-m svg{width:9mm;height:9mm}
+.pba-n{margin:3mm auto 0;text-align:center;font-size:13pt;font-weight:700;color:#0f172a;background:#fff;border-radius:99px;padding:2mm 8mm;box-shadow:0 2mm 6mm -3mm rgba(0,0,0,.3);align-self:center}
+/* ===== صوت المستفيدين ===== */
+.pvo{flex:1;min-height:0;display:grid;gap:6mm;align-content:center;padding:2mm 4mm}
+.pvo-c{position:relative;background:#fff;border-radius:6mm;padding:9mm 6mm 5mm;box-shadow:0 5mm 12mm -6mm rgba(15,23,42,.4);border-bottom:1.4mm solid var(--c);display:flex;flex-direction:column;gap:3mm}
+.pvo-q{position:absolute;top:-5mm;right:6mm;font-size:46pt;line-height:1;color:var(--c);font-family:Georgia,serif}
+.pvo-c p{margin:0;font-size:13pt;line-height:1.8;color:#1e293b;font-weight:600;flex:1}
+.pvo-w{display:flex;align-items:center;gap:2.5mm;border-top:.3mm dashed #e2e8f0;padding-top:2.5mm}.pvo-w>span{width:10mm;height:10mm;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:13pt}.pvo-w b{display:block;font-size:11pt;color:var(--c)}.pvo-w small{font-size:9pt;color:#64748b}
+/* ===== خريطة الأثر ===== */
+.pgm{position:relative;margin:2mm 0 0}.pgm svg{position:absolute;inset:0;width:100%;height:100%}
+.pgm-h{position:absolute;top:-6.5mm;font-size:10pt;font-weight:800;color:#64748b}.pgm-h.g{right:0}.pgm-h.p{left:0}
+.pgm-g{position:absolute;right:0;width:80mm;display:flex;align-items:center;gap:2.5mm;background:linear-gradient(90deg,#fff,var(--c));background:var(--c);color:#fff;border-radius:3.5mm;padding:0 3.5mm;box-shadow:0 3mm 7mm -4mm rgba(15,23,42,.5)}.pgm-g span{flex:none;width:7mm;height:7mm;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:800;font-size:10pt}.pgm-g b{font-size:11pt;line-height:1.3}
+.pgm-p{position:absolute;left:0;width:90mm;display:flex;align-items:center;gap:2mm;background:#fff;border:.4mm solid #e2e8f0;border-left:1.4mm solid var(--c);border-radius:2.5mm;padding:0 3mm;box-shadow:0 2mm 5mm -3mm rgba(15,23,42,.35)}.pgm-p i{width:2.4mm;height:2.4mm;border-radius:50%;background:var(--c);flex:none}.pgm-p b{flex:1;font-size:9.5pt;line-height:1.25;color:#0f172a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pgm-p em{font-style:normal;font-size:8.5pt;font-weight:800;color:var(--c);white-space:nowrap}
+/* ===== ملخص المشرف ===== */
+.pex{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:5mm}
+.pex-k{display:grid;gap:3mm}.pex-k div{position:relative;background:#fff;border-radius:4.5mm;padding:3mm 3mm 2.6mm;text-align:center;border-top:1.4mm solid var(--c);box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.4)}.pex-k span{display:block;height:6mm}.pex-k span svg{width:5.6mm;height:5.6mm}.pex-k b{display:block;font-size:20pt;line-height:1.15;color:var(--c)}.pex-k small{font-size:9.5pt;font-weight:700;color:#475569}
+.pex-r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5mm;min-height:0}
+.pex-b,.pex-s{background:#fff;border-radius:5mm;padding:4mm;box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.4);display:flex;flex-direction:column;gap:2.5mm;min-height:0}.pex-b>b,.pex-s>b{font-size:12pt}
+.pex-e{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.pex-e figure{margin:0;display:flex;flex-direction:column;min-height:0;background:#f8fafc;border-radius:3mm;padding:1.6mm}.pex-e figure div{flex:1;min-height:0;background-size:cover;background-position:center top;border-radius:2mm;background-color:#e2e8f0}.pex-e figcaption{font-size:9pt;font-weight:700;text-align:center;padding-top:1.4mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pex-s p{margin:0;font-size:10.5pt;line-height:1.6;color:#334155;padding-right:3mm;border-right:.8mm solid #16a34a}.pex-q{margin-top:auto;display:flex;align-items:center;gap:3mm}.pex-q svg{width:20mm;height:20mm}.pex-q small{font-weight:700;color:#0b3b5c;font-size:9.5pt}
+/* واجهة */
+.pf-ba,.pf-vo,.pf-gm{border:1.5px solid var(--line,#e2e8f0);border-radius:14px;padding:10px;margin-bottom:10px;display:grid;gap:8px;background:#fff}.pf-bah{display:flex;gap:6px}.pf-bah .in{flex:1}.pf-bag{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pf-bag small{font-weight:800;color:var(--muted,#64748b)}.pf-bat{height:90px;border-radius:10px;background:#f1f5f9 center/cover;margin:4px 0}
+.pf-gm .pf-sg button{border:0;background:rgba(255,255,255,.3);color:inherit;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:10px}.pf-gm select{max-width:200px}
 .pf-secs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.pf-sec{display:flex!important;flex-direction:row!important;margin:0!important;align-items:center;gap:7px;border:1.5px solid var(--line,#e2e8f0);border-radius:99px;padding:6px 12px;font-size:.85rem;font-weight:700;cursor:pointer;background:#fff;color:var(--muted)}.pf-sec input{display:none}.pf-sec i{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex:none}.pf-sec.on{border-color:#0f766e;background:#f0fdfa;color:#0f766e}.pf-sec.on i{background:#0f766e;border-color:#0f766e;box-shadow:inset 0 0 0 3px #fff}
 .pf-sug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.pf-sug small{width:100%;color:var(--muted);font-weight:700}.pf-sg{border:1.5px dashed var(--dc,#0f766e);background:#fff;color:var(--dc,#0f766e);border-radius:99px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.pf-sg.all{border-style:solid;background:var(--dc,#0f766e);color:#fff}
 #pfShow{position:fixed;inset:0;z-index:3000;background:#020617;overflow:hidden}#pfShow[hidden]{display:none}.pfs-st{position:absolute;inset:0}.pfs-st .page{position:absolute;left:50%;top:50%;transform-origin:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
@@ -8759,7 +8794,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796828547';
+var BUILD_ID = '1796829444';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10584,6 +10619,11 @@ function portSlides() {
     const other = D.reduce((a, d) => a + P.files.filter(f => f.dom === d.id && !(TH[f.id] || []).length).length, 0);
     if (tiles.length) { const per = 32; for (let k = 0; k < tiles.length; k += per) { const part = tiles.slice(k, k + per), n = part.length, cols = n <= 8 ? 4 : n <= 18 ? 6 : 8, rows = Math.max(2, Math.ceil(n / cols));
       add('معرض الشواهد', `<h2 class="ps-h">🖼️ معرض شواهد التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pgal" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));--n:${n}">${part.map((t, i) => `<figure class="pgal-c${t.k ? ' p2' : ''}" style="--c:${t.d.c};--r:${((i * 37) % 7) - 3}deg"><div class="pgal-i" style="background-image:url(${t.u})"></div><figcaption><i style="background:${t.d.c}"></i>${esc(t.pr)}${t.k ? ' (٢)' : ''}</figcaption></figure>`).join('')}</div><div class="pgal-leg">${D.filter(d => P.files.some(f => f.dom === d.id)).map(d => `<span style="--c:${d.c}"><i></i>${d.ic} ${esc(d.t)} <b>${P.files.filter(f => f.dom === d.id).length}</b></span>`).join('')}${other ? `<span><i style="background:#94a3b8"></i>📎 ملفات Word/Excel أخرى <b>${other}</b></span>` : ''}</div>`, '', !k); } } }
+  SK = 'story'; if (portSecOn('story')) add('قصة العام', portStorySlide(), 'ps-story', true);
+  SK = 'ba'; if (portSecOn('ba')) portBASlides().forEach((b, i) => add('قبل وبعد', b, 'ps-ba', !i));
+  SK = 'voices'; if (portSecOn('voices')) portVoiceSlides().forEach((b, i) => add('صوت المستفيدين', b, 'ps-vo', !i));
+  SK = 'gmap'; if (portSecOn('gmap')) { const gm = portGmapSlide(); if (gm) add('خريطة الأثر', gm, 'ps-gm', true); }
+  SK = 'exec'; if (portSecOn('exec')) add('ملخص المشرف', portExecSlide(), 'ps-ex', true);
   SK = 'end'; if (portSecOn('end')) add(P.closing || 'شكراً لكم', `<div class="pz"><div class="pz-ill">${['cap', 'trophy', 'books'].map(k => ILL(k, 110)).join('')}</div><h1 data-pe="closing">${esc(P.closing || 'شكراً لكم')}</h1><p>${esc(S.s.school || '')}</p><div class="pz-d">${D.map(d => `<i style="background:${d.c}"></i>`).join('')}</div></div>`, 'ps-end');
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }
   const tocP = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${x.p + 1}</span></div>`).join('')}</div>`, '', 'books');
@@ -10984,7 +11024,7 @@ function portGoalsWheel() {
 }
 
 /* ---------- ٦) مدير الأقسام والتصميم (واجهة) ---------- */
-const PF_SECS = [['toc', 'المحتويات'], ['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['vm', 'الرؤية والرسالة والقيم'], ['goals', 'الأهداف'], ['div', 'صفحات الفواصل'], ['admin', 'الفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم الوطنية'], ['impact', 'أثر البرامج'], ['doms', 'لوحة المحاور الشاملة'], ['dcov', 'غلاف لكل مجال'], ['dinfo', 'محاور وبرامج كل مجال'], ['dev', 'صفحات الشواهد العائمة'], ['gal', 'معرض الشواهد (فسيفساء)'], ['end', 'الختام']];
+const PF_SECS = [['toc', 'المحتويات'], ['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['vm', 'الرؤية والرسالة والقيم'], ['goals', 'الأهداف'], ['div', 'صفحات الفواصل'], ['admin', 'الفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم الوطنية'], ['impact', 'أثر البرامج'], ['story', 'قصة العام'], ['ba', 'قبل وبعد'], ['voices', 'صوت المستفيدين'], ['gmap', 'خريطة الأثر'], ['exec', 'ملخص المشرف'], ['doms', 'لوحة المحاور الشاملة'], ['dcov', 'غلاف لكل مجال'], ['dinfo', 'محاور وبرامج كل مجال'], ['dev', 'صفحات الشواهد العائمة'], ['gal', 'معرض الشواهد (فسيفساء)'], ['end', 'الختام']];
 function portSecCard() {
   const P = PO(), St = portStyle(), sel = (k, o) => `<select class="in sm" data-pa="style" data-k="${k}">${o.map(([v, l]) => `<option value="${v}"${St[k] === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   return `<div class="pf-secs">${PF_SECS.map(([k, l]) => `<label class="pf-sec${portSecOn(k) ? ' on' : ''}"><input type="checkbox" data-pa="secOn" data-k="${k}" ${portSecOn(k) ? 'checked' : ''}><i></i>${l}</label>`).join('')}</div>
@@ -11152,10 +11192,10 @@ function pfGalDraw() {
   const days = f => Math.max(0, Math.ceil((PF_KEEP - (Date.now() - (f.del || 0))) / 864e5));
   const n = G.sel.size, opts = `<option value="">↪️ نقل إلى…</option>${P.doms.map(x => `<optgroup label="${esc(x.ic + ' ' + x.t)}"><option value="${x.id}|-1">${esc(x.t)} — عام</option>${x.pr.map((p, pi) => p.t ? `<option value="${x.id}|${pi}">${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}`;
   ov.innerHTML = `<div class="pfg-box" style="--gc:${c}"><div class="pfg-hd"><div><b>${G.trash ? '🗑 سلة المحذوفات' : (d ? d.ic + ' شواهد ' + esc(d.t) : '🖼️ كل الشواهد')}</b><small>${G.trash ? 'تُسترجع بلمسة · تُحذف نهائياً تلقائياً بعد ٣٠ يوماً' : 'المس الشاهد لتحديده — ثم احذف أو انقل بلمسة'}</small></div>${!G.trash && (P.trash || []).length ? `<button type="button" class="pfg-tb" data-g="trash">🗑 السلة <b>${P.trash.length}</b></button>` : ''}<button type="button" class="pfr-x" data-g="x" title="إغلاق">✕</button></div>${chips}
-    ${L.length ? `<div class="pfg-g">${L.map(f => { const t = (TH[f.id] || [])[0], on = G.sel.has(f.id); return `<button type="button" class="pfg-it${on ? ' on' : ''}" data-g="tog" data-id="${f.id}"><span class="pfg-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</span><i class="pfg-ck">${on ? '✓' : ''}</i><span class="pfg-nm">${esc(String(f.name).replace(/\.[^.]+$/, ''))}</span><small>${G.trash ? `⏳ ${days(f)} يوماً` : esc(plc(f))}</small></button>`; }).join('')}</div>` : `<div class="pfg-empty">${G.trash ? 'السلة فارغة ✓' : 'لا شواهد هنا بعد'}</div>`}
+    ${L.length ? `<div class="pfg-g">${L.map(f => { const t = (TH[f.id] || [])[0], on = G.sel.has(f.id); return `<button type="button" class="pfg-it${on ? ' on' : ''}" data-g="tog" data-id="${f.id}"><span class="pfg-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</span><i class="pfg-ck">${on ? '✓' : ''}</i><span class="pfg-nm">${f.star ? '⭐ ' : ''}${esc(String(f.name).replace(/\.[^.]+$/, ''))}</span><small>${G.trash ? `⏳ ${days(f)} يوماً` : esc(plc(f))}</small></button>`; }).join('')}</div>` : `<div class="pfg-empty">${G.trash ? 'السلة فارغة ✓' : 'لا شواهد هنا بعد'}</div>`}
     <div class="pfg-bar${n ? ' on' : ''}">${n ? `<span class="pfg-n">${n} محدد</span>` : `<span class="pfg-n mut">لم يُحدَّد شيء</span>`}<button type="button" class="btn sm ghost" data-g="all">${n === L.length && L.length ? 'إلغاء التحديد' : 'تحديد الكل'}</button>
       ${G.trash ? `<button type="button" class="btn sm pri" data-g="rest" ${n ? '' : 'disabled'}>↩️ استرجاع</button><button type="button" class="btn sm danger" data-g="purge" ${n ? '' : 'disabled'}>✕ حذف نهائي</button>`
-        : `${n === 1 ? '<button type="button" class="btn sm" data-g="open">👁 فتح</button>' : ''}<select class="in sm" data-g="mv" ${n ? '' : 'disabled'}>${opts}</select><button type="button" class="btn sm danger" data-g="del" ${n ? '' : 'disabled'}>🗑 حذف${n ? ' (' + n + ')' : ''}</button>`}</div></div>`;
+        : `${n === 1 ? '<button type="button" class="btn sm" data-g="open">👁 فتح</button>' : ''}${n ? `<button type="button" class="btn sm" data-g="star">${[...G.sel].every(id => (P.files.find(f => f.id === id) || {}).star) ? '☆ إلغاء التمييز' : '⭐ تمييز'}</button>` : ''}<select class="in sm" data-g="mv" ${n ? '' : 'disabled'}>${opts}</select><button type="button" class="btn sm danger" data-g="del" ${n ? '' : 'disabled'}>🗑 حذف${n ? ' (' + n + ')' : ''}</button>`}</div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pfGal [data-g]'); if (!b || b.tagName === 'SELECT') return; const G = PF_G, P = PO(), r = b.dataset.g; if (!G) return;
   if (r === 'x') { document.getElementById('pfGal').hidden = true; return; }
@@ -11164,6 +11204,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (r === 'all') { const L = pfGalList(); if (G.sel.size === L.length) G.sel.clear(); else L.forEach(f => G.sel.add(f.id)); }
   if (r === 'trash') { PF_G = { dom: 'all', prog: 'all', sel: new Set(), trash: true }; }
   if (r === 'open') pfOpen([...G.sel][0]);
+  if (r === 'star') { const L = [...G.sel].map(id => P.files.find(f => f.id === id)).filter(Boolean), on = !L.every(f => f.star); L.forEach(f => { f.star = on ? 1 : 0; }); save(); toast(on ? '⭐ مُيّزت — تظهر في «ملخص المشرف»' : 'أُلغي التمييز'); }
   if (r === 'del') { pfTrash([...G.sel]); G.sel.clear(); }
   if (r === 'rest') { pfRestore([...G.sel]); G.sel.clear(); }
   if (r === 'purge') { const n = G.sel.size; if (!confirm(`حذف ${n === 1 ? 'الشاهد' : n + ' شواهد'} نهائياً؟ لا يمكن التراجع بعد ذلك.`)) return; pfPurge([...G.sel]); G.sel.clear(); toast('✕ حُذف نهائياً'); }
@@ -11183,9 +11224,9 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* ---------- ١) المراحل ---------- */
 const PF_STG = [
   { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
-  { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out'] },
-  { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms'] },
-  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files'] },
+  { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out', 'story'] },
+  { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap'] },
+  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'ba', 'voices'] },
   { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'vers'] }
 ];
 function portStage() { let k = ''; try { k = localStorage.getItem('pf-stage') || ''; } catch (e) { } return PF_STG.some(s => s.k === k) ? k : 'id'; }
@@ -11201,6 +11242,9 @@ function portStagePct(k) {
 function portStaged(hero, body, card) {
   const P = PO(), st = portStage(), map = {};
   body.split(/(?=<section class="card pf-c" data-pf=")/).forEach(h => { const m = /data-pf="([^"]+)"/.exec(h); if (m) map[m[1]] = h; });
+  if (st === 'num') map.story = card('story', '📖 قصة العام', portStoryCard(), 'صفحة تروي رحلة المدرسة: أين كنا ← ماذا صنعنا ← أين وصلنا');
+  if (st === 'dom') map.gmap = card('gmap', '🗺️ خريطة الأثر', portGmapCard(), 'كل هدف ← البرامج التي خدمته ← شواهدها');
+  if (st === 'ev') { map.ba = card('ba', '🔁 قبل وبعد', portBACard(), 'صورتان متقابلتان لكل تحسين ملموس'); map.voices = card('voices', '💬 صوت المستفيدين', portVoicesCard(), 'اقتباسات الطلاب والمعلمين وأولياء الأمور'); }
   if (st === 'id') map.cover = card('cover', '🎆 صفحة الغلاف', portCoverCard(), 'العنوان والتاريخ وبيانات المدرسة — بمعاينة حيّة');
   if (st === 'out') {
     map.ready = portReadyCard().replace('<section', '<section data-pf="ready"');
@@ -11249,7 +11293,7 @@ const pfIsImgRec = f => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.
 function portDomCovId(d) { if (d.cov === 'none') return ''; if (d.cov) return d.cov; const P = PO(), TH = P.thumbs || {};
   const f = P.files.filter(x => x.dom === d.id && pfIsImgRec(x) && String(x.txt || '').length < 80).map(x => ({ x, a: PF_ASP[(TH[x.id] || [])[0]] || 0 })).filter(o => o.a > 1.15).sort((a, b) => b.a - a.a)[0]; return f ? f.x.id : ''; }
 async function portMediaLoad() {
-  const P = PO(), ids = [P.cover, ...portDoms().map(portDomCovId)].filter(Boolean);
+  const P = PO(), ids = [P.cover, ...portDoms().map(portDomCovId), ...(P.ba || []).flatMap(x => [x.b, x.a]), ...P.files.filter(f => f.star).map(f => f.id)].filter(id => id && pfIsImgRec([...P.files, ...(P.media || [])].find(f => f.id === id) || {}));
   for (const id of ids) if (!PF_MED[id]) { const u = await pfImgData(id, 1600); if (u) PF_MED[id] = u; }
 }
 function portCoversCard() {
@@ -11409,7 +11453,7 @@ async function portSnapRestore(id) {
 }
 
 /* ---------- ٨) التعديل المباشر على المعاينة + ترتيب الأقسام ---------- */
-const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['doms', 'المحاور الشاملة'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['end', 'الختام']];
+const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['voices', 'صوت المستفيدين'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
 function portOrder() { const P = PO(), def = PF_ORD.map(x => x[0]), o = (P.order || []).filter(k => def.includes(k)); def.forEach(k => { if (!o.includes(k)) o.splice(def.indexOf(k), 0, k); }); return o; }
 function portOrderHtml() { const o = portOrder(); return `<div class="pf-ord"><small>ترتيب أقسام الملف — حرّك أي قسم بالأسهم:</small>${o.map((k, i) => `<div class="pf-or"><span>${i + 1}</span><b>${(PF_ORD.find(x => x[0] === k) || [])[1]}</b><button type="button" data-pa="ordMv" data-k="${k}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="ordMv" data-k="${k}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'}>▼</button></div>`).join('')}<button type="button" class="btn sm ghost" data-pa="ordReset">↺ الترتيب الافتراضي</button></div>`; }
 let PF_PVED = false;
@@ -11647,6 +11691,115 @@ document.addEventListener('change', e => { const el = e.target; if (TAB !== 'por
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="evsAll"],[data-pa="qaRun"]'); if (!b || TAB !== 'port') return; const P = PO();
   if (b.dataset.pa === 'evsAll') { P.evs = b.dataset.k; P.doms.forEach(d => { d.evs = ''; }); save(); render(); toast('🖼️ نمط الشواهد: ' + PF_EVS.find(x => x[0] === b.dataset.k)[1]); }
   if (b.dataset.pa === 'qaRun') portQA(); });
+
+/* ===================== 🏆 ملف الإنجاز — الحزمة الثامنة: صفحات القصة والأثر =====================
+   ١ قصة العام (أين كنا ← ماذا صنعنا ← أين وصلنا)   ٢ قبل وبعد   ٣ صوت المستفيدين
+   ٤ خريطة الأثر (الأهداف ← البرامج ← الشواهد)   ٥ ملخص المشرف (أهم الأرقام وأقوى الشواهد) */
+
+const PF_VK = { 'طالب': ['🎓', '#0ea5e9'], 'معلم': ['📘', '#7c3aed'], 'ولي أمر': ['🏡', '#16a34a'], 'مشرف': ['🧭', '#ea580c'], 'إداري': ['🏛️', '#0f766e'], 'شريك': ['🤝', '#db2777'] };
+const pfNum = v => Number(v || 0).toLocaleString('en');
+
+/* ---------- ١) قصة العام ---------- */
+function portStoryData() {
+  const P = PO(), A = portAdvice(), D = portDoms(), C = portCounts(), I = portImpact(), st = P.story || {}; let rd = 0; try { rd = portReady().pct; } catch (e) { }
+  const top = D.slice().sort((a, b) => portPrN(b) - portPrN(a))[0], H = P.hist.filter(h => h.y).sort((a, b) => a.y - b.y)[0];
+  const a = [], b = [], c = [];
+  if (A.T) a.push(['chart', `تحصيلي علمي ${A.T.v[0]}`, `عام ${A.T.ys[0]}هـ`]); if (A.Q) a.push(['chart', `قدرات علمي ${A.Q.v[0]}`, `عام ${A.Q.ys[0]}هـ`]);
+  if (H) a.push(['users', `${pfNum(G.reduce((s, g) => s + (+H[g] || 0), 0))} طالباً`, `عام ${H.y}هـ`]); if (!a.length) a.push(['school', `${pfNum(portSum(C.c))} طالباً و${pfNum(C.t)} معلماً`, 'نقطة الانطلاق']);
+  b.push(['star', `${pfNum(D.reduce((s, d) => s + portPrN(d), 0))} برنامجاً`, `في ${D.length} مجالات للتميز`]); const ex = D.reduce((s, d) => s + portProgN(d), 0); if (ex) b.push(['check', `${pfNum(ex)} تنفيذاً`, 'للبرامج خلال العام']);
+  const ev = D.reduce((s, d) => s + portFN(d), 0); if (ev) b.push(['clip', `${pfNum(ev)} شاهداً`, 'موثّقاً بالباركود']); if (I.tot) b.push(['heart', `${pfNum(I.tot)} مستفيداً`, 'من البرامج']); else if (top) b.push(['target', top.t, `أكثر المجالات برامج (${portPrN(top)})`]);
+  if (A.T) c.push(['trend', `تحصيلي ${A.T.last}`, A.T.dAll ? `${A.T.dAll > 0 ? '▲ +' : '▼ '}${A.T.dAll} منذ ${A.T.ys[0]}هـ` : `${A.T.ys[A.T.ys.length - 1]}هـ`]);
+  if (A.Q) c.push(['trend', `قدرات ${A.Q.last}`, A.Q.natP != null ? `أعلى من ${A.Q.natP}% من مدارس المملكة` : `${A.Q.ys[A.Q.ys.length - 1]}هـ`]);
+  if (A.T && A.T.natP != null) c.push(['award', `أعلى من ${A.T.natP}%`, 'من مدارس المملكة في التحصيلي']); c.push(['target', `جاهزية ${rd}%`, 'للزيارة الإشرافية']);
+  return { a: a.slice(0, 3), b: b.slice(0, 4), c: c.slice(0, 3), ta: st.a || '', tb: st.b || '', tc: st.c || '' };
+}
+function portStorySlide() {
+  const P = PO(), S0 = portStoryData(), T = portTheme(), TH = PF_THEMES.find(x => x.k === T.th), ac = T.th === 'moe' ? '#f59e0b' : TH.c[2];
+  const ch = (n, t, sub, L, txt, k, c) => `<div class="pst-c" style="--c:${c}"><div class="pst-n"><b>${n}</b></div><h3>${t}</h3><small>${sub}</small>${txt ? `<p data-pe="story.${k}">${esc(txt)}</p>` : ''}<ul>${L.map(([ic, v, s]) => `<li><span>${ICO(ic === 'trend' ? 'chart' : ic, 18, c, 2.2)}</span><div><b>${esc(v)}</b><small>${esc(s)}</small></div></li>`).join('')}</ul></div>`;
+  return `<h2 class="ps-h">رحلتنا في عام ${esc(P.year)}</h2><div class="pst"><svg class="pst-p" viewBox="0 0 300 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 C40 2 70 38 100 20 S160 2 200 20 S260 38 300 20" fill="none" stroke="${ac}" stroke-width="1.6" stroke-dasharray="4 3" opacity=".7"/></svg>
+    ${ch(1, 'أين كنا', 'نقطة الانطلاق', S0.a, S0.ta, 'a', '#64748b')}${ch(2, 'ماذا صنعنا', 'العمل والإنجاز', S0.b, S0.tb, 'b', TH.c[0])}${ch(3, 'أين وصلنا', 'الأثر والنتائج', S0.c, S0.tc, 'c', ac)}</div>`;
+}
+function portStoryCard() { const P = PO(), st = P.story || {};
+  return `<p class="hint">تُبنى القصة تلقائياً من أرقامك (النواتج، البرامج، الشواهد، المستفيدون، الجاهزية). أضف إن شئت جملة لكل فصل تحكي القصة بلسانك:</p>
+    <label>١ أين كنا <input class="in" data-pk="story.a" value="${esc(st.a || '')}" placeholder="مثال: بدأنا العام بتحديات في نتائج القدرات وانتظام الحضور"></label>
+    <label>٢ ماذا صنعنا <input class="in" data-pk="story.b" value="${esc(st.b || '')}" placeholder="مثال: أطلقنا خطة متكاملة للتعلم النشط ومجتمعات التعلم"></label>
+    <label>٣ أين وصلنا <input class="in" data-pk="story.c" value="${esc(st.c || '')}" placeholder="مثال: تحسّن التحصيلي وارتفعت المشاركة في الأنشطة"></label>`; }
+
+/* ---------- ٢) قبل وبعد ---------- */
+function pfImgList() { const P = PO(); return P.files.filter(f => pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name)); }
+function pfAnyImg(id) { const TH = PO().thumbs || {}; return PF_MED[id] || (PF_HI[id] || [])[0] || (TH[id] || [])[0] || ''; }
+function portBASlides() {
+  const P = PO(); return (P.ba || []).filter(x => x.b && x.a).map((x, i) => { const ib = pfAnyImg(x.b), ia = pfAnyImg(x.a), d = P.doms.find(z => z.id === x.dom);
+    return `<h2 class="ps-h" data-pe="ba.${i}.t">${esc(x.t || 'قبل وبعد')}</h2><div class="pba" style="--c:${d ? d.c : '#0f766e'}"><figure class="pba-f b"><div class="pba-i" style="background-image:url(${ib})"></div><figcaption>قبل</figcaption></figure>
+      <div class="pba-m"><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div><figure class="pba-f a"><div class="pba-i" style="background-image:url(${ia})"></div><figcaption>بعد</figcaption></figure></div>${x.n ? `<p class="pba-n" data-pe="ba.${i}.n">✨ ${esc(x.n)}</p>` : ''}`; });
+}
+function portBACard() {
+  const P = PO(), L = P.ba || [], im = pfImgList(), TH = P.thumbs || {}, sel = (i, k) => `<select class="in sm" data-pk="ba.${i}.${k}"><option value="">اختر صورة من الشواهد…</option>${im.map(f => `<option value="${f.id}"${L[i][k] === f.id ? ' selected' : ''}>${esc(f.name.replace(/\.[^.]+$/, '').slice(0, 44))}</option>`).join('')}</select>`;
+  return `${L.map((x, i) => `<div class="pf-ba"><div class="pf-bah"><input class="in" data-pk="ba.${i}.t" value="${esc(x.t || '')}" placeholder="العنوان: مثال — تحسين المكتبة المدرسية"><button type="button" class="pmv" data-pa="baDel" data-i="${i}">✕</button></div>
+    <div class="pf-bag"><div><small>قبل</small><div class="pf-bat"${x.b && pfAnyImg(x.b) ? ` style="background-image:url(${pfAnyImg(x.b)})"` : ''}></div>${sel(i, 'b')}</div><div><small>بعد</small><div class="pf-bat"${x.a && pfAnyImg(x.a) ? ` style="background-image:url(${pfAnyImg(x.a)})"` : ''}></div>${sel(i, 'a')}</div></div>
+    <input class="in" data-pk="ba.${i}.n" value="${esc(x.n || '')}" placeholder="ما الذي تغيّر؟ (اختياري)"></div>`).join('')}
+    <button type="button" class="btn pri" data-pa="baAdd">＋ مقارنة قبل/بعد</button>${im.length ? '' : '<p class="hint">ارفع صور «قبل» و«بعد» أولاً ضمن الشواهد، ثم اخترها هنا.</p>'}`;
+}
+
+/* ---------- ٣) صوت المستفيدين ---------- */
+function portVoiceSlides() {
+  const L = (PO().voices || []).map((v, i) => ({ v, i })).filter(o => (o.v.q || '').trim()), out = [];
+  for (let k = 0; k < L.length; k += 6) { const part = L.slice(k, k + 6), cols = part.length <= 2 ? part.length : part.length === 4 ? 2 : 3;
+    out.push(`<h2 class="ps-h">صوت المستفيدين${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pvo" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${part.map(({ v, i }) => { const K = PF_VK[v.k] || PF_VK['طالب'];
+      return `<div class="pvo-c" style="--c:${K[1]}"><span class="pvo-q">❝</span><p data-pe="voices.${i}.q">${esc(v.q)}</p><div class="pvo-w"><span>${K[0]}</span><div><b data-pe="voices.${i}.n">${esc(v.n || v.k || '')}</b><small>${esc(v.k || '')}</small></div></div></div>`; }).join('')}</div>`); }
+  return out;
+}
+function portVoicesCard() { const L = PO().voices || [];
+  return `${L.map((v, i) => `<div class="pf-vo"><textarea class="in" rows="2" data-pk="voices.${i}.q" placeholder="الاقتباس: مثال — «برنامج نادي القدرات غيّر طريقتي في المذاكرة»">${esc(v.q || '')}</textarea><div class="pf-g2"><input class="in" data-pk="voices.${i}.n" value="${esc(v.n || '')}" placeholder="الاسم أو الوصف (مثال: طالب بالصف الثالث)"><select class="in sm" data-pk="voices.${i}.k">${Object.keys(PF_VK).map(k => `<option${(v.k || 'طالب') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div><button type="button" class="pmv" data-pa="voDel" data-i="${i}">✕ حذف</button></div>`).join('')}
+    <button type="button" class="btn pri" data-pa="voAdd">＋ اقتباس</button><p class="hint">اقتباسات قصيرة صادقة من طلاب ومعلمين وأولياء أمور ومشرفين — تُظهر الأثر بلسان أصحابه. يُفضّل استئذان صاحب الاقتباس أو الاكتفاء بوصفه دون اسمه.</p>`; }
+
+/* ---------- ٤) خريطة الأثر ---------- */
+function portGmapLinks() {
+  const P = PO(), D = portDoms(), G2 = P.goals.map((g, i) => ({ g, i })).filter(o => (o.g.t || '').trim()).slice(0, 8), PR = [];
+  D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim()) PR.push({ k: d.id + '|' + pi, d, p, pi, toks: pfToks(p.t + ' ' + d.t + ' ' + (PF_DKW[d.id] || '')) }); }));
+  return G2.map(({ g, i }) => { const man = P.gmap && P.gmap[i]; if (man) return { g, i, L: man.map(k => PR.find(x => x.k === k)).filter(Boolean) };
+    const T = pfToks(g.t + ' ' + (g.d || '')), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    return { g, i, L: sc.slice(0, 3).map(o => o.x) }; });
+}
+function portGmapSlide() {
+  const P = PO(), LK = portGmapLinks().filter(o => o.L.length); if (!LK.length) return '';
+  const progs = []; LK.forEach(o => o.L.forEach(x => { if (!progs.some(y => y.k === x.k)) progs.push(x); })); const PRS = progs.slice(0, 14);
+  const W = 269, H = 146, gh = Math.min(22, (H - 4 * (LK.length - 1)) / LK.length), ph = Math.min(14, (H - 2.5 * (PRS.length - 1)) / PRS.length), gy = i => (H - (LK.length * gh + (LK.length - 1) * 4)) / 2 + i * (gh + 4), py = i => (H - (PRS.length * ph + (PRS.length - 1) * 2.5)) / 2 + i * (ph + 2.5);
+  const col = i => PF_GC[i % PF_GC.length], gx = W - 82, px0 = 92; let paths = '';
+  LK.forEach((o, gi) => o.L.forEach(x => { const pi = PRS.findIndex(y => y.k === x.k); if (pi < 0) return; const y1 = gy(gi) + gh / 2, y2 = py(pi) + ph / 2; paths += `<path d="M${gx} ${y1} C${gx - 50} ${y1} ${px0 + 50} ${y2} ${px0} ${y2}" fill="none" stroke="${col(gi)}" stroke-width="${Math.max(.9, ph * .12)}" opacity=".55"/>`; }));
+  const nF = x => P.files.filter(f => f.dom === x.d.id && f.prog === x.pi).length;
+  return `<h2 class="ps-h">خريطة الأثر: من الأهداف إلى البرامج والشواهد</h2><div class="pgm" style="height:${H}mm"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${paths}</svg>
+    <div class="pgm-h g">🎯 أهداف المدرسة</div><div class="pgm-h p">🧩 البرامج المنفذة · 📎 الشواهد</div>
+    ${LK.map((o, i) => `<div class="pgm-g" style="top:${gy(i).toFixed(1)}mm;height:${gh.toFixed(1)}mm;--c:${col(i)}"><span>${i + 1}</span><b>${esc(o.g.t)}</b></div>`).join('')}
+    ${PRS.map((x, i) => `<div class="pgm-p" style="top:${py(i).toFixed(1)}mm;height:${ph.toFixed(1)}mm;--c:${x.d.c}"><i></i><b>${esc(x.p.t)}</b>${nF(x) ? `<em>📎 ${nF(x)}</em>` : ''}</div>`).join('')}</div>`;
+}
+function portGmapCard() {
+  const P = PO(), LK = portGmapLinks(), opts = portDoms().map(d => `<optgroup label="${esc(d.t)}">${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}">${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('');
+  return `<p class="hint">رُبطت الأهداف بالبرامج تلقائياً حسب معناها — احذف أي رابط بـ✕ أو أضف برنامجاً لأي هدف.</p>${LK.map(o => `<div class="pf-gm"><b>🎯 ${esc(o.g.t)}${P.gmap && P.gmap[o.i] ? ' <small class="mut">(يدوي)</small>' : ''}</b><div class="pf-sug">${o.L.map(x => `<span class="pf-sg all">${esc(x.p.t)} <button type="button" data-pa="gmDel" data-g="${o.i}" data-k="${x.k}">✕</button></span>`).join('') || '<small>لا روابط</small>'}<select class="in sm" data-pa="gmAdd" data-g="${o.i}"><option value="">＋ ربط ببرنامج…</option>${opts}</select>${P.gmap && P.gmap[o.i] ? `<button type="button" class="pf-sg" data-pa="gmAuto" data-g="${o.i}">↺ تلقائي</button>` : ''}</div></div>`).join('') || '<p class="hint">أضف أهداف المدرسة أولاً من مرحلة «الهوية والفريق».</p>'}`;
+}
+
+/* ---------- ٥) ملخص المشرف ---------- */
+function portExecSlide() {
+  const P = PO(), V = portCovVals(), A = portAdvice(), TH = P.thumbs || {}; let rd = 0; try { rd = portReady().pct; } catch (e) { }
+  const K = [[V.stu, 'طالباً', 'cap', '#0ea5e9'], [V.tch, 'معلماً', 'users', '#7c3aed'], [V.dom, 'مجالات', 'target', '#0f766e'], [V.prog, 'برنامجاً', 'star', '#f59e0b'], [V.exe, 'تنفيذاً', 'check', '#16a34a'], [V.ev, 'شاهداً', 'clip', '#db2777'], [V.ben, 'مستفيداً', 'heart', '#e11d48'], A.T && [A.T.last, 'تحصيلي علمي', 'chart', '#0284c7'], A.Q && [A.Q.last, 'قدرات علمي', 'chart', '#7c3aed'], [rd + '%', 'الجاهزية', 'award', '#ca8a04']].filter(x => x && x[0] && x[0] !== '0%').slice(0, 10);
+  let best = P.files.filter(f => f.star && portDoms().some(d => d.id === f.dom)); if (best.length < 3) { const D = portDoms(); D.map(d => d.pr.map((p, pi) => ({ d, pi, n: P.files.filter(f => f.dom === d.id && f.prog === pi).length })).sort((a, b) => b.n - a.n)[0]).filter(x => x && x.n).sort((a, b) => b.n - a.n).forEach(x => { const f = P.files.find(z => z.dom === x.d.id && z.prog === x.pi && (TH[z.id] || []).length && !best.includes(z)); if (f && best.length < 3) best.push(f); }); }
+  best = best.slice(0, 3); const pl = f => { const d = P.doms.find(z => z.id === f.dom); return d ? (f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : d.t) : ''; }, u = portWebUrl();
+  return `<h2 class="ps-h">ملخص تنفيذي للمشرف</h2><div class="pex"><div class="pex-k" style="grid-template-columns:repeat(${K.length > 8 ? 5 : 4},minmax(0,1fr))">${K.map(([v, l, ic, c]) => `<div style="--c:${c}"><span>${ICO(ic, 18, c, 2.2)}</span><b>${typeof v === 'number' ? pfNum(v) : esc(v)}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="pex-r"><div class="pex-b"><b>⭐ أقوى الشواهد</b><div class="pex-e">${best.map(f => `<figure><div style="background-image:url(${pfAnyImg(f.id) || (TH[f.id] || [])[0] || ''})"></div><figcaption>${esc(pl(f))}</figcaption></figure>`).join('') || '<small>ميّز شواهدك بـ⭐ من معرض الشواهد</small>'}</div></div>
+      <div class="pex-s"><b>✅ أبرز نقاط القوة</b>${(A.str || []).slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('') || `<p>${pfNum(V.prog)} برنامجاً موثّقاً بـ${pfNum(V.ev)} شاهداً في ${V.dom} مجالات</p>`}${u ? `<div class="pex-q">${portQR(u, 70, '#0b3b5c')}<small>الملف التفاعلي كاملاً</small></div>` : ''}</div></div></div>`;
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa]'); if (!b || TAB !== 'port' || b.tagName === 'SELECT') return; const a = b.dataset.pa, P = PO();
+  if (a === 'baAdd') { (P.ba = P.ba || []).push({ t: '', b: '', a: '', n: '' }); save(); render(); }
+  if (a === 'baDel') { const i = +b.dataset.i, v = P.ba.splice(i, 1)[0]; save(); render(); pfToastU('حُذفت المقارنة', () => { P.ba.splice(i, 0, v); save(); render(); }); }
+  if (a === 'voAdd') { (P.voices = P.voices || []).push({ q: '', n: '', k: 'طالب' }); save(); render(); }
+  if (a === 'voDel') { const i = +b.dataset.i, v = P.voices.splice(i, 1)[0]; save(); render(); pfToastU('حُذف الاقتباس', () => { P.voices.splice(i, 0, v); save(); render(); }); }
+  if (a === 'gmDel') { const gi = +b.dataset.g, cur = portGmapLinks().find(o => o.i === gi); P.gmap = P.gmap || {}; P.gmap[gi] = (cur ? cur.L.map(x => x.k) : []).filter(k => k !== b.dataset.k); save(); render(); }
+  if (a === 'gmAuto') { if (P.gmap) delete P.gmap[+b.dataset.g]; save(); render(); } });
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const P = PO();
+  if (el.dataset.pa === 'gmAdd' && el.value) { const gi = +el.dataset.g, cur = portGmapLinks().find(o => o.i === gi); P.gmap = P.gmap || {}; const L = cur ? cur.L.map(x => x.k) : []; if (!L.includes(el.value)) L.push(el.value); P.gmap[gi] = L; save(); render(); }
+  if (/^ba\.\d+\.[ab]$/.test(el.dataset.pk || '')) { setTimeout(async () => { const id = el.value; if (id && !PF_MED[id] && pfIsImgRec(PO().files.find(f => f.id === id) || {})) { const u = await pfImgData(id, 1400); if (u) PF_MED[id] = u; } render(); }, 50); } });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،
