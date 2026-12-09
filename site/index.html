@@ -8628,7 +8628,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796816091';
+var BUILD_ID = '1796817787';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -11048,13 +11048,24 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   var ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
   /* خانات السياق: عند المتابعة «و…» يُستبدل ما يقابلها في السؤال السابق */
   var SLOTS = [/(ال)?حصه\s+\S+/, /(^|\s)(اليوم|بكره|غدا|امس|البارحه|بعد بكره|بعد غد|الاحد|الاثنين|الثلاثاء|الاربعاء|الخميس|يوم\s+\S+)(?=\s|$)/, /(ال)?فصل\s+\S+/, /(ال)?اسبوع\s+\S+/, /لجنه\s+\S+/, /(ال)?صف\s+\S+/];
-  var CFG = { examples: [], help: '', run: function () { return null; }, catalog: function () { return []; }, bottom: '84px', tel: function () { } };
+  /* 🗣️ اللهجة: تُحذف عبارات المجاملة والرغبة، وتُوحَّد أدوات السؤال والوقت الدارجة — يُجرَّب بعد النص الأصلي */
+  function DIA(q) {
+    q = ' ' + q + ' ';
+    q = q.replace(/\s(لو سمحت|لو تكرمت|الله يعافيك|الله يسعدك|الله يخليك|يعطيك العافيه|طال عمرك|بليز|please|من فضلك|تكفي|ممكن|يا مساعد|يا ذكي|ياخي|يا اخي|بسرعه|عاد|طيب|يلا|يالله)(?=\s)/g, ' ');
+    q = q.replace(/\s(ابي|ابغي|ابغا|ابغاك|ابيك|ودي|اريد|بدي|عاوز|حاب|احتاج|نبي|نبغي)(?=\s)/g, ' ').replace(/\s(ان|انك|تـ)\s/g, ' ');
+    q = q.replace(/\s(وش|ايش|شنو|شو|ويش)(?=\s)/g, ' ما').replace(/\s(مين|منو)(?=\s)/g, ' من').replace(/\s(وين|فين)(?=\s)/g, ' اين').replace(/\s(بكرا|باكر|بكره|غدوه)(?=\s)/g, ' بكره')
+      .replace(/\s(الحين|هالحين|دحين|ذحين|هسه|هلا|حاليا)(?=\s)/g, ' الان').replace(/\s(طلع لي|طلعلي|طلع|وريني|ورني|فرجني|جيب لي|جيبلي|هات لي|هاتلي|عطني|عطيني|اعطني|ورينا)(?=\s)/g, ' اعرض').replace(/\s(اشوف|شوف|نشوف|خلني اشوف|ابي اشوف|اطالع|طالع)(?=\s)/g, ' اعرض').replace(/\s(اعرض)\s(اعرض)(?=\s)/g, ' اعرض')
+      .replace(/\s(دق|نزل لي|نزللي)(?=\s)/g, ' نزل').replace(/\s(كم باقي|كم بقي|كم يبقي)(?=\s)/g, ' كم باقي').replace(/\s(ذا|هذي|هذيك|ذاك)(?=\s)/g, ' هذا');
+    return q.replace(/\s+/g, ' ').trim();
+  }
+  var CFG = { examples: [], suggest: function () { return []; }, page: function () { return ''; }, help: '', run: function () { return null; }, catalog: function () { return []; }, bottom: '84px', tel: function () { } };
   var X = { on: false, rec: null, und: [], acts: [], ctx: {}, field: null, last: null, hist: [] };
   var VX_SP = function () { return ls('sp') !== '0'; }, VX_CONT = function () { return ls('cont') === '1'; };
 
   function css() {
     if (q$('#vxCss')) return; var s = document.createElement('style'); s.id = 'vxCss';
     s.textContent = '#vxFab{position:fixed;inset-inline-start:14px;bottom:calc(var(--vxb,84px) + env(safe-area-inset-bottom));z-index:60;width:54px;height:54px;border-radius:50%;border:0;font-size:24px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#6d4aff,#2457d6 60%,#0e9fb8);box-shadow:0 10px 24px -8px rgba(36,87,214,.7),0 0 0 3px rgba(255,255,255,.75);transition:transform .15s}#vxFab:active{transform:scale(.92)}#vxFab.live{background:linear-gradient(135deg,#e1306c,#be123c);animation:vxfp 1.2s ease-out infinite}@keyframes vxfp{0%{box-shadow:0 0 0 0 rgba(225,48,108,.55),0 0 0 3px #fff}100%{box-shadow:0 0 0 16px rgba(225,48,108,0),0 0 0 3px #fff}}' +
+      '.vx-pg{display:block;font-size:.72rem;font-weight:700;color:#6d4aff;margin-top:2px}.vx-sg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:10px;border-radius:14px;background:linear-gradient(135deg,#f5f3ff,#eef2ff)}.vx-sg small{width:100%;font-weight:800;color:#6d4aff;font-size:.75rem}.vx-sg button{border:0;background:#6d4aff;color:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}' +
       '@media print{#vxFab,#vxSheet{display:none!important}}body.vx-open #vxFab{display:none}' +
       '#vxSheet{position:fixed;inset:0;z-index:2000;background:rgba(10,20,40,.45);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}#vxSheet.on{display:flex}' +
       '#vxSheet .vb{background:#fff;color:#0f172a;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);animation:vxup .22s ease;text-align:center}@media(min-width:700px){#vxSheet{align-items:center}#vxSheet .vb{border-radius:24px}}@keyframes vxup{from{transform:translateY(40px);opacity:0}}' +
@@ -11088,15 +11099,16 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   function SR() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
   function open(listen) {
     var w = sheet(), sr = SR();
-    w.innerHTML = '<div class="vb"><div class="vx-h"><b>🎙️ المساعد الذكي</b><button type="button" class="vx-t' + (VX_CONT() ? ' on' : '') + '" data-vx="cont" title="يستمع تلقائياً بعد كل إجابة">🔁 متواصل</button><button type="button" class="vx-t" data-vx="sp" title="الرد الصوتي">' + (VX_SP() ? '🔊' : '🔇') + '</button><button type="button" class="vx-t" data-vx="x" aria-label="إغلاق">✕</button></div>' +
+    w.innerHTML = '<div class="vb"><div class="vx-h"><b>🎙️ المساعد الذكي' + (function () { var p = ''; try { p = CFG.page() || ''; } catch (e) { } return p ? '<small class="vx-pg">📍 ' + esc(p) + '</small>' : ''; })() + '</b><button type="button" class="vx-t' + (VX_CONT() ? ' on' : '') + '" data-vx="cont" title="يستمع تلقائياً بعد كل إجابة">🔁 متواصل</button><button type="button" class="vx-t" data-vx="sp" title="الرد الصوتي">' + (VX_SP() ? '🔊' : '🔇') + '</button><button type="button" class="vx-t" data-vx="x" aria-label="إغلاق">✕</button></div>' +
       '<button type="button" class="vx-mic' + (sr ? '' : ' off') + '" data-vx="mic" ' + (sr ? '' : 'disabled') + ' aria-label="تحدث"><span class="vx-ring"></span><span class="vx-ic">🎙️</span></button>' +
       '<p class="vx-st" id="vxSt">' + (sr ? 'المس الميكروفون وتكلّم بطبيعتك' : 'اكتب الأمر، أو استخدم ميكروفون لوحة المفاتيح 🎤') + '</p><div class="vx-heard" id="vxHeard"></div><div id="vxAns"></div>' +
       '<form class="vx-f"><input id="vxIn" placeholder="اكتب ما تريد…" autocomplete="off" enterkeyhint="go"><button type="submit">نفّذ</button></form>' +
-      '<div class="vx-ex">' + CFG.examples.map(function (x) { return '<button type="button" data-vx="ex" data-t="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      (function () { var sg = []; try { sg = CFG.suggest() || []; } catch (e) { } return sg.length ? '<div class="vx-sg"><small>✨ مقترح لك هنا</small>' + sg.map(function (x) { return '<button type="button" data-vx="ex" data-t="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : ''; })() +
+      '<div class="vx-ex">' + (typeof CFG.examples === 'function' ? CFG.examples() : CFG.examples).map(function (x) { return '<button type="button" data-vx="ex" data-t="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       (X.field && document.contains(X.field) ? '<p class="vx-fd">✍️ للإملاء في الخانة التي كنت فيها قل: «اكتب …»</p>' : '') +
       (X.hist.length ? '<div class="vx-hist">' + X.hist.slice(-4).reverse().map(function (h) { return '<button type="button" data-vx="ex" data-t="' + esc(h) + '">↺ ' + esc(h) + '</button>'; }).join('') + '</div>' : '') + '</div>';
     w.classList.add('on'); document.body.classList.add('vx-open');
-    if (listen && sr) setTimeout(listenNow, 150); else if (!sr && matchMedia('(hover:none)').matches) setTimeout(function () { try { q$('#vxIn').focus(); } catch (e) { } }, 200);
+    if (listen && sr) listenNow(); else if (!sr && matchMedia('(hover:none)').matches) setTimeout(function () { try { q$('#vxIn').focus(); } catch (e) { } }, 200);
   }
   function close() { stop(); try { speechSynthesis.cancel(); } catch (e) { } var w = q$('#vxSheet'); if (w) w.classList.remove('on'); document.body.classList.remove('vx-open'); var f = q$('#vxFab'); if (f) f.classList.remove('live'); }
   function click(e) {
@@ -11112,9 +11124,12 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     var r = new S(); r.lang = 'ar-SA'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 4; X.rec = r; X.on = true; var fin = null, alts = [];
     var m = q$('#vxSheet .vx-mic'); if (m) m.classList.add('rec'); var f = q$('#vxFab'); if (f) f.classList.add('live');
     q$('#vxSt').textContent = 'أستمع… تكلّم الآن'; q$('#vxHeard').textContent = '';
-    r.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) { var res = ev.results[i]; t += res[0].transcript; if (res.isFinal) { fin = t; alts = []; for (var j = 0; j < res.length; j++) alts.push(res[j].transcript); } } q$('#vxHeard').textContent = '«' + t + '»'; };
-    r.onerror = function (ev) { X.err = ev.error; q$('#vxSt').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'اسمح للمتصفح باستخدام الميكروفون (من إعدادات الموقع) ثم حاول مجدداً' : ev.error === 'no-speech' ? 'لم أسمع شيئاً — المس الميكروفون وتكلّم' : ev.error === 'network' ? 'الإملاء الصوتي يحتاج اتصالاً بالإنترنت — اكتب الأمر بدلاً من ذلك' : 'تعذر الاستماع — اكتب الأمر بدلاً من ذلك'; };
-    r.onend = function () { X.on = false; var mm = q$('#vxSheet .vx-mic'); if (mm) mm.classList.remove('rec'); var ff = q$('#vxFab'); if (ff) ff.classList.remove('live'); var t = fin || (q$('#vxHeard').textContent || '').replace(/[«»]/g, ''); if (t.trim()) run(t, alts.length > 1 ? alts : null); else if (/^أستمع/.test(q$('#vxSt').textContent)) q$('#vxSt').textContent = 'المس الميكروفون وتكلّم'; };
+    var done = false, finish = function () { if (done) return; var t = fin || (q$('#vxHeard').textContent || '').replace(/[«»]/g, ''); if (!t.trim()) return; done = true; clearTimeout(X.sil); try { r.abort(); } catch (e) { } X.on = false; var mm = q$('#vxSheet .vx-mic'); if (mm) mm.classList.remove('rec'); var ff = q$('#vxFab'); if (ff) ff.classList.remove('live'); run(t, alts.length > 1 ? alts : null); };
+    r.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) { var res = ev.results[i]; t += res[0].transcript; if (res.isFinal) { fin = t; alts = []; for (var j = 0; j < res.length; j++) alts.push(res[j].transcript); } } q$('#vxHeard').textContent = '«' + t + '»';
+      /* ⚡ التنفيذ فور انتهاء الجملة: نتيجة نهائية ← تنفيذ مباشر، وإلا فبعد صمت قصير */
+      clearTimeout(X.sil); if (fin) finish(); else X.sil = setTimeout(finish, 900); };
+    r.onerror = function (ev) { X.err = ev.error; q$('#vxSt').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? (/iPhone|iPad|Mac/.test(navigator.userAgent) ? 'اسمح بالميكروفون: اضغط «ᴀA» في شريط العنوان ← إعدادات موقع الويب ← الميكروفون ← سماح. وتأكد أن «Siri والإملاء» مفعّلان في إعدادات الجهاز' : 'اسمح للمتصفح باستخدام الميكروفون (من رمز القفل بجانب العنوان) ثم حاول مجدداً') : ev.error === 'no-speech' ? 'لم أسمع شيئاً — المس الميكروفون وتكلّم' : ev.error === 'network' ? 'الإملاء الصوتي يحتاج اتصالاً بالإنترنت — اكتب الأمر بدلاً من ذلك' : 'تعذر الاستماع — اكتب الأمر بدلاً من ذلك'; };
+    r.onend = function () { clearTimeout(X.sil); if (done) return; done = true; X.on = false; var mm = q$('#vxSheet .vx-mic'); if (mm) mm.classList.remove('rec'); var ff = q$('#vxFab'); if (ff) ff.classList.remove('live'); var t = fin || (q$('#vxHeard').textContent || '').replace(/[«»]/g, ''); if (t.trim()) run(t, alts.length > 1 ? alts : null); else if (/^أستمع/.test(q$('#vxSt').textContent)) q$('#vxSt').textContent = 'المس الميكروفون وتكلّم'; };
     X.err = null; try { r.start(); } catch (e) { X.on = false; }
   }
   function stop() { try { X.rec && X.rec.stop(); } catch (e) { } X.on = false; }
@@ -11144,13 +11159,15 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     var q = N(raw); if (!q) return null;
     var r = core(q, raw); if (r) return r;
     /* متابعة السياق: «وبكرة؟» «والحصة الرابعة؟» تعيد آخر سؤال بالتعديل الجديد */
-    if (X.last && /^و/.test(q) && q.split(' ').length <= 4) {
+    if (X.last && /^و/.test(q) && /^و/.test(DIA(q)) && q.split(' ').length <= 4) {
       var alone = CFG.run(q, raw, X.ctx, {}); if (alone && (alone.ok || alone.ask) && !/^و(بكره|غدا|امس|الحصه|الفتره|اليوم|الاسبوع|الفصل|بعد)/.test(q)) { if (!alone.noCtx) X.last = q; return alone; }
       var tail = q.replace(/^و/, ''), base = X.last;
       SLOTS.forEach(function (re) { if (re.test(tail)) base = base.replace(new RegExp(re.source, 'g'), ' '); });
       var nq = N(base + ' ' + tail); r = CFG.run(nq, nq, X.ctx, { follow: tail }); if (r && r.ok) { X.last = nq; return r; } }
-    r = CFG.run(q, raw, X.ctx, {}); if (r) { if (r.ok && !r.noCtx) X.last = q; return r; }
-    return null;
+    /* اللهجة أولاً (تُوحَّد «بكرا/الحين/وش/مين» وتُحذف المجاملات)، ثم النص كما هو إن لم يُفهم */
+    var d = DIA(q), r2 = null; if (d && d !== q) { r2 = core(d, raw) || CFG.run(d, raw, X.ctx, {}); if (r2 && r2.ok) { if (!r2.noCtx) X.last = d; return r2; } }
+    r = CFG.run(q, raw, X.ctx, {}); if (r && r.ok) { if (!r.noCtx) X.last = q; return r; }
+    return r2 || r || null;
   }
   function run(text, alts) {
     var r = null, used = text;
@@ -11168,16 +11185,16 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     q$('#vxAns').innerHTML = '<p class="vx-r' + (r.ok ? ' ok' : r.ask ? ' ask' : '') + '">' + esc(r.t) + '</p>' + (X.acts.length ? '<div class="vx-a">' + X.acts.map(function (a, i) { return '<button type="button" class="' + (a.p ? 'p' : '') + '" data-vx="act" data-i="' + i + '">' + esc(a.l) + '</button>'; }).join('') + '</div>' : '');
     q$('#vxIn').value = '';
     if (r.quiet) return;
-    var again = VX_CONT() && SR() && !r.go ? function () { if (q$('#vxSheet.on') && !X.on) setTimeout(listenNow, 250); } : null;
-    speak(r.t, again);
-    if (r.go) setTimeout(function () { close(); r.go(); }, VX_SP() ? 900 : 300);
+    var again = VX_CONT() && SR() && !r.go ? function () { if (q$('#vxSheet.on') && !X.on) setTimeout(listenNow, 60); } : null;
+    var s1 = String(r.t || '').split('\n')[0], cut = s1.search(/[.!؟]\s/); speak((cut > 20 ? s1.slice(0, cut + 1) : s1).slice(0, 140), again);
+    if (r.go) setTimeout(function () { var w = q$('#vxSheet'); stop(); if (w) w.classList.remove('on'); document.body.classList.remove('vx-open'); r.go(); }, 120);
   }
   function fab() {
     if (q$('#vxFab') || !document.body) return; css(); var b = document.createElement('button'); b.id = 'vxFab'; b.type = 'button'; b.title = 'المساعد الذكي — اضغط مطولاً للتحدث فوراً'; b.setAttribute('aria-label', 'المساعد الصوتي'); b.textContent = '🎙️';
     document.documentElement.style.setProperty('--vxb', CFG.bottom); var t = null, long = false;
     b.addEventListener('pointerdown', function () { long = false; t = setTimeout(function () { long = true; open(true); }, 450); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(t); }); });
-    b.addEventListener('click', function () { if (!long) open(false); }); document.body.appendChild(b);
+    b.addEventListener('click', function () { if (!long) open(!!SR()); }); document.body.appendChild(b);
     /* اختصار لوحة المفاتيح: Ctrl/⌘ + ⇧ + Space */
     document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'Space') { e.preventDefault(); var w = q$('#vxSheet.on'); if (w) { if (X.on) stop(); else listenNow(); } else open(true); } });
   }
@@ -11244,8 +11261,24 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   function hit(act, ds) { const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = act; Object.entries(ds || {}).forEach(([k, v]) => { b.dataset[k] = typeof v === 'object' ? JSON.stringify(v) : v; }); document.body.appendChild(b); b.click(); setTimeout(() => b.remove(), 50); }
   /* بعد فتح المعاينة: الطباعة مباشرة (وعلى الآيفون يُبرز زر الطباعة لأن النظام يشترط لمسة منك) */
   function thenPrint() { let n = 0; const tick = () => { const m = document.getElementById('pvModal'), btn = m && m.querySelector('[data-act="pvPrint"]'); if (m && PV && getComputedStyle(m).display !== 'none' && btn) { if (printViaPdf()) { btn.classList.add('vx-pulse'); toast('🖨 اضغط «طباعة» — يتطلب الآيفون لمسة منك للطباعة'); } else btn.click(); return; } if (++n < 40) setTimeout(tick, 150); }; setTimeout(tick, 250); }
+  /* 📍 سياق الصفحة المفتوحة: ما «اطبع / نزّل / عاين» بلا تحديد يعني نموذجها، والأمثلة والمقترحات تتغير معها */
+  const PCTX = {
+    files: { def: 's:stu', ex: ['كم عدد طلاب الصف الأول؟', 'كم عدد الطلاب؟', 'اطبع كشف أسماء الطلاب', 'افتح الإسناد'] },
+    assign: { ex: ['جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'افتح خطة الاختبارات'] },
+    plan: { ex: ['افتح اللجان وتوزيع الطلاب', 'اطبع جدول الاختبارات', 'كم باقي على الاختبارات؟'] },
+    committees: { def: 'f:comSchedule', ex: ['وزّع الطلاب', 'أين لجنة الطالب …', 'اطبع جدول اللجان', 'نزّل كشف المناداة PDF'] },
+    schedule: { def: 'f:schedule', ex: ['اطبع جدول الاختبارات', 'متى اختبار الرياضيات؟', 'ما اختبارات بكرة؟', 'كم باقي على الاختبارات؟'] },
+    staff: { ex: ['وزّع الملاحظين', 'من ملاحظ لجنة 5؟', 'اطبع جدول الاختبارات'] },
+    forms: { ex: ['اطبع جدول الاختبارات', 'نزّل كشف المناداة PDF', 'اطبع جدول اللجان', 'اطبع أوراق اليوم'] },
+    daily: { def: 'd:wait', ex: ['سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من المناوب اليوم؟', 'من الغائبون اليوم؟', 'اطبع استمارة الانتظار', 'أرسل الانتظار واتساب'] },
+    today: { def: 'b:day', ex: ['اطبع أوراق اليوم', 'ما اختبارات اليوم؟', 'من الغائبون اليوم؟', 'من ملاحظ لجنة 5؟'] },
+    port: { def: 'p:port', ex: ['سجّل شاهد …', 'اعرض الشواهد', 'راجع توزيع الشواهد', 'احذف آخر شاهد', 'كم جاهزية الملف؟', 'حلل نتائج القدرات', 'اعرض ملف الإنجاز', 'اطبع ملف الإنجاز', 'سلة المحذوفات'] },
+    home: { ex: ['من الغائبون اليوم؟', 'من الاحتياط الآن؟', 'ما اختبارات اليوم؟', 'كم جاهزية ملف الإنجاز؟', 'اطبع أوراق اليوم'] }
+  };
+  const curTab = () => { try { return TAB; } catch (e) { return ''; } };
+  function pageDef() { const c = PCTX[curTab()]; if (!c || !c.def) return null; const [k, i] = c.def.split(':'), y = targets().find(z => z.k === k && z.id === i); return y ? { x: y, sure: 1 } : null; }
   function output(op, q, raw, ctx, wn) {
-    let p = pickTarget(q);
+    let p = pickTarget(q); if (!p && !(typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none')) p = pageDef();
     if (!p) { if (op === 'print' || op === 'pdf' || op === 'word') { if (typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none') return { t: 'جارٍ إخراج المعاينة المفتوحة.', ok: 1, go: () => hit({ print: 'pvPrint', pdf: 'pvPdf', word: 'pvWord' }[op]) };
         return { t: 'ماذا تريد أن أطبع؟', ask: 1, acts: ['جدول الاختبارات العام', 'كشف المناداة وتسليم أوراق الإجابة', 'أوراق اليوم', 'استمارة حصص الانتظار'].map(x => ({ l: x, cmd: ({ print: 'اطبع ', pdf: 'نزل pdf ', word: 'وورد ' }[op] || 'اطبع ') + x })) }; } return null; }
     const x = p.x, explicit = !wn.def || /(^|\s)اليوم(\s|$)/.test(q), iso = wn.iso, dl = wn.def ? 'اليوم' : wn.l, gs = gradesIn(q), per = V.num(q, '(?:الفتره|فتره|الحصه)');
@@ -11304,6 +11337,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
       if (/(احذف|امسح|الغ)\s*(اخر|آخر)\s*(شاهد|ملف|صوره)/.test(q)) { const L = PO().files.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)), f = L[0]; if (!f) return { t: 'لا توجد شواهد بعد.' };
         return { t: `آخر شاهد: «${f.name.replace(/\.[^.]+$/, '')}» في ${pfPlaceLbl(f)}. أنقله إلى السلة؟ (يُسترجع خلال ٣٠ يوماً)`, ask: 1, acts: [{ l: '🗑 نعم، احذفه', p: 1, close: 1, f: () => pfTrash([f.id]) }, { l: '🖼️ اعرض الشواهد', close: 1, f: () => { go('port'); setTimeout(() => pfGalOpen(f.dom), 350); } }] }; }
       if (/(احذف|امسح|اعرض|افتح|ادار)\w*\s*(الشواهد|شواهد)|سله المحذوفات|المحذوفات/.test(q)) { const tr = /سله|محذوف/.test(q); return { t: tr ? 'أفتح سلة المحذوفات — تسترجع منها أي شاهد بلمسة.' : 'أفتح معرض الشواهد — المس الشاهد لتحديده ثم احذف أو انقل.', ok: 1, go: () => { go('port'); setTimeout(() => pfGalOpen('all', 'all', tr), 350); } }; }
+      if (/راجع\S*\s*(توزيع\s*)?(الشواهد|الملفات)|اعتمد\S*\s*(توزيع|الشواهد)/.test(q)) { const n = PO().files.filter(f => f.auto).length; return n ? { t: `أفتح مراجعة توزيع ${n} من الشواهد.`, ok: 1, go: () => { go('port'); setTimeout(() => pfRevOpen(), 300); } } : { t: 'كل الشواهد معتمدة في أماكنها ✓', ok: 1 }; }
       if (/عرض تقديمي|وضع العرض|اعرض ملف الانجاز|اعرض الملف/.test(q)) return { t: 'أبدأ العرض التقديمي لملف الإنجاز — استخدم الأسهم أو اسحب للتنقل.', ok: 1, go: () => { go('port'); setTimeout(portShow, 350); } };
     }
     { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
@@ -11423,10 +11457,20 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     try { PAGES.filter(x => TABS.some(y => y[0] === x.k)).forEach(p => C.push({ l: 'افتح ' + p.t })); FORMS.forEach(f => C.push({ l: 'اطبع ' + f.t })); } catch (e) { }
     return C;
   }
+  /* ✨ مقترحات تُستنتج من حالة الصفحة والبيانات */
+  function suggest() {
+    const t = curTab(), L = [];
+    try { if (t === 'port') { const P = PO(); if (P.files.some(f => f.auto)) L.push('راجع توزيع الشواهد'); if (!portOutStats('t') && !portOutStats('q')) L.push('كيف أضيف نتائج القدرات؟'); else L.push('حلل نتائج القدرات'); L.push('كم جاهزية الملف؟'); } } catch (e) { }
+    try { const iso = todayIso(); if (iso && (S.days || []).some(d => d.g === iso) && ['today', 'home', 'forms', 'staff', 'committees'].includes(t)) L.push('اطبع أوراق اليوم'); } catch (e) { }
+    try { if (['daily', 'home'].includes(t)) L.push('من الاحتياط الآن؟'); } catch (e) { }
+    try { const c = PCTX[t]; if (c && c.def) { const y = pageDef(); if (y) L.push('اطبع ' + y.x.t); } } catch (e) { }
+    return [...new Set(L)].slice(0, 3);
+  }
   V.init({
     run,
-    catalog, bottom: '84px',
-    examples: ['سجّل شاهد …', 'حلل نتائج القدرات', 'كم جاهزية ملف الإنجاز؟', 'اطبع جدول الاختبارات', 'اطبع أوراق اليوم', 'نزّل كشف المناداة PDF', 'سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من الغائبون اليوم؟', 'من المناوب اليوم؟', 'جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'أين لجنة الطالب …', 'ما اختبارات بكرة؟', 'متى اختبار الرياضيات؟', 'كم عدد طلاب الصف الثالث؟', 'من ملاحظ لجنة 5؟', 'وزّع الملاحظين', 'افتح يوم الاختبار'],
+    catalog, bottom: '84px', suggest,
+    page: () => { try { const p = PAGES.find(x => x.k === TAB); return p ? p.t : ''; } catch (e) { return ''; } },
+    examples: () => { const c = PCTX[curTab()]; const base = ['من الغائبون اليوم؟', 'من الاحتياط الآن؟', 'ما اختبارات بكرة؟', 'اطبع جدول الاختبارات', 'سجّل غياب المعلم …', 'كم عدد طلاب الصف الثالث؟']; return [...new Set([...(c ? c.ex : []), ...base])].slice(0, 10); },
     help: 'أفهم كلامك العادي، مثلاً:\n• الغياب: «فلان غايب اليوم» أو «بكرة» أو «من الحصة الثالثة إلى الخامسة»، و«ألغِ غيابه»\n• الانتظار والمناوبة: «من الاحتياط الآن؟»، «والحصة الرابعة؟»، «من المناوب بكرة؟»\n• المعلمون: «جدول فلان»، «فلان فاضي الحين؟»، «من المتفرغون في الحصة الخامسة؟»\n• الاختبارات: «ما اختبارات بكرة؟»، «متى اختبار الكيمياء للصف الثاني؟»، «من ملاحظ لجنة 3؟»\n• الطلاب: «وين لجنة الطالب فلان؟»، «كم عدد طلاب الصف الأول فصل 2؟»\n• الطباعة والإخراج لأي نموذج: «اطبع جدول الاختبارات للصف الثالث»، «اطبع كشف المناداة بكرة الفترة الثانية»، «اطبع أوراق اليوم»، «نزّل تقرير المناوبة PDF»، «الانتظار Word»، «أرسل الانتظار واتساب»\n• ملف الإنجاز: «سجّل شاهد زيارة صفية لمعلم الكيمياء»، «حلل نتائج القدرات»، «كم جاهزية الملف؟»، «اعرض ملف الإنجاز»\n• أعمال الاختبارات: «وزّع الطلاب على اللجان»، «وزّع الملاحظين»، «زامن الآن»، «نسخة احتياطية»\n• التنقل: «افتح الانتظار»\n• الإملاء: المس أي خانة ثم قل «اكتب …»\n• «تراجع» يلغي آخر أمر. وفعّل 🔁 للمحادثة المتواصلة.',
     tel: ev => { try { TEL.ev(ev); } catch (e) { } }, err: e => { try { TEL.err('voice: ' + e.message, e.stack); } catch (_) { } }
   });

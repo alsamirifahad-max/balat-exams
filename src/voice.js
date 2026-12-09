@@ -55,8 +55,24 @@
   function hit(act, ds) { const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = act; Object.entries(ds || {}).forEach(([k, v]) => { b.dataset[k] = typeof v === 'object' ? JSON.stringify(v) : v; }); document.body.appendChild(b); b.click(); setTimeout(() => b.remove(), 50); }
   /* بعد فتح المعاينة: الطباعة مباشرة (وعلى الآيفون يُبرز زر الطباعة لأن النظام يشترط لمسة منك) */
   function thenPrint() { let n = 0; const tick = () => { const m = document.getElementById('pvModal'), btn = m && m.querySelector('[data-act="pvPrint"]'); if (m && PV && getComputedStyle(m).display !== 'none' && btn) { if (printViaPdf()) { btn.classList.add('vx-pulse'); toast('🖨 اضغط «طباعة» — يتطلب الآيفون لمسة منك للطباعة'); } else btn.click(); return; } if (++n < 40) setTimeout(tick, 150); }; setTimeout(tick, 250); }
+  /* 📍 سياق الصفحة المفتوحة: ما «اطبع / نزّل / عاين» بلا تحديد يعني نموذجها، والأمثلة والمقترحات تتغير معها */
+  const PCTX = {
+    files: { def: 's:stu', ex: ['كم عدد طلاب الصف الأول؟', 'كم عدد الطلاب؟', 'اطبع كشف أسماء الطلاب', 'افتح الإسناد'] },
+    assign: { ex: ['جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'افتح خطة الاختبارات'] },
+    plan: { ex: ['افتح اللجان وتوزيع الطلاب', 'اطبع جدول الاختبارات', 'كم باقي على الاختبارات؟'] },
+    committees: { def: 'f:comSchedule', ex: ['وزّع الطلاب', 'أين لجنة الطالب …', 'اطبع جدول اللجان', 'نزّل كشف المناداة PDF'] },
+    schedule: { def: 'f:schedule', ex: ['اطبع جدول الاختبارات', 'متى اختبار الرياضيات؟', 'ما اختبارات بكرة؟', 'كم باقي على الاختبارات؟'] },
+    staff: { ex: ['وزّع الملاحظين', 'من ملاحظ لجنة 5؟', 'اطبع جدول الاختبارات'] },
+    forms: { ex: ['اطبع جدول الاختبارات', 'نزّل كشف المناداة PDF', 'اطبع جدول اللجان', 'اطبع أوراق اليوم'] },
+    daily: { def: 'd:wait', ex: ['سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من المناوب اليوم؟', 'من الغائبون اليوم؟', 'اطبع استمارة الانتظار', 'أرسل الانتظار واتساب'] },
+    today: { def: 'b:day', ex: ['اطبع أوراق اليوم', 'ما اختبارات اليوم؟', 'من الغائبون اليوم؟', 'من ملاحظ لجنة 5؟'] },
+    port: { def: 'p:port', ex: ['سجّل شاهد …', 'اعرض الشواهد', 'راجع توزيع الشواهد', 'احذف آخر شاهد', 'كم جاهزية الملف؟', 'حلل نتائج القدرات', 'اعرض ملف الإنجاز', 'اطبع ملف الإنجاز', 'سلة المحذوفات'] },
+    home: { ex: ['من الغائبون اليوم؟', 'من الاحتياط الآن؟', 'ما اختبارات اليوم؟', 'كم جاهزية ملف الإنجاز؟', 'اطبع أوراق اليوم'] }
+  };
+  const curTab = () => { try { return TAB; } catch (e) { return ''; } };
+  function pageDef() { const c = PCTX[curTab()]; if (!c || !c.def) return null; const [k, i] = c.def.split(':'), y = targets().find(z => z.k === k && z.id === i); return y ? { x: y, sure: 1 } : null; }
   function output(op, q, raw, ctx, wn) {
-    let p = pickTarget(q);
+    let p = pickTarget(q); if (!p && !(typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none')) p = pageDef();
     if (!p) { if (op === 'print' || op === 'pdf' || op === 'word') { if (typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none') return { t: 'جارٍ إخراج المعاينة المفتوحة.', ok: 1, go: () => hit({ print: 'pvPrint', pdf: 'pvPdf', word: 'pvWord' }[op]) };
         return { t: 'ماذا تريد أن أطبع؟', ask: 1, acts: ['جدول الاختبارات العام', 'كشف المناداة وتسليم أوراق الإجابة', 'أوراق اليوم', 'استمارة حصص الانتظار'].map(x => ({ l: x, cmd: ({ print: 'اطبع ', pdf: 'نزل pdf ', word: 'وورد ' }[op] || 'اطبع ') + x })) }; } return null; }
     const x = p.x, explicit = !wn.def || /(^|\s)اليوم(\s|$)/.test(q), iso = wn.iso, dl = wn.def ? 'اليوم' : wn.l, gs = gradesIn(q), per = V.num(q, '(?:الفتره|فتره|الحصه)');
@@ -115,6 +131,7 @@
       if (/(احذف|امسح|الغ)\s*(اخر|آخر)\s*(شاهد|ملف|صوره)/.test(q)) { const L = PO().files.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)), f = L[0]; if (!f) return { t: 'لا توجد شواهد بعد.' };
         return { t: `آخر شاهد: «${f.name.replace(/\.[^.]+$/, '')}» في ${pfPlaceLbl(f)}. أنقله إلى السلة؟ (يُسترجع خلال ٣٠ يوماً)`, ask: 1, acts: [{ l: '🗑 نعم، احذفه', p: 1, close: 1, f: () => pfTrash([f.id]) }, { l: '🖼️ اعرض الشواهد', close: 1, f: () => { go('port'); setTimeout(() => pfGalOpen(f.dom), 350); } }] }; }
       if (/(احذف|امسح|اعرض|افتح|ادار)\w*\s*(الشواهد|شواهد)|سله المحذوفات|المحذوفات/.test(q)) { const tr = /سله|محذوف/.test(q); return { t: tr ? 'أفتح سلة المحذوفات — تسترجع منها أي شاهد بلمسة.' : 'أفتح معرض الشواهد — المس الشاهد لتحديده ثم احذف أو انقل.', ok: 1, go: () => { go('port'); setTimeout(() => pfGalOpen('all', 'all', tr), 350); } }; }
+      if (/راجع\S*\s*(توزيع\s*)?(الشواهد|الملفات)|اعتمد\S*\s*(توزيع|الشواهد)/.test(q)) { const n = PO().files.filter(f => f.auto).length; return n ? { t: `أفتح مراجعة توزيع ${n} من الشواهد.`, ok: 1, go: () => { go('port'); setTimeout(() => pfRevOpen(), 300); } } : { t: 'كل الشواهد معتمدة في أماكنها ✓', ok: 1 }; }
       if (/عرض تقديمي|وضع العرض|اعرض ملف الانجاز|اعرض الملف/.test(q)) return { t: 'أبدأ العرض التقديمي لملف الإنجاز — استخدم الأسهم أو اسحب للتنقل.', ok: 1, go: () => { go('port'); setTimeout(portShow, 350); } };
     }
     { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
@@ -234,10 +251,20 @@
     try { PAGES.filter(x => TABS.some(y => y[0] === x.k)).forEach(p => C.push({ l: 'افتح ' + p.t })); FORMS.forEach(f => C.push({ l: 'اطبع ' + f.t })); } catch (e) { }
     return C;
   }
+  /* ✨ مقترحات تُستنتج من حالة الصفحة والبيانات */
+  function suggest() {
+    const t = curTab(), L = [];
+    try { if (t === 'port') { const P = PO(); if (P.files.some(f => f.auto)) L.push('راجع توزيع الشواهد'); if (!portOutStats('t') && !portOutStats('q')) L.push('كيف أضيف نتائج القدرات؟'); else L.push('حلل نتائج القدرات'); L.push('كم جاهزية الملف؟'); } } catch (e) { }
+    try { const iso = todayIso(); if (iso && (S.days || []).some(d => d.g === iso) && ['today', 'home', 'forms', 'staff', 'committees'].includes(t)) L.push('اطبع أوراق اليوم'); } catch (e) { }
+    try { if (['daily', 'home'].includes(t)) L.push('من الاحتياط الآن؟'); } catch (e) { }
+    try { const c = PCTX[t]; if (c && c.def) { const y = pageDef(); if (y) L.push('اطبع ' + y.x.t); } } catch (e) { }
+    return [...new Set(L)].slice(0, 3);
+  }
   V.init({
     run,
-    catalog, bottom: '84px',
-    examples: ['سجّل شاهد …', 'حلل نتائج القدرات', 'كم جاهزية ملف الإنجاز؟', 'اطبع جدول الاختبارات', 'اطبع أوراق اليوم', 'نزّل كشف المناداة PDF', 'سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من الغائبون اليوم؟', 'من المناوب اليوم؟', 'جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'أين لجنة الطالب …', 'ما اختبارات بكرة؟', 'متى اختبار الرياضيات؟', 'كم عدد طلاب الصف الثالث؟', 'من ملاحظ لجنة 5؟', 'وزّع الملاحظين', 'افتح يوم الاختبار'],
+    catalog, bottom: '84px', suggest,
+    page: () => { try { const p = PAGES.find(x => x.k === TAB); return p ? p.t : ''; } catch (e) { return ''; } },
+    examples: () => { const c = PCTX[curTab()]; const base = ['من الغائبون اليوم؟', 'من الاحتياط الآن؟', 'ما اختبارات بكرة؟', 'اطبع جدول الاختبارات', 'سجّل غياب المعلم …', 'كم عدد طلاب الصف الثالث؟']; return [...new Set([...(c ? c.ex : []), ...base])].slice(0, 10); },
     help: 'أفهم كلامك العادي، مثلاً:\n• الغياب: «فلان غايب اليوم» أو «بكرة» أو «من الحصة الثالثة إلى الخامسة»، و«ألغِ غيابه»\n• الانتظار والمناوبة: «من الاحتياط الآن؟»، «والحصة الرابعة؟»، «من المناوب بكرة؟»\n• المعلمون: «جدول فلان»، «فلان فاضي الحين؟»، «من المتفرغون في الحصة الخامسة؟»\n• الاختبارات: «ما اختبارات بكرة؟»، «متى اختبار الكيمياء للصف الثاني؟»، «من ملاحظ لجنة 3؟»\n• الطلاب: «وين لجنة الطالب فلان؟»، «كم عدد طلاب الصف الأول فصل 2؟»\n• الطباعة والإخراج لأي نموذج: «اطبع جدول الاختبارات للصف الثالث»، «اطبع كشف المناداة بكرة الفترة الثانية»، «اطبع أوراق اليوم»، «نزّل تقرير المناوبة PDF»، «الانتظار Word»، «أرسل الانتظار واتساب»\n• ملف الإنجاز: «سجّل شاهد زيارة صفية لمعلم الكيمياء»، «حلل نتائج القدرات»، «كم جاهزية الملف؟»، «اعرض ملف الإنجاز»\n• أعمال الاختبارات: «وزّع الطلاب على اللجان»، «وزّع الملاحظين»، «زامن الآن»، «نسخة احتياطية»\n• التنقل: «افتح الانتظار»\n• الإملاء: المس أي خانة ثم قل «اكتب …»\n• «تراجع» يلغي آخر أمر. وفعّل 🔁 للمحادثة المتواصلة.',
     tel: ev => { try { TEL.ev(ev); } catch (e) { } }, err: e => { try { TEL.err('voice: ' + e.message, e.stack); } catch (_) { } }
   });
