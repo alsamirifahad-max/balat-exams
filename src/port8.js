@@ -77,7 +77,7 @@ function portGmapSlide() {
   return `<h2 class="ps-h">خريطة الأثر: من الأهداف إلى البرامج والشواهد</h2><div class="pgm" style="height:${H}mm"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${paths}</svg>
     <div class="pgm-h g">🎯 أهداف المدرسة</div><div class="pgm-h p">🧩 البرامج المنفذة · 📎 الشواهد</div>
     ${LK.map((o, i) => `<div class="pgm-g" style="top:${gy(i).toFixed(1)}mm;height:${gh.toFixed(1)}mm;--c:${col(i)}"><span>${i + 1}</span><b>${esc(o.g.t)}</b></div>`).join('')}
-    ${PRS.map((x, i) => `<div class="pgm-p" style="top:${py(i).toFixed(1)}mm;height:${ph.toFixed(1)}mm;--c:${x.d.c}"><i></i><b style="font-size:${((t, h) => { const L = Math.max(t.length, 1), one = Math.min(9.5, 470 / L); return one >= 7.8 ? one : Math.max(6.6, Math.min(9.5, 940 / L, h / .82)); })(x.p.t || '', ph).toFixed(1)}pt">${esc(x.p.t)}</b>${nF(x) ? `<em>📎 ${nF(x)}</em>` : ''}</div>`).join('')}</div>`;
+    ${PRS.map((x, i) => `<div class="pgm-p" style="top:${py(i).toFixed(1)}mm;height:${ph.toFixed(1)}mm;--c:${x.d.c}"><i></i><b style="font-size:${((t, h) => { const L = Math.max(t.length, 1), one = Math.min(9.5, 440 / L); return one >= 7.8 ? one : Math.max(6.6, Math.min(9.5, 880 / L, h / 1.08)); })(x.p.t || '', ph).toFixed(1)}pt">${esc(x.p.t)}</b>${nF(x) ? `<em>📎 ${nF(x)}</em>` : ''}</div>`).join('')}</div>`;
 }
 function portGmapCard() {
   const P = PO(), LK = portGmapLinks(), opts = portDoms().map(d => `<optgroup label="${esc(d.t)}">${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}">${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('');

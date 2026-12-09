@@ -16,6 +16,15 @@ async function portHiRes(prog) {
         PF_HI[f.id] = out; } } catch (e) { } }
 }
 
+/* ترقية المعاينة إلى الدقة العالية تدريجياً: تُفتح فوراً بالمصغّرات ثم تُستبدل كل صورة بنسختها الحادة دون أن ينتظر المستخدم */
+let PF_PVUP = 0;
+async function portPvHiRes() {
+  const run = ++PF_PVUP, TH = PO().thumbs || {}, done = new Set(), body = () => document.getElementById('pvBody');
+  const swap = () => { const b = body(); if (!b || run !== PF_PVUP) return false; const M = new Map(); Object.keys(PF_HI).forEach(id => { if (done.has(id)) return; done.add(id); (TH[id] || []).forEach((t, k) => { const hu = (PF_HI[id] || [])[k]; if (t && hu) M.set(t, hu); }); }); if (!M.size) return true;
+    b.querySelectorAll('[style*="url("]').forEach(el => { const st = el.getAttribute('style') || '', i = st.indexOf('url('); if (i < 0) return; let j = st.indexOf(')', i), u = st.slice(i + 4, j).trim().replace(/^["']|["']$/g, ''); const hu = M.get(u); if (hu) el.style.backgroundImage = 'url("' + hu + '")'; });
+    b.querySelectorAll('img').forEach(im => { const hu = M.get(im.getAttribute('src')); if (hu) im.src = hu; }); return true; };
+  try { await portHiRes(() => { if (!swap()) throw 0; }); } catch (e) { } swap();
+}
 /* ---------- ١) اختيار جودة PDF ---------- */
 let PF_PDFM = null;
 function portPdfSheet() {
