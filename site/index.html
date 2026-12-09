@@ -1865,6 +1865,23 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pgal-i{flex:1;min-height:0;border-radius:1.5mm;background-color:#f1f5f9;background-size:cover;background-position:center top;background-repeat:no-repeat}
 .pgal-c figcaption{font-size:8pt;font-weight:800;color:#334155;padding:1.2mm .5mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:1mm}.pgal-c figcaption i{width:2.2mm;height:2.2mm;border-radius:50%;flex:none}
 .pgal-leg{display:flex;flex-wrap:wrap;gap:2.5mm;justify-content:center;margin-top:2.5mm}.pgal-leg span{background:#fff;border-radius:99px;padding:1mm 4mm;font-size:9.5pt;font-weight:700;color:#334155;display:flex;align-items:center;gap:1.5mm;box-shadow:0 1.5mm 4mm -2mm rgba(15,23,42,.3)}.pgal-leg i{width:2.6mm;height:2.6mm;border-radius:50%;background:var(--c)}.pgal-leg b{color:var(--c,#0f766e)}
+
+/* ===== ملف الإنجاز: الحزمة الثانية ===== */
+.po2{display:grid;grid-template-columns:58mm minmax(0,1fr);grid-template-rows:auto auto;gap:4mm;flex:1;min-height:0}.po2-l{display:flex;flex-direction:column;gap:3mm}
+.po2-k{background:#fff;border-radius:5mm;padding:3.5mm 4mm;border-top:2mm solid var(--c);box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35);display:flex;flex-direction:column;gap:.8mm}.po2-k small{color:#64748b;font-weight:700}.po2-k b{font-size:26pt;color:var(--c);line-height:1.1}.po2-k em{font-style:normal;font-weight:800;font-size:11pt}.po2-k em.up{color:#16a34a}.po2-k em.dn{color:#dc2626}.po2-k span{font-size:9.5pt;color:#334155;background:#f1f5f9;border-radius:2mm;padding:.8mm 2mm}
+.po2-c{background:#fff;border-radius:5mm;padding:3mm;box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35)}.po2-a{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.po2-a>div{border-radius:4mm;padding:2.5mm 3.5mm;font-size:9.5pt;line-height:1.5}.po2-a b{display:block;margin-bottom:1mm}.po2-a p{margin:0 0 .8mm}.po2-a .g{background:#ecfdf5;color:#14532d}.po2-a .w{background:#fff7ed;color:#7c2d12}.po2-a .r{background:#eef2ff;color:#312e81}
+.pd-big.pl{background:#7c3aed}
+#pfShow{position:fixed;inset:0;z-index:3000;background:#020617;overflow:hidden}#pfShow[hidden]{display:none}.pfs-st{position:absolute;inset:0}.pfs-st .page{position:absolute;left:50%;top:50%;transform-origin:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.pfs-pg.in-r{animation:pfsr .45s cubic-bezier(.2,.8,.2,1)}.pfs-pg.in-l{animation:pfsl .45s cubic-bezier(.2,.8,.2,1)}@keyframes pfsr{from{opacity:0;margin-left:-60px}}@keyframes pfsl{from{opacity:0;margin-left:60px}}
+.pfs-bar{position:absolute;inset:auto 0 0 0;height:4px;background:rgba(255,255,255,.12)}.pfs-bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#8b5cf6,#f59e0b);transition:width .3s}
+.pfs-ui{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;opacity:.25;transition:opacity .2s}.pfs-ui:hover{opacity:1}.pfs-ui button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}.pfs-n{color:#fff;font-weight:700;min-width:70px;text-align:center}
+@media screen{
+.pf-out .btn.show{background:#1e1b4b;color:#fff}.pf-out .btn.wa{background:#16a34a;color:#fff}
+.pf-ready{display:flex;gap:16px;align-items:center;border:1.5px solid #e2e8f0}.pr-tx{flex:1;display:flex;flex-direction:column;gap:2px}.pr-tx>b{font-size:1.05rem}.pr-tx>small{color:var(--muted);margin-bottom:4px}.pr-g{border:0;background:none;text-align:right;font:inherit;font-size:.86rem;color:#b45309;cursor:pointer;padding:2px 0}.pr-g:hover{text-decoration:underline}
+.pf-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.pf-adv>div{border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.7}.pf-adv>div:nth-child(1){background:#ecfdf5}.pf-adv>div:nth-child(2){background:#fff7ed}.pf-adv>div:nth-child(3){background:#eef2ff}.pf-adv p{margin:2px 0}.pf-adv .btn{margin-top:6px}
+.pf-occ{display:grid;gap:8px}.pf-oc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}.pf-oc b{flex:1}.pf-od{background:#fef3c7;color:#92400e;border-radius:10px;padding:4px 8px;font-weight:800;font-size:.8rem;text-align:center;min-width:72px}.pf-od small{display:block;font-weight:600}.pf-oc em{color:#16a34a;font-style:normal;font-weight:700;font-size:.85rem}
+.pf-pl{font-size:.75rem;background:#f5f3ff;color:#6d28d9;border-radius:99px;padding:2px 9px;font-weight:700}
+}
 </style>
 </head>
 <body>
@@ -6589,6 +6606,7 @@ function alerts() {
   });
   if (!anyObs) add('warn', 'لم يُوزّع الملاحظون على اللجان بعد.', 'staff');
   else { if (missing) add('warn', `${missing} موضع ملاحظة بلا ملاحظ في الفترات.`, 'staff'); if (dups) add('bad', `${dups} حالة ملاحظ مكرر في نفس الفترة.`, 'staff'); if (busy) add('warn', `${busy} حالة تكليف معلم بالملاحظة في فترة اختبار مادته.`, 'staff'); }
+  if (typeof portOccAlerts === 'function') portOccAlerts(add);
   return A;
 }
 
@@ -8528,7 +8546,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796809713';
+var BUILD_ID = '1796810650';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10025,7 +10043,9 @@ function portDoms() { return PO().doms.filter(d => d.on); }
 
 /* ===================== الواجهة ===================== */
 let PORT_OPEN = {};
+let PF_PLAN = null;
 function vPort() {
+  try { PF_PLAN = portPlanData(); } catch (e) { PF_PLAN = {}; }
   const P = PO(), C = portCounts(), A = portAuto(), D = portDoms(), totS = portSum(C.c), totP = D.reduce((a, d) => a + portPrN(d), 0), nF = P.files.length;
   const inp = (k, v, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="${k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph || '')}">`;
   const ta = (k, v, r) => `<textarea class="in" rows="${r || 3}" data-pk="${k}">${esc(v || '')}</textarea>`;
@@ -10033,10 +10053,10 @@ function vPort() {
     <div class="acts wrap"><button type="button" class="btn sm pri" data-pa="add" data-l="${key}">＋ إضافة</button>${portPeopleList().length ? `<select class="in sm" data-pa="pick" data-l="${key}"><option value="">＋ من منسوبي المدرسة…</option>${portPeopleList().filter(p => !L.some(x => normName(x.n) === normName(p.n))).map(p => `<option value="${esc(p.n)}|${esc(p.w)}">${esc(p.n)}${p.w ? ' — ' + esc(p.w) : ''}</option>`).join('')}</select>` : ''}${key === 'admin' ? '<button type="button" class="btn sm ghost" data-pa="adminSeed">↻ تحديث من بيانات المنصة</button>' : ''}</div>`;
   const hero = `<div class="pf-hero"><div class="pf-hl"><small>${esc(S.s.school || '')}</small><h1>🏆 ${esc(P.title)}</h1><p>${esc(P.slogan)} · ${esc(P.year)}</p>
       <div class="pf-kpi"><span><b>${totS}</b>طالباً</span><span><b>${C.t}</b>معلماً</span><span><b>${D.length}</b>مجالات</span><span><b>${totP}</b>برنامجاً</span><span><b>${nF}</b>شاهداً</span></div></div>
-    <div class="pf-out"><button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة وطباعة</button><button type="button" class="btn" data-pa="out" data-op="pdf">PDF</button><button type="button" class="btn" data-pa="out" data-op="word">Word</button><button type="button" class="btn" data-pa="out" data-op="xls">Excel</button></div></div>`;
+    <div class="pf-out"><button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة وطباعة</button><button type="button" class="btn show" data-pa="show">🎬 عرض تقديمي</button><button type="button" class="btn" data-pa="weekly">📨 التقرير الأسبوعي</button><button type="button" class="btn wa" data-pa="weeklyWa">🟢 واتساب</button><button type="button" class="btn" data-pa="out" data-op="pdf">PDF</button><button type="button" class="btn" data-pa="out" data-op="word">Word</button><button type="button" class="btn" data-pa="out" data-op="xls">Excel</button></div></div>`;
   const card = (k, t, body, sub) => `<section class="card pf-c" data-pf="${k}"><h2>${t}</h2>${sub ? `<p class="hint">${sub}</p>` : ''}${body}</section>`;
   const histYears = P.hist.slice().sort((a, b) => a.y - b.y);
-  return hero +
+  return hero + portReadyCard() +
     card('id', '🎨 الهوية والمقدمة', `<label>ترويسة الغلاف <small class="mut">(كل سطر كما تريده أن يظهر)</small><textarea class="in" rows="4" data-pk="head" data-lines="1">${esc(P.head.join('\n'))}</textarea></label><div class="pf-g2"><label>عنوان الملف ${inp('title', P.title)}</label><label>الشعار ${inp('slogan', P.slogan)}</label><label>العام ${inp('year', P.year)}</label><label>عبارة الختام ${inp('closing', P.closing)}</label></div><label>المقدمة ${ta('intro', P.intro, 4)}</label>`) +
     card('team', '👥 فريق إعداد الملف', people('team', P.team, 'وصف اختياري (يمكن تركه فارغاً)') + `<label>نص حر يظهر في الصفحة <small class="mut">(اختياري — اكتب أي شيء تريده)</small>${ta('teamNote', P.teamNote, 3)}</label>`, 'اكتب في كل سطر ما تريد: اسماً، أو لجنة، أو فريقاً، أو أي عبارة — والوصف اختياري') +
     card('vm', '🌟 الرؤية والرسالة والقيم', `<label>الرؤية ${ta('vision', P.vision, 2)}</label><label>الرسالة ${ta('mission', P.mission, 3)}</label>
@@ -10050,6 +10070,8 @@ function vPort() {
       <div class="pf-chart">${portBarSvg(C, 520, 210)}</div>`) +
     card('hist', '📈 مقارنة الأعداد عبر السنوات', `<div class="tw"><table class="et pf-ct"><tr><th>العام</th>${G.map(g => `<th>${GNAME[g].replace('الصف ', '')}</th>`).join('')}<th>المجموع</th><th></th></tr>${histYears.map(h => { const i = P.hist.indexOf(h); return `<tr><td>${inp(`hist.${i}.y`, h.y, '1447')}</td>${G.map(g => `<td>${inp(`hist.${i}.${g}`, h[g], '0')}</td>`).join('')}<td><b>${G.reduce((a, g) => a + (+h[g] || 0), 0)}</b></td><td><button type="button" class="pmv" data-pa="rm" data-l="hist" data-i="${i}">✕</button></td></tr>`; }).join('')}</table></div>
       <div class="acts wrap"><button type="button" class="btn sm pri" data-pa="histAdd">＋ عام سابق</button><button type="button" class="btn sm" data-pa="histNow">＋ العام الحالي من الأعداد</button></div>${histYears.length ? `<div class="pf-chart">${portHistSvg(560, 230)}</div>` : '<p class="hint">أضف أعوام سابقة ليظهر رسم المقارنة في الملف.</p>'}`) +
+    card('out', '🎯 نواتج التعلم الوطنية (قدرات وتحصيلي)', portOutCard(), 'استورد ملف المدرسة من بوابة «ترتيب» فتُقرأ الدرجات والترتيب، وتظهر قراءة تحليلية وتوصيات') +
+    (portOccUpcoming(30).length ? card('occ', '📅 المناسبات القادمة', portOccCard(), 'أضف المناسبة برنامجاً في النشاط، وسيذكّرك النظام برفع شاهدها بعد انقضائها') : '') +
     card('doms', '🧩 محاور التميز التشغيلي ومجالاته', `<p class="hint">فعّل المجالات التي تريدها، وعدّل محاور التنفيذ والبرامج وأعدادها ومسؤوليها، وأرفق شواهد كل برنامج. يُولَّد لكل مجال باركود يفتح شواهده.</p>
       <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domAdd">＋ مجال جديد</button>`) +
     card('files', '🗂️ الملفات والشواهد', portFilesHtml(), 'PDF · Word · Excel · صور — تُحفظ في حساب المدرسة وتُنشر برابط وباركود');
@@ -10064,7 +10086,7 @@ function portPeopleList() {
 function portDomCard(d, di) {
   const open = PORT_OPEN[d.id], nF = PO().files.filter(f => f.dom === d.id).length, inp = (k, v, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="doms.${di}.${k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph || '')}">`;
   return `<div class="pf-dom${d.on ? '' : ' off'}${open ? ' open' : ''}" data-dom="${d.id}" style="--dc:${d.c}">
-    <div class="pf-dh"><button type="button" class="pf-dic" data-pa="domIc" data-i="${di}" title="تغيير الرمز">${d.ic}</button><b>${esc(d.t)}</b><span class="pf-dn">${portPrN(d)} برامج${portProgN(d) ? ' · ' + portProgN(d) + ' تنفيذاً' : ''} · <b>${nF}</b> شاهداً</span>
+    <div class="pf-dh"><button type="button" class="pf-dic" data-pa="domIc" data-i="${di}" title="تغيير الرمز">${d.ic}</button><b>${esc(d.t)}</b>${(() => { const pl = (PF_PLAN || {})[d.id]; return pl && (pl.els.size || pl.ev.length) ? `<span class="pf-pl" title="من استمارة خطة التحسين">📝 ${pl.els.size} عنصراً · ${pl.wk.size} أسابيع${pl.ev.length ? ' · 📷 ' + pl.ev.length : ''}</span>` : ''; })()}<span class="pf-dn">${portPrN(d)} برامج${portProgN(d) ? ' · ' + portProgN(d) + ' تنفيذاً' : ''} · <b>${nF}</b> شاهداً</span>
       <label class="pf-qup" title="ارفع شواهد هذا المجال (PDF · Word · Excel · صور) — تُوزَّع تلقائياً على برامجه">📎 رفع<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,image/*" data-pa="upload" data-dom="${d.id}" data-prog="-2" hidden></label><label class="pf-sw" title="إظهار في الملف"><input type="checkbox" data-pa="domOn" data-i="${di}" ${d.on ? 'checked' : ''}><i></i></label><button type="button" class="btn sm ghost" data-pa="domOpen" data-id="${d.id}">${open ? 'إغلاق ▲' : 'تحرير ▼'}</button></div>
     ${open ? `<div class="pf-db"><div class="pf-g2"><label>اسم المجال ${inp('t', d.t)}</label><label>اللون <input type="color" class="in" data-pk="doms.${di}.c" value="${esc(d.c)}"></label></div>
       <label>محاور التنفيذ <small class="mut">(كل محور في سطر)</small><textarea class="in" rows="3" data-pk="doms.${di}.ax" data-lines="1">${esc(d.ax.join('\n'))}</textarea></label>
@@ -10227,8 +10249,8 @@ async function portImport(file) {
 /* ===================== الأحداث ===================== */
 function portSetPath(path, v) { const P = PO(), ks = path.split('.'); let o = P; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i]; if (o[k] == null) o[k] = /^\d+$/.test(ks[i + 1]) && k !== 'counts' && k !== 'cls' ? [] : {}; o = o[k]; } o[ks[ks.length - 1]] = v; }
 let PF_T = null;
-document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-pk]'); if (!el || TAB !== 'port') return; let v = el.value; if (el.dataset.lines) v = v.split('\n').map(x => x.trim()).filter(Boolean); else if (/^(counts|cls)\.|^(tchN|staffN)$|\.n$/.test(el.dataset.pk) && el.dataset.pk !== 'title') v = v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '');
-  portSetPath(el.dataset.pk, v); clearTimeout(PF_T); PF_T = setTimeout(() => { save(); if (/^(counts|cls|tchN|staffN|hist)/.test(el.dataset.pk) || /\.(t|c|n)$/.test(el.dataset.pk) && el.dataset.pk.startsWith('doms')) { const y = scrollY, f = document.activeElement && document.activeElement.dataset.pk; render(); scrollTo(0, y); if (f) { const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } } } }, 900); });
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-pk]'); if (!el || TAB !== 'port') return; let v = el.value; if (/^out\./.test(el.dataset.pk) && !/\.reg$/.test(el.dataset.pk)) { clearTimeout(PF_T); PF_T = setTimeout(() => { save(); const y = scrollY, f = el.dataset.pk; render(); scrollTo(0, y); const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } }, 900); return; } if (el.dataset.lines) v = v.split('\n').map(x => x.trim()).filter(Boolean); else if (/^(counts|cls)\.|^(tchN|staffN)$|\.n$/.test(el.dataset.pk) && el.dataset.pk !== 'title') v = v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '');
+  portSetPath(el.dataset.pk, v); clearTimeout(PF_T); PF_T = setTimeout(() => { save(); if (/^(counts|cls|tchN|staffN|hist|out)/.test(el.dataset.pk) || /\.(t|c|n)$/.test(el.dataset.pk) && el.dataset.pk.startsWith('doms')) { const y = scrollY, f = document.activeElement && document.activeElement.dataset.pk; render(); scrollTo(0, y); if (f) { const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } } } }, 900); });
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const a = el.dataset.pa, P = PO();
   if (a === 'upload' && el.files.length) { pfAdd([...el.files], el.dataset.dom, el.dataset.prog); el.value = ''; }
   if (a === 'cntImp' && el.files[0]) { portImport(el.files[0]); el.value = ''; }
@@ -10260,7 +10282,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* ===================== الإخراج ===================== */
 async function portOut(op) {
   try { await portQRLib(); } catch (e) { }
-  if (op !== 'xls' && PO().files.length) { try { toast('🖼️ تجهيز مصغّرات الشواهد…'); await portEnsureThumbs(); } catch (e) { } }
+  if (op !== 'xls' && PO().files.length) { try { toast('🖼️ تجهيز مصغّرات الشواهد…'); await portEnsureThumbs(); await portPlanThumbs(); } catch (e) { } }
   const nm = fname(PO().title);
   if (op === 'xls') return portXls();
   if (op === 'word') return wordDoc(portWordGroups(), nm);
@@ -10316,19 +10338,21 @@ function portSlides() {
   if (P.sec.counts) add('أعداد الطلاب', `<h2 class="ps-h">أعداد الطلاب لعام ${esc(P.year)}</h2><div class="pn"><div class="pn-t">${T([[H('الصف'), H('عدد الفصول'), H('عدد الطلاب')], ...G.map((g, i) => [{ v: `<b>${esc(GNAME[g])}</b>`, bg: pfRgb(PF_GC[i % PF_GC.length], .14) }, C.cl[g] || 0, { v: `<b>${C.c[g] || 0}</b>` }]), [H('المجموع'), H(String(portSum(C.cl))), H(String(totS))]])}
       <div class="pn-k"><span style="--c:#0ea5e9"><b>${totS}</b>طالباً</span><span style="--c:#8b5cf6"><b>${C.t}</b>معلماً</span><span style="--c:#f59e0b"><b>${C.s}</b>إدارياً</span><span style="--c:#10b981"><b>${C.t ? (totS / C.t).toFixed(1) : '—'}</b>طالب لكل معلم</span></div></div><div class="pn-c">${portBarSvg(C, 520, 360, 1.25)}</div></div>`, '', true);
   if (P.sec.hist && P.hist.some(h => h.y)) add('مقارنة الأعداد', `<h2 class="ps-h">مقارنة أعداد الطلاب عبر السنوات</h2><div class="ph">${portHistSvg(980, 430, 1.5)}</div>`, '', true);
+  { const os = portOutSlide(); if (os) add('نواتج التعلم الوطنية', os, '', true); }
   if (P.sec.div && D.length) divider('البرامج المنفذة', `${totP} برنامجاً في ${D.length} مجالات للتميز التشغيلي${totF ? ' · ' + totF + ' شاهداً' : ''}`, ['bulb', 'atom', 'trophy'], '#4338ca');
   if (P.sec.doms && D.length) add('محاور التميز التشغيلي', `<h2 class="ps-h">محاور التميز التشغيلي.. منظومة متكاملة</h2><p class="ps-sub">${totP} برنامجاً نوعياً${totX ? ` · ${totX} تنفيذاً` : ''}${totF ? ` · ${totF} شاهداً` : ''} في ${D.length} مجالات لبناء بيئة تعليمية محفّزة</p><div class="po"><div class="po-ar" style="--sc:${D.length > 8 ? .82 : 1}">${D.map((d, i) => `<div class="po-a${i % 2 ? ' r' : ''}" style="${pfv(d.c)}"><span class="po-n"><b>${portPrN(d)}</b>${portPrN(d) > 2 && portPrN(d) < 11 ? 'برامج' : 'برنامج'}</span><span class="po-t">${d.ic} ${esc(d.t)}${portFN(d) ? `<small>📎 ${portFN(d)} شاهداً</small>` : ''}</span></div>`).join('')}</div><div class="po-d">${portDonutSvg(D, 120)}</div></div>`, '', true);
   /* صفحة لكل مجال: تتكيّف مع أي عدد من البرامج (تتوزع على صفحات متتابعة عند الكثرة) */
   D.forEach((d, di) => { const link = portDomLink(d), qr = link ? portQR(link, 118, d.c) : '', prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), per = 24;
     for (let k = 0; k < Math.max(1, prs.length); k += per) { const part = prs.slice(k, k + per), cols = part.length <= 6 ? 2 : part.length <= 15 ? 3 : 4, rows = Math.ceil(part.length / cols), f = { sc: +Math.min(1, Math.max(.5, 3.4 / rows)).toFixed(2) };
-      add(d.t, `<h2 class="ps-h" style="${pfv(d.c)}">${d.ic} ${esc(d.t)} .. محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pd" style="${pfv(d.c)}"><div class="pd-ax"><div class="pd-cap">⚙️ محاور التنفيذ</div>${d.ax.map(x => `<p>${esc(x)}</p>`).join('')}<div class="pd-bigs"><div class="pd-big"><b>${prs.length}</b>${prs.length > 2 && prs.length < 11 ? 'برامج' : 'برنامجاً'}</div>${portProgN(d) ? `<div class="pd-big alt"><b>${portProgN(d)}</b>تنفيذاً</div>` : ''}${portFN(d) ? `<div class="pd-big f"><b>${portFN(d)}</b>شاهداً</div>` : ''}</div><div class="pd-ill">${ILL(PF_DILL[d.id] || 'bulb', 96)}</div></div>
+      add(d.t, `<h2 class="ps-h" style="${pfv(d.c)}">${d.ic} ${esc(d.t)} .. محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pd" style="${pfv(d.c)}"><div class="pd-ax"><div class="pd-cap">⚙️ محاور التنفيذ</div>${d.ax.map(x => `<p>${esc(x)}</p>`).join('')}<div class="pd-bigs"><div class="pd-big"><b>${prs.length}</b>${prs.length > 2 && prs.length < 11 ? 'برامج' : 'برنامجاً'}</div>${portProgN(d) ? `<div class="pd-big alt"><b>${portProgN(d)}</b>تنفيذاً</div>` : ''}${portFN(d) ? `<div class="pd-big f"><b>${portFN(d)}</b>شاهداً</div>` : ''}${(() => { const pl = portPlanData()[d.id]; return pl && pl.els.size ? `<div class="pd-big pl"><b>${pl.els.size}</b>من خطة التحسين</div>` : ''; })()}</div><div class="pd-ill">${ILL(PF_DILL[d.id] || 'bulb', 96)}</div></div>
       <div class="pd-pr"><div class="pd-cap">📋 البرامج المنفذة</div><div class="pd-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${f.sc}">${part.map(({ p, pi }, i) => { const n = portPN(d, pi), nf = PO().files.filter(x => x.dom === d.id && x.prog === pi).length, col = PF_GC[(k + i) % PF_GC.length]; return `<div class="pd-p" style="--k:${col};--k1:${pfRgb(col, .1)}"><span class="pd-c">${n || '✓'}</span><div><b>${esc(p.t)}</b>${p.who || nf ? `<small>${p.who ? '👤 ' + esc(p.who) : ''}${p.who && nf ? ' · ' : ''}${nf ? '📎 ' + nf : ''}</small>` : ''}</div></div>`; }).join('')}</div></div>
       <div class="pd-qr">${qr ? `${qr}<b>شواهد التنفيذ</b><small>${!d.url && PO().files.some(f => f.dom === d.id && !f.up) ? 'امسح الباركود · ⏳ يكتمل الرفع' : 'امسح الباركود'}</small>` : `<div class="pd-noqr">📎</div><b>شواهد التنفيذ</b><small>${portFN(d) ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}</div></div>`, '', di === 0 && !k);
     } });
   /* 🖼️ معرض الشواهد: فسيفساء ديناميكية بعد صفحات المجالات — تتكيّف لتسع الجميع */
   { const TH = P.thumbs || {}, tiles = []; D.forEach(d => P.files.filter(f => f.dom === d.id).forEach(f => (TH[f.id] || []).forEach((u, k) => tiles.push({ u, d, f, k, pr: f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : d.t }))));
+    Object.values(P.pthumbs || {}).forEach(t => { const d = P.doms.find(x => normName(x.t) === normName(t.d || '')) || D[0]; if (d && d.on) tiles.push({ u: t.u, d, f: null, k: 0, pr: '📝 ' + String(t.el || '').slice(0, 40) }); });
     const other = D.reduce((a, d) => a + P.files.filter(f => f.dom === d.id && !(TH[f.id] || []).length).length, 0);
-    if (tiles.length) { const per = 32; for (let k = 0; k < tiles.length; k += per) { const part = tiles.slice(k, k + per), n = part.length, cols = n <= 3 ? n : n <= 8 ? 4 : n <= 12 ? 6 : n <= 18 ? 6 : n <= 24 ? 8 : 8, rows = Math.ceil(n / cols);
+    if (tiles.length) { const per = 32; for (let k = 0; k < tiles.length; k += per) { const part = tiles.slice(k, k + per), n = part.length, cols = n <= 8 ? 4 : n <= 18 ? 6 : 8, rows = Math.max(2, Math.ceil(n / cols));
       add('معرض الشواهد', `<h2 class="ps-h">🖼️ معرض شواهد التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pgal" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));--n:${n}">${part.map((t, i) => `<figure class="pgal-c${t.k ? ' p2' : ''}" style="--c:${t.d.c};--r:${((i * 37) % 7) - 3}deg"><div class="pgal-i" style="background-image:url(${t.u})"></div><figcaption><i style="background:${t.d.c}"></i>${esc(t.pr)}${t.k ? ' (٢)' : ''}</figcaption></figure>`).join('')}</div><div class="pgal-leg">${D.filter(d => P.files.some(f => f.dom === d.id)).map(d => `<span style="--c:${d.c}"><i></i>${d.ic} ${esc(d.t)} <b>${P.files.filter(f => f.dom === d.id).length}</b></span>`).join('')}${other ? `<span><i style="background:#94a3b8"></i>📎 ملفات Word/Excel أخرى <b>${other}</b></span>` : ''}</div>`, '', !k); } } }
   add(P.closing || 'شكراً لكم', `<div class="pz"><div class="pz-ill">${['cap', 'trophy', 'books'].map(k => ILL(k, 110)).join('')}</div><h1>${esc(P.closing || 'شكراً لكم')}</h1><p>${esc(S.s.school || '')}</p><div class="pz-d">${D.map(d => `<i style="background:${d.c}"></i>`).join('')}</div></div>`, 'ps-end');
   const tocP = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${x.p + 1}</span></div>`).join('')}</div>`, '', 'books');
@@ -10345,6 +10369,7 @@ function portWordGroups() {
   p.push(title('أهداف المدرسة') + T([[H('م', { w: '6%' }), H('الهدف', { w: '30%' }), H('الوصف')], ...P.goals.map((g, i) => [i + 1, { v: `<b>${esc(g.t)}</b>`, al: 'right' }, { v: esc(g.d), al: 'right' }])]) + title('فريق إعداد الملف') + T([[H('م', { w: '6%' }), H('الاسم'), H('الدور')], ...P.team.filter(x => x.n || x.w).map((x, i) => [i + 1, { v: esc(x.n), al: 'right' }, esc(x.w)])]));
   p.push(title('الفريق الإداري') + T([[H('م', { w: '6%' }), H('الاسم'), H('المهمة')], ...P.admin.filter(x => x.n).map((x, i) => [i + 1, { v: `<b>${esc(x.n)}</b>`, al: 'right' }, esc(x.w)])]) + title('أعداد الطلاب والمعلمين') + T([[H('الصف'), H('عدد الفصول'), H('عدد الطلاب')], ...G.map(g => [GNAME[g], C.cl[g] || 0, C.c[g] || 0]), [H('المجموع'), H(String(portSum(C.cl))), H(String(portSum(C.c)))]]) + T([[H('عدد المعلمين'), C.t, H('عدد الإداريين'), C.s]]) +
     (P.hist.some(h => h.y) ? title('مقارنة الأعداد عبر السنوات') + T([[H('العام'), ...G.map(g => H(GNAME[g])), H('المجموع')], ...P.hist.filter(h => h.y).sort((a, b) => a.y - b.y).map(h => [esc(h.y), ...G.map(g => +h[g] || 0), G.reduce((a, g) => a + (+h[g] || 0), 0)])]) : ''));
+  { const A = portAdvice(); if (A.T || A.Q) p.push(title('نواتج التعلم في الاختبارات الوطنية') + T([[H('المؤشر'), H('تحصيلي علمي'), H('قدرات علمي')], ...[...new Set([...(A.T ? A.T.ys : []), ...(A.Q ? A.Q.ys : [])])].sort().map(y => [y + 'هـ', A.T && A.T.o.y[y] != null ? A.T.o.y[y] : '—', A.Q && A.Q.o.y[y] != null ? A.Q.o.y[y] : '—']), ['متوسط إدارة التعليم', A.T && A.T.reg || '—', A.Q && A.Q.reg || '—'], ['الترتيب الوطني', A.T && A.T.o.nat ? A.T.o.nat.join(' من ') : '—', A.Q && A.Q.o.nat ? A.Q.o.nat.join(' من ') : '—'], ['ترتيب الإدارة', A.T && A.T.o.loc ? A.T.o.loc.join(' من ') : '—', A.Q && A.Q.o.loc ? A.Q.o.loc.join(' من ') : '—']]) + T([[H('نقاط القوة'), H('مواطن القلق'), H('التوصيات')], [{ v: A.str.map(esc).join('<br>'), al: 'right' }, { v: A.con.map(esc).join('<br>'), al: 'right' }, { v: A.rec.map(esc).join('<br>'), al: 'right' }]])); }
   D.forEach(d => p.push(title(`${esc(d.t)} — محاور وبرامج التنفيذ`) + T([[H('محاور التنفيذ')], ...d.ax.map(x => [{ v: esc(x), al: 'right' }])]) + T([[H('م', { w: '6%' }), H('البرنامج المنفذ'), H('العدد', { w: '10%' }), H('المسؤول عن التنفيذ'), H('الشواهد', { w: '12%' })], ...d.pr.filter(x => x.t).map((x, i) => [i + 1, { v: `<b>${esc(x.t)}</b>`, al: 'right' }, esc(x.n || ''), esc(x.who || ''), PO().files.filter(f => f.dom === d.id && f.prog === d.pr.indexOf(x)).length || ''])]) + (portDomLink(d) ? `<p class="ds">رابط الشواهد: ${esc(portDomLink(d))}</p>` : '')));
   return [{ land: false, pages: p, t: P.title }];
 }
@@ -10367,6 +10392,184 @@ if (!IS_ADULT) {
   PAGES.push(UTILS[2]); ALL_TABS.push(['port', 'ملف الإنجاز']);
   addEventListener('online', () => { if (S.port) pfPublish(); });
 }
+
+/* ===================== 🏆 ملف الإنجاز — الحزمة الثانية =====================
+   ١ نواتج التعلم الوطنية (قدرات/تحصيلي) باستيراد ملف «ترتيب» + قراءة تحليلية وتوصيات (قواعد تربوية)
+   ٢ مؤشر جاهزية الزيارة الإشرافية   ٣ جسر خطة التحسين (العناصر المنفذة وصورها)   ٤ وضع العرض التقديمي
+   ٥ التقرير الأسبوعي للمدير          ٦ المناسبات القادمة وتنبيهاتها                   ٧ التقاط الشاهد بالأمر الصوتي */
+
+/* ---------- ١) نواتج التعلم الوطنية ---------- */
+function portOutD() { const P = PO(); if (!P.out) P.out = { t: { y: {} }, q: { y: {} } }; return P.out; }
+const PF_TN = { t: 'تحصيلي', q: 'قدرات' };
+/* قراءة ملف «ترتيب» PDF: الدرجات والمتوسط والترتيب وسلسلة السنوات — تُعرض للتأكيد قبل الاعتماد */
+async function portTarteeb(file) {
+  try { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; let raw = '';
+    for (let i = 1; i <= pdf.numPages; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); raw += ' ' + tc.items.map(x => x.str).join(' '); }
+    const t = raw.normalize('NFKC').replace(/[‎‏‪-‮⁦-⁩-]/g, ' ').replace(/\s+/g, ' ');
+    /* النص العربي في ملفات «ترتيب» يخرج مقلوب الحروف؛ فالاعتماد على الأرقام وبنيتها */
+    const sc = []; t.replace(/(\d{2}\.\d+)\s*-\s*[^\d]{0,8}?(14\d\d)|(14\d\d)\s*-\s*(\d{2}\.\d+)/g, (m, v1, y1, y2, v2) => { const v = +(v1 || v2), y = +(y1 || y2); if (!sc.some(s => s.v === v)) sc.push({ v, y }); return m; });
+    const regs = []; (t.match(/\b\d{2}\.\d{2}\b/g) || []).map(Number).forEach(v => { if (!sc.some(s => s.v === v) && !regs.includes(v)) regs.push(v); });
+    const rk = []; t.replace(/\(\s*(\d+)\s*(?:من|ن\s*م|م\s*ن)\s*(\d+)\s*\)/g, (m, a, b) => { rk.push([Math.min(+a, +b), Math.max(+a, +b)]); return m; });
+    const ser = []; t.replace(/((?:\d{2}(?:\.\d+)?\s+){2}\d{2}(?:\.\d+)?)\s+(14\d\d)\s+(14\d\d)\s+(14\d\d)/g, (m, vs, a, b, c) => { const v = vs.trim().split(/\s+/).map(Number); ser.push({ [a]: v[0], [b]: v[1], [c]: v[2] }); return m; });
+    const pc = (t.match(/%\s*(\d{1,2}(?:\.\d+)?)/g) || []).map(x => +x.replace(/[^\d.]/g, ''));
+    if (!sc.length) return toast('لم أتعرف على بيانات «ترتيب» في الملف — أدخل الأرقام يدوياً', true);
+    const O = portOutD(), nat = rk.filter(r => r[1] > 400), loc = rk.filter(r => r[1] <= 400);
+    ['t', 'q'].forEach((k, i) => { const o = O[k]; if (sc[i]) o.y[sc[i].y] = sc[i].v; if (regs[i]) o.reg = regs[i]; if (nat[i]) o.nat = nat[i]; if (loc[i]) o.loc = loc[i]; if (pc.length >= 4) { o.natP = pc[i * 2]; o.locP = pc[i * 2 + 1]; }
+      const s = ser.find(x => sc[i] && Math.abs((x[sc[i].y] || 0) - sc[i].v) < .06); if (s) Object.entries(s).forEach(([y, v]) => { if (o.y[y] == null || +y !== sc[i].y) o.y[y] = v; }); });
+    save(); render(); toast(`📥 اُستوردت نواتج «ترتيب»: تحصيلي ${sc[0] ? sc[0].v : '—'} · قدرات ${sc[1] ? sc[1].v : '—'} — راجع الأرقام`);
+  } catch (e) { toast('تعذرت قراءة الملف', true); }
+}
+function portOutStats(k) { const o = portOutD()[k], ys = Object.keys(o.y).map(Number).filter(y => o.y[y] !== '' && o.y[y] != null && !isNaN(+o.y[y])).sort(); if (!ys.length) return null;
+  const v = ys.map(y => +o.y[y]), last = v[v.length - 1], prev = v.length > 1 ? v[v.length - 2] : null, first = v[0];
+  const dec = v.length > 2 && v.every((x, i) => !i || x <= v[i - 1]), inc = v.length > 1 && v.every((x, i) => !i || x >= v[i - 1]);
+  return { ys, v, last, prev, d1: prev == null ? null : +(last - prev).toFixed(2), dAll: +(last - first).toFixed(2), dec, inc, reg: +o.reg || null, gap: o.reg ? +(last - o.reg).toFixed(2) : null, natP: o.natP != null ? o.natP : o.nat ? +(100 - o.nat[0] / o.nat[1] * 100).toFixed(1) : null, locP: o.locP != null ? o.locP : o.loc ? +(100 - o.loc[0] / o.loc[1] * 100).toFixed(1) : null, o }; }
+/* قراءة تحليلية وتوصيات: قواعد تربوية مبنية على الاتجاه والمقارنة بالمتوسط والترتيب (لا نموذج لغوي) */
+function portAdvice() {
+  const T = portOutStats('t'), Q = portOutStats('q'), str = [], con = [], rec = [], add = (a, x) => { if (!a.includes(x)) a.push(x); };
+  [[T, 'التحصيلي'], [Q, 'القدرات']].forEach(([S0, n]) => { if (!S0) return;
+    if (S0.natP != null && S0.natP >= 70) add(str, `${n}: أعلى من ${S0.natP}% من مدارس المملكة.`);
+    if (S0.d1 > 0) add(str, `${n}: تحسّن ${S0.d1}+ عن العام السابق.`);
+    if (S0.dec) add(con, `${n}: تراجع مستمر عبر ${S0.ys.length} سنوات (${S0.dAll}).`); else if (S0.d1 < 0) add(con, `${n}: انخفاض ${S0.d1} عن العام السابق.`);
+    if (S0.gap != null && S0.gap < 0) add(con, `${n}: أدنى من متوسط إدارة التعليم بفارق ${Math.abs(S0.gap)}.`); else if (S0.gap > 0) add(str, `${n}: أعلى من متوسط إدارة التعليم بـ ${S0.gap}.`);
+    if (S0.locP != null && S0.locP < 50) add(con, `${n}: الترتيب داخل الإدارة دون المنتصف (أعلى من ${S0.locP}% فقط).`); });
+  if (Q && (Q.dec || Q.d1 < 0)) { add(rec, 'تنمية مهارات التفكير العليا (التحليل والاستدلال) في الحصص اليومية'); add(rec, 'اختبارات محاكية لاختبار القدرات شهرياً'); add(rec, 'أكاديمية القدرات بعد الدوام للمستويات المتوسطة'); }
+  if (T && (T.gap < 0 || T.d1 < 0)) { add(rec, 'مراجعات تراكمية للمواد العلمية ببنوك أسئلة التحصيلي'); add(rec, 'تحليل نتائج المواد وبناء خطط علاجية لكل مادة'); }
+  if (T && Q && Math.abs((T.d1 || 0) - (Q.d1 || 0)) > 1) add(rec, 'خطة تحسين مستدامة بمؤشرات ربع سنوية بدل الجهود الطارئة');
+  if ([T, Q].some(x => x && x.locP != null && x.locP < 50)) { add(rec, 'مقارنة مرجعية مع المدارس المتصدرة في جدة وتبادل الخبرات'); add(rec, 'مجتمعات تعلم مهنية لمعلمي المواد العلمية حول نواتج القياس'); }
+  if ([T, Q].some(x => x && x.natP >= 70) && !rec.length) add(rec, 'المحافظة على الأداء ببرامج إثراء للمتفوقين');
+  return { T, Q, str, con, rec };
+}
+function portLineSvg(W, H, fs) {
+  fs = fs || 1; const T = portOutStats('t'), Q = portOutStats('q'), S2 = [[T, '#0ea5e9', 'تحصيلي'], [Q, '#8b5cf6', 'قدرات']].filter(x => x[0]); if (!S2.length) return '';
+  const ys = [...new Set(S2.flatMap(x => x[0].ys))].sort(), all = S2.flatMap(x => [...x[0].v, x[0].reg || x[0].v[0]]), mn = Math.floor(Math.min(...all) - 1.5), mx = Math.ceil(Math.max(...all) + 1.5), L = 60 * fs, R = W - 30 * fs, T0 = 24 * fs, B = H - 40 * fs;
+  const X = y => ys.length === 1 ? (L + R) / 2 : L + (R - L) * ys.indexOf(y) / (ys.length - 1), Y = v => B - (B - T0) * (v - mn) / (mx - mn);
+  let g = ''; for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4; g += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0" stroke-dasharray="4 4"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="${11 * fs}" fill="#94a3b8">${v.toFixed(1)}</text>`; }
+  ys.forEach(y => g += `<text x="${X(y)}" y="${H - 12 * fs}" text-anchor="middle" font-size="${13 * fs}" font-weight="800" fill="#0f172a">${y}هـ</text>`);
+  S2.forEach(([S0, c, n]) => { if (S0.reg) g += `<line x1="${L}" x2="${R}" y1="${Y(S0.reg)}" y2="${Y(S0.reg)}" stroke="${c}" stroke-width="${1.6 * fs}" stroke-dasharray="7 5" opacity=".55"/><text x="${(L + R) / 2}" y="${Y(S0.reg) + (n === 'قدرات' ? -6 : 15) * fs}" text-anchor="middle" font-size="${10.5 * fs}" fill="${c}" font-weight="700" direction="rtl">متوسط الإدارة (${n}) ${S0.reg}</text>`;
+    const pts = S0.ys.map((y, i) => [X(y), Y(S0.v[i])]); g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${3.5 * fs}" stroke-linecap="round" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${5.5 * fs}" fill="#fff" stroke="${c}" stroke-width="${3 * fs}"/><text x="${p[0]}" y="${p[1] - 11 * fs}" text-anchor="middle" font-size="${12.5 * fs}" font-weight="800" fill="${c}">${S0.v[i]}</text>`).join(''); });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg" font-family="inherit">${g}</svg><div class="pf-leg">${S2.map(([, c, n]) => `<span><i style="background:${c}"></i>${n} علمي</span>`).join('')}<span><i class="ln"></i>متوسط إدارة التعليم</span></div>`;
+}
+function portOutCard() {
+  const O = portOutD(), A = portAdvice(), ys = [...new Set([...Object.keys(O.t.y), ...Object.keys(O.q.y)])].map(Number).sort(); if (!ys.length) ys.push((parseInt(PO().year) || 1448) - 2, (parseInt(PO().year) || 1448) - 1);
+  const inp = (k, v, ph) => `<input class="in" data-pk="${k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph || '')}">`;
+  return `<div class="tw"><table class="et pf-ct"><tr><th>العام</th><th>تحصيلي علمي</th><th>قدرات علمي</th></tr>${ys.map(y => `<tr><td><b>${y}هـ</b></td><td>${inp(`out.t.y.${y}`, O.t.y[y], '—')}</td><td>${inp(`out.q.y.${y}`, O.q.y[y], '—')}</td></tr>`).join('')}
+    <tr><td>متوسط إدارة التعليم</td><td>${inp('out.t.reg', O.t.reg, '64.29')}</td><td>${inp('out.q.reg', O.q.reg, '66.62')}</td></tr>
+    <tr><td>الترتيب الوطني (س/من)</td><td>${inp('out.t.natS', O.t.nat ? O.t.nat.join('/') : '', '548/2193')}</td><td>${inp('out.q.natS', O.q.nat ? O.q.nat.join('/') : '', '658/2309')}</td></tr>
+    <tr><td>ترتيب إدارة التعليم (س/من)</td><td>${inp('out.t.locS', O.t.loc ? O.t.loc.join('/') : '', '86/168')}</td><td>${inp('out.q.locS', O.q.loc ? O.q.loc.join('/') : '', '102/182')}</td></tr></table></div>
+    <div class="acts wrap"><label class="btn sm pri">📥 استيراد من ملف «ترتيب» PDF<input type="file" accept=".pdf" data-pa="tarteeb" hidden></label><button type="button" class="btn sm" data-pa="outYear">＋ عام</button></div>
+    ${A.T || A.Q ? `<div class="pf-chart">${portLineSvg(560, 250)}</div><div class="pf-adv"><div><b>✅ نقاط القوة</b>${A.str.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>⚠️ مواطن القلق</b>${A.con.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>🧭 التوصيات</b>${A.rec.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}${A.rec.length ? '<button type="button" class="btn sm pri" data-pa="recAdd">➕ أضفها برامجاً في «نواتج التعلم»</button>' : ''}</div></div><p class="hint">القراءة التحليلية مبنية على قواعد تربوية من اتجاه الدرجات والمقارنة بالمتوسط والترتيب.</p>` : '<p class="hint">استورد ملف المدرسة من بوابة «ترتيب» أو أدخل الدرجات لتظهر الرسوم والقراءة التحليلية.</p>'}`;
+}
+function portOutSlide() {
+  const A = portAdvice(); if (!A.T && !A.Q) return '';
+  const kpi = (S0, n, c) => S0 ? `<div class="po2-k" style="--c:${c}"><small>${n} علمي ${S0.ys[S0.ys.length - 1]}هـ</small><b>${S0.last}</b>${S0.d1 != null ? `<em class="${S0.d1 >= 0 ? 'up' : 'dn'}">${S0.d1 >= 0 ? '▲' : '▼'} ${Math.abs(S0.d1)}</em>` : ''}${S0.natP != null ? `<span>🇸🇦 أعلى من ${S0.natP}% وطنياً</span>` : ''}${S0.locP != null ? `<span>🏙️ أعلى من ${S0.locP}% في الإدارة</span>` : ''}${S0.gap != null ? `<span>${S0.gap >= 0 ? 'فوق' : 'دون'} متوسط الإدارة بـ ${Math.abs(S0.gap)}</span>` : ''}</div>` : '';
+  return `<h2 class="ps-h">نواتج التعلم في الاختبارات الوطنية</h2><div class="po2"><div class="po2-l">${kpi(A.T, 'تحصيلي', '#0ea5e9')}${kpi(A.Q, 'قدرات', '#8b5cf6')}</div><div class="po2-c">${portLineSvg(620, 250, 1.15)}</div>
+    <div class="po2-a"><div class="g"><b>✅ نقاط القوة</b>${A.str.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="w"><b>⚠️ مواطن القلق</b>${A.con.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="r"><b>🧭 التوصيات</b>${A.rec.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div></div></div>`;
+}
+
+/* ---------- ٢) مؤشر جاهزية الزيارة الإشرافية ---------- */
+function portReady() {
+  const P = PO(), C = portCounts(), g = []; let got = 0, tot = 0; const chk = (ok, w, t, k) => { tot += w; if (ok) got += w; else g.push({ t, w, k }); };
+  chk((P.vision || '').trim() && (P.mission || '').trim(), 1, 'اكتب الرؤية والرسالة', 'vm'); chk(P.goals.filter(x => x.t).length >= 3, 1, 'أضف 3 أهداف على الأقل', 'goals');
+  chk(P.team.some(x => (x.n || '').trim()), 1, 'سمِّ فريق إعداد الملف', 'team'); chk(P.admin.filter(x => x.n).length >= 3, 1, 'أكمل الفريق الإداري', 'admin');
+  chk(portSum(C.c) > 0, 1, 'أدخل أعداد الطلاب', 'counts'); chk(!!(portOutStats('t') || portOutStats('q')), 1.5, 'أضف نواتج القدرات والتحصيلي (ملف «ترتيب»)', 'out');
+  portDoms().forEach(d => { const prs = d.pr.map((p, i) => ({ p, i })).filter(o => (o.p.t || '').trim());
+    chk(prs.length >= 3, 1, `${d.t}: أضف برامج (3 على الأقل)`, 'doms'); chk(portFN(d) > 0, 2, `${d.t}: لا توجد شواهد بعد`, 'doms');
+    const nE = prs.filter(o => portPN(d, o.i) > 0).length, nW = prs.filter(o => (o.p.who || '').trim()).length;
+    if (prs.length) { tot += 2; got += 2 * nE / prs.length + 0; if (nE < prs.length) g.push({ t: `${d.t}: ${prs.length - nE} برامج بلا عدد ولا شاهد`, w: 1.5 * (1 - nE / prs.length), k: 'doms' });
+      tot += 1; got += nW / prs.length; if (nW < prs.length) g.push({ t: `${d.t}: ${prs.length - nW} برامج بلا مسؤول`, w: 1 - nW / prs.length, k: 'doms' }); } });
+  return { pct: Math.round(got / Math.max(1, tot) * 100), gaps: g.sort((a, b) => b.w - a.w) };
+}
+function portReadyCard() {
+  const R = portReady(), c = R.pct >= 85 ? '#16a34a' : R.pct >= 60 ? '#f59e0b' : '#dc2626', r = 34, L = 2 * Math.PI * r;
+  return `<section class="card pf-ready"><div class="pr-ring"><svg viewBox="0 0 84 84" width="96" height="96"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L * R.pct / 100} ${L}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="18" font-weight="800" fill="${c}">${R.pct}%</text></svg></div>
+    <div class="pr-tx"><b>جاهزية الزيارة الإشرافية</b><small>${R.pct >= 85 ? 'ملفك جاهز للعرض 👏' : R.pct >= 60 ? 'قريب من الجاهزية — أكمل ما يلي' : 'ابدأ بالأهم أولاً'}</small>${R.gaps.slice(0, 6).map(x => `<button type="button" class="pr-g" data-pa="goSec" data-k="${x.k}">• ${esc(x.t)}</button>`).join('')}${R.gaps.length > 6 ? `<small>و${R.gaps.length - 6} ملاحظات أخرى</small>` : ''}</div></section>`;
+}
+
+/* ---------- ٣) جسر خطة التحسين: العناصر المنفذة وصور شواهدها ---------- */
+function portPlanData() {
+  let W = null; try { W = JSON.parse(localStorage.getItem('ipf2.weeks') || 'null'); } catch (e) { } const out = {}; if (!W) return out;
+  const map = t => { const n = normName(t || ''); const d = PO().doms.find(x => normName(x.t) === n) || PO().doms.find(x => n && (normName(x.t).includes(n) || n.includes(normName(x.t)))); return d && d.id; };
+  Object.entries(W).forEach(([k, w]) => { (w.rows || []).forEach(r => { const id = map(r.d); if (!id) return; const o = out[id] = out[id] || { els: new Set(), wk: new Set(), ev: [] }; String(r.el || '').split('\n').map(x => normName(x.replace(/^\s*[\d٠-٩]+\s*[-.)]\s*/, ''))).filter(x => x.length > 3).forEach(x => o.els.add(x)); o.wk.add(k); });
+    (w.ev || []).forEach(e => { const id = map(e.d); if (id) { const o = out[id] = out[id] || { els: new Set(), wk: new Set(), ev: [] }; o.ev.push(Object.assign({ k }, e)); } }); });
+  return out;
+}
+async function portPlanThumbs() {
+  const P = PO(), PD = portPlanData(), want = Object.values(PD).flatMap(o => o.ev).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 24); P.pthumbs = P.pthumbs || {}; let ch = false;
+  if (!want.length) return; let db; try { db = await new Promise((res, rej) => { const o = indexedDB.open('ipf-ev', 1); o.onupgradeneeded = () => o.result.createObjectStore('img'); o.onsuccess = () => res(o.result); o.onerror = rej; }); } catch (e) { return; }
+  for (const e of want) { if (P.pthumbs[e.id]) continue; const rec = await new Promise(r => { try { const q = db.transaction('img').objectStore('img').get(e.id); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (x) { r(null); } });
+    if (rec && rec.b) { const t = await pfThumb(e.id, new File([rec.b], 'x.jpg', { type: 'image/jpeg' })); if (t[0]) { P.pthumbs[e.id] = { u: t[0], el: e.el, d: e.d, ts: e.ts }; ch = true; } } }
+  const keep = new Set(want.map(e => e.id)); Object.keys(P.pthumbs).forEach(k => { if (!keep.has(k)) { delete P.pthumbs[k]; ch = true; } }); if (ch) save();
+}
+
+/* ---------- ٤) وضع العرض التقديمي ---------- */
+let PF_SH = null;
+async function portShow() {
+  try { await portQRLib(); } catch (e) { } try { await portEnsureThumbs(); await portPlanThumbs(); } catch (e) { }
+  const sl = portSlides(); let i = 0, ov = document.getElementById('pfShow'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfShow'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div class="pfs-st"></div><div class="pfs-bar"><i></i></div><div class="pfs-ui"><button type="button" data-s="x" title="إغلاق (Esc)">✕</button><span class="pfs-n"></span><button type="button" data-s="p" title="السابقة">›</button><button type="button" data-s="n" title="التالية">‹</button></div>`; ov.hidden = false;
+  const st = ov.querySelector('.pfs-st'), fit = () => { const pg = st.firstElementChild; if (!pg) return; const k = Math.min(innerWidth / 1123, innerHeight / 794); pg.style.transform = `translate(-50%,-50%) scale(${k})`; };
+  const show = (n, dir) => { i = Math.max(0, Math.min(sl.length - 1, n)); st.innerHTML = pageWrap(sl[i], true); const pg = st.firstElementChild; pg.classList.add('pfs-pg', dir < 0 ? 'in-l' : 'in-r'); fit(); ov.querySelector('.pfs-n').textContent = `${i + 1} / ${sl.length}`; ov.querySelector('.pfs-bar i').style.width = ((i + 1) / sl.length * 100) + '%'; };
+  const close = () => { ov.hidden = true; ov.innerHTML = ''; removeEventListener('keydown', key); removeEventListener('resize', fit); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) { } };
+  const key = e => { if (e.key === 'Escape') close(); else if (['ArrowLeft', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1, 1); } else if (['ArrowRight', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1, -1); } else if (e.key === 'Home') show(0, -1); else if (e.key === 'End') show(sl.length - 1, 1); };
+  addEventListener('keydown', key); addEventListener('resize', fit);
+  ov.onclick = e => { const b = e.target.closest('[data-s]'); if (b) { if (b.dataset.s === 'x') return close(); return show(i + (b.dataset.s === 'n' ? 1 : -1), b.dataset.s === 'n' ? 1 : -1); } show(e.clientX < innerWidth / 2 ? i + 1 : i - 1, e.clientX < innerWidth / 2 ? 1 : -1); };
+  let tx = null; ov.ontouchstart = e => { tx = e.touches[0].clientX; }; ov.ontouchend = e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) show(i + (dx > 0 ? 1 : -1), dx > 0 ? 1 : -1); tx = null; };
+  try { await ov.requestFullscreen(); } catch (e) { } show(0, 1); PF_SH = { show, close };
+}
+
+/* ---------- ٥) التقرير الأسبوعي للمدير ---------- */
+function portWeek() { const t = todayIso(); let s = t; for (let k = 0; k < 7 && isoToDate(s).getUTCDay() !== 0; k++) s = addDays(s, -1); return { s, e: addDays(s, 4), days: [0, 1, 2, 3, 4].map(k => addDays(s, k)) }; }
+function portWeekly() {
+  const P = PO(), wk = portWeek(), dl = iso => { try { return dayName({ g: iso }) + ' ' + dateShort({ g: iso }); } catch (e) { return iso; } };
+  let abs = 0, cov = 0, unc = 0; const absN = new Set(); wk.days.forEach(iso => { ((D().wait[iso] || {}).blocks || []).forEach(b => { abs++; absN.add(b.abs); Object.values(b.rows || {}).forEach(r => { if (r && r.t) cov++; else unc++; }); }); });
+  const t0 = isoToDate(wk.s).getTime(), t1 = isoToDate(addDays(wk.e, 1)).getTime(), nf = P.files.filter(f => f.ts >= t0 && f.ts < t1), byD = {}; nf.forEach(f => { const d = P.doms.find(x => x.id === f.dom); const k = d ? d.t : 'عام'; byD[k] = (byD[k] || 0) + 1; });
+  let pw = 0, pe = 0; try { const W = JSON.parse(localStorage.getItem('ipf2.weeks') || '{}'); Object.values(W).forEach(w => { if (w.ts >= t0 && w.ts < t1) { pw++; pe += (w.rows || []).reduce((a, r) => a + String(r.el || '').split('\n').filter(x => x.trim()).length, 0); } }); } catch (e) { }
+  const nx = addDays(wk.e, 3), exams = (S.days || []).filter(d => d.g > wk.e && d.g <= addDays(nx, 7)), occ = portOccUpcoming(14), R = portReady();
+  const rows = [[H('البند', { w: '34%' }), H('هذا الأسبوع')],
+    [{ v: '<b>غياب المعلمين</b>', al: 'right' }, abs ? `${abs} حالة لـ ${absN.size} معلمين` : 'لا يوجد'], [{ v: '<b>حصص الانتظار</b>', al: 'right' }, `${cov} مغطاة${unc ? ` · ${unc} دون تغطية` : ''}`],
+    [{ v: '<b>خطة التحسين</b>', al: 'right' }, pw ? `${pw} أسبوع حُدّث · ${pe} عنصراً` : 'لم تُحدَّث هذا الأسبوع'], [{ v: '<b>شواهد ملف الإنجاز</b>', al: 'right' }, nf.length ? `${nf.length}: ${Object.entries(byD).map(([k, v]) => k + ' ' + v).join('، ')}` : 'لم تُضف شواهد'],
+    [{ v: '<b>جاهزية الزيارة الإشرافية</b>', al: 'right' }, `${R.pct}%`]];
+  const next = [[H('الأسبوع القادم وما بعده', { cs: 2 })], ...exams.map(d => [{ v: '📝 اختبار', al: 'right' }, dl(d.g)]), ...occ.map(o => [{ v: '📅 ' + esc(o.t), al: 'right' }, `${o.in === 0 ? 'اليوم' : 'بعد ' + o.in + ' يوماً'} (${o.dt})`]), ...R.gaps.slice(0, 4).map(g => [{ v: '🎯 أولوية', al: 'right' }, { v: esc(g.t), al: 'right' }])];
+  const page = title('التقرير الأسبوعي لمدير المدرسة', `الأسبوع من ${dl(wk.s)} إلى ${dl(wk.e)}`) + T(rows) + sp(10) + (next.length > 1 ? T(next) : '') + sp(14) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep || ''], ['مدير المدرسة', S.s.principal || '']]);
+  const txt = `📋 *التقرير الأسبوعي — ${S.s.school || ''}*\n${dl(wk.s)} ← ${dl(wk.e)}\n\n👥 غياب المعلمين: ${abs ? abs + ' حالة' : 'لا يوجد'}\n⏱️ حصص الانتظار: ${cov} مغطاة${unc ? ' · ' + unc + ' دون تغطية' : ''}\n📝 خطة التحسين: ${pw ? pe + ' عنصراً' : 'لم تُحدَّث'}\n📎 شواهد جديدة: ${nf.length}\n🏆 جاهزية ملف الإنجاز: ${R.pct}%` + (exams.length || occ.length ? `\n\n📅 القادم:\n${[...exams.map(d => '• اختبار ' + dl(d.g)), ...occ.map(o => '• ' + o.t + ' (' + o.dt + ')')].join('\n')}` : '');
+  return { groups: [{ land: false, pages: [page], t: 'التقرير الأسبوعي' }], txt };
+}
+
+/* ---------- ٦) المناسبات القادمة (ميلادية ثابتة) وتنبيهاتها ---------- */
+const PF_OCC = [[2, 22, 'يوم التأسيس'], [3, 11, 'يوم العلم'], [9, 23, 'اليوم الوطني السعودي'], [10, 5, 'اليوم العالمي للمعلم'], [10, 10, 'اليوم العالمي للصحة النفسية'], [11, 14, 'اليوم العالمي للسكري'], [11, 16, 'اليوم الدولي للتسامح'], [11, 20, 'اليوم العالمي للطفل'], [12, 3, 'اليوم الدولي للأشخاص ذوي الإعاقة'], [12, 5, 'اليوم الدولي للتطوع'], [12, 18, 'اليوم العالمي للغة العربية'], [1, 24, 'اليوم الدولي للتعليم'], [3, 22, 'اليوم العالمي للمياه'], [4, 7, 'اليوم العالمي للصحة'], [4, 22, 'يوم الأرض'], [4, 23, 'اليوم العالمي للكتاب'], [5, 31, 'اليوم العالمي للامتناع عن التدخين']];
+function portOccUpcoming(n) { const t = todayIso(), now = isoToDate(t), out = []; PF_OCC.forEach(([m, d, nm]) => { let y = now.getUTCFullYear(), dt = Date.UTC(y, m - 1, d); if (dt < now.getTime() - 864e5 * 0.5) dt = Date.UTC(y + 1, m - 1, d); const k = Math.round((dt - now.getTime()) / 864e5); if (k >= 0 && k <= n) out.push({ t: nm, in: k, dt: `${d}/${m}`, m, d }); }); return out.sort((a, b) => a.in - b.in); }
+function portOccPast(n) { const now = isoToDate(todayIso()).getTime(), out = []; PF_OCC.forEach(([m, d, nm]) => { const y = new Date(now).getUTCFullYear(); [y, y - 1].forEach(yy => { const k = Math.round((now - Date.UTC(yy, m - 1, d)) / 864e5); if (k > 0 && k <= n) out.push({ t: nm, ago: k }); }); }); return out; }
+function portOccCard() {
+  const L = portOccUpcoming(30), act = PO().doms.find(d => d.id === 'act'); if (!L.length) return '';
+  return `<div class="pf-occ">${L.map(o => { const has = act && act.pr.some(p => normName(p.t) === normName(o.t)); return `<div class="pf-oc"><span class="pf-od">${o.in === 0 ? 'اليوم' : o.in === 1 ? 'غداً' : 'بعد ' + o.in + ' يوماً'}<small>${o.dt}</small></span><b>${esc(o.t)}</b>${has ? '<em>✓ في الملف</em>' : `<button type="button" class="btn sm" data-pa="occAdd" data-t="${esc(o.t)}">＋ برنامج في النشاط</button>`}</div>`; }).join('')}</div>`;
+}
+function portOccAlerts(add) {
+  try { if (IS_ADULT || !S.port) return; const act = PO().doms.find(d => d.id === 'act'); portOccUpcoming(7).forEach(o => add('warn', `📅 ${o.in === 0 ? 'اليوم' : o.in === 1 ? 'غداً' : 'بعد ' + o.in + ' أيام'}: ${o.t} (${o.dt}) — أعدّ برنامجه وكلّف رائده، ثم وثّق شاهده في ملف الإنجاز.`, 'port'));
+    if (act) portOccPast(10).forEach(o => { const pi = act.pr.findIndex(p => normName(p.t) === normName(o.t)); if (pi >= 0 && !PO().files.some(f => f.dom === 'act' && f.prog === pi)) add('warn', `📎 مرّ ${o.t} قبل ${o.ago} أيام ولم يُرفع شاهده بعد — قل للمساعد: «سجّل شاهد ${o.t}».`, 'port'); }); } catch (e) { }
+}
+
+/* ---------- ٧) التقاط الشاهد بالأمر (صوت/كتابة): الوصف يصبح اسم الملف فيُصنَّف تلقائياً ---------- */
+function portCapture(desc) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,.pdf,.doc,.docx,.xls,.xlsx'; i.multiple = true; i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = () => { const fs = [...i.files].map((f, k) => { const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); return new File([f], `${desc}${i.files.length > 1 ? ' ' + (k + 1) : ''} - ${todayIso()}.${ext}`, { type: f.type }); }); i.remove(); if (fs.length) pfAdd(fs, 'auto', -2); };
+  i.click();
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return;
+  if (el.dataset.pa === 'tarteeb' && el.files[0]) { portTarteeb(el.files[0]); el.value = ''; } });
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-pk^="out."]'); if (!el || TAB !== 'port') return; const k = el.dataset.pk, O = portOutD();
+  const m = k.match(/^out\.(t|q)\.(natS|locS)$/); if (m) { const p = el.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/(\d+)\s*[\/من]+\s*(\d+)/); O[m[1]][m[2] === 'natS' ? 'nat' : 'loc'] = p ? [+p[1], +p[2]] : null; delete O[m[1]][m[2] === 'natS' ? 'natP' : 'locP']; delete O[m[1]][m[2]]; }
+  else { const m2 = k.match(/^out\.(t|q)\.y\.(\d+)$/); if (m2) { const v = el.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, ''); if (v === '') delete O[m2[1]].y[m2[2]]; else O[m2[1]].y[m2[2]] = +v; } } }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa]'); if (!b || TAB !== 'port') return; const a = b.dataset.pa, P = PO();
+  if (a === 'outYear') { const O = portOutD(), ys = [...Object.keys(O.t.y), ...Object.keys(O.q.y)].map(Number), y = ys.length ? Math.max(...ys) + 1 : (parseInt(P.year) || 1448); O.t.y[y] = O.t.y[y] ?? ''; save(); render(); }
+  if (a === 'recAdd') { const d = P.doms.find(x => x.id === 'out'); if (!d) return; let n = 0; portAdvice().rec.forEach(t => { if (!d.pr.some(p => normName(p.t) === normName(t))) { d.pr.push({ t, n: '', who: '' }); n++; } }); save(); render(); toast(n ? `أُضيفت ${n} برامج إلى «نواتج التعلم»` : 'التوصيات موجودة مسبقاً'); }
+  if (a === 'occAdd') { const d = P.doms.find(x => x.id === 'act'); if (d && !d.pr.some(p => normName(p.t) === normName(b.dataset.t))) { d.pr.push({ t: b.dataset.t, n: '', who: '' }); save(); render(); toast(`أُضيف «${b.dataset.t}» إلى برامج النشاط — حدّد مسؤوله ووثّق شاهده`); } }
+  if (a === 'goSec') { const s = document.querySelector(`[data-pf="${b.dataset.k}"]`); if (s) { s.classList.remove('closed'); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+  if (a === 'show') portShow();
+  if (a === 'weekly') { const w = portWeekly(); openPreview(w.groups, fname('التقرير الأسبوعي')); }
+  if (a === 'weeklyWa') { const w = portWeekly(); window.open('https://wa.me/?text=' + encodeURIComponent(w.txt), '_blank'); }
+});
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،
@@ -10651,6 +10854,18 @@ if (!IS_ADULT) {
   function run(q, raw, ctx) {
     const wn = when(q), iso = wn.iso, wd = typeof wdOf === 'function' ? wdOf(iso) : -1, dl = wn.def ? 'اليوم' : wn.l;
     { const r0 = examOps(q); if (r0) return r0; }
+    /* 🏆 ملف الإنجاز: التقاط الشاهد، التحليل، الجاهزية، التقرير الأسبوعي، العرض التقديمي */
+    if (typeof portCapture === 'function') {
+      const mc = /(?:^|\s)(?:سجل|سجلي|صور|صوري|وثق|اضف|ارفع)\s+(?:لي\s+)?(?:شاهد|شواهد|صوره شاهد)\s*(.*)$/.exec(q);
+      if (mc) { const desc = (raw.replace(/^.*?(?:شاهد|شواهد)\s*/, '').trim() || mc[1] || '').replace(/[.،؟]+$/, ''); if (!desc) return { t: 'ما الشاهد؟ قل مثلاً: «سجّل شاهد زيارة صفية لمعلم الكيمياء».', ask: 1 };
+        return { t: `جاهز لتوثيق «${desc}» — التقط الصورة أو اختر الملف، وسيُوضع في مجاله وبرنامجه تلقائياً.`, ok: 1, acts: [{ l: '📷 التقط أو اختر الملف', p: 1, close: 1, f: () => portCapture(desc) }] }; }
+      if (/(حلل|تحليل)\s*(نتايج|نواتج|اداء|ادا)|لماذا\s*تراجع|ليش\s*تراجع|تراجعنا|وضعنا في (القدرات|التحصيلي)|ترتيب المدرسه|نتايج (القدرات|التحصيلي)/.test(q)) { const A = portAdvice();
+        if (!A.T && !A.Q) return { t: 'لا توجد بيانات قدرات وتحصيلي بعد — استورد ملف المدرسة من بوابة «ترتيب» في ملف الإنجاز.', acts: [goAct('ملف الإنجاز', 'port')] };
+        return { t: [A.T ? `التحصيلي ${A.T.last}${A.T.d1 != null ? ` (${A.T.d1 >= 0 ? '+' : ''}${A.T.d1})` : ''}` : '', A.Q ? `القدرات ${A.Q.last}${A.Q.d1 != null ? ` (${A.Q.d1 >= 0 ? '+' : ''}${A.Q.d1})` : ''}` : ''].filter(Boolean).join(' · ') + (A.con.length ? '\n⚠️ ' + A.con.slice(0, 3).join('\n⚠️ ') : '') + (A.str.length ? '\n✅ ' + A.str.slice(0, 2).join('\n✅ ') : '') + (A.rec.length ? '\n🧭 أوصي: ' + A.rec.slice(0, 3).join('، ') : ''), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
+      if (/جاهزيه|هل الملف جاهز|جاهز للزياره|نسبه الانجاز/.test(q)) { const R = portReady(); return { t: `جاهزية ملف الإنجاز ${R.pct}%` + (R.gaps.length ? '\nأهم ما ينقص:\n• ' + R.gaps.slice(0, 4).map(g => g.t).join('\n• ') : ' — جاهز للزيارة 👏'), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
+      if (/التقرير الاسبوعي|تقرير الاسبوع|ملخص الاسبوع/.test(q)) { const w = portWeekly(); return { t: w.txt.replace(/\*/g, ''), ok: 1, acts: [{ l: '🖨 معاينة وطباعة', p: 1, close: 1, f: () => openPreview(w.groups, fname('التقرير الأسبوعي')) }, { l: '🟢 أرسل واتساب', close: 1, f: () => window.open('https://wa.me/?text=' + encodeURIComponent(w.txt), '_blank') }] }; }
+      if (/عرض تقديمي|وضع العرض|اعرض ملف الانجاز|اعرض الملف/.test(q)) return { t: 'أبدأ العرض التقديمي لملف الإنجاز — استخدم الأسهم أو اسحب للتنقل.', ok: 1, go: () => { go('port'); setTimeout(portShow, 350); } };
+    }
     { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
 
     /* ===== التنقل ===== */
@@ -10771,8 +10986,8 @@ if (!IS_ADULT) {
   V.init({
     run,
     catalog, bottom: '84px',
-    examples: ['اطبع جدول الاختبارات', 'اطبع أوراق اليوم', 'نزّل كشف المناداة PDF', 'سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من الغائبون اليوم؟', 'من المناوب اليوم؟', 'جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'أين لجنة الطالب …', 'ما اختبارات بكرة؟', 'متى اختبار الرياضيات؟', 'كم عدد طلاب الصف الثالث؟', 'من ملاحظ لجنة 5؟', 'وزّع الملاحظين', 'افتح يوم الاختبار'],
-    help: 'أفهم كلامك العادي، مثلاً:\n• الغياب: «فلان غايب اليوم» أو «بكرة» أو «من الحصة الثالثة إلى الخامسة»، و«ألغِ غيابه»\n• الانتظار والمناوبة: «من الاحتياط الآن؟»، «والحصة الرابعة؟»، «من المناوب بكرة؟»\n• المعلمون: «جدول فلان»، «فلان فاضي الحين؟»، «من المتفرغون في الحصة الخامسة؟»\n• الاختبارات: «ما اختبارات بكرة؟»، «متى اختبار الكيمياء للصف الثاني؟»، «من ملاحظ لجنة 3؟»\n• الطلاب: «وين لجنة الطالب فلان؟»، «كم عدد طلاب الصف الأول فصل 2؟»\n• الطباعة والإخراج لأي نموذج: «اطبع جدول الاختبارات للصف الثالث»، «اطبع كشف المناداة بكرة الفترة الثانية»، «اطبع أوراق اليوم»، «نزّل تقرير المناوبة PDF»، «الانتظار Word»، «أرسل الانتظار واتساب»\n• أعمال الاختبارات: «وزّع الطلاب على اللجان»، «وزّع الملاحظين»، «زامن الآن»، «نسخة احتياطية»\n• التنقل: «افتح الانتظار»\n• الإملاء: المس أي خانة ثم قل «اكتب …»\n• «تراجع» يلغي آخر أمر. وفعّل 🔁 للمحادثة المتواصلة.',
+    examples: ['سجّل شاهد …', 'حلل نتائج القدرات', 'التقرير الأسبوعي', 'كم جاهزية ملف الإنجاز؟', 'اطبع جدول الاختبارات', 'اطبع أوراق اليوم', 'نزّل كشف المناداة PDF', 'سجّل غياب المعلم …', 'من الاحتياط الآن؟', 'من الغائبون اليوم؟', 'من المناوب اليوم؟', 'جدول المعلم …', 'من المتفرغون في الحصة الرابعة؟', 'أين لجنة الطالب …', 'ما اختبارات بكرة؟', 'متى اختبار الرياضيات؟', 'كم عدد طلاب الصف الثالث؟', 'من ملاحظ لجنة 5؟', 'وزّع الملاحظين', 'افتح يوم الاختبار'],
+    help: 'أفهم كلامك العادي، مثلاً:\n• الغياب: «فلان غايب اليوم» أو «بكرة» أو «من الحصة الثالثة إلى الخامسة»، و«ألغِ غيابه»\n• الانتظار والمناوبة: «من الاحتياط الآن؟»، «والحصة الرابعة؟»، «من المناوب بكرة؟»\n• المعلمون: «جدول فلان»، «فلان فاضي الحين؟»، «من المتفرغون في الحصة الخامسة؟»\n• الاختبارات: «ما اختبارات بكرة؟»، «متى اختبار الكيمياء للصف الثاني؟»، «من ملاحظ لجنة 3؟»\n• الطلاب: «وين لجنة الطالب فلان؟»، «كم عدد طلاب الصف الأول فصل 2؟»\n• الطباعة والإخراج لأي نموذج: «اطبع جدول الاختبارات للصف الثالث»، «اطبع كشف المناداة بكرة الفترة الثانية»، «اطبع أوراق اليوم»، «نزّل تقرير المناوبة PDF»، «الانتظار Word»، «أرسل الانتظار واتساب»\n• ملف الإنجاز: «سجّل شاهد زيارة صفية لمعلم الكيمياء»، «حلل نتائج القدرات»، «كم جاهزية الملف؟»، «التقرير الأسبوعي»، «اعرض ملف الإنجاز»\n• أعمال الاختبارات: «وزّع الطلاب على اللجان»، «وزّع الملاحظين»، «زامن الآن»، «نسخة احتياطية»\n• التنقل: «افتح الانتظار»\n• الإملاء: المس أي خانة ثم قل «اكتب …»\n• «تراجع» يلغي آخر أمر. وفعّل 🔁 للمحادثة المتواصلة.',
     tel: ev => { try { TEL.ev(ev); } catch (e) { } }, err: e => { try { TEL.err('voice: ' + e.message, e.stack); } catch (_) { } }
   });
 })();

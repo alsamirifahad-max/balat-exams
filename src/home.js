@@ -102,6 +102,7 @@ function alerts() {
   });
   if (!anyObs) add('warn', 'لم يُوزّع الملاحظون على اللجان بعد.', 'staff');
   else { if (missing) add('warn', `${missing} موضع ملاحظة بلا ملاحظ في الفترات.`, 'staff'); if (dups) add('bad', `${dups} حالة ملاحظ مكرر في نفس الفترة.`, 'staff'); if (busy) add('warn', `${busy} حالة تكليف معلم بالملاحظة في فترة اختبار مادته.`, 'staff'); }
+  if (typeof portOccAlerts === 'function') portOccAlerts(add);
   return A;
 }
 
