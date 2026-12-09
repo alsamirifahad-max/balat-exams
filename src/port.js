@@ -288,6 +288,8 @@ function portXls() {
   download(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })]), fname(P.title) + '.xlsx');
 }
 
+/* فتح النافذة من أي دور: ملف الإنجاز عمل إداري، فيُنقل الجهاز إلى دور مسؤول الاختبارات إن لزم */
+function portGo() { if (IS_ADULT) { try { localStorage.setItem(BASE_KEY + '-role', 'admin'); } catch (e) { } save(); location.hash = 'port'; return switchProfile('main'); } if (!roleAllows('port')) setRole('admin'); go('port'); }
 /* ----- التسجيل في النظام ----- */
 if (!IS_ADULT) {
   UTILS.splice(2, 0, { k: 'port', t: 'ملف الإنجاز', d: 'ملف إنجاز المدرسة: الرؤية والرسالة والأهداف، الفريق الإداري، الأعداد والرسوم، ومحاور التميز التشغيلي ببرامجها وشواهدها وباركوداتها — طباعة وPDF وWord وExcel', c: '#b45309', ic: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>' });

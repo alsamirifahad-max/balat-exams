@@ -1589,6 +1589,7 @@ table.agrade td,table.agrade th{text-align:center;vertical-align:middle;font-siz
 @media (max-width:600px){.imptop{padding:7px 11px;font-size:.78rem}}
 .impbar b.impttl{white-space:normal;line-height:1.35;min-width:0}@media (max-width:600px){.impbar b.impttl{font-size:.85rem}}
 #roleModal .rolec.rimp{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(135deg,#f0fdfa 0%,#ecfeff 55%,#e0f2fe 100%);border-color:color-mix(in srgb,#0e7490 45%,transparent)}
+#roleModal .rolec.rport{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 55%,#ffedd5 100%);border-color:#f59e0b}#roleModal .rolec.rport::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:linear-gradient(#f59e0b,#b45309)}#roleModal .rolec.rport .rtag{align-self:flex-start;margin-top:6px;font-size:.72rem;font-weight:700;color:#b45309;background:#fff;border:1px solid #fcd34d;border-radius:999px;padding:2px 10px}#roleModal .rolec.rport b{color:#7c2d12;line-height:1.45}#roleModal .rolec.rport small{color:#78350f}#roleModal .rolec.rport .rtx{display:flex;flex-direction:column}#roleModal .rolec.rport .ric{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;font-size:24px;box-shadow:0 6px 14px -6px rgba(180,83,9,.7)}
 #roleModal .rolec.rimp::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:linear-gradient(#14a38b,#0e7490)}
 #roleModal .rolec.rimp .ric{background:linear-gradient(135deg,#0e7490,#0b3a46);color:#fff;box-shadow:0 6px 14px -6px rgba(14,116,144,.7)}#roleModal .rolec.rimp .ric svg{stroke:#fff}
 #roleModal .rolec.rimp b{color:#0b3a46;line-height:1.45}#roleModal .rolec.rimp small{color:#335b66}
@@ -6667,6 +6668,7 @@ function palItems(q) {
   const m = s => !q || normName(s).includes(q);
   TABS.forEach(([k, t]) => { if (m(t)) out.push({ ic: '◧', t, s: 'انتقال إلى الصفحة', run: () => go(k) }); });
   out.push(...[
+    { ic: '🏆', t: 'ملف إنجاز ثانوية بلاط الشهداء', s: 'فتح نافذة ملف الإنجاز', kw: 'ملف الانجاز انجاز المدرسه', run: () => portGo() },
     { ic: '📋', t: 'استمارة خطة التحسين في مجالات الممارسات الإشرافية', s: 'فتح قسم الاستمارة داخل المنصة', kw: 'خطه التحسين استماره تحسين الممارسات الاشرافيه', run: () => impOpen() },
     { ic: '▣', t: 'حقيبة اليوم', s: 'معاينة أوراق اليوم', kw: 'حقيبه اليوم اوراق', run: () => openPreview(bagGroups('day', HOME_DAY ?? pickDay().i), bagName('day', HOME_DAY ?? pickDay().i)) },
     { ic: '▣', t: 'حقيبة كل الأيام', s: 'معاينة أوراق جميع الأيام', kw: 'حقيبه كل الايام', run: () => openPreview(bagGroups('alldays'), bagName('alldays')) },
@@ -6745,13 +6747,14 @@ function roleModal(first, home) {
     <p class="hint">اختر دورك ليعرض لك النظام ما يخصك فقط. يمكنك تغييره لاحقاً من الشارة الملوّنة أعلى الصفحة.</p>`}
     ${(() => { const card = k => { const p = PEOPLE[k]; return `<button type="button" class="rolec${k === ROLE ? ' on' : ''}" style="--rc:${p.c}" data-role="${k}"><span class="ric">${p.ic}</span><span class="rtx"><b>${p.n}${k === ROLE ? '<em>✓ دورك الحالي</em>' : ''}</b><small>${p.d}</small></span><span class="rgo" aria-hidden="true">‹</span></button>`; };
       const main = Object.keys(PEOPLE).filter(k => k !== 'cont');
-      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">قسم داخل المنصة بكليشته الخاصة</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
+      return `<div class="rolesec"><div class="rolesh">🏫 ثانوية بلاط الشهداء</div><div class="rolegrid">${main.map(card).join('')}<button type="button" class="rolec rimp" style="--rc:#0e7490" data-rimp="1"><span class="ric">${svgI(IMP_IC, 26)}</span><span class="rtx"><b>استمارة خطة التحسين في مجالات الممارسات الإشرافية</b><small>بناء استمارة الأسبوع من التقويم المدرسي ومكتبتك، وتصديرها Word و PDF مع الأرشفة</small><span class="rtag">قسم داخل المنصة بكليشته الخاصة</span></span><span class="rgo" aria-hidden="true">‹</span></button><button type="button" class="rolec rport" style="--rc:#b45309" data-rport="1"><span class="ric">🏆</span><span class="rtx"><b>ملف إنجاز ثانوية بلاط الشهداء</b><small>الرؤية والرسالة والأهداف، الفريق الإداري، الأعداد والرسوم البيانية، ومحاور التميز التشغيلي ببرامجها وشواهدها وباركوداتها</small><span class="rtag">طباعة · PDF · Word · Excel</span></span><span class="rgo" aria-hidden="true">‹</span></button></div></div>
       <div class="rolesec adult"><div class="rolesh">🌙 مجمع أبي محجن للتعليم المستمر <small>قسم مستقل ببيانات منفصلة</small></div><div class="rolegrid">${card('cont')}</div></div>`; })()}
     <p class="hint rolelegend"><span style="--rc:${PEOPLE.admin.c}">فهد</span><span style="--rc:${PEOPLE.agent.c}">الوكيل</span><span style="--rc:${BOTH_C}">كلاهما (المشاركة)</span><span style="--rc:${PEOPLE.sup.c}">المشرف</span> — هذه الألوان تميّز عمل كل شخص في كل مكان.</p>
     ${first ? '' : '<div class="acts"><button class="btn ghost" data-rclose="1" type="button">إلغاء</button></div>'}</div>`;
   m.hidden = false;
   m.onclick = e => {
     if (e.target.closest('[data-rimp]')) { impOpen(); return; }
+    if (e.target.closest('[data-rport]')) { m.hidden = true; portGo(); return; }
     const b = e.target.closest('[data-role]'); if (b) { m.hidden = true; const fresh = !ROLE; setRole(b.dataset.role); if (fresh) setTimeout(() => startTour(), 450); return; }
     if (e.target.closest('[data-rclose]') || (e.target === m && !first)) m.hidden = true;
   };
@@ -8485,7 +8488,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796803901';
+var BUILD_ID = '1796804472';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10194,6 +10197,8 @@ function portXls() {
   download(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })]), fname(P.title) + '.xlsx');
 }
 
+/* فتح النافذة من أي دور: ملف الإنجاز عمل إداري، فيُنقل الجهاز إلى دور مسؤول الاختبارات إن لزم */
+function portGo() { if (IS_ADULT) { try { localStorage.setItem(BASE_KEY + '-role', 'admin'); } catch (e) { } save(); location.hash = 'port'; return switchProfile('main'); } if (!roleAllows('port')) setRole('admin'); go('port'); }
 /* ----- التسجيل في النظام ----- */
 if (!IS_ADULT) {
   UTILS.splice(2, 0, { k: 'port', t: 'ملف الإنجاز', d: 'ملف إنجاز المدرسة: الرؤية والرسالة والأهداف، الفريق الإداري، الأعداد والرسوم، ومحاور التميز التشغيلي ببرامجها وشواهدها وباركوداتها — طباعة وPDF وWord وExcel', c: '#b45309', ic: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>' });
