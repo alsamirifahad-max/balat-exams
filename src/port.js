@@ -127,7 +127,7 @@ function vPort() {
     card('out', '🎯 نواتج التعلم الوطنية (قدرات وتحصيلي)', portOutCard(), 'استورد ملف المدرسة من بوابة «ترتيب» فتُقرأ الدرجات والترتيب، وتظهر قراءة تحليلية وتوصيات') +
     (portOccUpcoming(30).length ? card('occ', '📅 المناسبات القادمة', portOccCard(), 'أضف المناسبة برنامجاً في النشاط، وسيذكّرك النظام برفع شاهدها بعد انقضائها') : '') +
     card('doms', '🧩 محاور التميز التشغيلي ومجالاته', `<p class="hint">فعّل المجالات التي تريدها، وعدّل محاور التنفيذ والبرامج وأعدادها ومسؤوليها، وأرفق شواهد كل برنامج. يُولَّد لكل مجال باركود يفتح شواهده.</p>
-      <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domBuild">🧩 مجال جديد</button>`) +
+      <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domBuild">🧩 مجال جديد</button><div class="pf-impbar"><label class="pf-chk"><input type="checkbox" data-pa="impAuto" ${pfImpOn() ? 'checked' : ''}> ✨ <b>الأثر التلقائي</b> — لكل برنامج نُفّذ ولم تكتب أثره يُكتب أثر متوائم مع مجاله، مع عدد مستفيديه الحقيقي</label><button type="button" class="btn sm" data-pa="impAll" title="يكتب الأثر المقترح في خانة كل برنامج فارغ لتراجعه وتعدّله">✍️ اكتب الأثر المقترح في الخانات الفارغة</button></div>`) +
     card('files', '🗂️ الملفات والشواهد', portFilesHtml(), 'PDF · Word · Excel · صور — تُحفظ في حساب المدرسة وتُنشر برابط وباركود'), card);
 }
 function portPeopleList() {

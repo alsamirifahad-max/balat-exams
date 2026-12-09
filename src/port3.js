@@ -56,7 +56,7 @@ const pfWave = (c, u) => `<svg class="pin-wv" viewBox="0 0 1000 60" preserveAspe
 function portDomInfo(d) {
   const di = PO().doms.indexOf(d), X = portDX(d), link = portDomLink(d), prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), nF = portFN(d), nX = portProgN(d), tiles = X.lay === 'tiles', avg = prs.reduce((a, o) => a + o.p.t.trim().length, 0) / Math.max(1, prs.length), long = !tiles && avg > 22, per = tiles ? 21 : 16, out = [], dk = pfDark(d.c, .35);
   for (let k = 0; k < Math.max(1, prs.length); k += per) {
-    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 6 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : rows <= 5 ? 1.02 : rows <= 6 ? 1 : rows <= 7 ? .96 : .86) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
+    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 8 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : rows <= 5 ? 1.02 : rows <= 6 ? 1 : rows <= 7 ? .96 : .86) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
     const qr = link ? portQR(link, 112, dk) : '';
     const body = `<div class="pin${!tiles && n > 8 ? ' cmp' : ''}" style="${pfv(d.c)};--dk:${dk}">
       <div class="pin-hd"><i></i><h2>${ICO(pfIcoK(d.t + ' ' + d.id), 30, '#fff', 2)}<span><i data-pe="doms.${di}.t" style="font-style:normal">${esc(d.t)}</i> <em>..</em> محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</span></h2><i></i></div>
@@ -91,7 +91,7 @@ let PF_ASP = {}, PF_INK = {};
 /* «كثافة المحتوى» لصفحة: نسبة الحواف في صورة مصغّرة — صفحة الغلاف (لون واحد وزخرفة صغيرة) قليلة الحواف، وصفحة المستند أو الصورة كثيرتها */
 function pfInk(im) { try { const W = 48, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, hist = {}; let white = 0, n = W * H;
   for (let p = 0; p < d.length; p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2]; if (r > 228 && g > 228 && b > 228) { white++; continue; } const k = (r >> 5) + '-' + (g >> 5) + '-' + (b >> 5); hist[k] = (hist[k] || 0) + 1; }
-  c.width = c.height = 0; const dom = Math.max(0, ...Object.values(hist)) / n; /* غلاف: لون واحد غير أبيض يغطي معظم الصفحة، أو صفحة بيضاء فارغة */ return dom >= .5 || white / n > .992 ? 0 : 1; } catch (err) { return 1; } }
+  c.width = c.height = 0; const dom = Math.max(0, ...Object.values(hist)) / n; /* غلاف: لون واحد غير أبيض يغطي معظم الصفحة، أو صفحة بيضاء فارغة */ return dom >= .5 || white / n > .975 ? 0 : 1; } catch (err) { return 1; } }
 async function portAspects() {
   const P = PO(), us = [...Object.values(P.thumbs || {}).flat(), ...Object.values(P.pthumbs || {}).map(t => t.u)].filter(u => u && PF_ASP[u] == null);
   await Promise.all(us.map(u => new Promise(r => { const im = new Image(); im.onload = () => { PF_ASP[u] = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : .72; PF_INK[u] = pfInk(im); r(); }; im.onerror = () => { PF_ASP[u] = .72; r(); }; im.src = u; })));
@@ -112,7 +112,7 @@ function pfFloat(A, W, H) {
 }
 function portEvItems(d) {
   const P = PO(), TH = P.thumbs || {}, G0 = [];
-  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => { /* صفحة غلاف فارغة المحتوى يليها محتوى حقيقي ← تُتخطّى */ if (k === 0 && T.length > 1 && PF_INK[T[0]] === 0 && PF_INK[T[1]] === 1) return; it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k }); }); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
+  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => { /* صفحة غلاف فارغة المحتوى يليها محتوى حقيقي ← تُتخطّى */ if (!HI.length && k === 0 && T.length > 1 && PF_INK[T[0]] === 0 && PF_INK[T[1]] === 1) return; it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k }); }); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
   d.pr.forEach((p, pi) => { if ((p.t || '').trim()) push(pi, p.t, P.files.filter(f => f.dom === d.id && f.prog === pi)); });
   push(-1, 'شواهد عامة — ' + d.t, P.files.filter(f => f.dom === d.id && !(f.prog >= 0 && d.pr[f.prog] && (d.pr[f.prog].t || '').trim())));
   return G0;
@@ -122,7 +122,7 @@ function portEvPages(d) {
   portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
     for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
-      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || pr.imp) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 ${bn.toLocaleString('en')} مستفيداً</span>` : ''}${pr.imp ? `<em>✨ ${esc(pr.imp)}</em>` : ''}</div>` : ''}</div>
+      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 ${bn.toLocaleString('en')} مستفيداً</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${esc(portImp(d, pr, 1))}</em>` : ''}</div>` : ''}</div>
         ${portEvBody(d, g, part, k, sty)}</div>`); } });
   return out;
 }

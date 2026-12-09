@@ -50,19 +50,20 @@ const pfBen = p => +String((p && p.ben) || '').replace(/[٠-٩]/g, d => '٠١٢�
 function portPrDet(d, di, pi) {
   const p = d.pr[pi], inp = (k, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="doms.${di}.pr.${pi}.${k}" value="${esc(p[k] || '')}" placeholder="${esc(ph)}">`;
   return `<tr class="pf-pdr"><td colspan="5"><div class="pf-pd"><label>📅 تاريخ التنفيذ ${inp('date', 'مثال: 12/3/1448هـ أو الأسبوع السادس')}</label><label>🎯 الفئة المستهدفة ${inp('tgt', 'مثال: طلاب الصف الأول ثانوي')}</label><label>👥 عدد المستفيدين ${inp('ben', 'مثال: 390', 'n')}</label>
-    <label class="w">✨ الأثر / النتيجة <textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="مثال: ارتفاع نسبة الحضور 12% بعد البرنامج">${esc(p.imp || '')}</textarea></label></div></td></tr>`;
+    <label class="w">✨ الأثر / النتيجة ${!(p.imp || '').trim() && portImp(d, p) ? '<small class="pf-impa">🪄 يُكتب تلقائياً في الملف — اكتب أثرك لتستبدله</small>' : ''}<textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="${esc(portImp(d, p) || 'مثال: ارتفاع نسبة الحضور 12% بعد البرنامج')}">${esc(p.imp || '')}</textarea></label>
+    <div class="pf-imps w"><small>اقتراحات متوائمة مع «${esc(d.t)}» — المس لاعتماده:</small>${pfImpSug(d, p).map(t => `<button type="button" class="pf-impc" data-pa="impSug" data-di="${di}" data-pi="${pi}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></td></tr>`;
 }
 function portImpact() {
   const D = portDoms(), rows = [], byD = D.map(d => ({ d, b: d.pr.reduce((a, p) => a + pfBen(p), 0) })).filter(x => x.b);
-  D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim() && (pfBen(p) || p.imp)) rows.push({ d, p, b: pfBen(p) }); }));
+  D.forEach(d => d.pr.forEach((p, pi) => { const im = portImp(d, p); if ((p.t || '').trim() && (pfBen(p) || im)) rows.push({ d, p, b: pfBen(p), im }); }));
   return { rows, byD, tot: byD.reduce((a, x) => a + x.b, 0) };
 }
 function portImpactSlide() {
   const I = portImpact(); if (!I.rows.length) return '';
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
-  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً موثّق الأثر</small></div>
+  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً منفذاً ذا أثر</small></div>
     <div class="pim-bars">${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
-    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 ${x.b.toLocaleString('en')}</span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.p.imp ? `<p>✨ ${esc(x.p.imp)}</p>` : ''}</div>`).join('')}</div></div>`;
+    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 ${x.b.toLocaleString('en')}</span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${esc(x.im)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
 /* ---------- ٣) صور الأغلفة ---------- */
@@ -125,7 +126,7 @@ async function portWebPublish(quiet) {
   const d = { kind: 'port', t: P.title, sub: P.slogan + ' · ' + P.year, school: S.s.school || '', c: th.c[0], c2: th.c[1], acc: th.c[2], intro: P.intro, vision: P.vision, mission: P.mission, values: P.values.filter(v => v.t).map(v => v.t), goals: P.goals.filter(g => g.t).map(g => ({ t: g.t, d: g.d })),
     admin: P.admin.filter(x => x.n).map(x => ({ n: x.n, w: x.w })), kpi: [[portSum(C.c), 'طالباً'], [C.t, 'معلماً'], [portDoms().length, 'مجالات'], [portDoms().reduce((a, d) => a + portPrN(d), 0), 'برنامجاً'], [P.files.filter(f => f.up).length, 'شاهداً'], [portImpact().tot, 'مستفيداً']].filter(x => x[0]),
     out: [A.T && { n: 'تحصيلي', v: A.T.last, y: A.T.ys[A.T.ys.length - 1], reg: A.T.reg }, A.Q && { n: 'قدرات', v: A.Q.last, y: A.Q.ys[A.Q.ys.length - 1], reg: A.Q.reg }].filter(Boolean),
-    doms: portDoms().map(dm => ({ t: dm.t, c: dm.c, ic: dm.ic, ax: dm.ax.filter(Boolean), tag: portDX(dm).tag, pr: dm.pr.map((p, pi) => ({ t: p.t, n: portPN(dm, pi), date: p.date || '', tgt: p.tgt || '', ben: pfBen(p), imp: p.imp || '', f: P.files.filter(f => f.dom === dm.id && f.prog === pi && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })).filter(p => (p.t || '').trim()), g: P.files.filter(f => f.dom === dm.id && f.prog < 0 && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })),
+    doms: portDoms().map(dm => ({ t: dm.t, c: dm.c, ic: dm.ic, ax: dm.ax.filter(Boolean), tag: portDX(dm).tag, pr: dm.pr.map((p, pi) => ({ t: p.t, n: portPN(dm, pi), date: p.date || '', tgt: p.tgt || '', ben: pfBen(p), imp: portImp(dm, p, 1) || '', f: P.files.filter(f => f.dom === dm.id && f.prog === pi && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })).filter(p => (p.t || '').trim()), g: P.files.filter(f => f.dom === dm.id && f.prog < 0 && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })),
     ts: Date.now() };
   try { Object.assign(d, await portWebExtra()); } catch (e) { console.warn('webExtra', e); }
   try { const r = await fetch('/api/sync?pfidx=' + P.webId, { method: 'PUT', headers: { 'x-code': c, 'content-type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw 0; P.webUp = 1; P.webTs = Date.now(); save(); if (!quiet) { render(); toast('📱 نُشرت النسخة التفاعلية للملف'); } return true; } catch (e) { if (!quiet) toast('تعذر النشر — تحقق من الاتصال', true); return false; }
@@ -195,7 +196,7 @@ async function portPptx() {
   SEC.impact = async () => {
   if (portSecOn('impact')) { const I = portImpact(); if (I.byD.length) { const s = base('أثر البرامج المنفذة'); s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
     T0(s, I.tot.toLocaleString('en'), 8.5, 1.5, 4.2, { h: 1, fontSize: 44, bold: true, color: c1, align: 'center' }); T0(s, 'مستفيداً من البرامج', 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
-    I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.p.imp ? '\n✨ ' + x.p.imp : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
+    I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.im ? '\n✨ ' + x.im : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
   };
   SEC.domains = async () => {
   for (const d of D) { const dc = h(d.c), X = portDX(d);

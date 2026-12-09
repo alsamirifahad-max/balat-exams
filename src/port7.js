@@ -13,15 +13,18 @@ const pfCvBlob = (c, q) => new Promise(r => { try { c.toBlob(b => { r(b); c.widt
 async function portHiRes(prog) {
   const P = PO(), L = portDoms().flatMap(d => P.files.filter(f => f.dom === d.id)).filter(f => !PF_HI[f.id] && (pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name))); PF_HIMISS = [];
   for (let i = 0; i < L.length; i++) { const f = L[i]; if (prog) prog(i + 1, L.length);
-    try { const cached = await pfGet('hi2:' + f.id); if (Array.isArray(cached) && cached.length && cached.every(b => b && b.size)) { PF_HI[f.id] = cached.map(b => URL.createObjectURL(b)); continue; }
+    try { const cached = await pfGet('hi3:' + f.id); if (Array.isArray(cached) && cached.length && cached.every(b => b && b.size)) { PF_HI[f.id] = cached.map(b => URL.createObjectURL(b)); continue; }
       let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) { PF_HIMISS.push(f.name); continue; }
       const out = [];
       if (pfIsImgRec(f)) { const c = await pfBlobCanvas(b, 2200), bl = await pfCvBlob(c, .88); if (bl) out.push(bl); }
       else { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false }).promise, n = Math.min(pdf.numPages, Math.max(1, ((P.thumbs || {})[f.id] || []).length));
-        for (let k = 1; k <= n; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; const bl = await pfCvBlob(c, .86); if (bl) out.push(bl); try { pg.cleanup(); } catch (e) { } }
+        /* صفحات المحتوى فقط: تُتخطّى صفحة الغلاف الزخرفية والصفحة البيضاء ما دام في الملف صفحات أخرى */
+        let skipped = 0; for (let k = 1; k <= pdf.numPages && out.length < n && k <= n + 3; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise;
+          if (k < pdf.numPages && !skipped && pfInk(c) === 0) { skipped++; c.width = c.height = 0; try { pg.cleanup(); } catch (e) { } continue; }
+          const bl = await pfCvBlob(c, .86); if (bl) out.push(bl); try { pg.cleanup(); } catch (e) { } }
         try { await pdf.destroy(); } catch (e) { } }
       if (!out.length) { PF_HIMISS.push(f.name); continue; }
-      PF_HI[f.id] = out.map(bl => URL.createObjectURL(bl)); try { await pfPut('hi2:' + f.id, out); } catch (e) { } } catch (e) { PF_HIMISS.push(f.name); } }
+      PF_HI[f.id] = out.map(bl => URL.createObjectURL(bl)); try { await pfPut('hi3:' + f.id, out); } catch (e) { } } catch (e) { PF_HIMISS.push(f.name); } }
   return PF_HIMISS;
 }
 /* بوربوينت يحتاج الصورة نصاً (data:) لا رابط blob */

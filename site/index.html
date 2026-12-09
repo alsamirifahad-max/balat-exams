@@ -1956,6 +1956,7 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pdb-pl{display:grid;gap:9px;margin-top:8px}.pdb-g>small{display:block;font-weight:800;color:var(--gc);font-size:.74rem;margin-bottom:4px}.pdb-g{display:flex;flex-wrap:wrap;gap:6px}.pdb-g>small{width:100%}
 .pdb-p{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line,#e2e8f0);background:var(--card,#fff);border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;cursor:pointer;color:inherit;min-height:38px}.pdb-p i{width:18px;height:18px;border-radius:6px;border:1.5px solid #94a3b8;display:grid;place-items:center;font-style:normal;font-size:.7rem;color:#fff}.pdb-p.on{border-color:var(--dc);background:color-mix(in srgb,var(--dc) 9%,#fff);font-weight:700}.pdb-p.on i{background:var(--dc);border-color:var(--dc)}.pdb-p em{font-style:normal;font-size:.7rem;color:#64748b}
 .pf-plc,.pfr-pl{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}.pfr-pl{width:100%;justify-content:flex-start}.pfr-pl small{opacity:.7}
+.pf-imps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pf-imps small{width:100%;color:#64748b}.pf-impc{border:1.5px dashed var(--line,#cbd5e1);background:var(--card,#fff);border-radius:12px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer;text-align:start;color:inherit}.pf-impc:hover{border-color:#0f766e;background:#f0fdfa}.pf-impa{display:block;color:#0f766e;font-weight:700;font-size:.75rem}.pf-impbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4}
 .pf-prmv{width:auto;min-width:34px;padding:0 6px;text-align:center;appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:700}
 .pfr-box{background:var(--card,#fff);width:min(760px,100%);max-height:92vh;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .pfr-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff}.pfr-hd div{flex:1}.pfr-hd b{display:block;font-size:1.08rem}.pfr-hd small{opacity:.9}.pfr-x{border:0;background:rgba(255,255,255,.2);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
@@ -8831,7 +8832,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796841877';
+var BUILD_ID = '1796843692';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10379,7 +10380,7 @@ function vPort() {
     card('out', '🎯 نواتج التعلم الوطنية (قدرات وتحصيلي)', portOutCard(), 'استورد ملف المدرسة من بوابة «ترتيب» فتُقرأ الدرجات والترتيب، وتظهر قراءة تحليلية وتوصيات') +
     (portOccUpcoming(30).length ? card('occ', '📅 المناسبات القادمة', portOccCard(), 'أضف المناسبة برنامجاً في النشاط، وسيذكّرك النظام برفع شاهدها بعد انقضائها') : '') +
     card('doms', '🧩 محاور التميز التشغيلي ومجالاته', `<p class="hint">فعّل المجالات التي تريدها، وعدّل محاور التنفيذ والبرامج وأعدادها ومسؤوليها، وأرفق شواهد كل برنامج. يُولَّد لكل مجال باركود يفتح شواهده.</p>
-      <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domBuild">🧩 مجال جديد</button>`) +
+      <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domBuild">🧩 مجال جديد</button><div class="pf-impbar"><label class="pf-chk"><input type="checkbox" data-pa="impAuto" ${pfImpOn() ? 'checked' : ''}> ✨ <b>الأثر التلقائي</b> — لكل برنامج نُفّذ ولم تكتب أثره يُكتب أثر متوائم مع مجاله، مع عدد مستفيديه الحقيقي</label><button type="button" class="btn sm" data-pa="impAll" title="يكتب الأثر المقترح في خانة كل برنامج فارغ لتراجعه وتعدّله">✍️ اكتب الأثر المقترح في الخانات الفارغة</button></div>`) +
     card('files', '🗂️ الملفات والشواهد', portFilesHtml(), 'PDF · Word · Excel · صور — تُحفظ في حساب المدرسة وتُنشر برابط وباركود'), card);
 }
 function portPeopleList() {
@@ -11010,7 +11011,7 @@ const pfWave = (c, u) => `<svg class="pin-wv" viewBox="0 0 1000 60" preserveAspe
 function portDomInfo(d) {
   const di = PO().doms.indexOf(d), X = portDX(d), link = portDomLink(d), prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), nF = portFN(d), nX = portProgN(d), tiles = X.lay === 'tiles', avg = prs.reduce((a, o) => a + o.p.t.trim().length, 0) / Math.max(1, prs.length), long = !tiles && avg > 22, per = tiles ? 21 : 16, out = [], dk = pfDark(d.c, .35);
   for (let k = 0; k < Math.max(1, prs.length); k += per) {
-    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 6 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : rows <= 5 ? 1.02 : rows <= 6 ? 1 : rows <= 7 ? .96 : .86) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
+    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 8 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : rows <= 5 ? 1.02 : rows <= 6 ? 1 : rows <= 7 ? .96 : .86) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
     const qr = link ? portQR(link, 112, dk) : '';
     const body = `<div class="pin${!tiles && n > 8 ? ' cmp' : ''}" style="${pfv(d.c)};--dk:${dk}">
       <div class="pin-hd"><i></i><h2>${ICO(pfIcoK(d.t + ' ' + d.id), 30, '#fff', 2)}<span><i data-pe="doms.${di}.t" style="font-style:normal">${esc(d.t)}</i> <em>..</em> محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</span></h2><i></i></div>
@@ -11045,7 +11046,7 @@ let PF_ASP = {}, PF_INK = {};
 /* «كثافة المحتوى» لصفحة: نسبة الحواف في صورة مصغّرة — صفحة الغلاف (لون واحد وزخرفة صغيرة) قليلة الحواف، وصفحة المستند أو الصورة كثيرتها */
 function pfInk(im) { try { const W = 48, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, hist = {}; let white = 0, n = W * H;
   for (let p = 0; p < d.length; p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2]; if (r > 228 && g > 228 && b > 228) { white++; continue; } const k = (r >> 5) + '-' + (g >> 5) + '-' + (b >> 5); hist[k] = (hist[k] || 0) + 1; }
-  c.width = c.height = 0; const dom = Math.max(0, ...Object.values(hist)) / n; /* غلاف: لون واحد غير أبيض يغطي معظم الصفحة، أو صفحة بيضاء فارغة */ return dom >= .5 || white / n > .992 ? 0 : 1; } catch (err) { return 1; } }
+  c.width = c.height = 0; const dom = Math.max(0, ...Object.values(hist)) / n; /* غلاف: لون واحد غير أبيض يغطي معظم الصفحة، أو صفحة بيضاء فارغة */ return dom >= .5 || white / n > .975 ? 0 : 1; } catch (err) { return 1; } }
 async function portAspects() {
   const P = PO(), us = [...Object.values(P.thumbs || {}).flat(), ...Object.values(P.pthumbs || {}).map(t => t.u)].filter(u => u && PF_ASP[u] == null);
   await Promise.all(us.map(u => new Promise(r => { const im = new Image(); im.onload = () => { PF_ASP[u] = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : .72; PF_INK[u] = pfInk(im); r(); }; im.onerror = () => { PF_ASP[u] = .72; r(); }; im.src = u; })));
@@ -11066,7 +11067,7 @@ function pfFloat(A, W, H) {
 }
 function portEvItems(d) {
   const P = PO(), TH = P.thumbs || {}, G0 = [];
-  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => { /* صفحة غلاف فارغة المحتوى يليها محتوى حقيقي ← تُتخطّى */ if (k === 0 && T.length > 1 && PF_INK[T[0]] === 0 && PF_INK[T[1]] === 1) return; it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k }); }); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
+  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => { /* صفحة غلاف فارغة المحتوى يليها محتوى حقيقي ← تُتخطّى */ if (!HI.length && k === 0 && T.length > 1 && PF_INK[T[0]] === 0 && PF_INK[T[1]] === 1) return; it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k }); }); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
   d.pr.forEach((p, pi) => { if ((p.t || '').trim()) push(pi, p.t, P.files.filter(f => f.dom === d.id && f.prog === pi)); });
   push(-1, 'شواهد عامة — ' + d.t, P.files.filter(f => f.dom === d.id && !(f.prog >= 0 && d.pr[f.prog] && (d.pr[f.prog].t || '').trim())));
   return G0;
@@ -11076,7 +11077,7 @@ function portEvPages(d) {
   portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
     for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
-      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || pr.imp) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 ${bn.toLocaleString('en')} مستفيداً</span>` : ''}${pr.imp ? `<em>✨ ${esc(pr.imp)}</em>` : ''}</div>` : ''}</div>
+      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 ${bn.toLocaleString('en')} مستفيداً</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${esc(portImp(d, pr, 1))}</em>` : ''}</div>` : ''}</div>
         ${portEvBody(d, g, part, k, sty)}</div>`); } });
   return out;
 }
@@ -11346,7 +11347,7 @@ function pfRestore(ids) {
   if (n) { save(); render(); pfGalDraw(); pfPublish(); toast(`↩️ استُرجع ${n === 1 ? 'الشاهد' : n + ' شواهد'} إلى مكانه`); }
 }
 function pfPurge(ids) {
-  const P = PO(), c = pfCode(); ids.forEach(id => { const i = (P.trash || []).findIndex(f => f.id === id); if (i < 0) return; const f = P.trash.splice(i, 1)[0]; pfDel(f.id); pfDel('hi2:' + f.id); if (P.thumbs) delete P.thumbs[f.id]; P.learn = (P.learn || []).filter(L => L.fid !== f.id); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); });
+  const P = PO(), c = pfCode(); ids.forEach(id => { const i = (P.trash || []).findIndex(f => f.id === id); if (i < 0) return; const f = P.trash.splice(i, 1)[0]; pfDel(f.id); pfDel('hi2:' + f.id); pfDel('hi3:' + f.id); if (P.thumbs) delete P.thumbs[f.id]; P.learn = (P.learn || []).filter(L => L.fid !== f.id); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); });
   save();
 }
 function pfPurgeOld() { const P = PO(), old = (P.trash || []).filter(f => Date.now() - (f.del || 0) > PF_KEEP).map(f => f.id); if (old.length) pfPurge(old); }
@@ -11440,19 +11441,20 @@ const pfBen = p => +String((p && p.ben) || '').replace(/[٠-٩]/g, d => '٠١٢�
 function portPrDet(d, di, pi) {
   const p = d.pr[pi], inp = (k, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="doms.${di}.pr.${pi}.${k}" value="${esc(p[k] || '')}" placeholder="${esc(ph)}">`;
   return `<tr class="pf-pdr"><td colspan="5"><div class="pf-pd"><label>📅 تاريخ التنفيذ ${inp('date', 'مثال: 12/3/1448هـ أو الأسبوع السادس')}</label><label>🎯 الفئة المستهدفة ${inp('tgt', 'مثال: طلاب الصف الأول ثانوي')}</label><label>👥 عدد المستفيدين ${inp('ben', 'مثال: 390', 'n')}</label>
-    <label class="w">✨ الأثر / النتيجة <textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="مثال: ارتفاع نسبة الحضور 12% بعد البرنامج">${esc(p.imp || '')}</textarea></label></div></td></tr>`;
+    <label class="w">✨ الأثر / النتيجة ${!(p.imp || '').trim() && portImp(d, p) ? '<small class="pf-impa">🪄 يُكتب تلقائياً في الملف — اكتب أثرك لتستبدله</small>' : ''}<textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="${esc(portImp(d, p) || 'مثال: ارتفاع نسبة الحضور 12% بعد البرنامج')}">${esc(p.imp || '')}</textarea></label>
+    <div class="pf-imps w"><small>اقتراحات متوائمة مع «${esc(d.t)}» — المس لاعتماده:</small>${pfImpSug(d, p).map(t => `<button type="button" class="pf-impc" data-pa="impSug" data-di="${di}" data-pi="${pi}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></td></tr>`;
 }
 function portImpact() {
   const D = portDoms(), rows = [], byD = D.map(d => ({ d, b: d.pr.reduce((a, p) => a + pfBen(p), 0) })).filter(x => x.b);
-  D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim() && (pfBen(p) || p.imp)) rows.push({ d, p, b: pfBen(p) }); }));
+  D.forEach(d => d.pr.forEach((p, pi) => { const im = portImp(d, p); if ((p.t || '').trim() && (pfBen(p) || im)) rows.push({ d, p, b: pfBen(p), im }); }));
   return { rows, byD, tot: byD.reduce((a, x) => a + x.b, 0) };
 }
 function portImpactSlide() {
   const I = portImpact(); if (!I.rows.length) return '';
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
-  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً موثّق الأثر</small></div>
+  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً منفذاً ذا أثر</small></div>
     <div class="pim-bars">${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
-    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 ${x.b.toLocaleString('en')}</span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.p.imp ? `<p>✨ ${esc(x.p.imp)}</p>` : ''}</div>`).join('')}</div></div>`;
+    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 ${x.b.toLocaleString('en')}</span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${esc(x.im)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
 /* ---------- ٣) صور الأغلفة ---------- */
@@ -11515,7 +11517,7 @@ async function portWebPublish(quiet) {
   const d = { kind: 'port', t: P.title, sub: P.slogan + ' · ' + P.year, school: S.s.school || '', c: th.c[0], c2: th.c[1], acc: th.c[2], intro: P.intro, vision: P.vision, mission: P.mission, values: P.values.filter(v => v.t).map(v => v.t), goals: P.goals.filter(g => g.t).map(g => ({ t: g.t, d: g.d })),
     admin: P.admin.filter(x => x.n).map(x => ({ n: x.n, w: x.w })), kpi: [[portSum(C.c), 'طالباً'], [C.t, 'معلماً'], [portDoms().length, 'مجالات'], [portDoms().reduce((a, d) => a + portPrN(d), 0), 'برنامجاً'], [P.files.filter(f => f.up).length, 'شاهداً'], [portImpact().tot, 'مستفيداً']].filter(x => x[0]),
     out: [A.T && { n: 'تحصيلي', v: A.T.last, y: A.T.ys[A.T.ys.length - 1], reg: A.T.reg }, A.Q && { n: 'قدرات', v: A.Q.last, y: A.Q.ys[A.Q.ys.length - 1], reg: A.Q.reg }].filter(Boolean),
-    doms: portDoms().map(dm => ({ t: dm.t, c: dm.c, ic: dm.ic, ax: dm.ax.filter(Boolean), tag: portDX(dm).tag, pr: dm.pr.map((p, pi) => ({ t: p.t, n: portPN(dm, pi), date: p.date || '', tgt: p.tgt || '', ben: pfBen(p), imp: p.imp || '', f: P.files.filter(f => f.dom === dm.id && f.prog === pi && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })).filter(p => (p.t || '').trim()), g: P.files.filter(f => f.dom === dm.id && f.prog < 0 && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })),
+    doms: portDoms().map(dm => ({ t: dm.t, c: dm.c, ic: dm.ic, ax: dm.ax.filter(Boolean), tag: portDX(dm).tag, pr: dm.pr.map((p, pi) => ({ t: p.t, n: portPN(dm, pi), date: p.date || '', tgt: p.tgt || '', ben: pfBen(p), imp: portImp(dm, p, 1) || '', f: P.files.filter(f => f.dom === dm.id && f.prog === pi && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })).filter(p => (p.t || '').trim()), g: P.files.filter(f => f.dom === dm.id && f.prog < 0 && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })),
     ts: Date.now() };
   try { Object.assign(d, await portWebExtra()); } catch (e) { console.warn('webExtra', e); }
   try { const r = await fetch('/api/sync?pfidx=' + P.webId, { method: 'PUT', headers: { 'x-code': c, 'content-type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw 0; P.webUp = 1; P.webTs = Date.now(); save(); if (!quiet) { render(); toast('📱 نُشرت النسخة التفاعلية للملف'); } return true; } catch (e) { if (!quiet) toast('تعذر النشر — تحقق من الاتصال', true); return false; }
@@ -11585,7 +11587,7 @@ async function portPptx() {
   SEC.impact = async () => {
   if (portSecOn('impact')) { const I = portImpact(); if (I.byD.length) { const s = base('أثر البرامج المنفذة'); s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
     T0(s, I.tot.toLocaleString('en'), 8.5, 1.5, 4.2, { h: 1, fontSize: 44, bold: true, color: c1, align: 'center' }); T0(s, 'مستفيداً من البرامج', 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
-    I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.p.imp ? '\n✨ ' + x.p.imp : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
+    I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.im ? '\n✨ ' + x.im : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
   };
   SEC.domains = async () => {
   for (const d of D) { const dc = h(d.c), X = portDX(d);
@@ -11746,15 +11748,18 @@ const pfCvBlob = (c, q) => new Promise(r => { try { c.toBlob(b => { r(b); c.widt
 async function portHiRes(prog) {
   const P = PO(), L = portDoms().flatMap(d => P.files.filter(f => f.dom === d.id)).filter(f => !PF_HI[f.id] && (pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name))); PF_HIMISS = [];
   for (let i = 0; i < L.length; i++) { const f = L[i]; if (prog) prog(i + 1, L.length);
-    try { const cached = await pfGet('hi2:' + f.id); if (Array.isArray(cached) && cached.length && cached.every(b => b && b.size)) { PF_HI[f.id] = cached.map(b => URL.createObjectURL(b)); continue; }
+    try { const cached = await pfGet('hi3:' + f.id); if (Array.isArray(cached) && cached.length && cached.every(b => b && b.size)) { PF_HI[f.id] = cached.map(b => URL.createObjectURL(b)); continue; }
       let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) { PF_HIMISS.push(f.name); continue; }
       const out = [];
       if (pfIsImgRec(f)) { const c = await pfBlobCanvas(b, 2200), bl = await pfCvBlob(c, .88); if (bl) out.push(bl); }
       else { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false }).promise, n = Math.min(pdf.numPages, Math.max(1, ((P.thumbs || {})[f.id] || []).length));
-        for (let k = 1; k <= n; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; const bl = await pfCvBlob(c, .86); if (bl) out.push(bl); try { pg.cleanup(); } catch (e) { } }
+        /* صفحات المحتوى فقط: تُتخطّى صفحة الغلاف الزخرفية والصفحة البيضاء ما دام في الملف صفحات أخرى */
+        let skipped = 0; for (let k = 1; k <= pdf.numPages && out.length < n && k <= n + 3; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise;
+          if (k < pdf.numPages && !skipped && pfInk(c) === 0) { skipped++; c.width = c.height = 0; try { pg.cleanup(); } catch (e) { } continue; }
+          const bl = await pfCvBlob(c, .86); if (bl) out.push(bl); try { pg.cleanup(); } catch (e) { } }
         try { await pdf.destroy(); } catch (e) { } }
       if (!out.length) { PF_HIMISS.push(f.name); continue; }
-      PF_HI[f.id] = out.map(bl => URL.createObjectURL(bl)); try { await pfPut('hi2:' + f.id, out); } catch (e) { } } catch (e) { PF_HIMISS.push(f.name); } }
+      PF_HI[f.id] = out.map(bl => URL.createObjectURL(bl)); try { await pfPut('hi3:' + f.id, out); } catch (e) { } } catch (e) { PF_HIMISS.push(f.name); } }
   return PF_HIMISS;
 }
 /* بوربوينت يحتاج الصورة نصاً (data:) لا رابط blob */
@@ -12252,6 +12257,72 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* نقل برنامج كامل من جدول البرامج */
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.pa !== 'prMv' || !el.value) return; const P = PO(), from = el.dataset.dom, pi = +el.dataset.pi, to = el.value, d0 = P.doms.find(d => d.id === from), t = d0 && d0.pr[pi] ? d0.pr[pi].t : '', snap = pfSnapPlace();
   const j = portMoveProg(from, pi, to); if (j < 0) return; const d = P.doms.find(x => x.id === to); try { PORT_OPEN[to] = 1; } catch (x) { } save(); render(); pfPublish(); pfToastU(`↪️ نُقل برنامج «${t}» بشواهده إلى «${d.t}»`, () => pfRestorePlace(snap)); });
+
+/* ========== ٤) ✨ الأثر التلقائي: أثر نوعي متوائم مع البرنامج ومجاله، يُدمج فيه عدد المستفيدين والتنفيذات الحقيقية — دون اختلاق أرقام ========== */
+const PF_IMP = [
+  ['adm', /اجتماع|لقاء/, ['توحيد الرؤية وتنسيق الأدوار بين الفريق ومتابعة تنفيذ القرارات في وقتها', 'قرارات تشاركية مبنية على البيانات وواقع المدرسة']],
+  ['adm', /زيارات صفيه|الزيارات الصفيه|زياره صفيه/, ['تحسّن الممارسات التدريسية وفق التغذية الراجعة من الزيارات', 'تحديد احتياجات المعلمين المهنية وبناء خطط دعم فردية']],
+  ['adm', /تقويم/, ['تحديد جوانب القوة وفرص التحسين وبناء خطة التحسين عليها', 'رفع جاهزية المدرسة لمعايير التقويم المدرسي']],
+  ['adm', /تشغيليه/, ['انتظام تنفيذ البرامج وفق الجدول الزمني ومؤشرات الأداء', 'وضوح المسؤوليات ومتابعة الإنجاز دورياً']],
+  ['adm', /لجان|حوكمه/, ['توزيع المهام بوضوح وتعزيز المساءلة والشفافية', 'رفع كفاءة اتخاذ القرار في المدرسة']],
+  ['tch', /تخطيط|تحضير/, ['دروس مخططة وفق نواتج التعلم ونظام المسارات', 'اتساق التدريس مع الخطة الفصلية']],
+  ['tch', /استراتيجيات/, ['زيادة تفاعل الطلاب ومشاركتهم داخل الصف', 'مراعاة الفروق الفردية بين الطلاب']],
+  ['tch', /تقنيه|منصه|مدرستي/, ['ارتفاع تفاعل الطلاب على منصة مدرستي وانتظام دخولهم', 'توظيف المصادر الرقمية في التعلم والواجبات']],
+  ['tch', /تقويم/, ['اكتشاف صعوبات التعلم مبكراً ومعالجتها أولاً بأول', 'تغذية راجعة فورية تحسّن أداء الطلاب']],
+  ['tch', /مشاريع|واجبات/, ['تنمية مهارات البحث والعمل الأدائي لدى الطلاب', 'تعلّم قائم على الإنتاج والتطبيق']],
+  ['out', /تحليل/, ['تحديد فجوات التعلم بدقة وتوجيه الخطط العلاجية إليها', 'قرارات تعليمية مبنية على بيانات النتائج']],
+  ['out', /علاجي|اثرايي/, ['تحسّن مستوى الطلاب المتعثرين وإثراء المتفوقين', 'الحد من الفاقد التعليمي']],
+  ['out', /قدرات|تحصيلي|محاكي|اكاديميه|مراجعات|بنوك/, ['رفع جاهزية الطلاب لاختبارات القدرات والتحصيلي', 'إلمام الطلاب بنمط الاختبار ومهارات إدارة الوقت']],
+  ['out', /موهوب/, ['اكتشاف الطلاب الموهوبين ورعايتهم وتنمية قدراتهم', 'تهيئة الموهوبين للمنافسات والبرامج الإثرائية']],
+  ['out', /تفكير/, ['تنمية مهارات التحليل والاستدلال لدى الطلاب', 'تعلّم أعمق يتجاوز الحفظ إلى الفهم والتطبيق']],
+  ['out', /مقارنه/, ['الإفادة من تجارب المدارس المتميزة في تطوير الممارسات', 'تحديد مستهدفات واقعية في ضوء أفضل الممارسات']],
+  ['out', /تحسين/, ['متابعة مؤشرات التحسين دورياً وضمان استدامتها', 'معالجة مبكرة لأي تراجع في المؤشرات']],
+  ['out', /مجتمعات/, ['تبادل الخبرات بين المعلمين حول نواتج القياس', 'بناء خطط مشتركة لرفع النواتج']],
+  ['gui', /وقاي/, ['رفع الوعي الوقائي لدى الطلاب والحد من السلوكيات الخطرة', 'تعزيز الصحة النفسية والاتزان لدى الطلاب']],
+  ['gui', /حالات|حاله/, ['دعم الطلاب ذوي الحالات الفردية ومتابعة تحسّنهم', 'تدخل مبكر يحدّ من تفاقم المشكلات']],
+  ['gui', /مهني|جامعي|مسار/, ['وضوح اختيار المسار والتخصص الجامعي لدى الطلاب', 'ربط الطلاب باحتياجات سوق العمل']],
+  ['gui', /سلوك|انضباط/, ['تحسّن الانضباط والانتظام وتعزيز السلوك الإيجابي', 'بيئة مدرسية آمنة يسودها الاحترام']],
+  ['gui', /اولياء|تواصل|اسره/, ['تعزيز الشراكة مع الأسرة في متابعة الأبناء', 'تواصل منتظم يدعم انتظام الطلاب وتحصيلهم']],
+  ['gui', /تكريم|متفوق/, ['تحفيز الطلاب على التفوق وتعزيز روح التنافس الإيجابي', 'تقدير المتميزين ليكونوا قدوة لزملائهم']],
+  ['gui', /شراكه/, ['شراكات فاعلة مع مؤسسات المجتمع تخدم الطلاب', 'خدمات توعوية وصحية للطلاب بالتعاون مع جهات متخصصة']],
+  ['pd', /دورات|تدريب/, ['نقل أثر التدريب إلى الممارسة الصفية', 'تطوير كفايات المعلمين وفق احتياجاتهم']],
+  ['pd', /مجتمعات/, ['تبادل الخبرات المهنية وحل المشكلات التعليمية جماعياً', 'ثقافة تعلم مهني مستمر داخل المدرسة']],
+  ['pd', /متبادل/, ['الإفادة من الممارسات الناجحة بين المعلمين', 'تحسين الأداء التدريسي بالملاحظة والتغذية الراجعة']],
+  ['pd', /تطبيقي/, ['نمذجة الممارسات التدريسية الفاعلة أمام الزملاء', 'نشر الاستراتيجيات الناجحة بين المعلمين']],
+  ['pd', /ورش|قراءات/, ['تنمية مهنية مستمرة وتحديث المعارف التربوية', 'تبادل المعرفة التربوية بين المعلمين']],
+  ['act', /حسبه|خطه/, ['تنظيم برامج النشاط وتوزيعها بعدالة على الطلاب', 'تفعيل حصص النشاط وفق خطة واضحة']],
+  ['act', /اندي|نادي/, ['اكتشاف ميول الطلاب وتنمية مهاراتهم', 'استثمار أوقات الطلاب في أنشطة نافعة']],
+  ['act', /مناسبات/, ['تعزيز الهوية الوطنية والانتماء لدى الطلاب', 'ربط الطلاب بالقيم والمناسبات الوطنية والعالمية']],
+  ['act', /مسابقات/, ['تحفيز الطلاب على المنافسة وإبراز مواهبهم', 'تمثيل مشرّف للمدرسة في المسابقات']],
+  ['act', /تطوع/, ['غرس قيم العطاء والمسؤولية المجتمعية', 'إسهام الطلاب في خدمة مجتمعهم']],
+  ['act', /رحلات|زيارات/, ['ربط التعلم بالواقع وتوسيع مدارك الطلاب', 'خبرات ميدانية تثري التعلم']],
+  ['env', /سلامه|اخلاء|امن/, ['جاهزية المدرسة للتعامل مع حالات الطوارئ وسرعة الإخلاء', 'وعي الطلاب والمنسوبين بإجراءات الأمن والسلامة']],
+  ['env', /نظافه|صيانه/, ['بيئة نظيفة وآمنة ومرافق صالحة للاستخدام', 'معالجة سريعة للأعطال والملاحظات']],
+  ['env', /فصول|معامل/, ['فصول ومعامل مهيأة تدعم التعلم العملي', 'بيئة صفية محفّزة على التعلم']],
+  ['env', /صحه/, ['تعزيز الوعي الصحي والعادات السليمة لدى الطلاب', 'متابعة صحية تحفظ سلامة الطلاب']],
+  ['env', /مرافق/, ['مرافق محسّنة ترفع جودة البيئة التعليمية', 'بيئة جاذبة تعزز انتماء الطلاب لمدرستهم']],
+  ['al', /تعاوني/, ['تنمية العمل الجماعي والتعلم من الأقران', 'مشاركة أوسع للطلاب في بناء المعرفة']],
+  ['al', /خرايط/, ['تنظيم المعرفة وتحسين الفهم والاستذكار', 'ربط المفاهيم وتعميق الفهم']],
+  ['al', /مشروعات/, ['ربط التعلم بالحياة وتنمية مهارات حل المشكلات', 'إنتاج طلابي يعكس الفهم والتطبيق']],
+  ['al', /عصف/, ['تنمية التفكير الإبداعي وتوليد الأفكار', 'مشاركة جميع الطلاب في النقاش']],
+  ['al', /لعب|محاكاه/, ['تعلم ممتع يرفع دافعية الطلاب', 'ترسيخ المفاهيم بالتجربة والمحاكاة']],
+  ['al', /مقلوب/, ['استثمار وقت الحصة في التطبيق والنقاش', 'تعلم ذاتي يسبق الحصة ويعمّقها']]
+];
+const PF_IMPD = { adm: 'تنظيم العمل المدرسي ورفع كفاءة الأداء', tch: 'تحسين جودة التدريس وتفاعل الطلاب', out: 'رفع نواتج التعلم وتحسين مستوى الطلاب', gui: 'دعم الطلاب نفسياً وسلوكياً وأكاديمياً', pd: 'تطوير الممارسات المهنية للمعلمين', act: 'تنمية مهارات الطلاب وقيمهم', env: 'بيئة مدرسية آمنة ومحفّزة للتعلم', al: 'جعل الطالب محور العملية التعليمية' };
+/* اقتراحات الأثر لبرنامج: من قاعدة المعرفة بحسب اسمه ومجاله، ثم أقرب قاعدة من أي مجال، ثم أثر المجال العام */
+function pfImpSug(d, p) { const t = normName(p.t || ''), L = PF_IMP.filter(x => x[0] === d.id && x[1].test(t)); let S = L.flatMap(x => x[2]);
+  if (!S.length) S = PF_IMP.filter(x => x[1].test(t)).flatMap(x => x[2]);
+  if (!S.length) { const g = PF_IMPD[d.id]; S = [g ? `${g} من خلال ${p.t}` : `أثر إيجابي ملموس لبرنامج ${p.t} على الطلاب`]; } return [...new Set(S)].slice(0, 3); }
+const pfImpOn = () => PO().impAuto !== false;
+/* الأثر المعروض: ما كتبتَه أنت أولاً، وإلا الأثر التلقائي لبرنامج نُفّذ فعلاً (له عدد أو شاهد) مع أرقامك الحقيقية */
+function portImp(d, p, noBen) { if ((p.imp || '').trim()) return p.imp.trim(); if (!pfImpOn() || !(p.t || '').trim()) return ''; const pi = d.pr.indexOf(p), P = PO(), done = portPN(d, pi) || P.files.some(f => f.dom === d.id && f.prog === pi) || pfBen(p); if (!done) return '';
+  const b = noBen ? 0 : pfBen(p); return pfImpSug(d, p)[0] + (b ? ` — استفاد منه ${b.toLocaleString('en')} ${b > 10 ? 'مستفيداً' : 'مستفيدين'}` : ''); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="impSug"],[data-pa="impAll"]'); if (!b || TAB !== 'port') return; e.preventDefault(); const P = PO();
+  if (b.dataset.pa === 'impSug') { const d = P.doms[+b.dataset.di], p = d.pr[+b.dataset.pi]; p.imp = b.dataset.t; save(); render(); toast('✨ اعتُمد الأثر — عدّله كما تشاء'); }
+  if (b.dataset.pa === 'impAll') { const snap = P.doms.map(d => d.pr.map(p => p.imp || '')); let n = 0; P.doms.forEach(d => d.pr.forEach(p => { if (!(p.imp || '').trim()) { const v = portImp(d, p) || ((p.t || '').trim() ? pfImpSug(d, p)[0] : ''); if (v) { p.imp = v; n++; } } }));
+    save(); render(); pfToastU(`✨ كُتب الأثر لـ${n} برنامجاً — راجعه وعدّله كما تشاء`, () => { P.doms.forEach((d, i) => d.pr.forEach((p, j) => { p.imp = (snap[i] || [])[j] || ''; })); save(); render(); }); } });
+
+document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.pa !== 'impAuto' || TAB !== 'port') return; PO().impAuto = el.checked; save(); render(); toast(el.checked ? '✨ الأثر التلقائي مفعّل' : 'أُوقف الأثر التلقائي — يظهر ما كتبته فقط'); });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،
