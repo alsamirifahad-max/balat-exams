@@ -4800,11 +4800,17 @@ function specialPages(o) {
 /* ===== تعليمات الاختبار: قائمة مرنة + أوقات الحضور والدخول تُكتب تلقائياً في النص ===== */
 const INSTR_DEF1 = 'الحضور للمدرسة قبل موعد الاختبار بنصف ساعة، الساعة ( 6:30 ص ) والدخول إلى قاعات الاختبار قبل بدء الاختبار بربع ساعة، الساعة ( 6:45 ص ).';
 const INSTR_TOK1 = 'الحضور للمدرسة قبل موعد الاختبار {مدة_الحضور}، الساعة ( {الحضور} ) والدخول إلى قاعات الاختبار قبل بدء الاختبار {مدة_الدخول}، الساعة ( {الدخول} ).';
-function instrT() { const t = S.s.instrT = S.s.instrT || {}; if (!t.a) t.a = '06:30'; if (!t.e) t.e = '06:45'; return t; }
-function instrMigrate() { if (S.s.instr && S.s.instr.includes(INSTR_DEF1)) S.s.instr = S.s.instr.replace(INSTR_DEF1, INSTR_TOK1); }
+/* القاعدة الثابتة: الحضور قبل بداية الاختبار بنصف ساعة، والدخول للقاعات قبلها بربع ساعة — والوقت يُحسب تلقائياً من جدول الاختبارات */
+function instrT() { const t = S.s.instrT = S.s.instrT || {}; if (!(+t.da > 0)) t.da = 30; if (!(+t.de > 0)) t.de = 15; t.da = +t.da; t.de = +t.de;
+  const st = examStartMin(), hm = m => String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0');
+  if (st != null) { t.a = hm(st - t.da); t.e = hm(st - t.de); } else { t.a = t.a || ''; t.e = t.e || ''; } return t; }
+function instrMigrate() { if (!S.s.instr) return; if (S.s.instr.includes(INSTR_DEF1)) S.s.instr = S.s.instr.replace(INSTR_DEF1, INSTR_TOK1); S.s.instr = S.s.instr.split('\n').map(x => /^\s*الحضور للمدرسة قبل/.test(x) && !(/\{الحضور\}/.test(x) && /\{مدة_الحضور\}/.test(x)) ? INSTR_TOK1 : x).join('\n'); }
 function insT12(v) { const m = String(v || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return v || ''; let h = +m[1]; const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return `${h}:${m[2]} ${ap}`; }
-function examStartMin() { const d = S.days[0], p = d && d.p[0]; const m = p && String(p.t || '').match(/(\d{1,2})(?::(\d{2}))?/); if (!m) return null; let h = +m[1]; if (h < 6) h += 12; if (h < 12 && /^(1[2-9]|2\d)/.test((S.s.instrT || {}).a || '')) h += 12; return h * 60 + (+m[2] || 0); }
-function durTxt(min) { if (min == null || min <= 0) return ''; return ({ 10: 'بعشر دقائق', 15: 'بربع ساعة', 20: 'بعشرين دقيقة', 30: 'بنصف ساعة', 45: 'بثلاثة أرباع الساعة', 60: 'بساعة', 90: 'بساعة ونصف' })[min] || `بـ ${min} دقيقة`; }
+function examStartMin() {
+  const pm = S.s.adult || /^(1[2-9]|2\d)/.test((S.s.instrT || {}).a || '') || /مساء|م\b/.test(String((S.days[0] || { p: [] }).p.map(p => p.t).join(' ')));
+  const C = {}; (S.days || []).forEach(d => { const p = d && d.p && d.p[0], m = p && String(p.t || '').match(/(\d{1,2})(?::(\d{2}))?/); if (!m) return; let h = +m[1]; if (h < 6 || pm && h < 12) h += 12; const v = h * 60 + (+m[2] || 0); C[v] = (C[v] || 0) + 1; });
+  const ks = Object.keys(C); if (!ks.length) return null; return +ks.sort((a, b) => C[b] - C[a] || a - b)[0]; }
+function durTxt(min) { if (min == null || min <= 0) return ''; return ({ 5: 'بخمس دقائق', 10: 'بعشر دقائق', 15: 'بربع ساعة', 20: 'بعشرين دقيقة', 30: 'بنصف ساعة', 45: 'بثلاثة أرباع الساعة', 60: 'بساعة', 90: 'بساعة ونصف' })[min] || `بـ ${min} دقيقة`; }
 function instrLines() {
   instrMigrate(); const t = instrT(), st = examStartMin(), mm = v => { const m = String(v).match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
   const da = st != null && mm(t.a) != null ? durTxt(st - mm(t.a)) : '', de = st != null && mm(t.e) != null ? durTxt(st - mm(t.e)) : '';
@@ -4813,8 +4819,8 @@ function instrLines() {
 function instrEditor() {
   instrMigrate(); const t = instrT(), L = String(S.s.instr || '').split('\n').filter(x => x.trim()), st = examStartMin();
   return `<div class="ined">
-    <div class="intimes"><label><span>🕡 وقت الحضور للمدرسة</span><input class="in" type="time" data-k="s.instrT.a" value="${esc(t.a)}"></label><label><span>🚪 وقت الدخول للقاعات</span><input class="in" type="time" data-k="s.instrT.e" value="${esc(t.e)}"></label>
-    <small class="mut">${st != null ? `بداية الاختبار من الجدول: ${insT12(String(Math.floor(st / 60)).padStart(2, '0') + ':' + String(st % 60).padStart(2, '0'))} — تُحسب «قبل الاختبار بكذا» تلقائياً` : 'أدخل وقت الفترة في الجدول لتُحسب المدة تلقائياً'}. استخدم في أي تعليمة: {الحضور} {الدخول} {مدة_الحضور} {مدة_الدخول}</small></div>
+    <div class="intimes"><label><span>🕡 الحضور للمدرسة قبل الاختبار</span><select class="in" data-k="s.instrT.da">${[15, 20, 30, 45, 60].map(m => `<option value="${m}"${+t.da === m ? ' selected' : ''}>${durTxt(m).replace(/^بـ? ?/, '')}${t.a && +t.da === m ? ' — ' + insT12(t.a) : ''}</option>`).join('')}</select></label><label><span>🚪 الدخول للقاعات قبل الاختبار</span><select class="in" data-k="s.instrT.de">${[5, 10, 15, 20, 30].map(m => `<option value="${m}"${+t.de === m ? ' selected' : ''}>${(durTxt(m) || m + ' دقائق').replace(/^بـ? ?/, '')}${t.e && +t.de === m ? ' — ' + insT12(t.e) : ''}</option>`).join('')}</select></label>
+    <small class="mut">${st != null ? `بداية الاختبار من الجدول: ${insT12(String(Math.floor(st / 60)).padStart(2, '0') + ':' + String(st % 60).padStart(2, '0'))} ← الحضور ${insT12(t.a)} والدخول ${insT12(t.e)} (تُحسب تلقائياً ولا تحتاج تعديلاً)` : 'أدخل وقت الفترة في جدول الاختبارات ليُحسب وقت الحضور والدخول تلقائياً'}. استخدم في أي تعليمة: {الحضور} {الدخول} {مدة_الحضور} {مدة_الدخول}</small></div>
     <ol class="inlist">${L.map((x, i) => `<li><textarea class="in" rows="3" data-ins="${i}">${esc(x)}</textarea><span class="inact"><button type="button" class="pmv" data-act="insMv" data-i="${i}" data-d="-1"${i ? '' : ' disabled'} title="تقديم">▲</button><button type="button" class="pmv" data-act="insMv" data-i="${i}" data-d="1"${i < L.length - 1 ? '' : ' disabled'} title="تأخير">▼</button><button type="button" class="x" data-act="insDel" data-i="${i}" title="حذف">×</button></span></li>`).join('')}</ol>
     <div class="acts wrap"><button type="button" class="btn sm pri" data-act="insAdd">＋ إضافة تعليمة</button><button type="button" class="btn sm ghost" data-act="insReset">استعادة التعليمات الافتراضية</button><button type="button" class="btn sm" data-act="qopen" data-form="schedule">👁 معاينة الجدول بالتعليمات</button></div>
     <div class="inprev"><b>كما ستُطبع:</b><ul>${instrLines().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
@@ -8426,7 +8432,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796797412';
+var BUILD_ID = '1796800242';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
