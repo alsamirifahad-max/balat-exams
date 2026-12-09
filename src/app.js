@@ -946,13 +946,13 @@ async function downloadPdf(groups, name, opt) {
       const el = box.firstElementChild; el.style.zoom = '';
       const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let tn; while ((tn = tw.nextNode())) { const v = tn.nodeValue; const nv = fixAr(toWestern(v)).replace(/([\u0600-\u06FF])(\d)/g, '$1 $2').replace(/(\d)([\u0600-\u06EF])/g, '$1 $2'); if (nv !== v) tn.nodeValue = nv; }
       const imgs = $$('img', el); await Promise.all(imgs.map(im => im.complete ? 1 : new Promise(r => { im.onload = r; im.onerror = r; })));
-      layoutPages([el]);
-      const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
+      layoutPages([el]); if (window.portAutoFit) portAutoFit(el);
+      const cv = await html2canvas(el, { scale: (opt && opt.scale) || 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
       const land = pages[i].land, W = land ? 297 : 210, Hh = land ? 210 : 297;
       if (!doc) doc = new window.jspdf.jsPDF({ orientation: land ? 'l' : 'p', unit: 'mm', format: 'a4', compress: true });
       else doc.addPage('a4', land ? 'l' : 'p');
       let w = W, h = cv.height * W / cv.width; if (h > Hh) { h = Hh; w = cv.width * Hh / cv.height; }
-      doc.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', (W - w) / 2, 0, w, h, undefined, 'FAST');
+      doc.addImage(cv.toDataURL('image/jpeg', (opt && opt.q) || 0.9), 'JPEG', (W - w) / 2, 0, w, h, undefined, 'FAST');
       await new Promise(r => setTimeout(r, 0));
     }
     $('#pdfProgB').style.width = '100%';
@@ -3553,7 +3553,7 @@ async function printPages(groups) {
   const root = $('#printRoot');
   root.innerHTML = groups.map(g => g.pages.map(p => pageWrap(p, g.land)).join('')).join('');
   await waitImgs(root);
-  const els = $$('.page', root); layoutPages(els); const sc = fitScales(els);
+  const els = $$('.page', root); layoutPages(els); if (window.portAutoFit) els.forEach(portAutoFit); const sc = fitScales(els);
   els.forEach((p, i) => { p.style.zoom = sc[i] < 1 ? sc[i] : ''; p.dataset.fit = sc[i]; });
   setTimeout(() => { window.print(); }, 80);
 }

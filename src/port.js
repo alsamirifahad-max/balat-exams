@@ -323,16 +323,19 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* ===================== الإخراج ===================== */
 async function portOut(op) {
+  if (op === 'pdf' && !PF_PDFM) return portPdfSheet();
   try { await portQRLib(); } catch (e) { }
   if (op !== 'xls' && PO().files.length) { try { toast('🖼️ تجهيز مصغّرات الشواهد…'); await portEnsureThumbs(); await portPlanThumbs(); } catch (e) { } }
   try { await portAspects(); await portMediaLoad(); await portFontsReady(); } catch (e) { }
+  if (PF_PDFM === 'high' || PF_PDFM === 'vector') { try { await portHiRes((n, t) => toast(`💎 أجهّز الشواهد بدقة عالية: ${n} من ${t}`)); } catch (e) { } }
   const nm = fname(PO().title);
   if (op === 'xls') return portXls();
   if (op === 'word') return wordDoc(portWordGroups(), nm);
   const g = [{ land: true, pages: portSlides(), t: PO().title }];
-  if (op === 'pdf') return downloadPdf(g, nm);
-  if (op === 'print') return printPages(g);
-  window.PV_LIM = 150; openPreview(g, nm); window.PV_LIM = 0; portPvEditInit();
+  if (op === 'pdf') return downloadPdf(g, nm, PF_PDFM === 'light' ? { scale: 1.5, q: .78 } : { scale: 2.6, q: .9 });
+  if (op === 'print') { document.body.classList.add('pf-print'); let st = document.getElementById('pfPageCss'); if (!st) { st = document.createElement('style'); st.id = 'pfPageCss'; document.head.appendChild(st); } st.textContent = '@page{size:297mm 210mm;margin:0}';
+    addEventListener('afterprint', () => { document.body.classList.remove('pf-print'); st.textContent = ''; }, { once: true }); return printPages(g); }
+  window.PV_LIM = 150; openPreview(g, nm); window.PV_LIM = 0; portPvEditInit(); setTimeout(() => document.querySelectorAll('#pvBody .page').forEach(portAutoFit), 60);
 }
 /* ===== 🎨 رسومات تعليمية (SVG أصلية مسطّحة بتدرجات) ===== */
 function ILL(k, sz) {
@@ -353,7 +356,7 @@ function ILL(k, sz) {
   return `<svg viewBox="0 0 120 120" width="${W}" height="${W}" xmlns="http://www.w3.org/2000/svg">${D[k] || D.books}</svg>`;
 }
 const PF_DILL = { adm: 'school', tch: 'books', out: 'chart', gui: 'globe', pd: 'cap', act: 'trophy', env: 'leaf', al: 'bulb' };
-const PFX = (k, body, cls, ill) => `<!--raw--><div class="ps ${cls || ''}">${ill ? `<div class="ps-ill">${ILL(ill, 150)}</div>` : ''}<div class="ps-top"><span class="ps-tag">${esc(k)}</span><span class="ps-sch">${esc(S.s.school || '')}</span></div>${body}<div class="ps-ft"><span>${esc(PO().title)} · ${esc(PO().year)}</span><span class="ps-pn"></span></div></div>`;
+const PFX = (k, body, cls, ill) => `<!--raw--><div class="ps ${cls || ''}">${ill ? `<div class="ps-ill">${ILL(ill, 150)}</div>` : ''}<div class="ps-top"><span class="ps-tag">${esc(k)}</span><span class="ps-sch">${esc(S.s.school || '')}</span></div><div class="ps-b">${body}</div><div class="ps-ft"><span>${esc(PO().title)} · ${esc(PO().year)}</span><span class="ps-pn"></span></div></div>`;
 /* شبكة ذكية: تحسب الأعمدة وحجم الخط من عدد العناصر لتتسع الصفحة الواحدة للجميع */
 function pfFit(n, opt) { opt = opt || {}; const cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : n <= 25 ? 5 : 6, rows = Math.ceil(n / cols), sc = Math.max(.5, Math.min(1.15, (opt.h || 6) / rows)); return { cols, sc: +sc.toFixed(2) }; }
 function portSlides() {
@@ -405,7 +408,7 @@ function portSlides() {
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }
   const tocP = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${x.p + 1}</span></div>`).join('')}</div>`, '', 'books');
   /* أرقام صفحات المحتويات تُحسب بعد إدراج الفواصل */
-  const cov0 = portCovCfg().style === 'classic' ? cover : portCoverGrand();
+  const cov0 = portCoverAny(cover);
   const all = portSecOn('toc') ? [cov0, tocP, ...pages] : [cov0, ...pages];
   const pos = {}; all.forEach((h, i) => { const m = h.match(/<span class="ps-tag">([^<]*)<\/span>/); if (m && pos[m[1]] == null) pos[m[1]] = i + 1; });
   if (portSecOn('toc')) all[1] = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.slice().sort((a, b) => (pos[esc(a.t)] || 999) - (pos[esc(b.t)] || 999)).map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${pos[esc(x.t)] || ''}</span></div>`).join('')}</div>`, '', 'books');

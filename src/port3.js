@@ -108,18 +108,18 @@ function pfFloat(A, W, H) {
 }
 function portEvItems(d) {
   const P = PO(), TH = P.thumbs || {}, G0 = [];
-  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || []; if (T.length) T.forEach((u, k) => it.push({ u, a: PF_ASP[u] || .72, f, k })); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
+  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k })); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
   d.pr.forEach((p, pi) => { if ((p.t || '').trim()) push(pi, p.t, P.files.filter(f => f.dom === d.id && f.prog === pi)); });
   push(-1, 'شواهد عامة — ' + d.t, P.files.filter(f => f.dom === d.id && !(f.prog >= 0 && d.pr[f.prog] && (d.pr[f.prog].t || '').trim())));
   return G0;
 }
 function portEvPages(d) {
   const out = [], W = 266, H = 136;
-  portEvItems(d).forEach(g => { const per = g.it.length <= 7 ? 7 : 6;
-    for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per), L = pfFloat(part.map(x => x.a), W, H), u = Math.random().toString(36).slice(2, 6);
+  portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
+    for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
       out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || pr.imp) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 ${bn.toLocaleString('en')} مستفيداً</span>` : ''}${pr.imp ? `<em>✨ ${esc(pr.imp)}</em>` : ''}</div>` : ''}</div>
-        <div class="pev-st" style="width:${W}mm;height:${H}mm"><i class="pev-b1"></i><i class="pev-b2"></i>${part.map((x, i) => { const l = L[i]; return `<figure class="pev-f" style="left:${l.x.toFixed(1)}mm;top:${l.y.toFixed(1)}mm;width:${l.w.toFixed(1)}mm;height:${l.h.toFixed(1)}mm;transform:rotate(${l.r}deg);z-index:${l.z}">${x.u ? `<div class="pev-i" style="background-image:url(${x.u})"></div>` : `<div class="pev-doc"><span>${PF_IC(x.f.type || x.f.name)}</span><b>${esc(String(x.f.name || '').replace(/\.[^.]+$/, ''))}</b></div>`}</figure>`; }).join('')}</div></div>`); } });
+        ${portEvBody(d, g, part, k, sty)}</div>`); } });
   return out;
 }
 
@@ -161,6 +161,7 @@ function portDomExtra(d, di) {
   const X = portDX(d), have = new Set(d.pr.map(p => normName(p.t || ''))), sug = X.sug.filter(t => !have.has(normName(t)));
   return `<div class="pf-g2"><label>عبارة التذييل <small class="mut">(تظهر أسفل صفحة المجال)</small><input class="in" data-pk="doms.${di}.tag" value="${esc(X.tag)}" placeholder="مثال: قيمنا حياة"></label><label>وصف العدد <small class="mut">(بجوار الرقم الكبير)</small><input class="in" data-pk="doms.${di}.unit" value="${esc(X.unit)}"></label></div>
     <label>عرض البرامج في الملف <select class="in sm" data-pa="domLay" data-i="${di}"><option value="pills"${X.lay === 'pills' ? ' selected' : ''}>قائمة مرقّمة بأيقونات</option><option value="tiles"${X.lay === 'tiles' ? ' selected' : ''}>عدّادات (رقم كبير لكل برنامج)</option></select></label>
+    <label>نمط صفحات الشواهد لهذا المجال <select class="in sm" data-pa="domEvs" data-i="${di}"><option value="">نمط الملف (${(PF_EVS.find(x => x[0] === (PO().evs || 'float')) || [])[1]})</option>${PF_EVS.map(([k, l]) => `<option value="${k}"${d.evs === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
     ${sug.length ? `<div class="pf-sug"><small>💡 برامج مقترحة لهذا المجال — المس لإضافتها:</small>${sug.map(t => `<button type="button" class="pf-sg" data-pa="sugAdd" data-i="${di}" data-t="${esc(t)}">＋ ${esc(t)}</button>`).join('')}<button type="button" class="pf-sg all" data-pa="sugAll" data-i="${di}">＋ أضف الكل (${sug.length})</button></div>` : ''}`;
 }
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const P = PO();

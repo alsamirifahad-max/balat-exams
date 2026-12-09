@@ -105,9 +105,11 @@ const PF_THEMES = [
 const PF_FONTS = [['cairo', 'Cairo', 'القاهرة (الافتراضي)'], ['tajawal', 'Tajawal', 'تجوّل'], ['almarai', 'Almarai', 'المراعي'], ['plex', 'IBM Plex Sans Arabic', 'بلكس'], ['messiri', 'El Messiri', 'المسيري (عناوين أنيقة)'], ['amiri', 'Amiri', 'أميري (نسخ كلاسيكي)']];
 function portTheme() { const P = PO(); return { th: PF_THEMES.some(x => x.k === P.theme) ? P.theme : 'moe', fn: PF_FONTS.some(x => x[0] === P.font) ? P.font : 'cairo' }; }
 function portDesignCard() {
-  const T = portTheme();
-  return `<div class="pf-ths">${PF_THEMES.map(x => `<button type="button" class="pf-th${T.th === x.k ? ' on' : ''}" data-pa="theme" data-k="${x.k}"><span style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})"><i style="background:${x.c[2]}"></i></span><b>${x.t}</b></button>`).join('')}</div>
-    <div class="pf-fns">${PF_FONTS.map(([k, fam, l]) => `<button type="button" class="pf-fn${T.fn === k ? ' on' : ''}" data-pa="font" data-k="${k}" style="font-family:'${fam}',sans-serif"><b>ملف الإنجاز</b><small>${l}</small></button>`).join('')}</div>`;
+  const T = portTheme(), P = PO();
+  return `<button type="button" class="btn pri pf-qab" data-pa="qaRun">🩺 فحص جودة الملف قبل الإخراج${PF_QA_LAST ? ` — ${PF_QA_LAST.score}/100` : ''}</button>
+    <div class="pf-lbl">نمط صفحات الشواهد لكل الملف <small class="mut">(ويمكن لكل مجال نمطه من إعداداته)</small></div><div class="pf-cvs">${PF_EVS.map(([k, l]) => `<button type="button" class="pf-sg${(P.evs || 'float') === k ? ' all' : ''}" data-pa="evsAll" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="pf-lbl">الثيم</div><div class="pf-ths">${PF_THEMES.map(x => `<button type="button" class="pf-th${T.th === x.k ? ' on' : ''}" data-pa="theme" data-k="${x.k}"><span style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})"><i style="background:${x.c[2]}"></i></span><b>${x.t}</b></button>`).join('')}</div>
+    <div class="pf-lbl">الخط</div><div class="pf-fns">${PF_FONTS.map(([k, fam, l]) => `<button type="button" class="pf-fn${T.fn === k ? ' on' : ''}" data-pa="font" data-k="${k}" style="font-family:'${fam}',sans-serif"><b>ملف الإنجاز</b><small>${l}</small></button>`).join('')}</div>`;
 }
 async function portFontsReady() { const fam = (PF_FONTS.find(x => x[0] === portTheme().fn) || [])[1]; if (fam && document.fonts) { try { await Promise.all([document.fonts.load(`400 16px "${fam}"`), document.fonts.load(`700 16px "${fam}"`)]); } catch (e) { } } }
 
@@ -299,7 +301,7 @@ function portCoverGrand() {
 function portCoverCard() {
   const P = PO(), K = portCovCfg(), V = portCovVals();
   const prev = `<div class="pf-cvp">${portCovPrev()}</div>`;
-  return `${prev}<div class="pf-cvs"><button type="button" class="pf-sg${K.style === 'grand' ? ' all' : ''}" data-pa="covStyle" data-k="grand">✨ فاخر (نقش هندسي)</button><button type="button" class="pf-sg${K.style === 'classic' ? ' all' : ''}" data-pa="covStyle" data-k="classic">🎨 كلاسيكي (رسوم)</button></div>
+  return `${prev}<div class="pf-cvs">${[['grand', '✨ فاخر'], ['split', '🌗 مقسوم بصورة'], ['minimal', '🤍 أنيق هادئ'], ['classic', '🎨 كلاسيكي']].map(([k, l]) => `<button type="button" class="pf-sg${K.style === k ? ' all' : ''}" data-pa="covStyle" data-k="${k}">${l}</button>`).join('')}</div>
     <label>عنوان الغلاف<input class="in" data-pk="title" value="${esc(P.title)}"></label>
     <div class="pf-g2"><label>العبارة تحت العنوان<input class="in" data-pk="slogan" value="${esc(P.slogan)}"></label><label>السنة<input class="in" data-pk="year" value="${esc(P.year)}"></label></div>
     <label>سطر تاريخ إضافي <small class="mut">(اختياري — مثل: الفصل الدراسي الأول · 2026م)</small><input class="in" data-pk="cov.date" value="${esc(K.date)}" placeholder="الفصل الدراسي الأول · 2026م"></label>
