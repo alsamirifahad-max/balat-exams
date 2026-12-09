@@ -38,7 +38,7 @@ const pfDateAr = ts => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islami
 const pfNm = f => esc(String((f && f.name) || '').replace(/\.[^.]+$/, ''));
 function pfEvItem(x, cls, extra) { return x.u ? `<div class="${cls}" style="background-image:url(${x.u})${extra || ''}"></div>` : `<div class="pev-doc"><span>${PF_IC(x.f.type || x.f.name)}</span><b>${pfNm(x.f)}</b></div>`; }
 function portEvBody(d, g, part, k, style) {
-  const W = 266, H = 136;
+  const W = 266, H = 146;
   if (style === 'polaroid') { const n = part.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), R0 = [-2.5, 1.8, -1.2, 2.2, -1.8, 1.4];
     return `<div class="ppo" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${part.map((x, i) => `<figure class="ppo-c" style="transform:rotate(${R0[i % 6]}deg)"><i class="ppo-t"></i>${pfEvItem(x, 'ppo-i')}<figcaption>${pfNm(x.f)}${x.k ? ` <small>(${x.k + 1})</small>` : ''}</figcaption></figure>`).join('')}</div>`; }
   if (style === 'timeline') { const n = part.length, w = Math.min(78, 236 / n), ds = part.map(x => x.f && x.f.ts ? pfDateAr(x.f.ts) : ''), uniq = new Set(ds).size > 1;

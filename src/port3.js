@@ -54,9 +54,9 @@ const pfWave = (c, u) => `<svg class="pin-wv" viewBox="0 0 1000 60" preserveAspe
 
 /* ---------- ١) صفحة «محاور وبرامج التنفيذ» الإنفوجرافيكية ---------- */
 function portDomInfo(d) {
-  const di = PO().doms.indexOf(d), X = portDX(d), link = portDomLink(d), prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), nF = portFN(d), nX = portProgN(d), tiles = X.lay === 'tiles', per = tiles ? 21 : 18, out = [], dk = pfDark(d.c, .35);
+  const di = PO().doms.indexOf(d), X = portDX(d), link = portDomLink(d), prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), nF = portFN(d), nX = portProgN(d), tiles = X.lay === 'tiles', avg = prs.reduce((a, o) => a + o.p.t.trim().length, 0) / Math.max(1, prs.length), long = !tiles && avg > 22, per = tiles ? 21 : long ? 10 : 18, out = [], dk = pfDark(d.c, .35);
   for (let k = 0; k < Math.max(1, prs.length); k += per) {
-    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? Math.min(7, Math.max(3, Math.ceil(n / Math.ceil(n / 7)))) : n <= 6 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.4 : rows === 2 ? 1.15 : rows === 3 ? .95 : .8) : (n <= 6 ? 1.05 : n <= 9 ? .98 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
+    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 6 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : .98) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
     const qr = link ? portQR(link, 112, dk) : '';
     const body = `<div class="pin${!tiles && n > 8 ? ' cmp' : ''}" style="${pfv(d.c)};--dk:${dk}">
       <div class="pin-hd"><i></i><h2>${ICO(pfIcoK(d.t + ' ' + d.id), 30, '#fff', 2)}<span><i data-pe="doms.${di}.t" style="font-style:normal">${esc(d.t)}</i> <em>..</em> محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</span></h2><i></i></div>
@@ -64,8 +64,8 @@ function portDomInfo(d) {
         <div class="pin-ax"><div class="pin-big"><span class="pin-bi">${ICO(pfIcoK(d.t), 26, d.c, 2)}</span><b>${prs.length}</b><small data-pe="doms.${di}.unit">${esc(X.unit)}</small></div>
           <div class="pin-al">${d.ax.filter(Boolean).slice(0, 4).map(a => `<div class="pin-a"><span class="pin-ai">${ICO(pfIcoK(a), 22, '#fff', 2)}</span><p data-pe="doms.${di}.ax.${d.ax.indexOf(a)}">${esc(a)}</p></div>`).join('')}</div></div>
         <div class="pin-pr"><div class="pin-cap">${ICO('clip', 18, '#fff', 2.2)} البرامج المنفذة</div>
-          ${tiles ? `<div class="pin-tg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)};--sl:${Math.min(1, sc).toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-t" style="--k:${i % 2 ? dk : d.c}"><b>${v || '✓'}</b><span data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</span></div>`; }).join('')}</div>`
-            : `<div class="pin-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-p"><span class="pin-n" style="background:${(k + i) % 2 ? dk : d.c}">${k + i + 1}</span><span class="pin-pi">${ICO(pfIcoK(p.t), 17, d.c, 2)}</span><b data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</b>${v ? `<em>${v}</em>` : ''}</div>`; }).join('')}</div>`}</div>
+          ${tiles ? `<div class="pin-tg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));padding:${rows <= 1 ? 16 : rows === 2 ? 3 : 0}mm ${cols <= 3 ? 6 : 0}mm;--sc:${sc.toFixed(2)};--sl:${Math.min(1.15, sc).toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-t" style="--k:${i % 2 ? dk : d.c}"><b>${v || '✓'}</b><span data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</span></div>`; }).join('')}</div>`
+            : `<div class="pin-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-p"><span class="pin-n" style="background:${(k + i) % 2 ? dk : d.c}">${k + i + 1}</span><span class="pin-pi">${ICO(pfIcoK(p.t), 17, d.c, 2)}</span><b data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</b>${v ? `<em>نُفّذ ${v}</em>` : ''}</div>`; }).join('')}</div>`}</div>
         <div class="pin-q"><div class="pin-qh">${ICO('clip', 16, '#fff', 2.2)} شواهد التنفيذ</div>${qr ? `<div class="pin-qr">${qr}</div><small>${!d.url && PO().files.some(f => f.dom === d.id && !f.up) ? '⏳ يكتمل الرفع' : 'امسح الباركود'}</small>` : `<div class="pin-nq">${ICO('clip', 40, '#cbd5e1', 1.6)}</div><small>${nF ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}
           <div class="pin-qs">${nF ? `<span><b>${nF}</b>شاهداً</span>` : ''}${nX ? `<span><b>${nX}</b>تنفيذاً</span>` : ''}</div></div>
       </div>
@@ -101,7 +101,7 @@ function pfFloat(A, W, H) {
     const area = rows.reduce((S0, R, k) => S0 + R.reduce((s2, x) => s2 + x.a * (hs[k] * s) ** 2, 0), 0), minH = Math.min(...hs) * s, score = area * (minH > H * .28 || n < 3 ? 1 : .7);
     if (!best || score > best.score) best = { score, rows, hs: hs.map(h => h * s) };
   }
-  const R0 = [-2.6, 1.9, -1.3, 2.4, -1.9, 1.2, -2.2, 2.8], out = [], k0 = .87, tot = best.hs.reduce((s, h) => s + h * k0, 0) + g * 1.4 * (best.rows.length - 1); let y = (H - tot) / 2;
+  const R0 = [-2.6, 1.9, -1.3, 2.4, -1.9, 1.2, -2.2, 2.8], out = [], k0 = A.length === 1 ? .97 : .93, tot = best.hs.reduce((s, h) => s + h * k0, 0) + g * 1.4 * (best.rows.length - 1); let y = (H - tot) / 2;
   best.rows.forEach((R, ri) => { const h = best.hs[ri] * k0, ws = R.map(x => x.a * h), rw = ws.reduce((s, w) => s + w, 0) + g * 1.6 * (R.length - 1); let x = (W - rw) / 2;
     R.forEach((it, j) => { const w = ws[j], dy = R.length > 1 ? (j % 2 ? 1 : -1) * Math.min(5, h * .05) : 0; out[it.i] = { x: W - x - w, y: y + dy, w, h, r: R0[it.i % R0.length] * (n === 1 ? .4 : 1), z: (j % 2) + 1 }; x += w + g * 1.6; }); y += h + g * 1.4; });
   return out;
@@ -114,7 +114,7 @@ function portEvItems(d) {
   return G0;
 }
 function portEvPages(d) {
-  const out = [], W = 266, H = 136;
+  const out = [], W = 266, H = 146;
   portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
     for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
@@ -143,7 +143,7 @@ function portGoalsWheel() {
     seg += `<path d="M${x1} ${y1} A${R2} ${R2} 0 ${lg} 1 ${x2} ${y2} L${x3} ${y3} A${R1} ${R1} 0 ${lg} 0 ${x4} ${y4}Z" fill="${col(i)}"/><path d="M${ax} ${ay} L${b1x} ${b1y} L${b2x} ${b2y}Z" fill="#fff" opacity=".9"/>`; });
   const svg = `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><circle cx="${cx}" cy="${cy}" r="${R2 + 22}" fill="none" stroke="#99f6e4" stroke-width="2" opacity=".7"/>${seg}<circle cx="${cx}" cy="${cy}" r="${R1 - 8}" fill="#fff" stroke="#e2e8f0" stroke-width="2"/><text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="#94a3b8">الأهداف</text></svg>`;
   /* المواضع على قطع ناقص حول العجلة (بالـ٪ من مساحة المسرح) */
-  const lab = G2.map((g, i) => { const a = A(i), x = 50 + 23 * Math.cos(a), y = 50 + 40 * Math.sin(a), right = Math.cos(a) > .15, left = Math.cos(a) < -.15, side = right ? 'r' : left ? 'l' : (i ? 'l' : 'r');
+  const lab = G2.map((g, i) => { const a = A(i), x = 50 + 23 * Math.cos(a), y = 50 + (Math.abs(Math.cos(a)) < .15 ? 44 : 40) * Math.sin(a), right = Math.cos(a) > .15, left = Math.cos(a) < -.15, side = right ? 'r' : left ? 'l' : 'c';
     return `<div class="pgw-l ${side}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${col(i)}"><span class="pgw-i">${ICO(pfIcoK(g.t + ' ' + g.d), 24, col(i), 2)}</span><div class="pgw-x"><b data-pe="goals.${P.goals.indexOf(g)}.t">${esc(g.t)}</b>${g.d ? `<small data-pe="goals.${P.goals.indexOf(g)}.d">${esc(g.d)}</small>` : ''}</div></div>`; }).join('');
   return `<h2 class="ps-h">أهداف ${esc(portSchoolShort())} لعام ${esc(P.year)}</h2><div class="pgw" style="--sc:${n > 6 ? .86 : 1}"><div class="pgw-w">${svg}</div>${lab}</div>`;
 }
