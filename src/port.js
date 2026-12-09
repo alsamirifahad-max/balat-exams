@@ -4,10 +4,10 @@
    وشواهدها (ملفات PDF/Word/Excel/صور تُرفع وتُنشر برابط وباركود). الإخراج: شرائح أفقية مصممة ← معاينة/طباعة/PDF، ونسخة Word منظمة، وExcel للبيانات.
    لا أسماء ولا بيانات حقيقية في الكود: كل ذلك يُدخله المستخدم أو يُسحب من بيانات المنصة المحفوظة في حسابه. */
 const PORT_DOMS = [
-  { id: 'adm', t: 'الإدارة المدرسية', c: '#1d4ed8', ic: '🏫', ax: ['بناء خطة تشغيلية دقيقة تنظّم العمل المدرسي وتضمن انسيابيته.', 'تكامل أدوار الفريق الإداري والتعليمي وتفويض الصلاحيات بوضوح.', 'تطبيق معايير الحوكمة وضمان كفاءة الأداء والالتزام باللوائح.'], pr: ['الاجتماعات واللقاءات', 'الزيارات الصفية', 'التقويم المدرسي (الذاتي والخارجي)', 'الخطة التشغيلية ومتابعتها', 'اللجان والحوكمة', 'الشراكة المجتمعية'] },
+  { id: 'adm', t: 'الإدارة المدرسية', c: '#1d4ed8', ic: '🏫', ax: ['بناء خطة تشغيلية دقيقة تنظّم العمل المدرسي وتضمن انسيابيته.', 'تكامل أدوار الفريق الإداري والتعليمي وتفويض الصلاحيات بوضوح.', 'تطبيق معايير الحوكمة وضمان كفاءة الأداء والالتزام باللوائح.'], pr: ['الاجتماعات واللقاءات', 'الزيارات الصفية', 'التقويم المدرسي (الذاتي والخارجي)', 'الخطة التشغيلية ومتابعتها', 'اللجان والحوكمة'] },
   { id: 'tch', t: 'التدريس', c: '#0f766e', ic: '📚', ax: ['تخطيط الدروس وفق نواتج التعلم ونظام المسارات.', 'تنويع استراتيجيات التدريس وتوظيف التقنية والمنصات التعليمية.', 'التقويم البنائي المستمر والتغذية الراجعة الفاعلة.'], pr: ['التخطيط للدروس', 'تنويع استراتيجيات التدريس', 'توظيف التقنية ومنصة مدرستي', 'التقويم البنائي', 'المشاريع والواجبات الأدائية'] },
   { id: 'out', t: 'نواتج التعلم', c: '#7c3aed', ic: '🎯', ax: ['تحليل نتائج الاختبارات وبناء الخطط العلاجية والإثرائية.', 'الاستعداد المبكر للاختبارات الوطنية (القدرات والتحصيلي ونافس).', 'رعاية الموهوبين والمتفوقين وتحفيزهم.'], pr: ['تحليل نتائج الاختبارات', 'الخطط العلاجية والإثرائية', 'الاستعداد لاختبارات القدرات والتحصيلي', 'رعاية الموهوبين', 'تكريم المتفوقين'] },
-  { id: 'gui', t: 'التوجيه الطلابي', c: '#0891b2', ic: '🧭', ax: ['برامج وقائية وإنمائية تعزّز الصحة النفسية والسلوك الإيجابي.', 'الإرشاد الأكاديمي والمهني لاختيار المسارات والتخصص الجامعي.', 'شراكة فاعلة مع الأسرة ومتابعة الحالات الفردية.'], pr: ['البرامج الوقائية', 'دراسة الحالات الفردية', 'الإرشاد المهني والجامعي', 'تعزيز السلوك الإيجابي والانضباط', 'التواصل مع أولياء الأمور'] },
+  { id: 'gui', t: 'التوجيه الطلابي', c: '#0891b2', ic: '🧭', ax: ['برامج وقائية وإنمائية تعزّز الصحة النفسية والسلوك الإيجابي.', 'الإرشاد الأكاديمي والمهني لاختيار المسارات والتخصص الجامعي.', 'شراكة فاعلة مع الأسرة ومتابعة الحالات الفردية.'], pr: ['البرامج الوقائية', 'دراسة الحالات الفردية', 'الإرشاد المهني والجامعي', 'تعزيز السلوك الإيجابي والانضباط', 'التواصل مع أولياء الأمور', 'الشراكة المجتمعية'] },
   { id: 'pd', t: 'التطوير المهني', c: '#ea580c', ic: '📈', ax: ['تحديد الاحتياجات التدريبية وبناء خطة تطوير مهني.', 'نقل أثر التدريب إلى الممارسة الصفية.', 'بناء مجتمعات تعلم مهنية فاعلة وتبادل الخبرات.'], pr: ['الدورات التدريبية', 'مجتمعات التعلم المهنية', 'الزيارات المتبادلة', 'الدروس التطبيقية', 'الورش والقراءات التربوية'] },
   { id: 'act', t: 'النشاط الطلابي', c: '#16a34a', ic: '🏅', ax: ['برامج نوعية تعزّز الهوية الوطنية والقيم.', 'اكتشاف المواهب وتنمية المهارات عبر الأندية والمسابقات.', 'العمل التطوعي والشراكة المجتمعية.'], pr: ['خطة برامج النشاط (حسبة 10%)', 'الأندية الطلابية', 'المناسبات الوطنية والعالمية', 'المسابقات', 'البرامج التطوعية', 'الرحلات والزيارات'] },
   { id: 'env', t: 'البيئة المدرسية', c: '#ca8a04', ic: '🌿', ax: ['بيئة آمنة وصحية ومحفّزة للتعلم.', 'جاهزية المرافق والمعامل والتجهيزات.', 'خطط الأمن والسلامة والإخلاء.'], pr: ['الأمن والسلامة والإخلاء', 'النظافة والصيانة', 'تهيئة الفصول والمعامل', 'الصحة المدرسية', 'تحسين المرافق'] },
@@ -47,8 +47,20 @@ function portAdminSeed() {
   const ord = w => ['مدير', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'وكيل شؤون الطلاب', 'موجه', 'مرشد', 'رائد'].findIndex(k => w.includes(k));
   return L.sort((a, b) => ((ord(a.w) + 1) || 99) - ((ord(b.w) + 1) || 99));
 }
-function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); return P; }
+function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); return P; }
 /* ترحيل تربوي: برامج التطوير المهني (المتبادلة، التطبيقية، الدورات، مجتمعات التعلم) مكانها «التطوير المهني» لا «الإدارة المدرسية» — تُنقل مع شواهدها */
+/* ترحيل ٣: «الشراكة المجتمعية» برنامج في التوجيه الطلابي (تنتقل بشواهدها وتفاصيلها)، وشاهد التعاون مع مجمع ندى ناصر الطبي يوضع فيها */
+function portMig3(P) {
+  P.mig3 = 1; const gui = P.doms.find(d => d.id === 'gui'); if (!gui) return; const isP = t => /الشراك[ةه] المجتمعي[ةه]/.test(String(t || ''));
+  let gi = gui.pr.findIndex(p => isP(p.t)); if (gi < 0) { gui.pr.push({ t: 'الشراكة المجتمعية', n: '', who: '' }); gi = gui.pr.length - 1; }
+  const remap = (dom, i, to) => { (P.files || []).forEach(f => { if (f.dom === dom) { if (f.prog === i) { f.dom = 'gui'; f.prog = to; } else if (f.prog > i) f.prog--; } });
+    if (P.gmap) Object.keys(P.gmap).forEach(g => { P.gmap[g] = (P.gmap[g] || []).map(k => { const [dd, pp] = k.split('|'); if (dd !== dom) return k; return +pp === i ? 'gui|' + to : +pp > i ? dd + '|' + (+pp - 1) : k; }); }); };
+  P.doms.forEach(d => { if (d.id === 'gui') return;
+    for (let i = d.pr.length - 1; i >= 0; i--) if (isP(d.pr[i].t)) { const src = d.pr[i], dst = gui.pr[gi]; ['n', 'who', 'date', 'tgt', 'ben', 'imp'].forEach(k => { if (src[k] && !dst[k]) dst[k] = src[k]; }); remap(d.id, i, gi); d.pr.splice(i, 1); }
+    if (isP(d.t) && d.id !== 'gui') { (P.files || []).forEach(f => { if (f.dom === d.id) { f.dom = 'gui'; f.prog = gi; } }); d.on = false; } });
+  (P.files || []).forEach(f => { const t = normName((f.name || '') + ' ' + (f.txt || '')); if (/ندي ناصر|مجمع [^ ]{0,12} ?الطبي|المجمع الطبي/.test(t)) { f.dom = 'gui'; f.prog = gi; f.auto = 0; f.conf = 3; } });
+  if ((P.files || []).some(f => f.dom === 'gui') && !gui.pub) gui.pub = pid();
+}
 function portMig2(P) {
   P.mig2 = 1; const adm = P.doms.find(d => d.id === 'adm'), pd = P.doms.find(d => d.id === 'pd'); if (!adm || !pd) return;
   const MOVE = ['الزيارات المتبادلة', 'الدروس التطبيقية', 'الدورات التدريبية', 'مجتمعات التعلم المهنية'];
@@ -138,7 +150,7 @@ function portFilesHtml() {
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
   const nRev = P.files.filter(f => f.auto).length;
   return upl + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${f.up ? '☁️ منشور' : '⏳ على هذا الجهاز'}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span>${opts(f)}<button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
-    `<div class="acts wrap"><button type="button" class="btn sm pri" data-pa="galOpen" data-dom="all">🖼️ عرض كل الشواهد كصور</button>${(P.trash || []).length ? `<button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button>` : ''}${P.files.some(f => !f.up) ? '<button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button>' : ''}</div>`;
+    `<div class="acts wrap"><button type="button" class="btn sm pri" data-pa="galOpen" data-dom="all">🖼️ عرض كل الشواهد كصور</button>${P.files.length ? `<button type="button" class="btn sm" data-pa="smartRe" title="يقرأ كل شاهد من جديد ويضعه في برنامجه الأدق — لا يلمس ما صحّحته بيدك">🧠 إعادة القراءة والتوزيع الذكي</button>` : ''}${(P.trash || []).length ? `<button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button>` : ''}${P.files.some(f => !f.up) ? '<button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button>' : ''}</div>`;
 }
 
 /* ===================== الرسوم البيانية (SVG) ===================== */
@@ -218,9 +230,28 @@ function pfClassify(name, body, only) {
   });
   return best.s >= (only ? 1 : 2) ? best : { dom: only || 'gen', prog: -1, s: 0 };
 }
+/* 📖 قراءة نص PDF كما يراه الإنسان: كثير من ملفات PDF العربية تخزّن الحروف مقطّعة (ﺔ ﻳ د) أو معكوسة (ةرازو) بترتيب العرض لا القراءة
+   فنعيد بناء السطور من مواضع الحروف (من اليمين لليسار)، ونصل الحروف المتجاورة، ونرد الأشكال المعروضة لأصلها، ونصحّح الكلمات المعكوسة */
+async function pfPdfText(pdf, maxP) {
+  const lines = [];
+  for (let i = 1; i <= Math.min(maxP || 2, pdf.numPages); i++) { const pg = await pdf.getPage(i), tc = await pg.getTextContent(), it = tc.items.filter(x => x.str && x.str.trim()).map(x => ({ s: x.str, x: x.transform[4], y: x.transform[5], w: x.width || 0, h: Math.abs(x.transform[3]) || Math.hypot(x.transform[2], x.transform[3]) || 10 }));
+    it.sort((a, b) => b.y - a.y); const L = []; it.forEach(o => { const ln = L.find(l => Math.abs(l.y - o.y) < Math.max(2, o.h * .45)); if (ln) ln.it.push(o); else L.push({ y: o.y, it: [o] }); });
+    L.forEach(l => { l.it.sort((a, b) => (b.x + b.w) - (a.x + a.w)); let t = '', prev = null; l.it.forEach(o => { if (prev) { const gap = prev.x - (o.x + o.w); t += gap > Math.min(prev.h, o.h) * .1 ? ' ' : ''; } t += o.s; prev = o; }); lines.push(t); });
+    try { pg.cleanup(); } catch (e) { } }
+  return pfFixArText(lines.join('\n'));
+}
+function pfFixArText(t) {
+  t = String(t || '').normalize('NFKC').replace(/ـ/g, '');
+  /* حروف مفردة بينها مسافات (د ا ر ة) ← كلمة واحدة */
+  t = t.replace(/(?:^|\s)((?:[ء-ي](?:\s|$)){3,})/g, m => ' ' + m.replace(/\s+/g, '') + ' ');
+  /* الكلمات المعكوسة: «ال» في أول الكلمة شائعة جداً، و«لا» في آخرها نادرة — إن غلب المعكوس نقلب كل سطر */
+  const W = t.match(/[ء-ي]{3,}/g) || [], f = W.filter(w => /^ال/.test(w)).length, r = W.filter(w => /لا$/.test(w)).length;
+  if (r > 3 && r > f * 1.4) t = t.split('\n').map(l => [...l].reverse().join('')).join('\n');
+  return t.replace(/[ \t]+/g, ' ').trim();
+}
 async function pfPeek(file) { /* نص أول صفحتين/ورقة للتصنيف — بلا رفع ولا تخزين */
   try { const n = file.name.toLowerCase(), buf = new Uint8Array(await file.slice(0, 12 * 1024 * 1024).arrayBuffer());
-    if (/\.pdf$/.test(n)) { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise; let t = ''; for (let i = 1; i <= Math.min(2, pdf.numPages); i++) { const tc = await (await pdf.getPage(i)).getTextContent(); t += ' ' + tc.items.map(x => x.str).join(' '); } return t; }
+    if (/\.pdf$/.test(n)) { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise; const t = await pfPdfText(pdf, 2); try { await pdf.destroy(); } catch (e) { } return t; }
     if (/\.docx$/.test(n)) { const z = XLSX.CFB.read(buf, { type: 'array' }), f = XLSX.CFB.find(z, 'word/document.xml') || XLSX.CFB.find(z, '/word/document.xml'); return f ? new TextDecoder('utf-8').decode(f.content).replace(/<[^>]+>/g, ' ').slice(0, 20000) : ''; }
     if (/\.(xlsx|xls|csv)$/.test(n)) { const wb = XLSX.read(buf, { type: 'array' }); return wb.SheetNames.slice(0, 2).map(sn => XLSX.utils.sheet_to_csv(wb.Sheets[sn])).join(' ').slice(0, 20000); }
   } catch (e) { } return ''; }
@@ -246,7 +277,7 @@ async function pfAdd(files, dom, prog) {
     let D = dom, pr = prog, auto = 0, txt = '', conf = 3, why = '';
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
     else if (dom === 'auto' || prog === -2) { k++; if (nAuto > 1) toast(`🔎 قراءة الملف ${k} من ${nAuto}: ${file.name.slice(0, 40)}`); txt = await pfReadText(file); const c = pfClassify2(file.name, txt, dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; conf = c.conf; why = c.why || ''; }
-    const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto, conf, txt: txt.slice(0, 500), why }); n++; if (auto) rev.push(id);
+    const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto, conf, txt: txt.slice(0, 1500), why }); n++; if (auto) rev.push(id);
     { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); pfRevDraw(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
   save(); render();
@@ -327,7 +358,7 @@ async function portOut(op) {
   try { await portQRLib(); } catch (e) { }
   if (op !== 'xls' && PO().files.length) { try { toast('🖼️ تجهيز مصغّرات الشواهد…'); await portEnsureThumbs(); await portPlanThumbs(); } catch (e) { } }
   try { await portAspects(); await portMediaLoad(); await portFontsReady(); } catch (e) { }
-  if (PF_PDFM === 'high' || PF_PDFM === 'vector') { try { await portHiRes((n, t) => toast(`💎 أجهّز الشواهد بدقة عالية: ${n} من ${t}`)); } catch (e) { } }
+  if (PF_PDFM === 'high' || PF_PDFM === 'vector') { try { const miss = await portHiRes((n, t) => toast(`💎 أجهّز الشواهد بدقة عالية: ${n} من ${t}`)); if (miss.length) { toast(`⚠️ ${miss.length} من الشواهد بقيت بدقة منخفضة لأن ملفها الأصلي ليس على هذا الجهاز ولم يُنشر بعد: ${miss.slice(0, 3).join('، ')}${miss.length > 3 ? '…' : ''} — انشر الشواهد من الجهاز الذي رفعتها منه ثم أعد التصدير`, true); await new Promise(r => setTimeout(r, 2500)); } } catch (e) { } }
   const nm = fname(PO().title);
   if (op === 'xls') return portXls();
   if (op === 'word') return wordDoc(portWordGroups(), nm);

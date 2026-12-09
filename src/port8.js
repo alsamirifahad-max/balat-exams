@@ -115,7 +115,7 @@ async function portWebExtra() {
 
 /* ---------- PowerPoint: شرائح أصلية قابلة للتعديل لكل الأقسام الجديدة ---------- */
 const pfImgDim = u => new Promise(res => { if (!u) return res(null); const im = new Image(); im.onload = () => res({ w: im.naturalWidth || 1, h: im.naturalHeight || 1 }); im.onerror = () => res(null); im.src = u; });
-async function pfPptImg(s, u, x, y, bw, bh, o) { const d = await pfImgDim(u); if (!d) return false; const k = Math.min(bw / d.w, bh / d.h), w = d.w * k, hh = d.h * k;
+async function pfPptImg(s, u, x, y, bw, bh, o) { u = await pfToData(u); const d = await pfImgDim(u); if (!d) return false; const k = Math.min(bw / d.w, bh / d.h), w = d.w * k, hh = d.h * k;
   s.addImage(Object.assign({ data: u, x: x + (bw - w) / 2, y: y + (bh - hh) / 2, w, h: hh }, o || {})); return true; }
 function portPptx8(X) {
   const { px, T0, base, qrPng, W, Hh, c1, c2, ac, h } = X, P = PO(), hx = c => h(String(c || '#0f766e')), R = px.ShapeType.roundRect;

@@ -212,7 +212,7 @@ async function portPptx() {
       if (X.tag) T0(s, X.tag, W / 2 - 1.6, Hh - 1, 3.2, { h: .45, fontSize: 13, bold: true, color: dc, align: 'center' }); }
     if (portSecOn('dev')) for (const g of portEvItems(d)) { const its = g.it.filter(x => x.u), per = 6; for (let k = 0; k < its.length; k += per) { const part = its.slice(k, k + per), L = pfFloat(part.map(x => x.a), 266, 136), s = base('');
       T0(s, g.t, W - 7.6, .3, 7, { h: .65, fontSize: 22, bold: true, color: dc, fill: { color: 'E8ECF2' } }); const mm = Math.min((W - .9) / 266, (Hh - 1.75) / 136), ox = (W - 266 * mm) / 2;
-      part.forEach((x, i) => { const l = L[i]; s.addImage({ data: x.u, x: ox + l.x * mm, y: 1.25 + l.y * mm, w: l.w * mm, h: l.h * mm, rotate: l.r, shadow: { type: 'outer', blur: 6, offset: 3, angle: 45, color: '334155', opacity: .35 } }); });
+      for (const [i, x] of part.entries()) { const l = L[i]; s.addImage({ data: await pfToData(x.u), x: ox + l.x * mm, y: 1.25 + l.y * mm, w: l.w * mm, h: l.h * mm, rotate: l.r, shadow: { type: 'outer', blur: 6, offset: 3, angle: 45, color: '334155', opacity: .35 } }); }
       const p = g.key >= 0 ? d.pr[g.key] : null; if (p && (p.date || p.tgt || p.ben)) T0(s, [p.date && '📅 ' + p.date, p.tgt && '🎯 ' + p.tgt, pfBen(p) && '👥 ' + pfBen(p) + ' مستفيداً'].filter(Boolean).join('   ·   '), .6, .32, 5.6, { h: .55, fontSize: 11, color: '475569', align: 'left' }); } } }
   };
   SEC.end = async () => {

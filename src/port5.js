@@ -16,7 +16,7 @@ function pfRestore(ids) {
   if (n) { save(); render(); pfGalDraw(); pfPublish(); toast(`↩️ استُرجع ${n === 1 ? 'الشاهد' : n + ' شواهد'} إلى مكانه`); }
 }
 function pfPurge(ids) {
-  const P = PO(), c = pfCode(); ids.forEach(id => { const i = (P.trash || []).findIndex(f => f.id === id); if (i < 0) return; const f = P.trash.splice(i, 1)[0]; pfDel(f.id); if (P.thumbs) delete P.thumbs[f.id]; P.learn = (P.learn || []).filter(L => L.fid !== f.id); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); });
+  const P = PO(), c = pfCode(); ids.forEach(id => { const i = (P.trash || []).findIndex(f => f.id === id); if (i < 0) return; const f = P.trash.splice(i, 1)[0]; pfDel(f.id); pfDel('hi2:' + f.id); if (P.thumbs) delete P.thumbs[f.id]; P.learn = (P.learn || []).filter(L => L.fid !== f.id); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); });
   save();
 }
 function pfPurgeOld() { const P = PO(), old = (P.trash || []).filter(f => Date.now() - (f.del || 0) > PF_KEEP).map(f => f.id); if (old.length) pfPurge(old); }

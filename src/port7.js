@@ -6,16 +6,26 @@
 
 /* ---------- ١) الشواهد بدقة عالية ---------- */
 let PF_HI = {};
+/* نسخ عالية الدقة لكل شاهد: تُحفظ في ذاكرة الجهاز الدائمة (IndexedDB) فتُجهَّز مرة واحدة فقط، وتُستعمل كروابط blob لا كنصوص ضخمة
+   (أخف كثيراً على ذاكرة الآيفون)، وتُحرَّر ذاكرة كل لوحة رسم فور استعمالها — آيفون يرفض إنشاء لوحات جديدة إذا امتلأت ذاكرتها فتبقى الشواهد بالمصغّرات */
+let PF_HIMISS = [];
+const pfCvBlob = (c, q) => new Promise(r => { try { c.toBlob(b => { r(b); c.width = c.height = 0; }, 'image/jpeg', q || .88); } catch (e) { c.width = c.height = 0; r(null); } });
 async function portHiRes(prog) {
-  const P = PO(), L = portDoms().flatMap(d => P.files.filter(f => f.dom === d.id)).filter(f => !PF_HI[f.id] && (pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name)));
+  const P = PO(), L = portDoms().flatMap(d => P.files.filter(f => f.dom === d.id)).filter(f => !PF_HI[f.id] && (pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name))); PF_HIMISS = [];
   for (let i = 0; i < L.length; i++) { const f = L[i]; if (prog) prog(i + 1, L.length);
-    try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) continue;
-      if (pfIsImgRec(f)) { const c = await pfBlobCanvas(b, 2200); PF_HI[f.id] = [c.toDataURL('image/jpeg', .88)]; }
-      else { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false }).promise, n = Math.min(pdf.numPages, Math.max(1, ((P.thumbs || {})[f.id] || []).length)), out = [];
-        for (let k = 1; k <= n; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', .85)); }
-        PF_HI[f.id] = out; } } catch (e) { } }
+    try { const cached = await pfGet('hi2:' + f.id); if (Array.isArray(cached) && cached.length && cached.every(b => b && b.size)) { PF_HI[f.id] = cached.map(b => URL.createObjectURL(b)); continue; }
+      let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) { PF_HIMISS.push(f.name); continue; }
+      const out = [];
+      if (pfIsImgRec(f)) { const c = await pfBlobCanvas(b, 2200), bl = await pfCvBlob(c, .88); if (bl) out.push(bl); }
+      else { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false }).promise, n = Math.min(pdf.numPages, Math.max(1, ((P.thumbs || {})[f.id] || []).length));
+        for (let k = 1; k <= n; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; const bl = await pfCvBlob(c, .86); if (bl) out.push(bl); try { pg.cleanup(); } catch (e) { } }
+        try { await pdf.destroy(); } catch (e) { } }
+      if (!out.length) { PF_HIMISS.push(f.name); continue; }
+      PF_HI[f.id] = out.map(bl => URL.createObjectURL(bl)); try { await pfPut('hi2:' + f.id, out); } catch (e) { } } catch (e) { PF_HIMISS.push(f.name); } }
+  return PF_HIMISS;
 }
-
+/* بوربوينت يحتاج الصورة نصاً (data:) لا رابط blob */
+const pfToData = u => !u || !/^blob:/.test(u) ? Promise.resolve(u) : fetch(u).then(r => r.blob()).then(b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(''); fr.readAsDataURL(b); })).catch(() => '');
 /* ترقية المعاينة إلى الدقة العالية تدريجياً: تُفتح فوراً بالمصغّرات ثم تُستبدل كل صورة بنسختها الحادة دون أن ينتظر المستخدم */
 let PF_PVUP = 0;
 async function portPvHiRes() {
