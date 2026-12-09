@@ -137,6 +137,7 @@ async function portQA(silent) {
   portDoms().forEach(d => { const pr = d.pr.filter(p => (p.t || '').trim()); if (!pr.length) add(2, 0, `مجال «${d.t}» بلا برامج`, { l: 'أضف البرامج', a: 'go', k: 'doms' }); else if (!portFN(d)) add(1, 0, `مجال «${d.t}» بلا شواهد`, { l: 'ارفع شواهده', a: 'go', k: 'files' }); const nf = pr.filter(p => !P.files.some(f => f.dom === d.id && f.prog === d.pr.indexOf(p))).length; if (portFN(d) && nf > 2) add(0, 0, `مجال «${d.t}»: ${nf} برامج بلا شواهد`, null); });
   if (!portOutStats('t') && !portOutStats('q')) add(1, 0, 'نواتج القدرات والتحصيلي غير مضافة', { l: 'أضف ملف «ترتيب»', a: 'go', k: 'out' });
   if (!P.cover) add(0, 0, 'الغلاف بلا صورة للمدرسة — صورة حقيقية تمنحه حضوراً أقوى', { l: 'أضف صورة', a: 'go', k: 'covers' });
+  { const g = pfGenFiles(); if (g.length) add(2, 0, `${g.length} ${g.length > 2 && g.length < 11 ? 'شواهد' : 'شاهداً'} بلا مجال — لن ${g.length === 1 ? 'يظهر' : 'تظهر'} في الملف: ${g.slice(0, 3).map(f => '«' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 30) + '»').join('، ')}${g.length > 3 ? '…' : ''}`, { l: 'ضعها في أماكنها', a: 'gen' }); }
   if (P.files.some(f => f.auto)) add(1, 0, `${P.files.filter(f => f.auto).length} شواهد لم يُعتمد توزيعها`, { l: 'راجع التوزيع', a: 'rev' });
   if (!portImpact().rows.length) add(0, 0, 'لا بيانات مستفيدين أو أثر للبرامج — صفحة «أثر البرامج» لن تظهر', { l: 'أضف بطاقات البرامج', a: 'go', k: 'doms' });
   /* دمج المكررات */
@@ -156,7 +157,7 @@ function portQAShow() {
     if (a === 'pdf') { ov.hidden = true; portPdfSheet(); }
     if (a === 'pg') { ov.hidden = true; await portOut('pv'); setTimeout(() => { const p = document.querySelectorAll('#pvBody .page')[+b.dataset.p - 1]; if (p) p.scrollIntoView({ block: 'center' }); }, 400); }
     if (a === 'fix') { const x = Q.I[+b.dataset.i], f = x && x.fix; if (!f) return; ov.hidden = true;
-      if (f.a === 'go') portGoCard(f.k); if (f.a === 'rev') pfRevOpen();
+      if (f.a === 'go') portGoCard(f.k); if (f.a === 'rev') pfRevOpen(); if (f.a === 'gen') pfRevOpen(pfGenFiles().map(x => x.id));
       if (f.a === 'hires') { toast('💎 أجهّز الشواهد بدقة عالية…'); await portHiRes((n, t) => toast(`💎 دقة عالية: ${n} من ${t}`)); portQA(); }
       if (f.a === 'lay') { const d = PO().doms.find(z => z.t === f.k); if (d) { d.lay = 'tiles'; save(); render(); portQA(); } } } };
 }

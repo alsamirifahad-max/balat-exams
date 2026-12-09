@@ -105,7 +105,7 @@ const PF_LEX = [
   [/مسابقه|مسابقات|جايزه|المركز الاول|سباق|بطوله|اقرا/, 'act', /مسابقات/, 7],
   [/تطوع|التطوعي|العمل التطوعي|ساعات تطوعيه/, 'act', /تطوع/, 9],
   [/رحله|الرحلات|زياره ميدانيه|جوله ميدانيه/, 'act', /رحلات|زيارات/, 7],
-  [/اخلاء|خطه الطوارئ|الامن والسلامه|السلامه المدرسيه|طفايات|الدفاع المدني|فرضيه/, 'env', /سلامه|اخلاء/, 9],
+  [/اخلاء|الاخلاء|خطه الطوارئ|حالات الطوارئ|الامن والسلامه|السلامه المدرسيه|منسق (الامن و)?السلامه|طفاي(ه|ات)|الدفاع المدني|فرضيه|نقاط? التجمع|نقطه التجمع|مخارج الطوارئ|مسار(ات)? الاخلاء|مخطط الاخلاء|فريق الاخلاء|الحريق|انذار (ال)?حريق|الاسعافات الاوليه/, 'env', /سلامه|اخلاء/, 10],
   [/نظافه|صيانه|اصلاح|بلاغ عطل/, 'env', /نظافه|صيانه/, 7],
   [/معمل|المختبر|مختبرات|تجهيز (الفصول|فصل)|تهييه (الفصول|القاعات)|مصادر التعلم/, 'env', /فصول|معامل/, 6],
   [/الصحه المدرسيه|الوحده الصحيه|الاسعافات|تطعيم|الفحص الطبي|الموجه الصحي/, 'env', /صحه/, 8],
@@ -145,7 +145,7 @@ function pfClassify2(name, body, only) {
   const L = Object.values(C).sort((a, b) => b.s - a.s), b0 = L[0] || { dom: only || 'gen', prog: -1, s: 0 }, b1 = L.find(x => x !== b0 && !(x.dom === b0.dom && x.prog === b0.prog)) || { s: 0 };
   const top = L.filter(x => x.s > 0 && x.dom !== 'gen').slice(0, 6);
   if (b0.s < (only ? 1 : 2)) return { dom: only || 'gen', prog: -1, s: 0, conf: 0, top, why: (body || '').trim().length > 20 ? 'قرأتُ نصه ولم يطابق أي برنامج — اختر مكانه (وسأتعلّم منه)' : useName ? 'لم أجد ما يدل على مكانه — اختر برنامجه' : 'صورة بلا نص واسمها عام — اختر برنامجها' };
-  const conf = b0.prog >= 0 && b0.s >= 6 && b0.s >= b1.s * (b1.dom && b1.dom !== b0.dom ? 1.5 : 1.35) ? 2 : b0.s >= 3.5 && b0.s >= b1.s * 1.15 ? 1 : 0;
+  const conf = b0.prog >= 0 && b0.s >= 6 && b0.s >= b1.s * (b1.dom && b1.dom !== b0.dom ? 1.5 : 1.6) ? 2 : b0.s >= 3.5 && b0.s >= b1.s * 1.15 ? 1 : 0;
   const nm = o => { const d = P.doms.find(x => x.id === o.dom); return d ? (o.prog >= 0 && d.pr[o.prog] ? d.pr[o.prog].t : d.t) : ''; };
   return { dom: b0.dom, prog: b0.prog, s: b0.s, conf, top, alt: b1.s ? { dom: b1.dom, prog: b1.prog } : null, why: conf < 2 && b1.s ? `متردد بين «${nm(b0)}» و«${nm(b1)}» — اختر الأدق` : conf < 2 ? 'الدلائل قليلة — تأكد من الموضع' : '' };
 }
@@ -162,12 +162,12 @@ function pfRevOpen(ids) {
 function pfRevDraw() {
   const ov = document.getElementById('pfRev'); if (!ov || ov.hidden || !PF_REV) return; const P = PO(), L = PF_REV.map(id => P.files.find(f => f.id === id)).filter(Boolean).sort((a, b) => (a.conf ?? 0) - (b.conf ?? 0) || (a.dom === 'gen' ? -1 : 1)), TH = P.thumbs || {};
   const opts = f => `<option value="gen"${f.dom === 'gen' ? ' selected' : ''}>📁 بلا مجال (لا يظهر في الملف)</option>${P.doms.map(d => `<optgroup label="${esc(d.ic + ' ' + d.t)}"><option value="${d.id}|-1"${f.dom === d.id && f.prog < 0 ? ' selected' : ''}>${esc(d.t)} — شواهد عامة</option>${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}"${f.dom === d.id && f.prog === pi ? ' selected' : ''}>${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}`;
-  const nLo = L.filter(f => f.auto && (f.conf ?? 0) < 2).length, nOk = L.filter(f => !f.auto).length;
+  const isG = f => f.dom === 'gen' || !P.doms.some(d => d.id === f.dom), nLo = L.filter(f => isG(f) || f.auto && (f.conf ?? 0) < 2).length, nOk = L.filter(f => !f.auto && !isG(f)).length;
   ov.innerHTML = `<div class="pfr-box"><div class="pfr-hd"><div><b>🔎 مراجعة توزيع الشواهد</b><small>${L.length} ملفاً · ${nOk ? `✓ ${nOk} معتمد · ` : ''}${nLo ? `⚠️ ${nLo} يحتاج نظرتك` : 'كل المواضع واثقة'}</small></div><button type="button" class="pfr-x" data-r="x" title="إغلاق">✕</button></div>
-    <div class="pfr-l">${L.map(f => { const t = (TH[f.id] || [])[0], c = f.auto ? (f.conf ?? 0) : 3; return `<div class="pfr-r c${c}" data-id="${f.id}"><div class="pfr-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</div>
-      <div class="pfr-m"><input class="in sm" data-r="nm" data-id="${f.id}" value="${esc(String(f.name).replace(/\.[^.]+$/, ''))}" title="اسم الشاهد (يمكنك تعديله)"><select class="in sm" data-r="mv" data-id="${f.id}">${opts(f)}</select>
-        <small>${c === 3 ? '✓ معتمد' : c === 2 ? '✅ واثق من الموضع' : c === 1 ? '🟡 ' + esc(f.why || 'موضع مرجّح — تأكد منه') : '⚠️ ' + esc(f.why || 'لم أتأكد — اختر الموضع')}${f.txt ? ` · 📝 قرأتُ: «${esc(f.txt.slice(0, 70))}${f.txt.length > 70 ? '…' : ''}»` : ''}</small></div>
-      <div class="pfr-bt"><button type="button" class="btn sm" data-r="mvs" data-id="${f.id}" title="نقل ذكي: اقتراحات وبحث وإنشاء برنامج">🎯</button>${f.auto ? `<button type="button" class="btn sm${c >= 1 ? ' pri' : ''}" data-r="ok" data-id="${f.id}" title="اعتماد">✓</button>` : '<span class="pfr-ok">✓</span>'}<button type="button" class="btn sm ghost" data-r="del" data-id="${f.id}" title="حذف (يُسترجع من السلة)">🗑</button></div></div>`; }).join('')}</div>
+    <div class="pfr-l">${L.map(f => { const t = (TH[f.id] || [])[0], gen = f.dom === 'gen' || !P.doms.some(d => d.id === f.dom), c = gen ? 0 : f.auto ? (f.conf ?? 0) : 3; return `<div class="pfr-r c${c}" data-id="${f.id}"><div class="pfr-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</div>
+      <div class="pfr-m"><input class="in sm" data-r="nm" data-id="${f.id}" value="${esc(String(f.name).replace(/\.[^.]+$/, ''))}" title="اسم الشاهد (يمكنك تعديله)"><button type="button" class="btn sm pfr-pl" data-r="mvs" data-id="${f.id}" title="نقل ذكي">🎯 ${esc(pfPlaceLbl(f))} <small>· تغيير</small></button>
+        <small>${gen ? '⚠️ بلا مجال — لن يظهر في الملف، المس «🎯» واختر مكانه' : c === 3 ? '✓ معتمد' : c === 2 ? '✅ واثق من الموضع' : c === 1 ? '🟡 ' + esc(f.why || 'موضع مرجّح — تأكد منه') : '⚠️ ' + esc(f.why || 'لم أتأكد — اختر الموضع')}${f.txt ? ` · 📝 قرأتُ: «${esc(f.txt.slice(0, 70))}${f.txt.length > 70 ? '…' : ''}»` : ''}</small></div>
+      <div class="pfr-bt">${gen ? '' : f.auto ? `<button type="button" class="btn sm${c >= 1 ? ' pri' : ''}" data-r="ok" data-id="${f.id}" title="اعتماد">✓</button>` : '<span class="pfr-ok">✓</span>'}<button type="button" class="btn sm ghost" data-r="del" data-id="${f.id}" title="حذف (يُسترجع من السلة)">🗑</button></div></div>`; }).join('')}</div>
     <div class="pfr-ft"><button type="button" class="btn pri" data-r="all">✓ اعتماد الكل${nLo ? ` (${nLo} بحاجة لنظرتك)` : ''}</button><button type="button" class="btn ghost" data-r="x">لاحقاً</button></div></div>`;
 }
 function pfRevSet(f, v) { const P = PO(), [dm, pr] = v.split('|'); f.dom = dm; f.prog = pr == null ? -1 : +pr; f.auto = 0; f.conf = 3; const d = P.doms.find(x => x.id === dm); if (d && !d.pub) d.pub = pid(); pfLearn(f); save(); }

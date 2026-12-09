@@ -6,6 +6,8 @@
 const PF_DCOL = ['#1d4ed8', '#0f766e', '#7c3aed', '#0891b2', '#ea580c', '#16a34a', '#ca8a04', '#db2777', '#e11d48', '#0e7490', '#4338ca', '#65a30d'];
 const PF_DSUG = [['الشراكة المجتمعية', '🤝'], ['الصحة المدرسية', '🩺'], ['التحول الرقمي', '💻'], ['القيم والمواطنة', '🇸🇦'], ['الموهبة والإبداع', '🌟'], ['الجودة والتميز', '🏆'], ['الأمن والسلامة', '🛡️'], ['القراءة والمكتبة', '📖'], ['البحث العلمي', '🧪'], ['الإعلام المدرسي', '📣']];
 const pfPlName = (dom, prog) => { const d = PO().doms.find(x => x.id === dom); return d ? (prog >= 0 && d.pr[prog] ? d.pr[prog].t : d.t + ' — عام') : 'بلا مجال'; };
+/* شواهد بلا مجال (أو مجالها محذوف/مخفي): لا تظهر في الملف — يجب ألا تبقى خفية */
+function pfGenFiles() { const P = PO(); return P.files.filter(f => f.dom === 'gen' || !P.doms.some(d => d.id === f.dom)); }
 const pfFitPct = s => Math.max(8, Math.min(98, Math.round(100 * (1 - Math.exp(-s / 11)))));
 
 /* ---------- نقل برنامج كامل إلى مجال آخر (بشواهده وتفاصيله وروابط خريطة الأثر) ---------- */
@@ -136,10 +138,11 @@ document.addEventListener('input', e => { const B = PF_DB; if (!B) return; const
   if (id === 'pfDbC') { B.c = e.target.value; pfDbDraw(); } });
 
 /* ========== ٣) نقاط الدخول ========== */
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="mvSheet"],[data-pa="domBuild"],[data-pa="domLink"],[data-g="mvs"],[data-r="mvs"]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="mvSheet"],[data-pa="domBuild"],[data-pa="domLink"],[data-pa="genFix"],[data-g="mvs"],[data-r="mvs"]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   const a = b.dataset.pa || b.dataset.g || b.dataset.r;
   if (a === 'mvSheet') pfMoveOpen([b.dataset.id]);
   if (a === 'domBuild') pfDomBuild();
+  if (a === 'genFix') { const g = pfGenFiles().map(f => f.id); if (g.length) pfRevOpen(g); }
   if (a === 'domLink') pfDomBuild({ dom: b.dataset.id });
   if (a === 'mvs' && b.dataset.g) { const ids = [...(PF_G ? PF_G.sel : [])]; if (ids.length) pfMoveOpen(ids, () => { if (PF_G) PF_G.sel.clear(); pfGalDraw(); }); }
   if (a === 'mvs' && b.dataset.r) pfMoveOpen([b.dataset.id], () => pfRevDraw()); }, true);
