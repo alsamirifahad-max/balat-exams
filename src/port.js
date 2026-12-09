@@ -135,7 +135,8 @@ function portFilesHtml() {
   if (!P.files.length) return upl;
   const opts = (f) => `<select class="in sm" data-pa="fMove" data-id="${f.id}"><option value="gen"${f.dom === 'gen' ? ' selected' : ''}>📁 ملفات عامة</option>${P.doms.map(d => `<optgroup label="${esc(d.ic + ' ' + d.t)}"><option value="${d.id}|-1"${f.dom === d.id && f.prog < 0 ? ' selected' : ''}>${esc(d.t)} — عام</option>${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}"${f.dom === d.id && f.prog === pi ? ' selected' : ''}>${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}</select>`;
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
-  return upl + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${f.up ? '☁️ منشور' : '⏳ على هذا الجهاز'}${f.auto ? ' · 🪄 صُنِّف تلقائياً' : ''}</small></span>${opts(f)}<button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
+  const nRev = P.files.filter(f => f.auto).length;
+  return upl + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${f.up ? '☁️ منشور' : '⏳ على هذا الجهاز'}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span>${opts(f)}<button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
     (P.files.some(f => !f.up) ? '<div class="acts wrap"><button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button></div>' : '');
 }
 
@@ -199,10 +200,10 @@ async function pfPublish() {
   if (ch) { save(); if (TAB === 'port') render(); }
 }
 /* ===== 🪄 التصنيف الذكي: من اسم الملف ومحتواه (PDF/Word/Excel) إلى المجال والبرنامج ===== */
-const PF_SYN = { 'تقويم المدرسي': 'تقويم ذاتي خارجي تميز مدرسي', 'منصه': 'منصه مدرستي يدخلوا دخول المنصه', 'حسبه': 'اسناد نشاط 10 حصص', 'الخطه التشغيليه': 'تشغيليه خطه متابعه', 'شراكه': 'شراكه مجتمعيه اسره', 'اجتماع': 'اجتماعات لقاءات لقاء محضر', 'صفي': 'صفيه فنيه فني اشرافيه', 'متبادل': 'تبادل متبادله تبادليه', 'تطبيقي': 'تطبيقيه نموذجي نموذجيه', 'دوره': 'دورات تدريب تدريبيه ورشه', 'مجتمع': 'مجتمعات plc مهنيه', 'تحليل': 'نتايج تحليل', 'علاجي': 'علاجيه اثرايي اثراييه', 'قدرات': 'قدرات تحصيلي نافس', 'موهوب': 'موهبه موهوبين', 'تكريم': 'متفوقين تكريم', 'وقايي': 'وقاييه توعيه', 'حاله': 'حالات دراسه', 'مهني': 'مهني جامعي مسارات', 'سلوك': 'سلوك انضباط مواظبه', 'اوليا': 'اولياء امور اسره', 'ناد': 'اندي اندیه نادي', 'مناسب': 'مناسبات يوم وطني عالمي', 'مسابق': 'مسابقه مسابقات', 'تطوع': 'تطوعي تطوعيه', 'رحل': 'رحله رحلات زيارات ميدانيه', 'سلام': 'سلامه اخلاء امن', 'نظاف': 'نظافه صيانه', 'معامل': 'معمل مختبر فصول', 'صحه': 'صحيه صحه', 'تعاوني': 'تعاوني مجموعات', 'خراي': 'خرايط ذهنيه', 'مشروع': 'مشروعات مشاريع', 'عصف': 'عصف ذهني', 'لعب': 'لعب محاكاه', 'مقلوب': 'مقلوب', 'تخطيط': 'تحضير تخطيط', 'تقنيه': 'تقنيه منصه مدرستي', 'تقويم': 'تقويم اختبارات قصيره' };
-const PF_DKW = { adm: 'اداره اداري اجتماع زياره زيارات', tch: 'تدريس درس دروس تحضير منهج', out: 'نتايج نواتج تحليل اختبار نافس قدرات تحصيلي', gui: 'توجيه ارشاد مرشد سلوك حاله', pd: 'تطوير مهني دوره تدريب مجتمعات', act: 'نشاط مسابقه نادي تطوع رحله مناسبه', env: 'بيئه سلامه اخلاء صيانه نظافه', al: 'تعلم نشط استراتيجيه تعاوني' };
+const PF_SYN = { 'تقويم المدرسي': 'تقويم ذاتي خارجي تميز مدرسي', 'منصه': 'منصه مدرستي يدخلوا دخول المنصه', 'حسبه': 'اسناد نشاط 10 حصص', 'الخطه التشغيليه': 'تشغيليه خطه متابعه', 'شراكه': 'شراكه مجتمعيه اسره', 'اجتماع': 'اجتماعات لقاءات لقاء محضر', 'صفي': 'صفيه فنيه فني اشرافيه', 'متبادل': 'تبادل متبادله تبادليه', 'تطبيقي': 'تطبيقيه نموذجي نموذجيه', 'دوره': 'دورات تدريب تدريبيه ورشه متدرب متدربين ساعات تدريبيه حضور', 'مجتمع': 'مجتمعات plc مهنيه', 'تحليل': 'نتايج تحليل', 'علاجي': 'علاجيه اثرايي اثراييه', 'قدرات': 'قدرات تحصيلي نافس', 'موهوب': 'موهبه موهوبين', 'تكريم': 'متفوقين تكريم', 'وقايي': 'وقاييه توعيه', 'حاله': 'حالات دراسه', 'مهني': 'مهني جامعي مسارات', 'سلوك': 'سلوك انضباط مواظبه', 'اوليا': 'اولياء امور اسره', 'ناد': 'اندي اندیه نادي', 'مناسب': 'مناسبات يوم وطني عالمي', 'مسابق': 'مسابقه مسابقات', 'تطوع': 'تطوعي تطوعيه', 'رحل': 'رحله رحلات زيارات ميدانيه', 'سلام': 'سلامه اخلاء امن', 'نظاف': 'نظافه صيانه', 'معامل': 'معمل مختبر فصول', 'صحه': 'صحيه صحه', 'تعاوني': 'تعاوني مجموعات', 'خراي': 'خرايط ذهنيه', 'مشروع': 'مشروعات مشاريع', 'عصف': 'عصف ذهني', 'لعب': 'لعب محاكاه', 'مقلوب': 'مقلوب', 'تخطيط': 'تحضير تخطيط', 'تقنيه': 'تقنيه منصه مدرستي', 'تقويم': 'تقويم اختبارات قصيره' };
+const PF_DKW = { adm: 'اداره اداري اجتماع زياره زيارات', tch: 'تدريس درس دروس تحضير منهج', out: 'نتايج نواتج تحليل اختبار نافس قدرات تحصيلي', gui: 'توجيه ارشاد مرشد سلوك حاله', pd: 'تطوير مهني دوره تدريب مجتمعات متدرب متدربين تدريبيه ساعات', act: 'نشاط مسابقه نادي تطوع رحله مناسبه', env: 'بيئه سلامه اخلاء صيانه نظافه', al: 'تعلم نشط استراتيجيه تعاوني' };
 const pfStem = w => { w = w.replace(/^(وال|بال|فال|كال|لل|ال)/, '').replace(/(ات|ين|ون|يه|ه|ي)$/, ''); return w.length > 4 ? w.slice(0, 5) : w; };
-const pfToks = t => { const s0 = normName(String(t || '').normalize('NFKC').replace(/[_\-.()\[\]0-9٠-٩]+/g, ' ')).split(' ').filter(w => w.length > 1); const L = new Set(); s0.forEach(w => { L.add(pfStem(w)); L.add(pfStem([...w].reverse().join(''))); }); return L; };
+const pfToks = t => { const s0 = normName(String(t || '').normalize('NFKC').replace(/[^\p{L}]+/gu, ' ')).split(' ').filter(w => w.length > 1); const L = new Set(); s0.forEach(w => { L.add(pfStem(w)); L.add(pfStem([...w].reverse().join(''))); }); return L; };
 function pfScore(T, txt) { let s = 0; pfToks(txt).forEach(w => { if (w.length > 1 && T.has(w)) s += w.length > 3 ? 2 : 1; }); return s; }
 function pfClassify(name, body, only) {
   const P = PO(), TN = pfToks(name), TB = body ? pfToks(body.slice(0, 4000)) : new Set(); let best = { dom: only || 'gen', prog: -1, s: 0 };
@@ -236,16 +237,18 @@ async function pfAdd(files, dom, prog) {
   /* ملف موجود مسبقاً (نفس الاسم والحجم): يُنقل لمكانه الصحيح بدل تكراره */
   let moved = 0; ex.forEach(x => { const dup = P.files.find(f => f.size === x.file.size && normName(f.name) === normName(x.file.name)) || P.files.find(f => f.size === x.file.size && x.m && x.m.was && x.m.was.includes(f.name)); if (dup) { x.dup = 1; dup.name = x.file.name; const fx = fixed.get(x.file); if (fx && (dup.dom !== fx.dom || dup.prog !== fx.prog)) { dup.dom = fx.dom; dup.prog = fx.prog; dup.auto = 0; dup.name = x.file.name; moved++; const dd = P.doms.find(y => y.id === fx.dom); if (dd && !dd.pub) dd.pub = pid(); } } });
   files = ex.filter(x => !x.dup).map(x => x.file); if (moved) toast(`↪️ نُقل ${moved} من الشواهد الموجودة إلى أماكنها الصحيحة`);
-  if (files.length > 1 || prog === -2) toast('🪄 جارٍ قراءة الملفات وتصنيفها…');
+  const nAuto = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2)).length, nImg = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2) && pfIsImg(f)).length, rev = []; let k = 0;
+  if (nAuto) toast(nImg ? `🔎 أقرأ محتوى ${nAuto} ملفاً (منها ${nImg} صورة تُقرأ نصوصها)…` : '🪄 جارٍ قراءة الملفات وتصنيفها…');
   for (const file of files) { if (file.size > 150 * 1024 * 1024) { big.push(file.name); continue; }
-    let D = dom, pr = prog, auto = 0;
+    let D = dom, pr = prog, auto = 0, txt = '', conf = 3, why = '';
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
-    else if (dom === 'auto' || prog === -2) { const c = pfClassify(file.name, await pfPeek(file), dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; }
-    const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto }); n++;
-    { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); } });
+    else if (dom === 'auto' || prog === -2) { k++; if (nAuto > 1) toast(`🔎 قراءة الملف ${k} من ${nAuto}: ${file.name.slice(0, 40)}`); txt = await pfReadText(file); const c = pfClassify2(file.name, txt, dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; conf = c.conf; why = c.why || ''; }
+    const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto, conf, txt: txt.slice(0, 500), why }); n++; if (auto) rev.push(id);
+    { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); pfRevDraw(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
   save(); render();
-  if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع — راجعها في «الملفات والشواهد»`, false); }
+  if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع`, false); }
+  if (rev.length) pfRevOpen(rev);
   if (big.length) toast('ملفات كبيرة جداً لم تُرفق: ' + big.join('، '), true);
   pfPublish();
 }
@@ -258,12 +261,13 @@ async function pfThumb(id, blob) {
     if (/pdf/.test(t) || /\.pdf$/.test(n)) { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise;
       for (let i = 1; i <= Math.min(2, pdf.numPages); i++) { const pg = await pdf.getPage(i), vp0 = pg.getViewport({ scale: 1 }), sc = 300 / Math.max(vp0.width, vp0.height), vp = pg.getViewport({ scale: sc * 1.4 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; out.push(shrink(c, c.width, c.height)); }
       out.pages = pdf.numPages; }
+    else if (/\.(docx|xlsx|xls|csv|pptx)$/.test(n)) out.push(...await pfOfficeThumb(blob));
     else if (/image/.test(t) || /\.(jpe?g|png|webp)$/.test(n)) { const u = URL.createObjectURL(blob), im = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u; }); out.push(shrink(im, im.naturalWidth, im.naturalHeight)); URL.revokeObjectURL(u); }
   } catch (e) { } return out;
 }
 async function portEnsureThumbs() {
   const P = PO(); P.thumbs = P.thumbs || {}; let ch = false;
-  for (const f of P.files) { if (P.thumbs[f.id] && P.thumbs[f.id].length || !/pdf|image/.test(f.type || '') && !/\.(pdf|jpe?g|png|webp)$/i.test(f.name)) continue;
+  for (const f of P.files) { if (P.thumbs[f.id] && P.thumbs[f.id].length || !/pdf|image/.test(f.type || '') && !/\.(pdf|jpe?g|png|webp|docx|xlsx|xls|csv|pptx)$/i.test(f.name)) continue;
     let b = await pfGet(f.id); if (!b && f.up) { try { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = new File([await r.blob()], f.name, { type: f.type }); } catch (e) { } }
     if (b) { if (!b.name) b = new File([b], f.name, { type: f.type }); const t = await pfThumb(f.id, b); if (t.length) { P.thumbs[f.id] = t; ch = true; } } }
   if (ch) save();
@@ -288,7 +292,7 @@ document.addEventListener('input', e => { const el = e.target.closest && e.targe
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const a = el.dataset.pa, P = PO();
   if (a === 'upload' && el.files.length) { pfAdd([...el.files], el.dataset.dom, el.dataset.prog); el.value = ''; }
   if (a === 'cntImp' && el.files[0]) { portImport(el.files[0]); el.value = ''; }
-  if (a === 'fMove') { const f = P.files.find(x => x.id === el.dataset.id); if (f) { const [dm, pr] = el.value.split('|'); f.dom = dm; f.prog = pr == null ? -1 : +pr; f.auto = 0; save(); render(); pfPublish(); toast('نُقل الملف ✓'); } }
+  if (a === 'fMove') { const f = P.files.find(x => x.id === el.dataset.id); if (f) { const [dm, pr] = el.value.split('|'); f.dom = dm; f.prog = pr == null ? -1 : +pr; f.auto = 0; f.conf = 3; pfLearn(f); save(); render(); pfPublish(); toast('نُقل الملف ✓ — وسأتذكّر ذلك في التصنيفات القادمة'); } }
   if (a === 'domOn') { P.doms[+el.dataset.i].on = el.checked; save(); render(); }
   if (a === 'pick' && el.value) { const [n, w] = el.value.split('|'); P[el.dataset.l].push({ n, w: el.dataset.l === 'team' ? '' : w }); save(); render(); }
 });
@@ -307,6 +311,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'domAdd') { const id = 'd' + Date.now().toString(36); P.doms.push({ id, t: 'مجال جديد', c: '#0e7490', ic: '🌟', on: true, ax: [], pr: [{ t: '', n: '', who: '' }], url: '', pub: '' }); PORT_OPEN[id] = 1; save(); render(); }
   if (a === 'domDel') { const i = +b.dataset.i, d = P.doms[i]; P.doms.splice(i, 1); save(); render(); pfToastU('حُذف المجال', () => { P.doms.splice(i, 0, d); save(); render(); }); }
   if (a === 'fOpen') pfOpen(b.dataset.id);
+  if (a === 'revOpen') pfRevOpen();
   if (a === 'fDel') { const i = P.files.findIndex(f => f.id === b.dataset.id), f = P.files[i]; P.files.splice(i, 1); save(); render(); pfToastU('حُذف الملف', () => { P.files.splice(i, 0, f); save(); render(); }); setTimeout(() => { if (!P.files.includes(f)) { pfDel(f.id); if (P.thumbs) { delete P.thumbs[f.id]; save(); } const c = pfCode(); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); pfPublish(); } }, 8000); }
   if (a === 'fSync') { toast('جارٍ النشر…'); pfPublish().then(() => toast(PO().files.some(f => !f.up) ? 'تعذر نشر بعض الملفات — تحقق من الاتصال ورمز المزامنة' : '☁️ نُشرت جميع الملفات', PO().files.some(f => !f.up))); }
   if (a === 'out') portOut(b.dataset.op);
