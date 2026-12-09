@@ -127,15 +127,16 @@ async function portWebPublish(quiet) {
     out: [A.T && { n: 'تحصيلي', v: A.T.last, y: A.T.ys[A.T.ys.length - 1], reg: A.T.reg }, A.Q && { n: 'قدرات', v: A.Q.last, y: A.Q.ys[A.Q.ys.length - 1], reg: A.Q.reg }].filter(Boolean),
     doms: portDoms().map(dm => ({ t: dm.t, c: dm.c, ic: dm.ic, ax: dm.ax.filter(Boolean), tag: portDX(dm).tag, pr: dm.pr.map((p, pi) => ({ t: p.t, n: portPN(dm, pi), date: p.date || '', tgt: p.tgt || '', ben: pfBen(p), imp: p.imp || '', f: P.files.filter(f => f.dom === dm.id && f.prog === pi && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })).filter(p => (p.t || '').trim()), g: P.files.filter(f => f.dom === dm.id && f.prog < 0 && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })),
     ts: Date.now() };
+  try { Object.assign(d, await portWebExtra()); } catch (e) { console.warn('webExtra', e); }
   try { const r = await fetch('/api/sync?pfidx=' + P.webId, { method: 'PUT', headers: { 'x-code': c, 'content-type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw 0; P.webUp = 1; P.webTs = Date.now(); save(); if (!quiet) { render(); toast('📱 نُشرت النسخة التفاعلية للملف'); } return true; } catch (e) { if (!quiet) toast('تعذر النشر — تحقق من الاتصال', true); return false; }
 }
 function portShareCard() {
   const P = PO(), u = portWebUrl();
   return `<div class="pf-shr"><div class="pf-shq">${u ? portQR(u, 150, portTheme().th === 'moe' ? '#0b3b5c' : PF_THEMES.find(x => x.k === portTheme().th).c[1]) : '<div class="pf-shn">📱</div>'}</div><div class="pf-sht">
-    <b>${u ? 'النسخة التفاعلية منشورة' : 'انشر نسخة تفاعلية من الملف'}</b><small>${u ? `آخر تحديث: ${new Date(P.webTs || Date.now()).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })} · تتحدث تلقائياً مع كل نشر للشواهد` : 'صفحة ويب أنيقة فيها الرؤية والأهداف والفريق والمجالات وبرامجها وكل الشواهد — يفتحها المشرف من جواله بمسح الباركود المطبوع على الغلاف'}</small>
+    <b>${u ? 'النسخة التفاعلية منشورة' : 'انشر نسخة تفاعلية من الملف'}</b><small>${u ? `آخر تحديث: ${new Date(P.webTs || Date.now()).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })} · تتحدث تلقائياً مع كل نشر للشواهد` : 'صفحة ويب أنيقة فيها ملخص المشرف وقصة العام والرؤية والأهداف والفريق وقبل/بعد وصوت المستفيدين وخريطة الأثر والمجالات وبرامجها وكل الشواهد — يفتحها المشرف من جواله بمسح الباركود المطبوع على الغلاف'}</small>
     <div class="acts wrap"><button type="button" class="btn sm pri" data-pa="webPub">${u ? '↻ تحديث النسخة' : '📱 انشر الآن'}</button>${u ? `<button type="button" class="btn sm" data-pa="webCopy">📋 نسخ الرابط</button><a class="btn sm ghost" href="${u}" target="_blank" rel="noopener">فتح ↗</a>` : ''}</div>
     <label class="pf-chk"><input type="checkbox" data-pa="secOn" data-k="qr" ${portSecOn('qr') ? 'checked' : ''}> إظهار باركود النسخة التفاعلية على غلاف الملف</label></div></div>
-    <div class="pf-exp"><b>تصدير بوربوينت</b><small>كل نص وجدول ورسم بياني وصورة عنصرٌ مستقل تعدّله في PowerPoint أو Keynote أو Google Slides</small><button type="button" class="btn pri" data-pa="pptx">📊 تصدير PowerPoint</button></div>`;
+    <div class="pf-exp"><b>تصدير بوربوينت</b><small>كل أقسام الملف بترتيبك نفسه — كل نص وجدول ورسم بياني وصورة عنصرٌ مستقل تعدّله في PowerPoint أو Keynote أو Google Slides</small><button type="button" class="btn pri" data-pa="pptx">📊 تصدير PowerPoint</button></div>`;
 }
 
 /* ---------- ٦) بوربوينت قابل للتعديل ---------- */
@@ -146,7 +147,7 @@ async function portPptx() {
   const P = PO(), C = portCounts(), D = portDoms(), T = portTheme(), TH = PF_THEMES.find(x => x.k === T.th), FAM = (PF_FONTS.find(x => x[0] === T.fn) || PF_FONTS[0])[1], h = c => c.replace('#', '');
   const px = new PptxGenJS(); px.layout = 'LAYOUT_WIDE'; px.rtlMode = true; px.title = P.title; px.company = S.s.school || '';
   const W = 13.333, Hh = 7.5, c1 = h(TH.c[0]), c2 = h(TH.c[1]), ac = h(TH.c[2]);
-  const T0 = (s, x, y, w, hh, o) => s.addText(String(x == null ? '' : x), Object.assign({ x: y, y: w, w: hh, fontFace: FAM, fontSize: 16, color: '0F172A', align: 'right', rtlMode: true, valign: 'middle', lang: 'ar-SA' }, o));
+  const T0 = (s, x, y, w, hh, o) => s.addText(Array.isArray(x) ? x : String(x == null ? '' : x), Object.assign({ x: y, y: w, w: hh, fontFace: FAM, fontSize: 16, color: '0F172A', align: 'right', rtlMode: true, valign: 'middle', lang: 'ar-SA' }, o));
   const base = (title) => { const s = px.addSlide(); s.background = { color: 'F8FAFC' }; s.addShape(px.ShapeType.rect, { x: 0, y: 0, w: W, h: .12, fill: { color: c1 } }); s.addShape(px.ShapeType.rect, { x: W * .66, y: 0, w: W * .34, h: .12, fill: { color: ac } });
     if (title) { T0(s, title, .6, .35, W - 1.2, { h: .7, fontSize: 26, bold: true, color: c2, align: 'center' }); s.addShape(px.ShapeType.line, { x: W / 2 - 1.2, y: 1.08, w: 2.4, h: 0, line: { color: ac, width: 2.5 } }); }
     T0(s, `${P.title} · ${P.year}`, .4, Hh - .45, 6, { h: .35, fontSize: 9, color: '64748B', align: 'left' }); T0(s, S.s.school || '', W - 6.4, Hh - .45, 6, { h: .35, fontSize: 9, color: c1, bold: true }); return s; };
@@ -159,30 +160,44 @@ async function portPptx() {
     T0(s, P.title, .8, 2.8, W - 1.6, { h: 1.1, fontSize: 44, bold: true, color: 'FFFFFF', align: 'center' }); T0(s, P.slogan, .8, 3.85, W - 1.6, { h: .6, fontSize: 20, color: 'E2E8F0', align: 'center' });
     const K = [[portSum(C.c), 'طالباً'], [C.t, 'معلماً'], [D.length, 'مجالات'], [D.reduce((a, d) => a + portPrN(d), 0), 'برنامجاً']]; K.forEach((k, i) => { const x = W / 2 - K.length * 1.05 + i * 2.1; s.addShape(px.ShapeType.roundRect, { x, y: 4.75, w: 1.9, h: 1, fill: { color: 'FFFFFF', transparency: 85 }, line: { color: 'FFFFFF', transparency: 60 }, rectRadius: .15 }); T0(s, String(k[0]), x, 4.8, 1.9, { h: .55, fontSize: 24, bold: true, color: 'FFFFFF', align: 'center' }); T0(s, k[1], x, 5.3, 1.9, { h: .4, fontSize: 12, color: 'E2E8F0', align: 'center' }); });
     const u = portWebUrl(); if (u && portSecOn('qr')) { const q = await qrPng(u, 300); if (q) { s.addImage({ data: q, x: .5, y: Hh - 1.9, w: 1.3, h: 1.3 }); T0(s, 'الملف التفاعلي', .3, Hh - .55, 1.7, { h: .3, fontSize: 9, color: 'FFFFFF', align: 'center' }); } } }
-  /* المقدمة والرؤية والأهداف */
+  const SEC = {};
+  SEC.intro = async () => {
   if (portSecOn('intro')) { const s = base('المقدمة'); T0(s, P.intro, 1, 1.5, W - 2, { h: 4.6, fontSize: 20, lineSpacingMultiple: 1.4, valign: 'top' }); }
+  };
+  SEC.vm = async () => {
   if (portSecOn('vm')) { const s = base('الرؤية والرسالة والقيم'); [['الرؤية', P.vision, '7B62B8'], ['الرسالة', P.mission, '2A86A3']].forEach(([t, v, c], i) => { const y = 1.45 + i * 1.75; s.addShape(px.ShapeType.roundRect, { x: .8, y, w: W - 1.6, h: 1.55, fill: { color: 'FFFFFF' }, line: { color: c, width: 1.5 }, rectRadius: .12 }); s.addShape(px.ShapeType.rect, { x: W - .95, y, w: .15, h: 1.55, fill: { color: c } }); T0(s, t, W - 3, y + .08, 1.9, { h: .45, fontSize: 16, bold: true, color: c }); T0(s, v, 1, y + .5, W - 2.1, { h: .95, fontSize: 16 }); });
     const V = P.values.filter(v => v.t); V.forEach((v, i) => { const n = V.length, w = Math.min(2, (W - 1.6) / n - .15), x = W - .8 - (i + 1) * (w + .15) + .15; s.addShape(px.ShapeType.roundRect, { x, y: 5.15, w, h: .75, fill: { color: '138078' }, rectRadius: .3 }); T0(s, (v.i || '') + ' ' + v.t, x, 5.15, w, { h: .75, fontSize: 15, bold: true, color: 'FFFFFF', align: 'center' }); }); }
+  };
+  SEC.goals = async () => {
   if (portSecOn('goals')) { const G2 = P.goals.filter(g => g.t), s = base('أهداف المدرسة'), cols = G2.length > 4 ? 3 : 2, w = (W - 1.6 - (cols - 1) * .3) / cols, hh = Math.min(1.6, 4.9 / Math.ceil(G2.length / cols) - .2);
     G2.forEach((g, i) => { const c = h(PF_GC[i % PF_GC.length]), x = W - .8 - (i % cols + 1) * w - (i % cols) * .3, y = 1.4 + Math.floor(i / cols) * (hh + .2); s.addShape(px.ShapeType.roundRect, { x, y, w, h: hh, fill: { color: 'FFFFFF' }, line: { color: c, width: 1.5 }, rectRadius: .12 }); T0(s, `${i + 1}. ${g.t}`, x + .15, y + .08, w - .3, { h: .5, fontSize: 16, bold: true, color: c }); T0(s, g.d, x + .15, y + .55, w - .3, { h: hh - .65, fontSize: 12.5, color: '334155', valign: 'top' }); }); }
-  /* الفريق الإداري */
+  };
+  SEC.admin = async () => {
   if (portSecOn('admin')) { const L = P.admin.filter(x => x.n), s = base('الفريق الإداري'), cols = L.length <= 6 ? 2 : L.length <= 12 ? 3 : 4, rows = Math.ceil(L.length / cols), w = (W - 1.6 - (cols - 1) * .25) / cols, hh = Math.min(1.1, 5 / rows - .15);
     L.forEach((x, i) => { const hue = [174, 205, 262, 330, 24, 145, 190, 292, 42, 222, 350, 160][i % 12], col = (() => { const f = (n, k = (n + hue / 30) % 12) => { const a = .7 * Math.min(.42, 1 - .42); return Math.round(255 * (.42 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return f(0) + f(8) + f(4); })();
       const xx = W - .8 - (i % cols + 1) * w - (i % cols) * .25, y = 1.4 + Math.floor(i / cols) * (hh + .15), lead = i === 0 && /مدير/.test(x.w || '');
       s.addShape(px.ShapeType.roundRect, { x: xx, y, w, h: hh, fill: { color: lead ? col : 'FFFFFF' }, line: { color: col, width: 1.5 }, rectRadius: .14 });
       if (x.w) T0(s, x.w, xx + .2, y + .06, w - .4, { h: .38, fontSize: 11, bold: true, color: lead ? 'FFFFFF' : col, align: 'center' }); T0(s, x.n, xx + .1, y + (x.w ? .4 : .1), w - .2, { h: hh - (x.w ? .45 : .2), fontSize: 15, bold: true, color: lead ? 'FFFFFF' : '1E293B', align: 'center' }); }); }
-  /* الأعداد ونواتج التعلم والأثر — رسوم بيانية أصلية قابلة للتعديل */
+  };
+  SEC.counts = async () => {
   if (portSecOn('counts')) { const s = base('أعداد الطلاب لعام ' + P.year), rowsT = [[{ text: 'الصف', options: { bold: true, color: 'FFFFFF', fill: { color: c1 } } }, { text: 'الفصول', options: { bold: true, color: 'FFFFFF', fill: { color: c1 } } }, { text: 'الطلاب', options: { bold: true, color: 'FFFFFF', fill: { color: c1 } } }], ...G.map(g => [GNAME[g], String(C.cl[g] || 0), String(C.c[g] || 0)]), [{ text: 'المجموع', options: { bold: true } }, String(portSum(C.cl)), { text: String(portSum(C.c)), options: { bold: true } }]];
     s.addTable(rowsT, { x: W - 5.6, y: 1.5, w: 4.8, fontFace: FAM, fontSize: 14, align: 'center', border: { type: 'solid', color: 'CBD5E1', pt: 1 }, rowH: .5 });
     s.addChart(px.ChartType.bar, [{ name: 'الطلاب', labels: G.map(g => GNAME[g]), values: G.map(g => C.c[g] || 0) }], { x: .7, y: 1.4, w: 6.8, h: 5, barDir: 'col', chartColors: [c1, ac, h(PF_GC[1])], showValue: true, dataLabelFontSize: 12, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 12, valAxisHidden: true, valGridLine: { style: 'none' } }); }
+  };
+  SEC.hist = async () => {
   if (portSecOn('hist') && P.hist.some(x => x.y)) { const s = base('مقارنة أعداد الطلاب عبر السنوات'), HY = P.hist.filter(x => x.y).sort((a, b) => a.y - b.y); s.addChart(px.ChartType.bar, G.map(g => ({ name: GNAME[g], labels: HY.map(x => x.y + 'هـ'), values: HY.map(x => +x[g] || 0) })), { x: .8, y: 1.4, w: W - 1.6, h: 5.2, barDir: 'col', barGrouping: 'clustered', chartColors: PF_GC.slice(0, 3).map(h), showValue: true, showLegend: true, legendPos: 'b', legendFontFace: FAM, catAxisLabelFontFace: FAM }); }
+  };
+  SEC.out = async () => {
   if (portSecOn('out')) { const O1 = portOutStats('t'), O2 = portOutStats('q'); if (O1 || O2) { const s = base('نواتج التعلم في الاختبارات الوطنية'), ys = O1 && O2 ? O1.ys.filter(y => O2.ys.includes(y)) : (O1 || O2).ys;
     s.addChart(px.ChartType.line, [O1 && { name: 'تحصيلي علمي', labels: ys.map(y => y + 'هـ'), values: ys.map(y => O1.v[O1.ys.indexOf(y)]) }, O2 && { name: 'قدرات علمي', labels: ys.map(y => y + 'هـ'), values: ys.map(y => O2.v[O2.ys.indexOf(y)]) }].filter(Boolean), { x: .6, y: 1.4, w: 7.6, h: 5.1, chartColors: ['0EA5E9', '8B5CF6'], lineSize: 3, lineDataSymbolSize: 9, showValue: true, showLegend: true, legendPos: 'b', legendFontFace: FAM, catAxisLabelFontFace: FAM, valAxisMinVal: Math.floor(Math.min(...[...(O1 ? O1.v : []), ...(O2 ? O2.v : [])]) - 3) });
     [[O1, 'تحصيلي علمي', '0EA5E9'], [O2, 'قدرات علمي', '8B5CF6']].filter(x => x[0]).forEach(([o, n, c], i) => { const y = 1.5 + i * 2.55; s.addShape(px.ShapeType.roundRect, { x: 8.6, y, w: 4.1, h: 2.35, fill: { color: 'FFFFFF' }, line: { color: c, width: 2 }, rectRadius: .12 }); T0(s, n, 8.75, y + .1, 3.8, { h: .4, fontSize: 13, bold: true, color: c }); T0(s, String(o.last), 8.75, y + .5, 3.8, { h: .8, fontSize: 34, bold: true, color: c }); T0(s, [o.natP != null ? `أعلى من ${o.natP}% وطنياً` : '', o.locP != null ? `أعلى من ${o.locP}% في الإدارة` : '', o.gap != null ? `${o.gap >= 0 ? 'فوق' : 'دون'} متوسط الإدارة بـ ${Math.abs(o.gap)}` : ''].filter(Boolean).join('\n'), 8.75, y + 1.3, 3.8, { h: 1, fontSize: 11, color: '334155', valign: 'top' }); }); } }
+  };
+  SEC.impact = async () => {
   if (portSecOn('impact')) { const I = portImpact(); if (I.byD.length) { const s = base('أثر البرامج المنفذة'); s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
     T0(s, I.tot.toLocaleString('en'), 8.5, 1.5, 4.2, { h: 1, fontSize: 44, bold: true, color: c1, align: 'center' }); T0(s, 'مستفيداً من البرامج', 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
     I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.p.imp ? '\n✨ ' + x.p.imp : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
-  /* المجالات: غلاف + المحاور والبرامج + الشواهد العائمة */
+  };
+  SEC.domains = async () => {
   for (const d of D) { const dc = h(d.c), X = portDX(d);
     if (portSecOn('dcov')) { const s = px.addSlide(), im = PF_MED[portDomCovId(d)]; if (im) { s.addImage({ data: im, x: 0, y: 0, w: W, h: Hh, sizing: { type: 'cover', w: W, h: Hh } }); s.addShape(px.ShapeType.rect, { x: 0, y: 0, w: W, h: Hh, fill: { color: dc, transparency: 35 } }); } else s.background = { color: h(pfDark(d.c, .45)) };
       s.addShape(px.ShapeType.rect, { x: W - 6.2, y: 2.9, w: 6.2, h: 1.1, fill: { color: 'FFFFFF' } }); s.addShape(px.ShapeType.rect, { x: W - 6.38, y: 2.9, w: .18, h: 1.1, fill: { color: h(pfDark(d.c, .6)) } }); T0(s, d.t, W - 6, 2.9, 5.6, { h: 1.1, fontSize: 34, bold: true, color: h(pfDark(d.c, .6)) });
@@ -199,7 +214,12 @@ async function portPptx() {
       T0(s, g.t, W - 7.6, .3, 7, { h: .65, fontSize: 22, bold: true, color: dc, fill: { color: 'E8ECF2' } }); const mm = Math.min((W - .9) / 266, (Hh - 1.75) / 136), ox = (W - 266 * mm) / 2;
       part.forEach((x, i) => { const l = L[i]; s.addImage({ data: x.u, x: ox + l.x * mm, y: 1.25 + l.y * mm, w: l.w * mm, h: l.h * mm, rotate: l.r, shadow: { type: 'outer', blur: 6, offset: 3, angle: 45, color: '334155', opacity: .35 } }); });
       const p = g.key >= 0 ? d.pr[g.key] : null; if (p && (p.date || p.tgt || p.ben)) T0(s, [p.date && '📅 ' + p.date, p.tgt && '🎯 ' + p.tgt, pfBen(p) && '👥 ' + pfBen(p) + ' مستفيداً'].filter(Boolean).join('   ·   '), .6, .32, 5.6, { h: .55, fontSize: 11, color: '475569', align: 'left' }); } } }
+  };
+  SEC.end = async () => {
   if (portSecOn('end')) { const s = px.addSlide(); s.background = { color: c2 }; T0(s, P.closing || 'شكراً لكم', 0, 2.8, W, { h: 1.3, fontSize: 54, bold: true, color: 'FFFFFF', align: 'center' }); T0(s, S.s.school || '', 0, 4.1, W, { h: .6, fontSize: 20, color: h(TH.c[2]), align: 'center' }); }
+  };
+  Object.assign(SEC, portPptx8({ px, T0, base, qrPng, W, Hh, c1, c2, ac, h, FAM }));
+  for (const k of portOrder()) if (SEC[k]) { try { await SEC[k](); } catch (e) { console.warn('pptx', k, e); } }
   const blob = await px.write({ outputType: 'blob' }); download(blob, fname(P.title) + '.pptx'); toast('📊 جُهّز ملف PowerPoint — كل عناصره قابلة للتعديل');
 }
 const pfRgbHex = (c, a) => { const m = String(c).replace('#', ''), n = parseInt(m.length === 3 ? m.replace(/./g, x => x + x) : m, 16), mix = v => Math.round(v * a + 255 * (1 - a)).toString(16).padStart(2, '0'); return '#' + mix(n >> 16 & 255) + mix(n >> 8 & 255) + mix(n & 255); };
