@@ -1857,6 +1857,14 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pf-fg{border-right:4px solid var(--dc);padding-right:10px}.pf-fg>b{color:var(--dc)}.pf-f select{max-width:230px;font-size:.8rem}.pf-f.auto{background:linear-gradient(90deg,#f0fdf4,var(--surface))}
 @media(max-width:640px){.pf-f{flex-wrap:wrap}.pf-f select{max-width:100%;flex:1 1 100%;order:5}}
 }
+
+/* ===== 🖼️ معرض الشواهد ===== */
+.pgal{flex:1;min-height:0;display:grid;gap:3.2mm;padding:1mm 2mm}
+.pgal-c{margin:0;background:#fff;border-radius:3mm;padding:1.6mm 1.6mm 0;box-shadow:0 2.5mm 6mm -3mm rgba(15,23,42,.45);transform:rotate(var(--r));display:flex;flex-direction:column;min-height:0;border-top:1.6mm solid var(--c)}
+.pgal-c.p2{transform:rotate(calc(var(--r)*-1)) translateY(1mm)}
+.pgal-i{flex:1;min-height:0;border-radius:1.5mm;background-color:#f1f5f9;background-size:cover;background-position:center top;background-repeat:no-repeat}
+.pgal-c figcaption{font-size:8pt;font-weight:800;color:#334155;padding:1.2mm .5mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:1mm}.pgal-c figcaption i{width:2.2mm;height:2.2mm;border-radius:50%;flex:none}
+.pgal-leg{display:flex;flex-wrap:wrap;gap:2.5mm;justify-content:center;margin-top:2.5mm}.pgal-leg span{background:#fff;border-radius:99px;padding:1mm 4mm;font-size:9.5pt;font-weight:700;color:#334155;display:flex;align-items:center;gap:1.5mm;box-shadow:0 1.5mm 4mm -2mm rgba(15,23,42,.3)}.pgal-leg i{width:2.6mm;height:2.6mm;border-radius:50%;background:var(--c)}.pgal-leg b{color:var(--c,#0f766e)}
 </style>
 </head>
 <body>
@@ -8520,7 +8528,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796807658';
+var BUILD_ID = '1796808337';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10101,7 +10109,7 @@ function portQR(text, size, col) {
     return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="${col || '#0f172a'}"/></svg>`; } catch (e) { return ''; }
 }
 const PF_ORIGIN = () => (location.origin && /^https?:/.test(location.origin) ? location.origin : 'https://balat-examsf03.netlify.app');
-function portDomLink(d) { if (d.url && /^https?:\/\//.test(d.url)) return d.url; if (d.pub && PO().files.some(f => f.dom === d.id && f.up)) return PF_ORIGIN() + '/api/sync?pv=' + d.pub; return ''; }
+function portDomLink(d) { if (d.url && /^https?:\/\//.test(d.url)) return d.url; if (d.pub && PO().files.some(f => f.dom === d.id)) return PF_ORIGIN() + '/api/sync?pv=' + d.pub; return ''; }
 
 /* ===================== الملفات: تخزين محلي + رفع مجزأ + نشر الفهارس ===================== */
 const PFDB = { db: null };
@@ -10165,6 +10173,7 @@ async function pfAdd(files, dom, prog) {
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
     else if (dom === 'auto' || prog === -2) { const c = pfClassify(file.name, await pfPeek(file), dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; }
     const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto }); n++;
+    { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
   save(); render();
   if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع — راجعها في «الملفات والشواهد»`, false); }
@@ -10173,6 +10182,23 @@ async function pfAdd(files, dom, prog) {
 }
 async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return; const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('الملف محفوظ على جهاز آخر ولم يُنشر بعد', true); }
 
+/* ===================== 🖼️ مصغّرات الشواهد: أول صفحتين من كل PDF أو الصورة نفسها (JPEG صغيرة تُحفظ مع الملف وتُزامن) ===================== */
+async function pfThumb(id, blob) {
+  const out = [], shrink = (src, w, h) => { const c = document.createElement('canvas'), k = Math.min(1, 300 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .62); };
+  try { const t = blob.type || '', n = (blob.name || '').toLowerCase();
+    if (/pdf/.test(t) || /\.pdf$/.test(n)) { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise;
+      for (let i = 1; i <= Math.min(2, pdf.numPages); i++) { const pg = await pdf.getPage(i), vp0 = pg.getViewport({ scale: 1 }), sc = 300 / Math.max(vp0.width, vp0.height), vp = pg.getViewport({ scale: sc * 1.4 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; out.push(shrink(c, c.width, c.height)); }
+      out.pages = pdf.numPages; }
+    else if (/image/.test(t) || /\.(jpe?g|png|webp)$/.test(n)) { const u = URL.createObjectURL(blob), im = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u; }); out.push(shrink(im, im.naturalWidth, im.naturalHeight)); URL.revokeObjectURL(u); }
+  } catch (e) { } return out;
+}
+async function portEnsureThumbs() {
+  const P = PO(); P.thumbs = P.thumbs || {}; let ch = false;
+  for (const f of P.files) { if (P.thumbs[f.id] && P.thumbs[f.id].length || !/pdf|image/.test(f.type || '') && !/\.(pdf|jpe?g|png|webp)$/i.test(f.name)) continue;
+    let b = await pfGet(f.id); if (!b && f.up) { try { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = new File([await r.blob()], f.name, { type: f.type }); } catch (e) { } }
+    if (b) { if (!b.name) b = new File([b], f.name, { type: f.type }); const t = await pfThumb(f.id, b); if (t.length) { P.thumbs[f.id] = t; ch = true; } } }
+  if (ch) save();
+}
 /* ===================== استيراد الأعداد من Excel ===================== */
 async function portImport(file) {
   try { const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }), P = PO(), got = {}; let tch = null;
@@ -10212,7 +10238,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'domAdd') { const id = 'd' + Date.now().toString(36); P.doms.push({ id, t: 'مجال جديد', c: '#0e7490', ic: '🌟', on: true, ax: [], pr: [{ t: '', n: '', who: '' }], url: '', pub: '' }); PORT_OPEN[id] = 1; save(); render(); }
   if (a === 'domDel') { const i = +b.dataset.i, d = P.doms[i]; P.doms.splice(i, 1); save(); render(); pfToastU('حُذف المجال', () => { P.doms.splice(i, 0, d); save(); render(); }); }
   if (a === 'fOpen') pfOpen(b.dataset.id);
-  if (a === 'fDel') { const i = P.files.findIndex(f => f.id === b.dataset.id), f = P.files[i]; P.files.splice(i, 1); save(); render(); pfToastU('حُذف الملف', () => { P.files.splice(i, 0, f); save(); render(); }); setTimeout(() => { if (!P.files.includes(f)) { pfDel(f.id); const c = pfCode(); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); pfPublish(); } }, 8000); }
+  if (a === 'fDel') { const i = P.files.findIndex(f => f.id === b.dataset.id), f = P.files[i]; P.files.splice(i, 1); save(); render(); pfToastU('حُذف الملف', () => { P.files.splice(i, 0, f); save(); render(); }); setTimeout(() => { if (!P.files.includes(f)) { pfDel(f.id); if (P.thumbs) { delete P.thumbs[f.id]; save(); } const c = pfCode(); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); pfPublish(); } }, 8000); }
   if (a === 'fSync') { toast('جارٍ النشر…'); pfPublish().then(() => toast(PO().files.some(f => !f.up) ? 'تعذر نشر بعض الملفات — تحقق من الاتصال ورمز المزامنة' : '☁️ نُشرت جميع الملفات', PO().files.some(f => !f.up))); }
   if (a === 'out') portOut(b.dataset.op);
   if (a === 'undo' && PF_UNDO) { const f = PF_UNDO; PF_UNDO = null; f(); $('#toast').className = 'toast'; }
@@ -10221,6 +10247,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* ===================== الإخراج ===================== */
 async function portOut(op) {
   try { await portQRLib(); } catch (e) { }
+  if (op !== 'xls' && PO().files.length) { try { toast('🖼️ تجهيز مصغّرات الشواهد…'); await portEnsureThumbs(); } catch (e) { } }
   const nm = fname(PO().title);
   if (op === 'xls') return portXls();
   if (op === 'word') return wordDoc(portWordGroups(), nm);
@@ -10283,8 +10310,13 @@ function portSlides() {
     for (let k = 0; k < Math.max(1, prs.length); k += per) { const part = prs.slice(k, k + per), cols = part.length <= 6 ? 2 : part.length <= 15 ? 3 : 4, rows = Math.ceil(part.length / cols), f = { sc: +Math.min(1, Math.max(.5, 3.4 / rows)).toFixed(2) };
       add(d.t, `<h2 class="ps-h" style="${pfv(d.c)}">${d.ic} ${esc(d.t)} .. محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pd" style="${pfv(d.c)}"><div class="pd-ax"><div class="pd-cap">⚙️ محاور التنفيذ</div>${d.ax.map(x => `<p>${esc(x)}</p>`).join('')}<div class="pd-bigs"><div class="pd-big"><b>${prs.length}</b>${prs.length > 2 && prs.length < 11 ? 'برامج' : 'برنامجاً'}</div>${portProgN(d) ? `<div class="pd-big alt"><b>${portProgN(d)}</b>تنفيذاً</div>` : ''}${portFN(d) ? `<div class="pd-big f"><b>${portFN(d)}</b>شاهداً</div>` : ''}</div><div class="pd-ill">${ILL(PF_DILL[d.id] || 'bulb', 96)}</div></div>
       <div class="pd-pr"><div class="pd-cap">📋 البرامج المنفذة</div><div class="pd-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${f.sc}">${part.map(({ p, pi }, i) => { const n = portPN(d, pi), nf = PO().files.filter(x => x.dom === d.id && x.prog === pi).length, col = PF_GC[(k + i) % PF_GC.length]; return `<div class="pd-p" style="--k:${col};--k1:${pfRgb(col, .1)}"><span class="pd-c">${n || '✓'}</span><div><b>${esc(p.t)}</b>${p.who || nf ? `<small>${p.who ? '👤 ' + esc(p.who) : ''}${p.who && nf ? ' · ' : ''}${nf ? '📎 ' + nf : ''}</small>` : ''}</div></div>`; }).join('')}</div></div>
-      <div class="pd-qr">${qr ? `${qr}<b>شواهد التنفيذ</b><small>امسح الباركود</small>` : `<div class="pd-noqr">📎</div><b>شواهد التنفيذ</b><small>${portFN(d) ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}</div></div>`, '', di === 0 && !k);
+      <div class="pd-qr">${qr ? `${qr}<b>شواهد التنفيذ</b><small>${!d.url && PO().files.some(f => f.dom === d.id && !f.up) ? 'امسح الباركود · ⏳ يكتمل الرفع' : 'امسح الباركود'}</small>` : `<div class="pd-noqr">📎</div><b>شواهد التنفيذ</b><small>${portFN(d) ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}</div></div>`, '', di === 0 && !k);
     } });
+  /* 🖼️ معرض الشواهد: فسيفساء ديناميكية بعد صفحات المجالات — تتكيّف لتسع الجميع */
+  { const TH = P.thumbs || {}, tiles = []; D.forEach(d => P.files.filter(f => f.dom === d.id).forEach(f => (TH[f.id] || []).forEach((u, k) => tiles.push({ u, d, f, k, pr: f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : d.t }))));
+    const other = D.reduce((a, d) => a + P.files.filter(f => f.dom === d.id && !(TH[f.id] || []).length).length, 0);
+    if (tiles.length) { const per = 32; for (let k = 0; k < tiles.length; k += per) { const part = tiles.slice(k, k + per), n = part.length, cols = n <= 3 ? n : n <= 8 ? 4 : n <= 12 ? 6 : n <= 18 ? 6 : n <= 24 ? 8 : 8, rows = Math.ceil(n / cols);
+      add('معرض الشواهد', `<h2 class="ps-h">🖼️ معرض شواهد التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pgal" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));--n:${n}">${part.map((t, i) => `<figure class="pgal-c${t.k ? ' p2' : ''}" style="--c:${t.d.c};--r:${((i * 37) % 7) - 3}deg"><div class="pgal-i" style="background-image:url(${t.u})"></div><figcaption><i style="background:${t.d.c}"></i>${esc(t.pr)}${t.k ? ' (٢)' : ''}</figcaption></figure>`).join('')}</div><div class="pgal-leg">${D.filter(d => P.files.some(f => f.dom === d.id)).map(d => `<span style="--c:${d.c}"><i></i>${d.ic} ${esc(d.t)} <b>${P.files.filter(f => f.dom === d.id).length}</b></span>`).join('')}${other ? `<span><i style="background:#94a3b8"></i>📎 ملفات Word/Excel أخرى <b>${other}</b></span>` : ''}</div>`, '', !k); } } }
   add(P.closing || 'شكراً لكم', `<div class="pz"><div class="pz-ill">${['cap', 'trophy', 'books'].map(k => ILL(k, 110)).join('')}</div><h1>${esc(P.closing || 'شكراً لكم')}</h1><p>${esc(S.s.school || '')}</p><div class="pz-d">${D.map(d => `<i style="background:${d.c}"></i>`).join('')}</div></div>`, 'ps-end');
   const tocP = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${x.p + 1}</span></div>`).join('')}</div>`, '', 'books');
   /* أرقام صفحات المحتويات تُحسب بعد إدراج الفواصل */
