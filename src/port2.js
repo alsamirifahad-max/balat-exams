@@ -11,23 +11,31 @@ async function portTarteeb(file) {
   try { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; let raw = '';
     for (let i = 1; i <= pdf.numPages; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); raw += ' ' + tc.items.map(x => x.str).join(' '); }
     const t = raw.normalize('NFKC').replace(/[‎‏‪-‮⁦-⁩-]/g, ' ').replace(/\s+/g, ' ');
-    /* النص العربي في ملفات «ترتيب» يخرج مقلوب الحروف؛ فالاعتماد على الأرقام وبنيتها */
-    const sc = []; t.replace(/(\d{2}\.\d+)\s*-\s*[^\d]{0,8}?(14\d\d)|(14\d\d)\s*-\s*(\d{2}\.\d+)/g, (m, v1, y1, y2, v2) => { const v = +(v1 || v2), y = +(y1 || y2); if (!sc.some(s => s.v === v)) sc.push({ v, y }); return m; });
-    const regs = []; (t.match(/\b\d{2}\.\d{2}\b/g) || []).map(Number).forEach(v => { if (!sc.some(s => s.v === v) && !regs.includes(v)) regs.push(v); });
-    const rk = []; t.replace(/\(\s*(\d+)\s*(?:من|ن\s*م|م\s*ن)\s*(\d+)\s*\)/g, (m, a, b) => { rk.push([Math.min(+a, +b), Math.max(+a, +b)]); return m; });
-    const ser = []; t.replace(/((?:\d{2}(?:\.\d+)?\s+){2}\d{2}(?:\.\d+)?)\s+(14\d\d)\s+(14\d\d)\s+(14\d\d)/g, (m, vs, a, b, c) => { const v = vs.trim().split(/\s+/).map(Number); ser.push({ [a]: v[0], [b]: v[1], [c]: v[2] }); return m; });
-    const pc = (t.match(/%\s*(\d{1,2}(?:\.\d+)?)/g) || []).map(x => +x.replace(/[^\d.]/g, ''));
-    if (!sc.length) return toast('لم أتعرف على بيانات «ترتيب» في الملف — أدخل الأرقام يدوياً', true);
-    const O = portOutD(), nat = rk.filter(r => r[1] > 400), loc = rk.filter(r => r[1] <= 400);
-    ['t', 'q'].forEach((k, i) => { const o = O[k]; if (sc[i]) o.y[sc[i].y] = sc[i].v; if (regs[i]) o.reg = regs[i]; if (nat[i]) o.nat = nat[i]; if (loc[i]) o.loc = loc[i]; if (pc.length >= 4) { o.natP = pc[i * 2]; o.locP = pc[i * 2 + 1]; }
-      const s = ser.find(x => sc[i] && Math.abs((x[sc[i].y] || 0) - sc[i].v) < .06); if (s) Object.entries(s).forEach(([y, v]) => { if (o.y[y] == null || +y !== sc[i].y) o.y[y] = v; }); });
+    /* النص العربي في ملفات «ترتيب» قد يخرج مقلوب الحروف، والأرقام قد تتفكك (63 . 888)؛ فالاعتماد على الأرقام وبنيتها */
+    const u = t.replace(/(\d)\s*\.\s*(?=\d)/g, '$1.');
+    const sc = []; u.replace(/(\d{2}\.\d+)\s*-\s*[^\d]{0,8}?(14\d\d)|(14\d\d)\s*-\s*(\d{2}\.\d+)/g, (m, v1, y1, y2, v2) => { const v = +(v1 || v2), y = +(y1 || y2); if (!sc.some(s => s.v === v)) sc.push({ v, y }); return m; });
+    if (!sc.length) return toast('لم أتعرف على بيانات «ترتيب» في الملف — أدخل الأرقام يدوياً في الجدول', true);
+    /* سلاسل السنوات: نوافذ من ثلاث قيم متتالية تتضمن درجة العام، وثلاث سنوات متتالية تحدد ترتيبها */
+    const tk = u.split(' '), isV = x => /^\d{2}(\.\d+)?$/.test(x), isD = x => /^\d{2}\.\d+$/.test(x), yT = [];
+    for (let i = 0; i + 2 < tk.length; i++) { const w = tk.slice(i, i + 3); if (w.every(x => /^14\d\d$/.test(x)) && new Set(w).size === 3) yT.push(w.map(Number)); }
+    const serOf = v => { let best = null; for (let i = 0; i + 2 < tk.length; i++) { const w = tk.slice(i, i + 3); if (!w.every(isV) || !w.some(x => Math.abs(+x - v) < .051)) continue; const nd = w.filter(isD).length; if (nd < 2) continue; if (!best || nd > best.nd) best = { nd, V: w.map(Number), k: yT.length ? i : 0 }; } return best; };
+    const SER = sc.slice(0, 2).map(s0 => serOf(s0.v)), inSer = v => SER.some(x => x && x.V.includes(v));
+    const regs = []; u.replace(/(%\s*)?(\d{2}\.\d{2,})(\s*%)?/g, (m, p1, v, p2) => { v = +v; if (!p1 && !p2 && !sc.some(s => s.v === v) && !inSer(v) && !regs.includes(v)) regs.push(v); return m; });
+    const rk = []; u.replace(/\(\s*(\d+)\s*(?:من|ن\s*م|م\s*ن)\s*(\d+)\s*\)/g, (m, a1, b1) => { rk.push([Math.min(+a1, +b1), Math.max(+a1, +b1)]); return m; });
+    const pc = (u.match(/%\s*(\d{1,2}(?:\.\d+)?)/g) || []).map(x => +x.replace(/[^\d.]/g, ''));
+    const O = portOutD(), nat = rk.filter(r => r[1] > 400), loc = rk.filter(r => r[1] <= 400), r2 = v => Math.round(v * 100) / 100;
+    ['t', 'q'].forEach((k, i) => { const o = O[k], s0 = sc[i]; if (!s0) return; o.y[s0.y] = r2(s0.v); if (regs[i]) o.reg = r2(regs[i]); if (nat[i]) o.nat = nat[i]; if (loc[i]) o.loc = loc[i]; if (pc.length >= 4) { o.natP = pc[i * 2]; o.locP = pc[i * 2 + 1]; }
+      const se = SER[i]; if (!se) return; const V = se.V, pos = V.findIndex(v => Math.abs(v - s0.v) < .051);
+      /* السنوات المقابلة: ثلاثية السنوات ذات الترتيب نفسه (بالتسلسل) التي تضع سنة الدرجة في موضعها */
+      const cand = [yT[i], ...yT].filter(Boolean).find(Y => Y[pos] === s0.y && Y.every(y => Math.abs(y - s0.y) <= 2));
+      const Y = cand || (pos === 0 ? [s0.y, s0.y - 1, s0.y - 2] : [s0.y - 2, s0.y - 1, s0.y]); V.forEach((v, j) => { if (j !== pos) o.y[Y[j]] = r2(v); }); });
     save(); render(); toast(`📥 اُستوردت نواتج «ترتيب»: تحصيلي ${sc[0] ? sc[0].v : '—'} · قدرات ${sc[1] ? sc[1].v : '—'} — راجع الأرقام`);
   } catch (e) { toast('تعذرت قراءة الملف', true); }
 }
 function portOutStats(k) { const o = portOutD()[k], ys = Object.keys(o.y).map(Number).filter(y => o.y[y] !== '' && o.y[y] != null && !isNaN(+o.y[y])).sort(); if (!ys.length) return null;
   const v = ys.map(y => +o.y[y]), last = v[v.length - 1], prev = v.length > 1 ? v[v.length - 2] : null, first = v[0];
   const dec = v.length > 2 && v.every((x, i) => !i || x <= v[i - 1]), inc = v.length > 1 && v.every((x, i) => !i || x >= v[i - 1]);
-  return { ys, v, last, prev, d1: prev == null ? null : +(last - prev).toFixed(2), dAll: +(last - first).toFixed(2), dec, inc, reg: +o.reg || null, gap: o.reg ? +(last - o.reg).toFixed(2) : null, natP: o.natP != null ? o.natP : o.nat ? +(100 - o.nat[0] / o.nat[1] * 100).toFixed(1) : null, locP: o.locP != null ? o.locP : o.loc ? +(100 - o.loc[0] / o.loc[1] * 100).toFixed(1) : null, o }; }
+  return { ys, v, last, prev, d1: prev == null ? null : +(last - prev).toFixed(2), dAll: +(last - first).toFixed(2), dec, inc, reg: +o.reg || null, gap: o.reg ? +(last - o.reg).toFixed(2) : null, natP: o.natP !== '' && o.natP != null && !isNaN(+o.natP) ? +o.natP : o.nat ? +(100 - o.nat[0] / o.nat[1] * 100).toFixed(1) : null, locP: o.locP !== '' && o.locP != null && !isNaN(+o.locP) ? +o.locP : o.loc ? +(100 - o.loc[0] / o.loc[1] * 100).toFixed(1) : null, o }; }
 /* قراءة تحليلية وتوصيات: قواعد تربوية مبنية على الاتجاه والمقارنة بالمتوسط والترتيب (لا نموذج لغوي) */
 function portAdvice() {
   const T = portOutStats('t'), Q = portOutStats('q'), str = [], con = [], rec = [], add = (a, x) => { if (!a.includes(x)) a.push(x); };
@@ -57,11 +65,13 @@ function portLineSvg(W, H, fs) {
 function portOutCard() {
   const O = portOutD(), A = portAdvice(), ys = [...new Set([...Object.keys(O.t.y), ...Object.keys(O.q.y)])].map(Number).sort(); if (!ys.length) ys.push((parseInt(PO().year) || 1448) - 2, (parseInt(PO().year) || 1448) - 1);
   const inp = (k, v, ph) => `<input class="in" data-pk="${k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph || '')}">`;
-  return `<div class="tw"><table class="et pf-ct"><tr><th>العام</th><th>تحصيلي علمي</th><th>قدرات علمي</th></tr>${ys.map(y => `<tr><td><b>${y}هـ</b></td><td>${inp(`out.t.y.${y}`, O.t.y[y], '—')}</td><td>${inp(`out.q.y.${y}`, O.q.y[y], '—')}</td></tr>`).join('')}
-    <tr><td>متوسط إدارة التعليم</td><td>${inp('out.t.reg', O.t.reg, '64.29')}</td><td>${inp('out.q.reg', O.q.reg, '66.62')}</td></tr>
-    <tr><td>الترتيب الوطني (س/من)</td><td>${inp('out.t.natS', O.t.nat ? O.t.nat.join('/') : '', '548/2193')}</td><td>${inp('out.q.natS', O.q.nat ? O.q.nat.join('/') : '', '658/2309')}</td></tr>
-    <tr><td>ترتيب إدارة التعليم (س/من)</td><td>${inp('out.t.locS', O.t.loc ? O.t.loc.join('/') : '', '86/168')}</td><td>${inp('out.q.locS', O.q.loc ? O.q.loc.join('/') : '', '102/182')}</td></tr></table></div>
-    <div class="acts wrap"><label class="btn sm pri">📥 استيراد من ملف «ترتيب» PDF<input type="file" accept=".pdf" data-pa="tarteeb" hidden></label><button type="button" class="btn sm" data-pa="outYear">＋ عام</button></div>
+  return `<div class="tw"><table class="et pf-ct"><tr><th>العام</th><th>تحصيلي علمي</th><th>قدرات علمي</th></tr>${ys.map(y => `<tr><td><b>${y}هـ</b> <button type="button" class="pmv" data-pa="outYDel" data-y="${y}" title="حذف العام">✕</button></td><td>${inp(`out.t.y.${y}`, O.t.y[y], '—')}</td><td>${inp(`out.q.y.${y}`, O.q.y[y], '—')}</td></tr>`).join('')}
+    <tr><td>متوسط إدارة التعليم</td><td>${inp('out.t.reg', O.t.reg, '—')}</td><td>${inp('out.q.reg', O.q.reg, '—')}</td></tr>
+    <tr><td>الترتيب الوطني (س/من)</td><td>${inp('out.t.natS', O.t.nat ? O.t.nat.join('/') : '', '—')}</td><td>${inp('out.q.natS', O.q.nat ? O.q.nat.join('/') : '', '—')}</td></tr>
+    <tr><td>ترتيب إدارة التعليم (س/من)</td><td>${inp('out.t.locS', O.t.loc ? O.t.loc.join('/') : '', '—')}</td><td>${inp('out.q.locS', O.q.loc ? O.q.loc.join('/') : '', '—')}</td></tr>
+    <tr><td>المئين وطنياً (أعلى من ٪)</td><td>${inp('out.t.natP', O.t.natP, '—')}</td><td>${inp('out.q.natP', O.q.natP, '—')}</td></tr>
+    <tr><td>المئين في الإدارة (أعلى من ٪)</td><td>${inp('out.t.locP', O.t.locP, '—')}</td><td>${inp('out.q.locP', O.q.locP, '—')}</td></tr></table></div>
+    <div class="acts wrap"><label class="btn sm pri">📥 استيراد «ملف المدرسة» من بوابة ترتيب (PDF)<input type="file" accept=".pdf,application/pdf" data-pa="tarteeb" hidden></label><button type="button" class="btn sm" data-pa="outYear">＋ عام</button>${ys.some(y => O.t.y[y] !== '' && O.t.y[y] != null || O.q.y[y] !== '' && O.q.y[y] != null) || O.t.reg || O.q.reg ? '<button type="button" class="btn sm ghost" data-pa="outClr">🧹 تفريغ الجدول</button>' : ''}</div><p class="hint">يدوياً: اكتب الأرقام مباشرة في الخانات · أو آلياً: ارفع «ملف المدرسة» كما تحفظه من بوابة ترتيب (مشاركة ← طباعة ← PDF).</p>
     ${A.T || A.Q ? `<div class="pf-chart">${portLineSvg(560, 250)}</div><div class="pf-adv"><div><b>✅ نقاط القوة</b>${A.str.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>⚠️ مواطن القلق</b>${A.con.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>🧭 التوصيات</b>${A.rec.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}${A.rec.length ? '<button type="button" class="btn sm pri" data-pa="recAdd">➕ أضفها برامجاً في «نواتج التعلم»</button>' : ''}</div></div><p class="hint">القراءة التحليلية مبنية على قواعد تربوية من اتجاه الدرجات والمقارنة بالمتوسط والترتيب.</p>` : '<p class="hint">استورد ملف المدرسة من بوابة «ترتيب» أو أدخل الدرجات لتظهر الرسوم والقراءة التحليلية.</p>'}`;
 }
 function portOutSlide() {
@@ -109,7 +119,7 @@ async function portPlanThumbs() {
 /* ---------- ٤) وضع العرض التقديمي ---------- */
 let PF_SH = null;
 async function portShow() {
-  try { await portQRLib(); } catch (e) { } try { await portEnsureThumbs(); await portPlanThumbs(); } catch (e) { }
+  try { await portQRLib(); } catch (e) { } try { await portEnsureThumbs(); await portPlanThumbs(); await portAspects(); } catch (e) { }
   const sl = portSlides(); let i = 0, ov = document.getElementById('pfShow'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfShow'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="pfs-st"></div><div class="pfs-bar"><i></i></div><div class="pfs-ui"><button type="button" data-s="x" title="إغلاق (Esc)">✕</button><span class="pfs-n"></span><button type="button" data-s="p" title="السابقة">›</button><button type="button" data-s="n" title="التالية">‹</button></div>`; ov.hidden = false;
   const st = ov.querySelector('.pfs-st'), fit = () => { const pg = st.firstElementChild; if (!pg) return; const k = Math.min(innerWidth / 1123, innerHeight / 794); pg.style.transform = `translate(-50%,-50%) scale(${k})`; };
@@ -167,6 +177,8 @@ document.addEventListener('input', e => { const el = e.target.closest && e.targe
   const m = k.match(/^out\.(t|q)\.(natS|locS)$/); if (m) { const p = el.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/(\d+)\s*[\/من]+\s*(\d+)/); O[m[1]][m[2] === 'natS' ? 'nat' : 'loc'] = p ? [+p[1], +p[2]] : null; delete O[m[1]][m[2] === 'natS' ? 'natP' : 'locP']; delete O[m[1]][m[2]]; }
   else { const m2 = k.match(/^out\.(t|q)\.y\.(\d+)$/); if (m2) { const v = el.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, ''); if (v === '') delete O[m2[1]].y[m2[2]]; else O[m2[1]].y[m2[2]] = +v; } } }, true);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa]'); if (!b || TAB !== 'port') return; const a = b.dataset.pa, P = PO();
+  if (a === 'outYDel') { const O = portOutD(), y = b.dataset.y, old = [O.t.y[y], O.q.y[y]]; delete O.t.y[y]; delete O.q.y[y]; save(); render(); pfToastU('حُذف العام ' + y, () => { O.t.y[y] = old[0]; O.q.y[y] = old[1]; save(); render(); }); }
+  if (a === 'outClr') { const P = PO(), old = JSON.stringify(P.out); P.out = null; save(); render(); pfToastU('فُرّغ الجدول', () => { P.out = JSON.parse(old); save(); render(); }); }
   if (a === 'outYear') { const O = portOutD(), ys = [...Object.keys(O.t.y), ...Object.keys(O.q.y)].map(Number), y = ys.length ? Math.max(...ys) + 1 : (parseInt(P.year) || 1448); O.t.y[y] = O.t.y[y] ?? ''; save(); render(); }
   if (a === 'recAdd') { const d = P.doms.find(x => x.id === 'out'); if (!d) return; let n = 0; portAdvice().rec.forEach(t => { if (!d.pr.some(p => normName(p.t) === normName(t))) { d.pr.push({ t, n: '', who: '' }); n++; } }); save(); render(); toast(n ? `أُضيفت ${n} برامج إلى «نواتج التعلم»` : 'التوصيات موجودة مسبقاً'); }
   if (a === 'occAdd') { const d = P.doms.find(x => x.id === 'act'); if (d && !d.pr.some(p => normName(p.t) === normName(b.dataset.t))) { d.pr.push({ t: b.dataset.t, n: '', who: '' }); save(); render(); toast(`أُضيف «${b.dataset.t}» إلى برامج النشاط — حدّد مسؤوله ووثّق شاهده`); } }
