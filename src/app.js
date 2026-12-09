@@ -953,6 +953,7 @@ async function downloadPdf(groups, name, opt) {
       else doc.addPage('a4', land ? 'l' : 'p');
       let w = W, h = cv.height * W / cv.width; if (h > Hh) { h = Hh; w = cv.width * Hh / cv.height; }
       doc.addImage(cv.toDataURL('image/jpeg', (opt && opt.q) || 0.9), 'JPEG', (W - w) / 2, 0, w, h, undefined, 'FAST');
+      try { const R0 = el.getBoundingClientRect(); $$('[data-lnk]', el).forEach(n => { const r = n.getBoundingClientRect(); if (!r.width || !R0.width) return; const k = w / R0.width; doc.link((W - w) / 2 + (r.left - R0.left) * k, (r.top - R0.top) * k, r.width * k, r.height * k, { url: n.dataset.lnk }); }); } catch (e) { }
       await new Promise(r => setTimeout(r, 0));
     }
     $('#pdfProgB').style.width = '100%';

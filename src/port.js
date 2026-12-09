@@ -332,7 +332,7 @@ async function portOut(op) {
   if (op === 'xls') return portXls();
   if (op === 'word') return wordDoc(portWordGroups(), nm);
   const g = [{ land: true, pages: portSlides(), t: PO().title }];
-  if (op === 'pdf') return downloadPdf(g, nm, PF_PDFM === 'light' ? { scale: 1.5, q: .78 } : { scale: 2.6, q: .9 });
+  if (op === 'pdf') return downloadPdf(g, nm, PF_PDFM === 'light' ? { scale: 1.5, q: .78 } : { scale: 3.2, q: .9 });
   if (op === 'print') { document.body.classList.add('pf-print'); let st = document.getElementById('pfPageCss'); if (!st) { st = document.createElement('style'); st.id = 'pfPageCss'; document.head.appendChild(st); } st.textContent = '@page{size:297mm 210mm;margin:0}';
     addEventListener('afterprint', () => { document.body.classList.remove('pf-print'); st.textContent = ''; }, { once: true }); return printPages(g); }
   window.PV_LIM = 150; openPreview(g, nm); window.PV_LIM = 0; portPvEditInit(); setTimeout(() => document.querySelectorAll('#pvBody .page').forEach(portAutoFit), 60); setTimeout(portPvHiRes, 400);

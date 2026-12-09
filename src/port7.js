@@ -10,9 +10,9 @@ async function portHiRes(prog) {
   const P = PO(), L = portDoms().flatMap(d => P.files.filter(f => f.dom === d.id)).filter(f => !PF_HI[f.id] && (pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name)));
   for (let i = 0; i < L.length; i++) { const f = L[i]; if (prog) prog(i + 1, L.length);
     try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) continue;
-      if (pfIsImgRec(f)) { const c = await pfBlobCanvas(b, 1500); PF_HI[f.id] = [c.toDataURL('image/jpeg', .86)]; }
+      if (pfIsImgRec(f)) { const c = await pfBlobCanvas(b, 2200); PF_HI[f.id] = [c.toDataURL('image/jpeg', .88)]; }
       else { await ensurePdfJs(); const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false }).promise, n = Math.min(pdf.numPages, Math.max(1, ((P.thumbs || {})[f.id] || []).length)), out = [];
-        for (let k = 1; k <= n; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1400 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', .85)); }
+        for (let k = 1; k <= n; k++) { const pg = await pdf.getPage(k), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / Math.max(v0.width, v0.height) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', .85)); }
         PF_HI[f.id] = out; } } catch (e) { } }
 }
 
@@ -32,7 +32,7 @@ function portPdfSheet() {
   const saf = printViaPdf(), qa = PF_QA_LAST;
   ov.innerHTML = `<div class="pfr-box"><div class="pfr-hd"><div><b>📄 تصدير ملف الإنجاز PDF</b><small>اختر الجودة المناسبة لغرضك</small></div><button type="button" class="pfr-x" data-q="x">✕</button></div><div class="pfq-l">
     <button type="button" class="pfq-o" data-q="light"><span>⚡</span><div><b>خفيف للمشاركة</b><small>حجم صغير يناسب الواتساب والبريد — وضوح جيد على الجوال</small></div></button>
-    <button type="button" class="pfq-o rec" data-q="high"><span>💎</span><div><b>فائق الدقة للطباعة والتسليم <em>موصى به</em></b><small>صفحات أوضح بكثير، والشواهد تُقرأ من ملفاتها الأصلية بدقة عالية بدل المصغّرات — يستغرق وقتاً أطول</small></div></button>
+    <button type="button" class="pfq-o rec" data-q="high"><span>💎</span><div><b>فائق الدقة للطباعة والتسليم <em>موصى به</em></b><small>صفحات أوضح بكثير، والشواهد تُرسم من ملفاتها الأصلية بدقة عالية فتُقرأ نصوصها — والمس أي شاهد داخل الملف ليفتح أصله كاملاً (للشواهد المنشورة) — يستغرق وقتاً أطول</small></div></button>
     <button type="button" class="pfq-o${saf ? ' off' : ''}" data-q="vector" ${saf ? 'disabled' : ''}><span>🖨️</span><div><b>نصّي متجه (من المتصفح)</b><small>${saf ? 'غير متاح في سفاري/الآيفون — متاح من Chrome أو Edge على الحاسب: نص حقيقي قابل للبحث والنسخ وأصغر حجماً' : 'نص حقيقي قابل للبحث والنسخ، أوضح ما يكون عند أي تكبير وأصغر حجماً — اختر «حفظ بتنسيق PDF» في نافذة الطباعة'}</small></div></button>
     <button type="button" class="pfq-qa" data-q="qa">🩺 ${qa ? (qa.n ? `فحص الجودة: ${qa.n} ملاحظة — اعرضها` : 'فحص الجودة: الملف سليم ✓') : 'افحص جودة الملف قبل الإخراج'}</button></div></div>`;
   ov.onclick = async e => { if (e.target === ov) { ov.hidden = true; return; } const b = e.target.closest('[data-q]'); if (!b) return; const q = b.dataset.q; if (q === 'x') { ov.hidden = true; return; }
@@ -45,7 +45,13 @@ const PF_EVS = [['float', '🪶 عائم'], ['polaroid', '📸 بولارويد'
 function portEvStyle(d) { const P = PO(); return d.evs || P.evs || 'float'; }
 const pfDateAr = ts => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long' }).format(new Date(ts)); } catch (e) { return ''; } };
 const pfNm = f => esc(String((f && f.name) || '').replace(/\.[^.]+$/, ''));
-function pfEvItem(x, cls, extra) { return x.u ? `<div class="${cls}" style="background-image:url(${x.u})${extra || ''}"></div>` : `<div class="pev-doc"><span>${PF_IC(x.f.type || x.f.name)}</span><b>${pfNm(x.f)}</b></div>`; }
+/* صورة الشاهد عنصر <img> حقيقي (لا خلفية): أداة تحويل الصفحات إلى PDF ترسم الخلفيات بحجمها على الشاشة فقط فتفقد الدقة، أما <img> فتُرسم بكامل دقتها
+   «contain» للعائمة (تُرى كاملة)، و«cover» لباقي الأنماط (تُقص من الأعلى بحساب دقيق بعد التخطيط). ورابط للملف الأصلي إن كان منشوراً */
+const pfLnk = f => f && f.up && f.id ? ` data-lnk="${PF_ORIGIN()}/api/sync?pf=${f.id}"` : '';
+function pfEvItem(x, cls) { if (!x.u) return `<div class="pev-doc"><span>${PF_IC(x.f.type || x.f.name)}</span><b>${pfNm(x.f)}</b></div>`;
+  return cls === 'pev-i' ? `<div class="pev-i"${pfLnk(x.f)}><img src="${x.u}" alt=""></div>` : `<div class="${cls} pfcv"${pfLnk(x.f)}><img class="pfc" data-a="${(+x.a || .72).toFixed(4)}" src="${x.u}" alt=""></div>`; }
+function pfCoverFix(root) { (root || document).querySelectorAll('img.pfc').forEach(im => { if (!im.complete && !im._fx) { im._fx = 1; im.addEventListener('load', () => { im._fx = 0; pfCoverFix(im.parentElement); }, { once: true }); } const b = im.parentElement, bw = b.offsetWidth, bh = b.offsetHeight, a = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : +im.dataset.a || .72; if (!bw || !bh) return;
+  if (a > bw / bh) { const w = bh * a; Object.assign(im.style, { width: w + 'px', height: bh + 'px', left: ((bw - w) / 2) + 'px', top: '0px' }); } else Object.assign(im.style, { width: bw + 'px', height: (bw / a) + 'px', left: '0px', top: '0px' }); }); }
 function portEvBody(d, g, part, k, style) {
   const W = 266, H = 146;
   if (style === 'polaroid') { const n = part.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), R0 = [-2.5, 1.8, -1.2, 2.2, -1.8, 1.4];
@@ -87,6 +93,7 @@ function portCoverAny(classic) { const s = portCovCfg().style; return s === 'cla
 
 /* ---------- ٤) الملاءمة التلقائية: إن زاد المحتوى عن الصفحة يُصغَّر بتناسق حتى 78% ---------- */
 function portAutoFit(page) {
+  try { pfCoverFix(page); } catch (e) { }
   const b = page && page.querySelector && page.querySelector('.ps-b'); if (!b || b.dataset.fit) return 1;
   const sh = b.scrollHeight, ch = b.clientHeight, cw = b.clientWidth; if (sh <= ch + 3) return 1;
   const r = Math.max(.78, ch / sh); b.dataset.fit = r.toFixed(3);

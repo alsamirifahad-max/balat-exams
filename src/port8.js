@@ -36,8 +36,8 @@ function pfImgList() { const P = PO(); return P.files.filter(f => pfIsImgRec(f) 
 function pfAnyImg(id) { const TH = PO().thumbs || {}; return PF_MED[id] || (PF_HI[id] || [])[0] || (TH[id] || [])[0] || ''; }
 function portBASlides() {
   const P = PO(); return (P.ba || []).filter(x => x.b && x.a).map((x, i) => { const ib = pfAnyImg(x.b), ia = pfAnyImg(x.a), d = P.doms.find(z => z.id === x.dom);
-    return `<h2 class="ps-h" data-pe="ba.${i}.t">${esc(x.t || 'قبل وبعد')}</h2><div class="pba" style="--c:${d ? d.c : '#0f766e'}"><figure class="pba-f b"><div class="pba-i" style="background-image:url(${ib})"></div><figcaption>قبل</figcaption></figure>
-      <div class="pba-m"><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div><figure class="pba-f a"><div class="pba-i" style="background-image:url(${ia})"></div><figcaption>بعد</figcaption></figure></div>${x.n ? `<p class="pba-n" data-pe="ba.${i}.n">✨ ${esc(x.n)}</p>` : ''}`; });
+    return `<h2 class="ps-h" data-pe="ba.${i}.t">${esc(x.t || 'قبل وبعد')}</h2><div class="pba" style="--c:${d ? d.c : '#0f766e'}"><figure class="pba-f b"><div class="pba-i pfcv"><img class="pfc" src="${ib}" alt=""></div><figcaption>قبل</figcaption></figure>
+      <div class="pba-m"><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div><figure class="pba-f a"><div class="pba-i pfcv"><img class="pfc" src="${ia}" alt=""></div><figcaption>بعد</figcaption></figure></div>${x.n ? `<p class="pba-n" data-pe="ba.${i}.n">✨ ${esc(x.n)}</p>` : ''}`; });
 }
 function portBACard() {
   const P = PO(), L = P.ba || [], im = pfImgList(), TH = P.thumbs || {}, sel = (i, k) => `<select class="in sm" data-pk="ba.${i}.${k}"><option value="">اختر صورة من الشواهد…</option>${im.map(f => `<option value="${f.id}"${L[i][k] === f.id ? ' selected' : ''}>${esc(f.name.replace(/\.[^.]+$/, '').slice(0, 44))}</option>`).join('')}</select>`;
@@ -96,7 +96,7 @@ function portExecData() {
 function portExecSlide() {
   const X = portExecData(), K = X.K;
   return `<h2 class="ps-h">ملخص تنفيذي للمشرف</h2><div class="pex"><div class="pex-k" style="grid-template-columns:repeat(${K.length > 8 ? 5 : 4},minmax(0,1fr))">${K.map(([v, l, ic, c]) => `<div style="--c:${c}"><span>${ICO(ic, 18, c, 2.2)}</span><b>${typeof v === 'number' ? pfNum(v) : esc(v)}</b><small>${l}</small></div>`).join('')}</div>
-    <div class="pex-r"><div class="pex-b"><b>⭐ أقوى الشواهد</b><div class="pex-e">${X.best.map(f => `<figure><div style="background-image:url(${X.img(f)})"></div><figcaption>${esc(X.pl(f))}</figcaption></figure>`).join('') || '<small>ميّز شواهدك بـ⭐ من معرض الشواهد</small>'}</div></div>
+    <div class="pex-r"><div class="pex-b"><b>⭐ أقوى الشواهد</b><div class="pex-e">${X.best.map(f => `<figure><div class="pfcv"${pfLnk(f)}><img class="pfc" src="${X.img(f)}" alt=""></div><figcaption>${esc(X.pl(f))}</figcaption></figure>`).join('') || '<small>ميّز شواهدك بـ⭐ من معرض الشواهد</small>'}</div></div>
       <div class="pex-s"><b>✅ أبرز نقاط القوة</b>${X.str.map(x => `<p>${esc(x)}</p>`).join('')}${X.u ? `<div class="pex-q">${portQR(X.u, 70, '#0b3b5c')}<small>الملف التفاعلي كاملاً</small></div>` : ''}</div></div></div>`;
 }
 
