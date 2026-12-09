@@ -1860,7 +1860,7 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pf-dom.over{outline:3px dashed var(--dc);outline-offset:2px}
 .pf-drop{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:2.5px dashed #14b8a6;border-radius:20px;padding:22px 14px;margin-bottom:14px;cursor:pointer;background:linear-gradient(135deg,#f0fdfa,#eff6ff);transition:.15s}.pf-drop:hover,.pf-drop.over{background:linear-gradient(135deg,#ccfbf1,#dbeafe);transform:translateY(-1px)}.pf-dz-i{font-size:34px}.pf-drop b{color:#0f766e;font-size:1rem}.pf-drop small{color:var(--muted)}
 .pf-fg{border-right:4px solid var(--dc);padding-right:10px}.pf-fg>b{color:var(--dc)}.pf-f select{max-width:230px;font-size:.8rem}.pf-f.auto{background:linear-gradient(90deg,#f0fdf4,var(--surface))}
-@media(max-width:640px){.pf-f{flex-wrap:wrap}.pf-f select{max-width:100%;flex:1 1 100%;order:5}.pf-f .pf-ft{flex:1 1 160px;min-width:0}.pf-f .pf-ft b{display:block;white-space:normal;word-break:break-word;line-height:1.45}.pf-f .pf-plc{flex:1 1 100%;order:5;justify-content:flex-start}.pf-genb{background:#fffbeb;border-color:#f59e0b}}
+@media(max-width:640px){.pf-f{flex-wrap:wrap}.pf-f select{max-width:100%;flex:1 1 100%;order:5}.pf-f .pf-ft{flex:1 1 calc(100% - 50px);min-width:0}.pf-f>.btn{order:6}.pf-f>.btn.pf-plc{order:5}.pf-f .pf-ft b{display:block;white-space:normal;word-break:break-word;line-height:1.45}.pf-f .pf-plc{flex:1 1 140px;order:5;justify-content:flex-start}.pf-genb{background:#fffbeb;border-color:#f59e0b}}
 }
 
 /* ===== 🖼️ معرض الشواهد ===== */
@@ -2445,8 +2445,14 @@ function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
   const f = () => {
-    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); planBridge(); }
-    catch (e) { setSaved(false); }
+    const ser = () => JSON.stringify(typeof pfSerial === 'function' ? pfSerial(S) : S);
+    try { stampDaily(); localStorage.setItem(LS_KEY, ser()); setSaved(true); planBridge(); }
+    catch (e) {
+      /* ذاكرة المتصفح ممتلئة: نحرر النسخ الاحتياطية للتعارضات (أكبر المستهلكين) ثم نعيد الحفظ — ولا نفشل بصمت أبداً */
+      try { Object.keys(localStorage).filter(k => k.startsWith(LS_KEY + '-conflict-') || k === LS_KEY + '-termArc').forEach(k => localStorage.removeItem(k)); localStorage.setItem(LS_KEY, ser()); setSaved(true); }
+      catch (e2) { setSaved(false); if (!window.SAVE_WARN) { window.SAVE_WARN = 1; toast('⚠️ تعذّر حفظ آخر تعديل: ذاكرة المتصفح ممتلئة — تعديلاتك محفوظة في السحابة إن كانت المزامنة مفعّلة، وأبلغني لأعالجها', true); setTimeout(() => { window.SAVE_WARN = 0; }, 60000); } }
+    }
+    if (typeof pfThumbsPersist === 'function') pfThumbsPersist();
     syncSoon();
   };
   if (now) f(); else saveT = setTimeout(f, 350);
@@ -6161,6 +6167,8 @@ function secData(sec) {
   if (sec === 'act') return S.act || {};
   if (sec === 'actimg') return S.actImg || {};
   const o = Object.assign({}, S); delete o.ta; delete o.teachers; delete o.taMeta; delete o.daily; delete o.act; delete o.actImg;
+  /* المصغّرات تُبنى على كل جهاز من الملفات الأصلية — لا تُرسل للسحابة ولا تثقل المزامنة */
+  if (o.port) { o.port = Object.assign({}, o.port); delete o.port.thumbs; delete o.port.pthumbs; }
   o.s = Object.assign({}, S.s); delete o.s.taPrint;
   o.uploads = Object.assign({}, S.uploads); delete o.uploads.ta; delete o.uploads.tch;
   return o;
@@ -6296,7 +6304,7 @@ async function syncNow(opts = {}) {
           continue;
         } else if (dirty && lm.at && lm.kh && !(isSet(sec) && sec !== ACTIVE)) {
           const p = await pullSec(sec); if (!p) continue; const L = clone(secData(sec)), R = normRemote(sec, p.data), m = merge3(L, R, lm.kh);
-          localStorage.setItem(LS_KEY + '-conflict-' + sec, JSON.stringify({ at: new Date().toISOString(), data: L }));
+          try { localStorage.setItem(LS_KEY + '-conflict-' + sec, JSON.stringify({ at: new Date().toISOString(), data: L })); } catch (e) { }
           applySec(sec, m.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(R)), kh: keyH(R), t: Date.now() }; syncSave(); changed = true;
           if (m.mine && (await pushSec(sec)) === 'conflict') { opts.retry = (opts.retry || 0) + 1; if (opts.retry < 3) { syncBusy = false; return syncNow(opts); } }
           if (!opts.silent || m.both.length) toast(`دُمجت تعديلاتك مع تعديلات جهاز آخر في «${SYNC_SECS[sec]}» ✓${m.both.length ? ' — حيث عُدّل الشيء نفسه من الجهازين اعتُمد تعديلك' : ''}`);
@@ -6310,7 +6318,7 @@ async function syncNow(opts = {}) {
       }
     }
     if (exForce() && !syncDirty('ex')) exForce(false);
-    if (changed) { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } window.__thumbs = {}; await drawBrand(); renderNav(); render(); }
+    if (changed) { try { localStorage.setItem(LS_KEY, JSON.stringify(typeof pfSerial === 'function' ? pfSerial(S) : S)); } catch (e) { } window.__thumbs = {}; await drawBrand(); renderNav(); render(); }
     syncOnline = true; SYNC_ST = { state: 'ok' };
     if (typeof autoSeed === 'function') autoSeed(meta);
   } catch (e) {
@@ -8833,7 +8841,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796844149';
+var BUILD_ID = '1796844955';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10301,7 +10309,21 @@ function portAdminSeed() {
   const ord = w => ['مدير', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'وكيل شؤون الطلاب', 'موجه', 'مرشد', 'رائد'].findIndex(k => w.includes(k));
   return L.sort((a, b) => ((ord(a.w) + 1) || 99) - ((ord(b.w) + 1) || 99));
 }
-function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); if (!P.mig4) portMig4(P); return P; }
+/* ===== 🗄️ المصغّرات خارج ذاكرة المتصفح المحدودة: سفاري يسمح بنحو 5 م.ب فقط لكل الموقع، والمصغّرات وحدها قد تبلغ ميغابايت
+   فكان الحفظ يفشل بصمت وتعود الحالة القديمة عند فتح الصفحة. الآن: تبقى في الذاكرة، وتُحفظ في IndexedDB (سعة كبيرة)، ولا تدخل localStorage ولا السحابة ===== */
+let PF_THC = null, PF_THPC = null, PF_THT = 0;
+function pfSerial(S0) { if (!S0 || !S0.port) return S0; const p = Object.assign({}, S0.port); delete p.thumbs; delete p.pthumbs; return Object.assign({}, S0, { port: p }); }
+function pfThumbsPersist() { clearTimeout(PF_THT); PF_THT = setTimeout(() => { const P = S.port; if (!P) return; try { if (P.thumbs) pfPut('__thumbs', P.thumbs).catch(() => { }); if (P.pthumbs) pfPut('__pthumbs', P.pthumbs).catch(() => { }); } catch (e) { } }, 900); }
+async function pfThumbsLoad() { try { const [t, pt] = await Promise.all([pfGet('__thumbs'), pfGet('__pthumbs')]); if (!S.port) return; const P = S.port; let ch = false;
+  if (t && typeof t === 'object') { const m = Object.assign({}, t, P.thumbs || {}); if (Object.keys(m).length !== Object.keys(P.thumbs || {}).length) ch = true; P.thumbs = PF_THC = m; }
+  if (pt && typeof pt === 'object') { P.pthumbs = PF_THPC = Object.assign({}, pt, P.pthumbs || {}); }
+  if (ch && typeof TAB !== 'undefined' && TAB === 'port') render(); pfThumbsPersist(); } catch (e) { } }
+setTimeout(pfThumbsLoad, 0);
+function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); if (!P.mig4) portMig4(P);
+  /* بعد سحب نسخة من السحابة (بلا مصغّرات) تُستعاد المصغّرات من الذاكرة */
+  if (!P.thumbs || (PF_THC && P.thumbs !== PF_THC && !Object.keys(P.thumbs).length)) P.thumbs = PF_THC || {}; PF_THC = P.thumbs;
+  if (!P.pthumbs || (PF_THPC && P.pthumbs !== PF_THPC && !Object.keys(P.pthumbs).length)) P.pthumbs = PF_THPC || {}; PF_THPC = P.pthumbs;
+  return P; }
 /* ترحيل تربوي: برامج التطوير المهني (المتبادلة، التطبيقية، الدورات، مجتمعات التعلم) مكانها «التطوير المهني» لا «الإدارة المدرسية» — تُنقل مع شواهدها */
 /* ترحيل ٤: «تكريم المتفوقين» ينتقل إلى التوجيه الطلابي (بشواهده وتفاصيله)، و«صوت المستفيدين» يُخفى، والمواضع الواثقة تُعتمد تلقائياً */
 function portMig4(P) {

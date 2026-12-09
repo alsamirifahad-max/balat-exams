@@ -102,8 +102,14 @@ function save(now) {
   window.__thumbs = {};
   clearTimeout(saveT);
   const f = () => {
-    try { stampDaily(); localStorage.setItem(LS_KEY, JSON.stringify(S)); setSaved(true); planBridge(); }
-    catch (e) { setSaved(false); }
+    const ser = () => JSON.stringify(typeof pfSerial === 'function' ? pfSerial(S) : S);
+    try { stampDaily(); localStorage.setItem(LS_KEY, ser()); setSaved(true); planBridge(); }
+    catch (e) {
+      /* ذاكرة المتصفح ممتلئة: نحرر النسخ الاحتياطية للتعارضات (أكبر المستهلكين) ثم نعيد الحفظ — ولا نفشل بصمت أبداً */
+      try { Object.keys(localStorage).filter(k => k.startsWith(LS_KEY + '-conflict-') || k === LS_KEY + '-termArc').forEach(k => localStorage.removeItem(k)); localStorage.setItem(LS_KEY, ser()); setSaved(true); }
+      catch (e2) { setSaved(false); if (!window.SAVE_WARN) { window.SAVE_WARN = 1; toast('⚠️ تعذّر حفظ آخر تعديل: ذاكرة المتصفح ممتلئة — تعديلاتك محفوظة في السحابة إن كانت المزامنة مفعّلة، وأبلغني لأعالجها', true); setTimeout(() => { window.SAVE_WARN = 0; }, 60000); } }
+    }
+    if (typeof pfThumbsPersist === 'function') pfThumbsPersist();
     syncSoon();
   };
   if (now) f(); else saveT = setTimeout(f, 350);
@@ -3818,6 +3824,8 @@ function secData(sec) {
   if (sec === 'act') return S.act || {};
   if (sec === 'actimg') return S.actImg || {};
   const o = Object.assign({}, S); delete o.ta; delete o.teachers; delete o.taMeta; delete o.daily; delete o.act; delete o.actImg;
+  /* المصغّرات تُبنى على كل جهاز من الملفات الأصلية — لا تُرسل للسحابة ولا تثقل المزامنة */
+  if (o.port) { o.port = Object.assign({}, o.port); delete o.port.thumbs; delete o.port.pthumbs; }
   o.s = Object.assign({}, S.s); delete o.s.taPrint;
   o.uploads = Object.assign({}, S.uploads); delete o.uploads.ta; delete o.uploads.tch;
   return o;
@@ -3953,7 +3961,7 @@ async function syncNow(opts = {}) {
           continue;
         } else if (dirty && lm.at && lm.kh && !(isSet(sec) && sec !== ACTIVE)) {
           const p = await pullSec(sec); if (!p) continue; const L = clone(secData(sec)), R = normRemote(sec, p.data), m = merge3(L, R, lm.kh);
-          localStorage.setItem(LS_KEY + '-conflict-' + sec, JSON.stringify({ at: new Date().toISOString(), data: L }));
+          try { localStorage.setItem(LS_KEY + '-conflict-' + sec, JSON.stringify({ at: new Date().toISOString(), data: L })); } catch (e) { }
           applySec(sec, m.data); SYNC[sec] = { at: p.at, h: hashStr(JSON.stringify(R)), kh: keyH(R), t: Date.now() }; syncSave(); changed = true;
           if (m.mine && (await pushSec(sec)) === 'conflict') { opts.retry = (opts.retry || 0) + 1; if (opts.retry < 3) { syncBusy = false; return syncNow(opts); } }
           if (!opts.silent || m.both.length) toast(`دُمجت تعديلاتك مع تعديلات جهاز آخر في «${SYNC_SECS[sec]}» ✓${m.both.length ? ' — حيث عُدّل الشيء نفسه من الجهازين اعتُمد تعديلك' : ''}`);
@@ -3967,7 +3975,7 @@ async function syncNow(opts = {}) {
       }
     }
     if (exForce() && !syncDirty('ex')) exForce(false);
-    if (changed) { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } window.__thumbs = {}; await drawBrand(); renderNav(); render(); }
+    if (changed) { try { localStorage.setItem(LS_KEY, JSON.stringify(typeof pfSerial === 'function' ? pfSerial(S) : S)); } catch (e) { } window.__thumbs = {}; await drawBrand(); renderNav(); render(); }
     syncOnline = true; SYNC_ST = { state: 'ok' };
     if (typeof autoSeed === 'function') autoSeed(meta);
   } catch (e) {

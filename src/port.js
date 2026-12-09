@@ -47,7 +47,21 @@ function portAdminSeed() {
   const ord = w => ['مدير', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'وكيل شؤون الطلاب', 'موجه', 'مرشد', 'رائد'].findIndex(k => w.includes(k));
   return L.sort((a, b) => ((ord(a.w) + 1) || 99) - ((ord(b.w) + 1) || 99));
 }
-function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); if (!P.mig4) portMig4(P); return P; }
+/* ===== 🗄️ المصغّرات خارج ذاكرة المتصفح المحدودة: سفاري يسمح بنحو 5 م.ب فقط لكل الموقع، والمصغّرات وحدها قد تبلغ ميغابايت
+   فكان الحفظ يفشل بصمت وتعود الحالة القديمة عند فتح الصفحة. الآن: تبقى في الذاكرة، وتُحفظ في IndexedDB (سعة كبيرة)، ولا تدخل localStorage ولا السحابة ===== */
+let PF_THC = null, PF_THPC = null, PF_THT = 0;
+function pfSerial(S0) { if (!S0 || !S0.port) return S0; const p = Object.assign({}, S0.port); delete p.thumbs; delete p.pthumbs; return Object.assign({}, S0, { port: p }); }
+function pfThumbsPersist() { clearTimeout(PF_THT); PF_THT = setTimeout(() => { const P = S.port; if (!P) return; try { if (P.thumbs) pfPut('__thumbs', P.thumbs).catch(() => { }); if (P.pthumbs) pfPut('__pthumbs', P.pthumbs).catch(() => { }); } catch (e) { } }, 900); }
+async function pfThumbsLoad() { try { const [t, pt] = await Promise.all([pfGet('__thumbs'), pfGet('__pthumbs')]); if (!S.port) return; const P = S.port; let ch = false;
+  if (t && typeof t === 'object') { const m = Object.assign({}, t, P.thumbs || {}); if (Object.keys(m).length !== Object.keys(P.thumbs || {}).length) ch = true; P.thumbs = PF_THC = m; }
+  if (pt && typeof pt === 'object') { P.pthumbs = PF_THPC = Object.assign({}, pt, P.pthumbs || {}); }
+  if (ch && typeof TAB !== 'undefined' && TAB === 'port') render(); pfThumbsPersist(); } catch (e) { } }
+setTimeout(pfThumbsLoad, 0);
+function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); if (!P.mig4) portMig4(P);
+  /* بعد سحب نسخة من السحابة (بلا مصغّرات) تُستعاد المصغّرات من الذاكرة */
+  if (!P.thumbs || (PF_THC && P.thumbs !== PF_THC && !Object.keys(P.thumbs).length)) P.thumbs = PF_THC || {}; PF_THC = P.thumbs;
+  if (!P.pthumbs || (PF_THPC && P.pthumbs !== PF_THPC && !Object.keys(P.pthumbs).length)) P.pthumbs = PF_THPC || {}; PF_THPC = P.pthumbs;
+  return P; }
 /* ترحيل تربوي: برامج التطوير المهني (المتبادلة، التطبيقية، الدورات، مجتمعات التعلم) مكانها «التطوير المهني» لا «الإدارة المدرسية» — تُنقل مع شواهدها */
 /* ترحيل ٤: «تكريم المتفوقين» ينتقل إلى التوجيه الطلابي (بشواهده وتفاصيله)، و«صوت المستفيدين» يُخفى، والمواضع الواثقة تُعتمد تلقائياً */
 function portMig4(P) {
