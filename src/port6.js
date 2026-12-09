@@ -49,8 +49,9 @@ let PORT_PD = {};
 const pfBen = p => +String((p && p.ben) || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '') || 0;
 function portPrDet(d, di, pi) {
   const p = d.pr[pi], inp = (k, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="doms.${di}.pr.${pi}.${k}" value="${esc(p[k] || '')}" placeholder="${esc(ph)}">`;
-  return `<tr class="pf-pdr"><td colspan="5"><div class="pf-pd"><label>📅 تاريخ التنفيذ ${inp('date', 'مثال: 12/3/1448هـ أو الأسبوع السادس')}</label><label>🎯 الفئة المستهدفة ${inp('tgt', 'مثال: طلاب الصف الأول ثانوي')}</label><label>👥 عدد المستفيدين ${inp('ben', 'مثال: 390', 'n')}</label>
-    <label class="w">✨ الأثر / النتيجة ${!(p.imp || '').trim() && portImp(d, p) ? '<small class="pf-impa">🪄 يُكتب تلقائياً في الملف — اكتب أثرك لتستبدله</small>' : ''}<textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="${esc(portImp(d, p) || 'مثال: ارتفاع نسبة الحضور 12% بعد البرنامج')}">${esc(p.imp || '')}</textarea></label>
+  return `<tr class="pf-pdr"><td colspan="5"><div class="pf-pd"><label>📅 تاريخ التنفيذ ${inp('date', 'مثال: 12/3/1448هـ أو الأسبوع السادس')}</label><label>🎯 الفئة المستهدفة ${inp('tgt', 'مثال: طلاب الصف الأول ثانوي')}</label><label>👥 عدد المستفيدين <span class="pf-bnr">${inp('ben', 'مثال: 390', 'n')}<select class="in sm" data-pk="doms.${di}.pr.${pi}.benU">${Object.keys(PF_BU).map(u => `<option${(p.benU || 'مستفيد') === u ? ' selected' : ''}>${u}</option>`).join('')}</select></span><label class="pf-chk sm"><input type="checkbox" data-pk="doms.${di}.pr.${pi}.benOff" ${p.benOff ? 'checked' : ''}> إخفاء العدد من جملة الأثر</label></label>
+    <label class="w">✨ الأثر / النتيجة ${!(p.imp || '').trim() && portImp(d, p) ? '<small class="pf-impa">🪄 يُكتب تلقائياً في الملف — اكتب أثرك لتستبدله</small>' : ''}<textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="${esc(portImp(d, p, 1) || 'مثال: ارتفاع نسبة الحضور 12% بعد البرنامج')}">${esc(p.imp || '')}</textarea></label>
+    ${portImp(d, p) ? `<div class="pf-impv w"><small>👁 يظهر في الملف هكذا:</small><p>✨ ${esc(portImp(d, p))}</p></div>` : ''}
     <div class="pf-imps w"><small>اقتراحات متوائمة مع «${esc(d.t)}» — المس لاعتماده:</small>${pfImpSug(d, p).map(t => `<button type="button" class="pf-impc" data-pa="impSug" data-di="${di}" data-pi="${pi}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></td></tr>`;
 }
 function portImpact() {
@@ -63,7 +64,7 @@ function portImpactSlide() {
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
   return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً منفذاً ذا أثر</small></div>
     <div class="pim-bars">${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
-    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 ${x.b.toLocaleString('en')}</span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${esc(x.im)}</p>` : ''}</div>`).join('')}</div></div>`;
+    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 <i style="font-style:normal" data-pe="doms.${PO().doms.indexOf(x.d)}.pr.${x.d.pr.indexOf(x.p)}.ben">${x.b.toLocaleString('en')}</i></span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${portImpHtml(x.d, x.p)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
 /* ---------- ٣) صور الأغلفة ---------- */

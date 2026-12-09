@@ -1957,6 +1957,7 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pdb-p{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line,#e2e8f0);background:var(--card,#fff);border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;cursor:pointer;color:inherit;min-height:38px}.pdb-p i{width:18px;height:18px;border-radius:6px;border:1.5px solid #94a3b8;display:grid;place-items:center;font-style:normal;font-size:.7rem;color:#fff}.pdb-p.on{border-color:var(--dc);background:color-mix(in srgb,var(--dc) 9%,#fff);font-weight:700}.pdb-p.on i{background:var(--dc);border-color:var(--dc)}.pdb-p em{font-style:normal;font-size:.7rem;color:#64748b}
 .pf-plc,.pfr-pl{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}.pfr-pl{width:100%;justify-content:flex-start}.pfr-pl small{opacity:.7}
 .pf-imps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pf-imps small{width:100%;color:#64748b}.pf-impc{border:1.5px dashed var(--line,#cbd5e1);background:var(--card,#fff);border-radius:12px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer;text-align:start;color:inherit}.pf-impc:hover{border-color:#0f766e;background:#f0fdfa}.pf-impa{display:block;color:#0f766e;font-weight:700;font-size:.75rem}.pf-impbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4}
+.pf-bnr{display:flex;gap:6px}.pf-bnr .in{flex:1}.pf-bnr select{flex:none;width:auto}.pf-chk.sm{font-size:.75rem;font-weight:500;margin-top:4px}.pf-impv{background:#f8fafc;border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px 10px}.pf-impv small{color:#64748b}.pf-impv p{margin:3px 0 0;font-weight:700;font-size:.85rem;color:#0f766e}
 .pf-prmv{width:auto;min-width:34px;padding:0 6px;text-align:center;appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:700}
 .pfr-box{background:var(--card,#fff);width:min(760px,100%);max-height:92vh;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .pfr-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff}.pfr-hd div{flex:1}.pfr-hd b{display:block;font-size:1.08rem}.pfr-hd small{opacity:.9}.pfr-x{border:0;background:rgba(255,255,255,.2);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
@@ -8832,7 +8833,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796843692';
+var BUILD_ID = '1796844149';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -9022,7 +9023,7 @@ FD_IDS.push('planAll', 'planCom', 'planRoles');
 /* ----- الأحداث ----- */
 document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('plcom')) return; const id = d.dataset.pid; if (!!PLAN_OPEN[id] === d.open) return; PLAN_OPEN[id] = d.open; render(); }, true);
 document.addEventListener('change', e => {
-  const el = e.target; if (!el.dataset) return;
+  const el = e.target; if (!el.dataset || (typeof TAB !== 'undefined' && TAB === 'port')) return;
   /* تنبيه عند تعيين رئيس ثانٍ للجنة: يُعرض التبديل (الرئيس الحالي يصبح عضواً) أو الإلغاء */
   { const m = el.dataset.pk && /^coms\.(\d+)\.m\.(\d+)\.r$/.exec(el.dataset.pk), isHd = r => /رئيس/.test(r || '') && !/نائب/.test(r || '');
     if (m && isHd(el.value)) { const c = planGet().coms[+m[1]], j = +m[2], old = c.m.findIndex((x, k) => k !== j && isHd(x.r));
@@ -10583,8 +10584,8 @@ async function portImport(file) {
 /* ===================== الأحداث ===================== */
 function portSetPath(path, v) { const P = PO(), ks = path.split('.'); let o = P; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i]; if (o[k] == null) o[k] = /^\d+$/.test(ks[i + 1]) && k !== 'counts' && k !== 'cls' ? [] : {}; o = o[k]; } o[ks[ks.length - 1]] = v; }
 let PF_T = null;
-document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-pk]'); if (!el || TAB !== 'port') return; let v = el.value; if (/^out\./.test(el.dataset.pk) && !/\.reg$/.test(el.dataset.pk)) { clearTimeout(PF_T); PF_T = setTimeout(() => { save(); const y = scrollY, f = el.dataset.pk; render(); scrollTo(0, y); const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } }, 900); return; } if (el.dataset.lines) v = v.split('\n').map(x => x.trim()).filter(Boolean); else if (/^(counts|cls)\.|^(tchN|staffN)$|\.n$/.test(el.dataset.pk) && el.dataset.pk !== 'title') v = v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '');
-  portSetPath(el.dataset.pk, v); clearTimeout(PF_T); PF_T = setTimeout(() => { save(); if (/^(counts|cls|tchN|staffN|hist|out)/.test(el.dataset.pk) || /\.(t|c|n)$/.test(el.dataset.pk) && el.dataset.pk.startsWith('doms')) { const y = scrollY, f = document.activeElement && document.activeElement.dataset.pk; render(); scrollTo(0, y); if (f) { const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } } } }, 900); });
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-pk]'); if (!el || TAB !== 'port') return; let v = el.value; if (/^out\./.test(el.dataset.pk) && !/\.reg$/.test(el.dataset.pk)) { clearTimeout(PF_T); PF_T = setTimeout(() => { save(); const y = scrollY, f = el.dataset.pk; render(); scrollTo(0, y); const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } }, 900); return; } if (el.type === 'checkbox') v = el.checked ? 1 : 0; else if (el.dataset.lines) v = v.split('\n').map(x => x.trim()).filter(Boolean); else if (/^(counts|cls)\.|^(tchN|staffN)$|\.n$/.test(el.dataset.pk) && el.dataset.pk !== 'title') v = v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '');
+  portSetPath(el.dataset.pk, v); clearTimeout(PF_T); PF_T = setTimeout(() => { save(); if (/^(counts|cls|tchN|staffN|hist|out)/.test(el.dataset.pk) || /\.(t|c|n|ben|benU|benOff)$/.test(el.dataset.pk) && el.dataset.pk.startsWith('doms')) { const y = scrollY, f = document.activeElement && document.activeElement.dataset.pk; render(); scrollTo(0, y); if (f) { const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } } } }, 900); });
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const a = el.dataset.pa, P = PO();
   if (a === 'upload' && el.files.length) { pfAdd([...el.files], el.dataset.dom, el.dataset.prog); el.value = ''; }
   if (a === 'cntImp' && el.files[0]) { portImport(el.files[0]); el.value = ''; }
@@ -11077,7 +11078,7 @@ function portEvPages(d) {
   portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
     for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
-      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 ${bn.toLocaleString('en')} مستفيداً</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${esc(portImp(d, pr, 1))}</em>` : ''}</div>` : ''}</div>
+      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 <i style="font-style:normal" data-pe="doms.${di}.pr.${g.key}.ben">${bn.toLocaleString('en')}</i> ${pfBenW(bn, pr.benU)}</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${portImpHtml(d, pr, 1)}</em>` : ''}</div>` : ''}</div>
         ${portEvBody(d, g, part, k, sty)}</div>`); } });
   return out;
 }
@@ -11440,8 +11441,9 @@ let PORT_PD = {};
 const pfBen = p => +String((p && p.ben) || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '') || 0;
 function portPrDet(d, di, pi) {
   const p = d.pr[pi], inp = (k, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="doms.${di}.pr.${pi}.${k}" value="${esc(p[k] || '')}" placeholder="${esc(ph)}">`;
-  return `<tr class="pf-pdr"><td colspan="5"><div class="pf-pd"><label>📅 تاريخ التنفيذ ${inp('date', 'مثال: 12/3/1448هـ أو الأسبوع السادس')}</label><label>🎯 الفئة المستهدفة ${inp('tgt', 'مثال: طلاب الصف الأول ثانوي')}</label><label>👥 عدد المستفيدين ${inp('ben', 'مثال: 390', 'n')}</label>
-    <label class="w">✨ الأثر / النتيجة ${!(p.imp || '').trim() && portImp(d, p) ? '<small class="pf-impa">🪄 يُكتب تلقائياً في الملف — اكتب أثرك لتستبدله</small>' : ''}<textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="${esc(portImp(d, p) || 'مثال: ارتفاع نسبة الحضور 12% بعد البرنامج')}">${esc(p.imp || '')}</textarea></label>
+  return `<tr class="pf-pdr"><td colspan="5"><div class="pf-pd"><label>📅 تاريخ التنفيذ ${inp('date', 'مثال: 12/3/1448هـ أو الأسبوع السادس')}</label><label>🎯 الفئة المستهدفة ${inp('tgt', 'مثال: طلاب الصف الأول ثانوي')}</label><label>👥 عدد المستفيدين <span class="pf-bnr">${inp('ben', 'مثال: 390', 'n')}<select class="in sm" data-pk="doms.${di}.pr.${pi}.benU">${Object.keys(PF_BU).map(u => `<option${(p.benU || 'مستفيد') === u ? ' selected' : ''}>${u}</option>`).join('')}</select></span><label class="pf-chk sm"><input type="checkbox" data-pk="doms.${di}.pr.${pi}.benOff" ${p.benOff ? 'checked' : ''}> إخفاء العدد من جملة الأثر</label></label>
+    <label class="w">✨ الأثر / النتيجة ${!(p.imp || '').trim() && portImp(d, p) ? '<small class="pf-impa">🪄 يُكتب تلقائياً في الملف — اكتب أثرك لتستبدله</small>' : ''}<textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="${esc(portImp(d, p, 1) || 'مثال: ارتفاع نسبة الحضور 12% بعد البرنامج')}">${esc(p.imp || '')}</textarea></label>
+    ${portImp(d, p) ? `<div class="pf-impv w"><small>👁 يظهر في الملف هكذا:</small><p>✨ ${esc(portImp(d, p))}</p></div>` : ''}
     <div class="pf-imps w"><small>اقتراحات متوائمة مع «${esc(d.t)}» — المس لاعتماده:</small>${pfImpSug(d, p).map(t => `<button type="button" class="pf-impc" data-pa="impSug" data-di="${di}" data-pi="${pi}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></td></tr>`;
 }
 function portImpact() {
@@ -11454,7 +11456,7 @@ function portImpactSlide() {
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
   return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً منفذاً ذا أثر</small></div>
     <div class="pim-bars">${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
-    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 ${x.b.toLocaleString('en')}</span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${esc(x.im)}</p>` : ''}</div>`).join('')}</div></div>`;
+    <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 <i style="font-style:normal" data-pe="doms.${PO().doms.indexOf(x.d)}.pr.${x.d.pr.indexOf(x.p)}.ben">${x.b.toLocaleString('en')}</i></span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${portImpHtml(x.d, x.p)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
 /* ---------- ٣) صور الأغلفة ---------- */
@@ -12314,9 +12316,19 @@ function pfImpSug(d, p) { const t = normName(p.t || ''), L = PF_IMP.filter(x => 
   if (!S.length) S = PF_IMP.filter(x => x[1].test(t)).flatMap(x => x[2]);
   if (!S.length) { const g = PF_IMPD[d.id]; S = [g ? `${g} من خلال ${p.t}` : `أثر إيجابي ملموس لبرنامج ${p.t} على الطلاب`]; } return [...new Set(S)].slice(0, 3); }
 const pfImpOn = () => PO().impAuto !== false;
-/* الأثر المعروض: ما كتبتَه أنت أولاً، وإلا الأثر التلقائي لبرنامج نُفّذ فعلاً (له عدد أو شاهد) مع أرقامك الحقيقية */
-function portImp(d, p, noBen) { if ((p.imp || '').trim()) return p.imp.trim(); if (!pfImpOn() || !(p.t || '').trim()) return ''; const pi = d.pr.indexOf(p), P = PO(), done = portPN(d, pi) || P.files.some(f => f.dom === d.id && f.prog === pi) || pfBen(p); if (!done) return '';
-  const b = noBen ? 0 : pfBen(p); return pfImpSug(d, p)[0] + (b ? ` — استفاد منه ${b.toLocaleString('en')} ${b > 10 ? 'مستفيداً' : 'مستفيدين'}` : ''); }
+/* وحدة العدد قابلة للاختيار: مستفيد/طالب/معلم/ولي أمر/منسوب — بصيغة عربية صحيحة للعدد */
+const PF_BU = { 'مستفيد': ['مستفيد', 'مستفيدين', 'مستفيداً'], 'طالب': ['طالب', 'طلاب', 'طالباً'], 'معلم': ['معلم', 'معلمين', 'معلماً'], 'ولي أمر': ['ولي أمر', 'أولياء أمور', 'ولي أمر'], 'منسوب': ['منسوب', 'منسوبين', 'منسوباً'] };
+const pfBenW = (b, u) => { const F = PF_BU[u] || PF_BU['مستفيد']; return b === 1 ? F[0] : b >= 3 && b <= 10 ? F[1] : F[2]; };
+/* أجزاء الأثر: النص (ما كتبتَه أو التلقائي) + العدد ووحدته — كل جزء يُعدَّل وحده */
+function portImpParts(d, p) { const man = (p.imp || '').trim(), b = pfBen(p), u = p.benU || 'مستفيد';
+  let base = man; if (!base) { if (!pfImpOn() || !(p.t || '').trim()) return null; const pi = d.pr.indexOf(p), done = portPN(d, pi) || PO().files.some(f => f.dom === d.id && f.prog === pi) || b; if (!done) return null; base = pfImpSug(d, p)[0]; }
+  /* لا يُكرَّر العدد إن كتبتَه أنت داخل نص الأثر */
+  const showB = b && !p.benOff && !(man && man.replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).includes(String(b)));
+  return { base, b: showB ? b : 0, w: showB ? pfBenW(b, u) : '', man: !!man }; }
+function portImp(d, p, noBen) { const x = portImpParts(d, p); if (!x) return ''; return x.base + (!noBen && x.b ? ` — استفاد منه ${x.b.toLocaleString('en')} ${x.w}` : ''); }
+/* نسخة HTML بأجزاء قابلة للتعديل المباشر في المعاينة (النص والعدد كلٌّ في خانته) */
+function portImpHtml(d, p, noBen) { const x = portImpParts(d, p); if (!x) return ''; const di = PO().doms.indexOf(d), pi = d.pr.indexOf(p);
+  return `<span data-pe="doms.${di}.pr.${pi}.imp">${esc(x.base)}</span>${!noBen && x.b ? ` — استفاد منه <b class="pf-bn" data-pe="doms.${di}.pr.${pi}.ben">${x.b.toLocaleString('en')}</b> ${x.w}` : ''}`; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="impSug"],[data-pa="impAll"]'); if (!b || TAB !== 'port') return; e.preventDefault(); const P = PO();
   if (b.dataset.pa === 'impSug') { const d = P.doms[+b.dataset.di], p = d.pr[+b.dataset.pi]; p.imp = b.dataset.t; save(); render(); toast('✨ اعتُمد الأثر — عدّله كما تشاء'); }
   if (b.dataset.pa === 'impAll') { const snap = P.doms.map(d => d.pr.map(p => p.imp || '')); let n = 0; P.doms.forEach(d => d.pr.forEach(p => { if (!(p.imp || '').trim()) { const v = portImp(d, p) || ((p.t || '').trim() ? pfImpSug(d, p)[0] : ''); if (v) { p.imp = v; n++; } } }));

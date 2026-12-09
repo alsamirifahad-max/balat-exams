@@ -142,7 +142,7 @@ FD_IDS.push('planAll', 'planCom', 'planRoles');
 /* ----- الأحداث ----- */
 document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('plcom')) return; const id = d.dataset.pid; if (!!PLAN_OPEN[id] === d.open) return; PLAN_OPEN[id] = d.open; render(); }, true);
 document.addEventListener('change', e => {
-  const el = e.target; if (!el.dataset) return;
+  const el = e.target; if (!el.dataset || (typeof TAB !== 'undefined' && TAB === 'port')) return;
   /* تنبيه عند تعيين رئيس ثانٍ للجنة: يُعرض التبديل (الرئيس الحالي يصبح عضواً) أو الإلغاء */
   { const m = el.dataset.pk && /^coms\.(\d+)\.m\.(\d+)\.r$/.exec(el.dataset.pk), isHd = r => /رئيس/.test(r || '') && !/نائب/.test(r || '');
     if (m && isHd(el.value)) { const c = planGet().coms[+m[1]], j = +m[2], old = c.m.findIndex((x, k) => k !== j && isHd(x.r));

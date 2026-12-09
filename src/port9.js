@@ -206,9 +206,19 @@ function pfImpSug(d, p) { const t = normName(p.t || ''), L = PF_IMP.filter(x => 
   if (!S.length) S = PF_IMP.filter(x => x[1].test(t)).flatMap(x => x[2]);
   if (!S.length) { const g = PF_IMPD[d.id]; S = [g ? `${g} من خلال ${p.t}` : `أثر إيجابي ملموس لبرنامج ${p.t} على الطلاب`]; } return [...new Set(S)].slice(0, 3); }
 const pfImpOn = () => PO().impAuto !== false;
-/* الأثر المعروض: ما كتبتَه أنت أولاً، وإلا الأثر التلقائي لبرنامج نُفّذ فعلاً (له عدد أو شاهد) مع أرقامك الحقيقية */
-function portImp(d, p, noBen) { if ((p.imp || '').trim()) return p.imp.trim(); if (!pfImpOn() || !(p.t || '').trim()) return ''; const pi = d.pr.indexOf(p), P = PO(), done = portPN(d, pi) || P.files.some(f => f.dom === d.id && f.prog === pi) || pfBen(p); if (!done) return '';
-  const b = noBen ? 0 : pfBen(p); return pfImpSug(d, p)[0] + (b ? ` — استفاد منه ${b.toLocaleString('en')} ${b > 10 ? 'مستفيداً' : 'مستفيدين'}` : ''); }
+/* وحدة العدد قابلة للاختيار: مستفيد/طالب/معلم/ولي أمر/منسوب — بصيغة عربية صحيحة للعدد */
+const PF_BU = { 'مستفيد': ['مستفيد', 'مستفيدين', 'مستفيداً'], 'طالب': ['طالب', 'طلاب', 'طالباً'], 'معلم': ['معلم', 'معلمين', 'معلماً'], 'ولي أمر': ['ولي أمر', 'أولياء أمور', 'ولي أمر'], 'منسوب': ['منسوب', 'منسوبين', 'منسوباً'] };
+const pfBenW = (b, u) => { const F = PF_BU[u] || PF_BU['مستفيد']; return b === 1 ? F[0] : b >= 3 && b <= 10 ? F[1] : F[2]; };
+/* أجزاء الأثر: النص (ما كتبتَه أو التلقائي) + العدد ووحدته — كل جزء يُعدَّل وحده */
+function portImpParts(d, p) { const man = (p.imp || '').trim(), b = pfBen(p), u = p.benU || 'مستفيد';
+  let base = man; if (!base) { if (!pfImpOn() || !(p.t || '').trim()) return null; const pi = d.pr.indexOf(p), done = portPN(d, pi) || PO().files.some(f => f.dom === d.id && f.prog === pi) || b; if (!done) return null; base = pfImpSug(d, p)[0]; }
+  /* لا يُكرَّر العدد إن كتبتَه أنت داخل نص الأثر */
+  const showB = b && !p.benOff && !(man && man.replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).includes(String(b)));
+  return { base, b: showB ? b : 0, w: showB ? pfBenW(b, u) : '', man: !!man }; }
+function portImp(d, p, noBen) { const x = portImpParts(d, p); if (!x) return ''; return x.base + (!noBen && x.b ? ` — استفاد منه ${x.b.toLocaleString('en')} ${x.w}` : ''); }
+/* نسخة HTML بأجزاء قابلة للتعديل المباشر في المعاينة (النص والعدد كلٌّ في خانته) */
+function portImpHtml(d, p, noBen) { const x = portImpParts(d, p); if (!x) return ''; const di = PO().doms.indexOf(d), pi = d.pr.indexOf(p);
+  return `<span data-pe="doms.${di}.pr.${pi}.imp">${esc(x.base)}</span>${!noBen && x.b ? ` — استفاد منه <b class="pf-bn" data-pe="doms.${di}.pr.${pi}.ben">${x.b.toLocaleString('en')}</b> ${x.w}` : ''}`; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="impSug"],[data-pa="impAll"]'); if (!b || TAB !== 'port') return; e.preventDefault(); const P = PO();
   if (b.dataset.pa === 'impSug') { const d = P.doms[+b.dataset.di], p = d.pr[+b.dataset.pi]; p.imp = b.dataset.t; save(); render(); toast('✨ اعتُمد الأثر — عدّله كما تشاء'); }
   if (b.dataset.pa === 'impAll') { const snap = P.doms.map(d => d.pr.map(p => p.imp || '')); let n = 0; P.doms.forEach(d => d.pr.forEach(p => { if (!(p.imp || '').trim()) { const v = portImp(d, p) || ((p.t || '').trim() ? pfImpSug(d, p)[0] : ''); if (v) { p.imp = v; n++; } } }));
