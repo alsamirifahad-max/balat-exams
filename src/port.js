@@ -115,7 +115,7 @@ function portDomCard(d, di) {
 }
 const PF_IC = t => /pdf/.test(t) ? '📕' : /word|document/.test(t) ? '📘' : /sheet|excel|csv/.test(t) ? '📗' : /presentation|powerpoint/.test(t) ? '📙' : /image/.test(t) ? '🖼️' : '📄';
 function portFilesHtml() {
-  const P = PO(), upl = `<label class="pf-drop" data-pa="drop"><input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,image/*" data-pa="upload" data-dom="auto" data-prog="-2" hidden><span class="pf-dz-i">🪄</span><b>ارفع كل الملفات دفعة واحدة — أو اسحبها وأفلتها هنا</b><small>يقرأ النظام اسم كل ملف ومحتواه ويضعه تلقائياً في مجاله وبرنامجه (PDF · Word · Excel · صور)</small></label>`;
+  const P = PO(), upl = `<label class="pf-drop" data-pa="drop"><input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip,image/*" data-pa="upload" data-dom="auto" data-prog="-2" hidden><span class="pf-dz-i">🪄</span><b>ارفع كل الملفات دفعة واحدة — أو اسحبها وأفلتها هنا</b><small>يقرأ النظام اسم كل ملف ومحتواه ويضعه تلقائياً في مجاله وبرنامجه (PDF · Word · Excel · صور · حزمة ZIP)</small></label>`;
   if (!P.files.length) return upl;
   const opts = (f) => `<select class="in sm" data-pa="fMove" data-id="${f.id}"><option value="gen"${f.dom === 'gen' ? ' selected' : ''}>📁 ملفات عامة</option>${P.doms.map(d => `<optgroup label="${esc(d.ic + ' ' + d.t)}"><option value="${d.id}|-1"${f.dom === d.id && f.prog < 0 ? ' selected' : ''}>${esc(d.t)} — عام</option>${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}"${f.dom === d.id && f.prog === pi ? ' selected' : ''}>${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}</select>`;
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
@@ -204,12 +204,25 @@ async function pfPeek(file) { /* نص أول صفحتين/ورقة للتصني�
     if (/\.docx$/.test(n)) { const z = XLSX.CFB.read(buf, { type: 'array' }), f = XLSX.CFB.find(z, 'word/document.xml') || XLSX.CFB.find(z, '/word/document.xml'); return f ? new TextDecoder('utf-8').decode(f.content).replace(/<[^>]+>/g, ' ').slice(0, 20000) : ''; }
     if (/\.(xlsx|xls|csv)$/.test(n)) { const wb = XLSX.read(buf, { type: 'array' }); return wb.SheetNames.slice(0, 2).map(sn => XLSX.utils.sheet_to_csv(wb.Sheets[sn])).join(' ').slice(0, 20000); }
   } catch (e) { } return ''; }
+/* حزمة شواهد (ZIP): تُفك في المتصفح، ومع ملف manifest.json تُوضع كل وثيقة في مجالها وبرنامجها بدقة (ويُنشأ البرنامج إن لم يوجد) */
+const PF_MIME = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', csv: 'text/csv' };
+async function pfUnzip(file) {
+  const z = XLSX.CFB.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' }), out = [];
+  let man = null; z.FileIndex.forEach((e, i) => { if (e.type === 2 && /manifest\.json$/i.test(z.FullPaths[i])) { try { man = JSON.parse(new TextDecoder('utf-8').decode(e.content)); } catch (_) { } } });
+  z.FileIndex.forEach((e, i) => { const path = z.FullPaths[i]; if (e.type !== 2 || !e.content || !e.content.length || /manifest\.json$|\/\.|__MACOSX|Sh33tJ5/i.test(path) || !/\.[a-z0-9]{2,5}$/i.test(path)) return; const base = path.split('/').pop(), ext = (base.split('.').pop() || '').toLowerCase(), m = man && (man.items || man).find(x => x.file === base || x.file === path);
+    out.push({ file: new File([e.content], (m && m.name) || base, { type: PF_MIME[ext] || 'application/octet-stream' }), m }); });
+  return out;
+}
 async function pfAdd(files, dom, prog) {
   const P = PO(), big = [], placed = {}; let n = 0; prog = +prog;
+  const ex = []; for (const f of files) { if (/\.zip$/i.test(f.name)) { try { ex.push(...await pfUnzip(f)); } catch (e) { toast('تعذر فتح الحزمة ' + f.name, true); } } else ex.push({ file: f }); }
+  const fixed = new Map(); ex.forEach(x => { if (x.m && x.m.dom) { const d = P.doms.find(y => y.id === x.m.dom); if (d) { let pi = x.m.prog ? d.pr.findIndex(p => normName(p.t) === normName(x.m.prog)) : -1; if (x.m.prog && pi < 0) { d.pr.push({ t: x.m.prog, n: '', who: '' }); pi = d.pr.length - 1; } fixed.set(x.file, { dom: d.id, prog: pi }); } } });
+  files = ex.map(x => x.file);
   if (files.length > 1 || prog === -2) toast('🪄 جارٍ قراءة الملفات وتصنيفها…');
   for (const file of files) { if (file.size > 150 * 1024 * 1024) { big.push(file.name); continue; }
     let D = dom, pr = prog, auto = 0;
-    if (dom === 'auto' || prog === -2) { const c = pfClassify(file.name, await pfPeek(file), dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; }
+    if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
+    else if (dom === 'auto' || prog === -2) { const c = pfClassify(file.name, await pfPeek(file), dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; }
     const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto }); n++;
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
   save(); render();
