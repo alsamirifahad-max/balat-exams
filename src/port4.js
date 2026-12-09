@@ -91,7 +91,7 @@ function pfRevDraw() {
     <div class="pfr-l">${L.map(f => { const t = (TH[f.id] || [])[0], c = f.auto ? (f.conf ?? 0) : 3; return `<div class="pfr-r c${c}" data-id="${f.id}"><div class="pfr-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</div>
       <div class="pfr-m"><input class="in sm" data-r="nm" data-id="${f.id}" value="${esc(String(f.name).replace(/\.[^.]+$/, ''))}" title="اسم الشاهد (يمكنك تعديله)"><select class="in sm" data-r="mv" data-id="${f.id}">${opts(f)}</select>
         <small>${c === 3 ? '✓ معتمد' : c === 2 ? '✅ واثق من الموضع' : c === 1 ? '🟡 ' + esc(f.why || 'موضع مرجّح — تأكد منه') : '⚠️ ' + esc(f.why || 'لم أتأكد — اختر الموضع')}${f.txt ? ` · 📝 قرأتُ: «${esc(f.txt.slice(0, 70))}${f.txt.length > 70 ? '…' : ''}»` : ''}</small></div>
-      ${f.auto ? `<button type="button" class="btn sm${c >= 1 ? ' pri' : ''}" data-r="ok" data-id="${f.id}">✓</button>` : '<span class="pfr-ok">✓</span>'}</div>`; }).join('')}</div>
+      <div class="pfr-bt">${f.auto ? `<button type="button" class="btn sm${c >= 1 ? ' pri' : ''}" data-r="ok" data-id="${f.id}" title="اعتماد">✓</button>` : '<span class="pfr-ok">✓</span>'}<button type="button" class="btn sm ghost" data-r="del" data-id="${f.id}" title="حذف (يُسترجع من السلة)">🗑</button></div></div>`; }).join('')}</div>
     <div class="pfr-ft"><button type="button" class="btn pri" data-r="all">✓ اعتماد الكل${nLo ? ` (${nLo} بحاجة لنظرتك)` : ''}</button><button type="button" class="btn ghost" data-r="x">لاحقاً</button></div></div>`;
 }
 function pfRevSet(f, v) { const P = PO(), [dm, pr] = v.split('|'); f.dom = dm; f.prog = pr == null ? -1 : +pr; f.auto = 0; f.conf = 3; const d = P.doms.find(x => x.id === dm); if (d && !d.pub) d.pub = pid(); pfLearn(f); save(); }
@@ -100,6 +100,7 @@ document.addEventListener('change', e => { const el = e.target.closest && e.targ
   if (el.dataset.r === 'nm') { const ext = (String(f.name).match(/\.[^.]+$/) || [''])[0], v = el.value.trim(); if (v) { f.name = v + ext; save(); render(); pfPublish(); } } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pfRev [data-r]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return; const P = PO(), r = b.dataset.r;
   if (r === 'x') { document.getElementById('pfRev').hidden = true; render(); }
+  if (r === 'del') { const id = b.dataset.id; PF_REV = PF_REV.filter(x => x !== id); pfTrash([id]); if (!PF_REV.length) document.getElementById('pfRev').hidden = true; else pfRevDraw(); return; }
   if (r === 'ok') { const f = P.files.find(x => x.id === b.dataset.id); if (f) { f.auto = 0; f.conf = 3; pfLearn(f); save(); pfRevDraw(); } }
   if (r === 'all') { const lo = PF_REV.map(id => P.files.find(f => f.id === id)).filter(f => f && f.auto && f.dom === 'gen'); PF_REV.forEach(id => { const f = P.files.find(x => x.id === id); if (f && f.auto && f.dom !== 'gen') { f.auto = 0; f.conf = 3; pfLearn(f); } }); save(); render();
     if (lo.length) { pfRevDraw(); toast(`اعتُمدت المواضع — بقي ${lo.length} بلا مجال: اختر مكانها أو اتركها خارج الملف`, true); } else { document.getElementById('pfRev').hidden = true; toast('✓ اعتُمد توزيع الشواهد'); } } });

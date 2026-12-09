@@ -1935,6 +1935,22 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pfr-ok{color:#16a34a;font-weight:800;font-size:1.2rem;padding:0 8px}
 .pfr-ft{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line,#e2e8f0);flex-wrap:wrap}.pfr-ft .pri{flex:1}
 .pf-revb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:.9rem}.pf-revb span{flex:1}
+#pfGal{position:fixed;inset:0;z-index:9400;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}#pfGal[hidden]{display:none}
+@media(min-width:700px){#pfGal{align-items:center;padding:12px}}
+.pfg-box{background:var(--card,#fff);width:min(900px,100%);height:min(92vh,900px);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -20px 50px -20px rgba(0,0,0,.5)}@media(min-width:700px){.pfg-box{border-radius:22px}}
+.pfg-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,var(--gc),#0f172a);color:#fff}.pfg-hd div{flex:1;min-width:0}.pfg-hd b{display:block;font-size:1.08rem}.pfg-hd small{opacity:.88;font-size:.78rem}
+.pfg-tb{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.pfg-ch{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}.pfg-c{flex:none;border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:.8rem;font-weight:700;color:var(--muted,#64748b);cursor:pointer;white-space:nowrap}.pfg-c b{color:var(--gc)}.pfg-c.on{background:var(--gc);border-color:var(--gc);color:#fff}.pfg-c.on b{color:#fff}
+.pfg-g{flex:1;overflow:auto;padding:10px 12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;align-content:start}
+.pfg-it{position:relative;border:2px solid transparent;background:#fff;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;font:inherit;text-align:right;box-shadow:0 4px 12px -6px rgba(15,23,42,.35);transition:transform .12s}.pfg-it:active{transform:scale(.97)}.pfg-it.on{border-color:var(--gc);background:#f8fafc}
+.pfg-th{display:grid;place-items:center;aspect-ratio:3/4;border-radius:9px;background:#f1f5f9 center top/cover no-repeat;font-size:30px}
+.pfg-ck{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(15,23,42,.25);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}.pfg-it.on .pfg-ck{background:var(--gc)}
+.pfg-nm{font-size:.78rem;font-weight:800;color:#0f172a;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pfg-it small{font-size:.68rem;color:var(--muted,#64748b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfg-empty{flex:1;display:grid;place-items:center;color:var(--muted,#64748b);font-weight:700}
+.pfg-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#e2e8f0);background:#f8fafc}.pfg-bar.on{background:#fff;box-shadow:0 -8px 20px -14px rgba(0,0,0,.4)}.pfg-n{flex:1;font-weight:800;color:var(--gc);font-size:.88rem}.pfg-n.mut{color:var(--muted,#94a3b8);font-weight:600}.pfg-bar select{max-width:150px}
+.pfg-bar .danger{background:#dc2626;color:#fff;border-color:#dc2626}.pfg-bar button:disabled,.pfg-bar select:disabled{opacity:.45}
+.pf-evb{border:0;background:rgba(15,23,42,.06);border-radius:99px;padding:2px 9px;font:inherit;font-size:inherit;color:var(--dc);cursor:pointer}.pf-evb b{font-size:1.05em}
+.pfr-bt{display:flex;flex-direction:column;gap:6px}
 .pf-secs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.pf-sec{display:flex!important;flex-direction:row!important;margin:0!important;align-items:center;gap:7px;border:1.5px solid var(--line,#e2e8f0);border-radius:99px;padding:6px 12px;font-size:.85rem;font-weight:700;cursor:pointer;background:#fff;color:var(--muted)}.pf-sec input{display:none}.pf-sec i{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex:none}.pf-sec.on{border-color:#0f766e;background:#f0fdfa;color:#0f766e}.pf-sec.on i{background:#0f766e;border-color:#0f766e;box-shadow:inset 0 0 0 3px #fff}
 .pf-sug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.pf-sug small{width:100%;color:var(--muted);font-weight:700}.pf-sg{border:1.5px dashed var(--dc,#0f766e);background:#fff;color:var(--dc,#0f766e);border-radius:99px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.pf-sg.all{border-style:solid;background:var(--dc,#0f766e);color:#fff}
 #pfShow{position:fixed;inset:0;z-index:3000;background:#020617;overflow:hidden}#pfShow[hidden]{display:none}.pfs-st{position:absolute;inset:0}.pfs-st .page{position:absolute;left:50%;top:50%;transform-origin:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
@@ -8612,7 +8628,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796815068';
+var BUILD_ID = '1796816091';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10111,6 +10127,7 @@ function portDoms() { return PO().doms.filter(d => d.on); }
 let PORT_OPEN = {};
 let PF_PLAN = null;
 function vPort() {
+  if (!window.PF_PURGED) { window.PF_PURGED = 1; setTimeout(() => { try { pfPurgeOld(); } catch (e) { } }, 1500); }
   try { PF_PLAN = portPlanData(); } catch (e) { PF_PLAN = {}; }
   const P = PO(), C = portCounts(), A = portAuto(), D = portDoms(), totS = portSum(C.c), totP = D.reduce((a, d) => a + portPrN(d), 0), nF = P.files.length;
   const inp = (k, v, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="${k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph || '')}">`;
@@ -10153,11 +10170,11 @@ function portPeopleList() {
 function portDomCard(d, di) {
   const open = PORT_OPEN[d.id], nF = PO().files.filter(f => f.dom === d.id).length, inp = (k, v, ph, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-pk="doms.${di}.${k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph || '')}">`;
   return `<div class="pf-dom${d.on ? '' : ' off'}${open ? ' open' : ''}" data-dom="${d.id}" style="--dc:${d.c}">
-    <div class="pf-dh"><button type="button" class="pf-dic" data-pa="domIc" data-i="${di}" title="تغيير الرمز">${d.ic}</button><b>${esc(d.t)}</b>${(() => { const pl = (PF_PLAN || {})[d.id]; return pl && (pl.els.size || pl.ev.length) ? `<span class="pf-pl" title="عناصر نفّذتها في استمارة خطة التحسين وتخص هذا المجال — مؤشر داخلي لا يظهر في الملف المطبوع">📝 خطة التحسين: ${pl.els.size} عنصراً · ${pl.wk.size} أسابيع${pl.ev.length ? ' · 📷 ' + pl.ev.length : ''}</span>` : ''; })()}<span class="pf-dn">${portPrN(d)} برامج${portProgN(d) ? ' · ' + portProgN(d) + ' تنفيذاً' : ''} · <b>${nF}</b> شاهداً</span>
+    <div class="pf-dh"><button type="button" class="pf-dic" data-pa="domIc" data-i="${di}" title="تغيير الرمز">${d.ic}</button><b>${esc(d.t)}</b>${(() => { const pl = (PF_PLAN || {})[d.id]; return pl && (pl.els.size || pl.ev.length) ? `<span class="pf-pl" title="عناصر نفّذتها في استمارة خطة التحسين وتخص هذا المجال — مؤشر داخلي لا يظهر في الملف المطبوع">📝 خطة التحسين: ${pl.els.size} عنصراً · ${pl.wk.size} أسابيع${pl.ev.length ? ' · 📷 ' + pl.ev.length : ''}</span>` : ''; })()}<span class="pf-dn">${portPrN(d)} برامج${portProgN(d) ? ' · ' + portProgN(d) + ' تنفيذاً' : ''} · ${nF ? `<button type="button" class="pf-evb" data-pa="galOpen" data-dom="${d.id}" title="عرض الشواهد كصور — حذف ونقل بلمسة">🖼️ <b>${nF}</b> شاهداً</button>` : '<b>0</b> شاهداً'}</span>
       <label class="pf-qup" title="ارفع شواهد هذا المجال (PDF · Word · Excel · صور) — تُوزَّع تلقائياً على برامجه">📎 رفع<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,image/*" data-pa="upload" data-dom="${d.id}" data-prog="-2" hidden></label><label class="pf-sw" title="إظهار في الملف"><input type="checkbox" data-pa="domOn" data-i="${di}" ${d.on ? 'checked' : ''}><i></i></label><button type="button" class="btn sm ghost" data-pa="domOpen" data-id="${d.id}">${open ? 'إغلاق ▲' : 'تحرير ▼'}</button></div>
     ${open ? `<div class="pf-db"><div class="pf-g2"><label>اسم المجال ${inp('t', d.t)}</label><label>اللون <input type="color" class="in" data-pk="doms.${di}.c" value="${esc(d.c)}"></label></div>
       <label>محاور التنفيذ <small class="mut">(كل محور في سطر)</small><textarea class="in" rows="3" data-pk="doms.${di}.ax" data-lines="1">${esc(d.ax.join('\n'))}</textarea></label>${portDomExtra(d, di)}
-      <div class="tw"><table class="et pf-pt"><tr><th>البرنامج المنفذ</th><th title="اتركه فارغاً ليُحسب من عدد الشواهد">العدد</th><th>المسؤول عن التنفيذ</th><th>الشواهد</th><th></th></tr>${d.pr.map((p, pi) => { const fs = PO().files.filter(f => f.dom === d.id && f.prog === pi); return `<tr><td>${inp(`pr.${pi}.t`, p.t, 'اسم البرنامج')}</td><td class="n">${inp(`pr.${pi}.n`, p.n, String(fs.length))}</td><td>${inp(`pr.${pi}.who`, p.who, 'الاسم', 'who')}</td><td><label class="btn sm ghost pf-up">📎 ${fs.length || ''}<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*" data-pa="upload" data-dom="${d.id}" data-prog="${pi}" hidden></label></td><td><button type="button" class="pmv" data-pa="rm" data-l="doms.${di}.pr" data-i="${pi}">✕</button></td></tr>`; }).join('')}</table></div>
+      <div class="tw"><table class="et pf-pt"><tr><th>البرنامج المنفذ</th><th title="اتركه فارغاً ليُحسب من عدد الشواهد">العدد</th><th>المسؤول عن التنفيذ</th><th>الشواهد</th><th></th></tr>${d.pr.map((p, pi) => { const fs = PO().files.filter(f => f.dom === d.id && f.prog === pi); return `<tr><td>${inp(`pr.${pi}.t`, p.t, 'اسم البرنامج')}</td><td class="n">${inp(`pr.${pi}.n`, p.n, String(fs.length))}</td><td>${inp(`pr.${pi}.who`, p.who, 'الاسم', 'who')}</td><td>${fs.length ? `<button type="button" class="btn sm ghost" data-pa="galOpen" data-dom="${d.id}" data-prog="${pi}" title="عرض شواهد البرنامج">🖼️ ${fs.length}</button>` : ''}<label class="btn sm ghost pf-up">📎<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*" data-pa="upload" data-dom="${d.id}" data-prog="${pi}" hidden></label></td><td><button type="button" class="pmv" data-pa="rm" data-l="doms.${di}.pr" data-i="${pi}">✕</button></td></tr>`; }).join('')}</table></div>
       <datalist id="pfWho">${portPeopleList().map(p => `<option value="${esc(p.n)}">`).join('')}</datalist>
       <div class="acts wrap"><button type="button" class="btn sm pri" data-pa="add" data-l="doms.${di}.pr">＋ برنامج</button><label class="btn sm">📎 شواهد عامة للمجال<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*" data-pa="upload" data-dom="${d.id}" data-prog="-1" hidden></label>
         <label class="pf-url">🔗 رابط شواهد خارجي (اختياري) ${inp('url', d.url, 'https://drive.google.com/…')}</label>${PORT_DOMS.some(x => x.id === d.id) ? '' : `<button type="button" class="btn sm ghost" data-pa="domDel" data-i="${di}">🗑 حذف المجال</button>`}</div></div>` : ''}</div>`;
@@ -10165,12 +10182,12 @@ function portDomCard(d, di) {
 const PF_IC = t => /pdf/.test(t) ? '📕' : /word|document/.test(t) ? '📘' : /sheet|excel|csv/.test(t) ? '📗' : /presentation|powerpoint/.test(t) ? '📙' : /image/.test(t) ? '🖼️' : '📄';
 function portFilesHtml() {
   const P = PO(), upl = `<label class="pf-drop" data-pa="drop"><input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip,image/*" data-pa="upload" data-dom="auto" data-prog="-2" hidden><span class="pf-dz-i">🪄</span><b>ارفع كل الملفات دفعة واحدة — أو اسحبها وأفلتها هنا</b><small>يقرأ النظام اسم كل ملف ومحتواه ويضعه تلقائياً في مجاله وبرنامجه (PDF · Word · Excel · صور · حزمة ZIP)</small></label>`;
-  if (!P.files.length) return upl;
+  if (!P.files.length) return upl + ((P.trash || []).length ? `<div class="acts wrap"><button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button></div>` : '');
   const opts = (f) => `<select class="in sm" data-pa="fMove" data-id="${f.id}"><option value="gen"${f.dom === 'gen' ? ' selected' : ''}>📁 ملفات عامة</option>${P.doms.map(d => `<optgroup label="${esc(d.ic + ' ' + d.t)}"><option value="${d.id}|-1"${f.dom === d.id && f.prog < 0 ? ' selected' : ''}>${esc(d.t)} — عام</option>${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}"${f.dom === d.id && f.prog === pi ? ' selected' : ''}>${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}</select>`;
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
   const nRev = P.files.filter(f => f.auto).length;
   return upl + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${f.up ? '☁️ منشور' : '⏳ على هذا الجهاز'}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span>${opts(f)}<button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
-    (P.files.some(f => !f.up) ? '<div class="acts wrap"><button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button></div>' : '');
+    `<div class="acts wrap"><button type="button" class="btn sm pri" data-pa="galOpen" data-dom="all">🖼️ عرض كل الشواهد كصور</button>${(P.trash || []).length ? `<button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button>` : ''}${P.files.some(f => !f.up) ? '<button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button>' : ''}</div>`;
 }
 
 /* ===================== الرسوم البيانية (SVG) ===================== */
@@ -10227,7 +10244,7 @@ async function pfUpload(f) {
 async function pfPublish() {
   const P = PO(), c = pfCode(); if (!c || !navigator.onLine) return; let ch = false;
   for (const f of P.files) if (!f.up && await pfUpload(f)) ch = true;
-  for (const d of P.doms) { const fs = P.files.filter(f => f.dom === d.id && f.up); if (!fs.length) continue; if (!d.pub) { d.pub = pid(); ch = true; }
+  for (const d of P.doms) { const fs = P.files.filter(f => f.dom === d.id && f.up); if (!fs.length && !d.pub) continue; if (!d.pub) { d.pub = pid(); ch = true; }
     const idx = { t: 'شواهد ' + d.t, sub: P.title + ' · ' + P.year, school: S.s.school || '', c: d.c, foot: 'تُعرض هذه الصفحة عبر الباركود المطبوع في ملف الإنجاز', items: fs.map(f => ({ id: f.id, name: f.name, type: f.type, p: f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : '' })) };
     try { await fetch(`/api/sync?pfidx=${d.pub}`, { method: 'PUT', headers: { 'x-code': c, 'content-type': 'application/json' }, body: JSON.stringify(idx) }); } catch (e) { } }
   if (ch) { save(); if (TAB === 'port') render(); }
@@ -10345,7 +10362,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'domDel') { const i = +b.dataset.i, d = P.doms[i]; P.doms.splice(i, 1); save(); render(); pfToastU('حُذف المجال', () => { P.doms.splice(i, 0, d); save(); render(); }); }
   if (a === 'fOpen') pfOpen(b.dataset.id);
   if (a === 'revOpen') pfRevOpen();
-  if (a === 'fDel') { const i = P.files.findIndex(f => f.id === b.dataset.id), f = P.files[i]; P.files.splice(i, 1); save(); render(); pfToastU('حُذف الملف', () => { P.files.splice(i, 0, f); save(); render(); }); setTimeout(() => { if (!P.files.includes(f)) { pfDel(f.id); if (P.thumbs) { delete P.thumbs[f.id]; save(); } const c = pfCode(); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); pfPublish(); } }, 8000); }
+  if (a === 'fDel') pfTrash([b.dataset.id]);
   if (a === 'fSync') { toast('جارٍ النشر…'); pfPublish().then(() => toast(PO().files.some(f => !f.up) ? 'تعذر نشر بعض الملفات — تحقق من الاتصال ورمز المزامنة' : '☁️ نُشرت جميع الملفات', PO().files.some(f => !f.up))); }
   if (a === 'out') portOut(b.dataset.op);
   if (a === 'undo' && PF_UNDO) { const f = PF_UNDO; PF_UNDO = null; f(); $('#toast').className = 'toast'; }
@@ -10918,7 +10935,7 @@ function pfRevDraw() {
     <div class="pfr-l">${L.map(f => { const t = (TH[f.id] || [])[0], c = f.auto ? (f.conf ?? 0) : 3; return `<div class="pfr-r c${c}" data-id="${f.id}"><div class="pfr-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</div>
       <div class="pfr-m"><input class="in sm" data-r="nm" data-id="${f.id}" value="${esc(String(f.name).replace(/\.[^.]+$/, ''))}" title="اسم الشاهد (يمكنك تعديله)"><select class="in sm" data-r="mv" data-id="${f.id}">${opts(f)}</select>
         <small>${c === 3 ? '✓ معتمد' : c === 2 ? '✅ واثق من الموضع' : c === 1 ? '🟡 ' + esc(f.why || 'موضع مرجّح — تأكد منه') : '⚠️ ' + esc(f.why || 'لم أتأكد — اختر الموضع')}${f.txt ? ` · 📝 قرأتُ: «${esc(f.txt.slice(0, 70))}${f.txt.length > 70 ? '…' : ''}»` : ''}</small></div>
-      ${f.auto ? `<button type="button" class="btn sm${c >= 1 ? ' pri' : ''}" data-r="ok" data-id="${f.id}">✓</button>` : '<span class="pfr-ok">✓</span>'}</div>`; }).join('')}</div>
+      <div class="pfr-bt">${f.auto ? `<button type="button" class="btn sm${c >= 1 ? ' pri' : ''}" data-r="ok" data-id="${f.id}" title="اعتماد">✓</button>` : '<span class="pfr-ok">✓</span>'}<button type="button" class="btn sm ghost" data-r="del" data-id="${f.id}" title="حذف (يُسترجع من السلة)">🗑</button></div></div>`; }).join('')}</div>
     <div class="pfr-ft"><button type="button" class="btn pri" data-r="all">✓ اعتماد الكل${nLo ? ` (${nLo} بحاجة لنظرتك)` : ''}</button><button type="button" class="btn ghost" data-r="x">لاحقاً</button></div></div>`;
 }
 function pfRevSet(f, v) { const P = PO(), [dm, pr] = v.split('|'); f.dom = dm; f.prog = pr == null ? -1 : +pr; f.auto = 0; f.conf = 3; const d = P.doms.find(x => x.id === dm); if (d && !d.pub) d.pub = pid(); pfLearn(f); save(); }
@@ -10927,9 +10944,69 @@ document.addEventListener('change', e => { const el = e.target.closest && e.targ
   if (el.dataset.r === 'nm') { const ext = (String(f.name).match(/\.[^.]+$/) || [''])[0], v = el.value.trim(); if (v) { f.name = v + ext; save(); render(); pfPublish(); } } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pfRev [data-r]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return; const P = PO(), r = b.dataset.r;
   if (r === 'x') { document.getElementById('pfRev').hidden = true; render(); }
+  if (r === 'del') { const id = b.dataset.id; PF_REV = PF_REV.filter(x => x !== id); pfTrash([id]); if (!PF_REV.length) document.getElementById('pfRev').hidden = true; else pfRevDraw(); return; }
   if (r === 'ok') { const f = P.files.find(x => x.id === b.dataset.id); if (f) { f.auto = 0; f.conf = 3; pfLearn(f); save(); pfRevDraw(); } }
   if (r === 'all') { const lo = PF_REV.map(id => P.files.find(f => f.id === id)).filter(f => f && f.auto && f.dom === 'gen'); PF_REV.forEach(id => { const f = P.files.find(x => x.id === id); if (f && f.auto && f.dom !== 'gen') { f.auto = 0; f.conf = 3; pfLearn(f); } }); save(); render();
     if (lo.length) { pfRevDraw(); toast(`اعتُمدت المواضع — بقي ${lo.length} بلا مجال: اختر مكانها أو اتركها خارج الملف`, true); } else { document.getElementById('pfRev').hidden = true; toast('✓ اعتُمد توزيع الشواهد'); } } });
+
+/* ===================== 🏆 ملف الإنجاز — الحزمة الخامسة: إدارة الشواهد بصرياً =====================
+   ١ معرض شواهد لكل مجال (يُفتح بلمس عدد الشواهد): صور مصغّرة، تصفية بالبرنامج، تحديد متعدد، حذف ونقل وفتح
+   ٢ سلة المحذوفات: الحذف آمن دائماً — يُسترجع الشاهد بلمسة خلال ٣٠ يوماً، ثم يُحذف نهائياً تلقائياً
+   ٣ الأمر الصوتي: «احذف آخر شاهد» */
+const PF_KEEP = 30 * 864e5;
+let PF_G = null; /* { dom, prog: 'all'|number|'gen', sel:Set, trash:bool } */
+
+/* ---------- السلة ---------- */
+function pfTrash(ids, quiet) {
+  const P = PO(); P.trash = P.trash || []; const moved = []; ids.forEach(id => { const i = P.files.findIndex(f => f.id === id); if (i < 0) return; const f = P.files.splice(i, 1)[0]; f.del = Date.now(); P.trash.unshift(f); moved.push(f); });
+  if (!moved.length) return; save(); render(); pfGalDraw(); pfPublish();
+  if (!quiet) pfToastU(moved.length === 1 ? `🗑 نُقل «${moved[0].name.replace(/\.[^.]+$/, '').slice(0, 30)}» إلى السلة` : `🗑 نُقل ${moved.length} شواهد إلى السلة`, () => pfRestore(moved.map(f => f.id)));
+}
+function pfRestore(ids) {
+  const P = PO(); let n = 0; ids.forEach(id => { const i = (P.trash || []).findIndex(f => f.id === id); if (i < 0) return; const f = P.trash.splice(i, 1)[0]; delete f.del; if (f.dom !== 'gen' && !P.doms.some(d => d.id === f.dom)) { f.dom = 'gen'; f.prog = -1; } else { const d = P.doms.find(x => x.id === f.dom); if (d && f.prog >= d.pr.length) f.prog = -1; } P.files.push(f); n++; });
+  if (n) { save(); render(); pfGalDraw(); pfPublish(); toast(`↩️ استُرجع ${n === 1 ? 'الشاهد' : n + ' شواهد'} إلى مكانه`); }
+}
+function pfPurge(ids) {
+  const P = PO(), c = pfCode(); ids.forEach(id => { const i = (P.trash || []).findIndex(f => f.id === id); if (i < 0) return; const f = P.trash.splice(i, 1)[0]; pfDel(f.id); if (P.thumbs) delete P.thumbs[f.id]; P.learn = (P.learn || []).filter(L => L.fid !== f.id); if (c && f.up) fetch('/api/sync?pfdel=' + f.id, { method: 'PUT', headers: { 'x-code': c } }).catch(() => { }); });
+  save();
+}
+function pfPurgeOld() { const P = PO(), old = (P.trash || []).filter(f => Date.now() - (f.del || 0) > PF_KEEP).map(f => f.id); if (old.length) pfPurge(old); }
+
+/* ---------- المعرض ---------- */
+function pfGalOpen(dom, prog, trash) { PF_G = { dom: dom || 'all', prog: prog == null ? 'all' : prog, sel: new Set(), trash: !!trash }; let ov = document.getElementById('pfGal'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfGal'; document.body.appendChild(ov); } ov.hidden = false; pfGalDraw(); }
+function pfGalList() {
+  const P = PO(), G = PF_G; if (G.trash) return (P.trash || []);
+  return P.files.filter(f => (G.dom === 'all' || f.dom === G.dom) && (G.prog === 'all' || (G.prog === 'gen' ? f.prog < 0 : f.prog === +G.prog)));
+}
+function pfGalDraw() {
+  const ov = document.getElementById('pfGal'); if (!ov || ov.hidden || !PF_G) return; const P = PO(), G = PF_G, d = P.doms.find(x => x.id === G.dom), TH = P.thumbs || {}, L = pfGalList(), c = d ? d.c : G.trash ? '#64748b' : '#0f766e';
+  G.sel.forEach(id => { if (!L.some(f => f.id === id)) G.sel.delete(id); });
+  const base = G.trash ? [] : P.files.filter(f => G.dom === 'all' || f.dom === G.dom);
+  const chips = G.trash ? '' : `<div class="pfg-ch">${[['all', 'الكل', base.length], ...(d ? d.pr.map((p, pi) => [pi, p.t, base.filter(f => f.prog === pi).length]).filter(x => x[1] && x[2]) : []), ...(d && base.some(f => f.prog < 0) ? [['gen', 'عام', base.filter(f => f.prog < 0).length]] : [])].map(([v, t, n]) => `<button type="button" class="pfg-c${String(G.prog) === String(v) ? ' on' : ''}" data-g="flt" data-v="${v}">${esc(t)} <b>${n}</b></button>`).join('')}</div>`;
+  const plc = f => { const dd = P.doms.find(x => x.id === f.dom); return dd ? (f.prog >= 0 && dd.pr[f.prog] ? dd.pr[f.prog].t : dd.t + ' — عام') : 'بلا مجال'; };
+  const days = f => Math.max(0, Math.ceil((PF_KEEP - (Date.now() - (f.del || 0))) / 864e5));
+  const n = G.sel.size, opts = `<option value="">↪️ نقل إلى…</option>${P.doms.map(x => `<optgroup label="${esc(x.ic + ' ' + x.t)}"><option value="${x.id}|-1">${esc(x.t)} — عام</option>${x.pr.map((p, pi) => p.t ? `<option value="${x.id}|${pi}">${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}`;
+  ov.innerHTML = `<div class="pfg-box" style="--gc:${c}"><div class="pfg-hd"><div><b>${G.trash ? '🗑 سلة المحذوفات' : (d ? d.ic + ' شواهد ' + esc(d.t) : '🖼️ كل الشواهد')}</b><small>${G.trash ? 'تُسترجع بلمسة · تُحذف نهائياً تلقائياً بعد ٣٠ يوماً' : 'المس الشاهد لتحديده — ثم احذف أو انقل بلمسة'}</small></div>${!G.trash && (P.trash || []).length ? `<button type="button" class="pfg-tb" data-g="trash">🗑 السلة <b>${P.trash.length}</b></button>` : ''}<button type="button" class="pfr-x" data-g="x" title="إغلاق">✕</button></div>${chips}
+    ${L.length ? `<div class="pfg-g">${L.map(f => { const t = (TH[f.id] || [])[0], on = G.sel.has(f.id); return `<button type="button" class="pfg-it${on ? ' on' : ''}" data-g="tog" data-id="${f.id}"><span class="pfg-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</span><i class="pfg-ck">${on ? '✓' : ''}</i><span class="pfg-nm">${esc(String(f.name).replace(/\.[^.]+$/, ''))}</span><small>${G.trash ? `⏳ ${days(f)} يوماً` : esc(plc(f))}</small></button>`; }).join('')}</div>` : `<div class="pfg-empty">${G.trash ? 'السلة فارغة ✓' : 'لا شواهد هنا بعد'}</div>`}
+    <div class="pfg-bar${n ? ' on' : ''}">${n ? `<span class="pfg-n">${n} محدد</span>` : `<span class="pfg-n mut">لم يُحدَّد شيء</span>`}<button type="button" class="btn sm ghost" data-g="all">${n === L.length && L.length ? 'إلغاء التحديد' : 'تحديد الكل'}</button>
+      ${G.trash ? `<button type="button" class="btn sm pri" data-g="rest" ${n ? '' : 'disabled'}>↩️ استرجاع</button><button type="button" class="btn sm danger" data-g="purge" ${n ? '' : 'disabled'}>✕ حذف نهائي</button>`
+        : `${n === 1 ? '<button type="button" class="btn sm" data-g="open">👁 فتح</button>' : ''}<select class="in sm" data-g="mv" ${n ? '' : 'disabled'}>${opts}</select><button type="button" class="btn sm danger" data-g="del" ${n ? '' : 'disabled'}>🗑 حذف${n ? ' (' + n + ')' : ''}</button>`}</div></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pfGal [data-g]'); if (!b || b.tagName === 'SELECT') return; const G = PF_G, P = PO(), r = b.dataset.g; if (!G) return;
+  if (r === 'x') { document.getElementById('pfGal').hidden = true; return; }
+  if (r === 'tog') { const id = b.dataset.id; G.sel.has(id) ? G.sel.delete(id) : G.sel.add(id); }
+  if (r === 'flt') { G.prog = b.dataset.v === 'all' || b.dataset.v === 'gen' ? b.dataset.v : +b.dataset.v; G.sel.clear(); }
+  if (r === 'all') { const L = pfGalList(); if (G.sel.size === L.length) G.sel.clear(); else L.forEach(f => G.sel.add(f.id)); }
+  if (r === 'trash') { PF_G = { dom: 'all', prog: 'all', sel: new Set(), trash: true }; }
+  if (r === 'open') pfOpen([...G.sel][0]);
+  if (r === 'del') { pfTrash([...G.sel]); G.sel.clear(); }
+  if (r === 'rest') { pfRestore([...G.sel]); G.sel.clear(); }
+  if (r === 'purge') { const n = G.sel.size; if (!confirm(`حذف ${n === 1 ? 'الشاهد' : n + ' شواهد'} نهائياً؟ لا يمكن التراجع بعد ذلك.`)) return; pfPurge([...G.sel]); G.sel.clear(); toast('✕ حُذف نهائياً'); }
+  pfGalDraw(); });
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('#pfGal [data-g="mv"]'); if (!el || !el.value || !PF_G) return; const P = PO(), [dm, pr] = el.value.split('|'), ids = [...PF_G.sel];
+  ids.forEach(id => { const f = P.files.find(x => x.id === id); if (f) { f.dom = dm; f.prog = +pr; f.auto = 0; f.conf = 3; pfLearn(f); } }); const d = P.doms.find(x => x.id === dm); if (d && !d.pub) d.pub = pid();
+  PF_G.sel.clear(); save(); render(); pfPublish(); pfGalDraw(); toast(`↪️ نُقل ${ids.length === 1 ? 'الشاهد' : ids.length + ' شواهد'} إلى «${d ? (+pr >= 0 && d.pr[+pr] ? d.pr[+pr].t : d.t) : ''}»`); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="galOpen"],[data-pa="trashOpen"]'); if (!b || TAB !== 'port') return; e.preventDefault(); if (b.dataset.pa === 'trashOpen') pfGalOpen('all', 'all', true); else pfGalOpen(b.dataset.dom || 'all', b.dataset.prog == null ? 'all' : +b.dataset.prog); });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،
@@ -11224,6 +11301,9 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
         return { t: [A.T ? `التحصيلي ${A.T.last}${A.T.d1 != null ? ` (${A.T.d1 >= 0 ? '+' : ''}${A.T.d1})` : ''}` : '', A.Q ? `القدرات ${A.Q.last}${A.Q.d1 != null ? ` (${A.Q.d1 >= 0 ? '+' : ''}${A.Q.d1})` : ''}` : ''].filter(Boolean).join(' · ') + (A.con.length ? '\n⚠️ ' + A.con.slice(0, 3).join('\n⚠️ ') : '') + (A.str.length ? '\n✅ ' + A.str.slice(0, 2).join('\n✅ ') : '') + (A.rec.length ? '\n🧭 أوصي: ' + A.rec.slice(0, 3).join('، ') : ''), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
       if (/جاهزيه|هل الملف جاهز|جاهز للزياره|نسبه الانجاز/.test(q)) { const R = portReady(); return { t: `جاهزية ملف الإنجاز ${R.pct}%` + (R.gaps.length ? '\nأهم ما ينقص:\n• ' + R.gaps.slice(0, 4).map(g => g.t).join('\n• ') : ' — جاهز للزيارة 👏'), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
       if (/التقرير الاسبوعي|تقرير الاسبوع|ملخص الاسبوع/.test(q)) { const w = portWeekly(); return { t: w.txt.replace(/\*/g, ''), ok: 1, acts: [{ l: '🖨 معاينة وطباعة', p: 1, close: 1, f: () => openPreview(w.groups, fname('التقرير الأسبوعي')) }, { l: '🟢 أرسل واتساب', close: 1, f: () => window.open('https://wa.me/?text=' + encodeURIComponent(w.txt), '_blank') }] }; }
+      if (/(احذف|امسح|الغ)\s*(اخر|آخر)\s*(شاهد|ملف|صوره)/.test(q)) { const L = PO().files.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)), f = L[0]; if (!f) return { t: 'لا توجد شواهد بعد.' };
+        return { t: `آخر شاهد: «${f.name.replace(/\.[^.]+$/, '')}» في ${pfPlaceLbl(f)}. أنقله إلى السلة؟ (يُسترجع خلال ٣٠ يوماً)`, ask: 1, acts: [{ l: '🗑 نعم، احذفه', p: 1, close: 1, f: () => pfTrash([f.id]) }, { l: '🖼️ اعرض الشواهد', close: 1, f: () => { go('port'); setTimeout(() => pfGalOpen(f.dom), 350); } }] }; }
+      if (/(احذف|امسح|اعرض|افتح|ادار)\w*\s*(الشواهد|شواهد)|سله المحذوفات|المحذوفات/.test(q)) { const tr = /سله|محذوف/.test(q); return { t: tr ? 'أفتح سلة المحذوفات — تسترجع منها أي شاهد بلمسة.' : 'أفتح معرض الشواهد — المس الشاهد لتحديده ثم احذف أو انقل.', ok: 1, go: () => { go('port'); setTimeout(() => pfGalOpen('all', 'all', tr), 350); } }; }
       if (/عرض تقديمي|وضع العرض|اعرض ملف الانجاز|اعرض الملف/.test(q)) return { t: 'أبدأ العرض التقديمي لملف الإنجاز — استخدم الأسهم أو اسحب للتنقل.', ok: 1, go: () => { go('port'); setTimeout(portShow, 350); } };
     }
     { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
