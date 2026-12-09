@@ -1992,7 +1992,7 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .pf-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:12px}.pf-th{border:2px solid var(--line,#e2e8f0);background:#fff;border-radius:14px;padding:6px;cursor:pointer;font:inherit;display:grid;gap:5px;text-align:center}.pf-th span{height:46px;border-radius:10px;position:relative}.pf-th span i{position:absolute;left:8px;bottom:8px;width:16px;height:16px;border-radius:50%}.pf-th b{font-size:.8rem}.pf-th.on{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.2)}
 .pf-fns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.pf-fn{border:2px solid var(--line,#e2e8f0);background:#fff;border-radius:14px;padding:8px;cursor:pointer;display:grid;gap:2px}.pf-fn b{font-size:1.05rem}.pf-fn small{font-size:.7rem;color:var(--muted,#64748b);font-family:inherit}.pf-fn.on{border-color:#0f766e;background:#f0fdfa}
 /* المشاركة والنسخ والترتيب */
-.pf-shr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pf-shq svg{width:130px;height:130px}.pf-shn{width:130px;height:130px;border:2px dashed #cbd5e1;border-radius:14px;display:grid;place-items:center;font-size:40px}.pf-sht{flex:1;min-width:220px;display:grid;gap:6px}.pf-sht small{color:var(--muted,#64748b)}.pf-chk{display:flex;gap:6px;align-items:center;font-size:.85rem}
+.pf-shr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pf-shq svg{width:130px;height:130px}.pf-shn{width:130px;height:130px;border:2px dashed #cbd5e1;border-radius:14px;display:grid;place-items:center;font-size:40px}.pf-sht{flex:1;min-width:220px;display:grid;gap:6px}.pf-sht small{color:var(--muted,#64748b)}.pf-chk{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;font-size:.85rem;font-weight:700}.pf-chk input{width:auto!important;margin:0}
 .pf-exp{margin-top:14px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#fef3c7);display:grid;gap:6px}.pf-exp small{color:#92400e}
 .pf-vadd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pf-vadd .in{flex:1;min-width:180px}.pf-vl{display:grid;gap:8px}.pf-v{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line,#e2e8f0);border-radius:14px;padding:8px 10px}.pf-v>div:first-child{flex:1;min-width:180px}.pf-v small{display:block;color:var(--muted,#64748b);font-size:.75rem}
 #pfCmp{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:10px}#pfCmp[hidden]{display:none}.pf-cmp td.up{color:#16a34a;font-weight:800}.pf-cmp td.dn{color:#dc2626;font-weight:800}
@@ -2012,6 +2012,28 @@ main table.et th{background:color-mix(in srgb,var(--sc,var(--pri)) 9%,var(--surf
 .ps.th-violet:not(.ps-cover):not(.ps-div):not(.ps-dcov):not(.ps-end){background:linear-gradient(160deg,#fff 0%,#faf5ff 60%,#fdf2f8 100%)}.ps.th-violet:before{background:linear-gradient(90deg,#5b21b6,#f472b6,#5b21b6)}.ps.th-violet .ps-tag{background:linear-gradient(90deg,#1e1b4b,#5b21b6)}.ps.th-violet .ps-sch,.ps.th-violet .ps-pn{color:#5b21b6}.ps.th-violet .ps-h{color:#4c1d95;border-color:rgba(91,33,182,.4)}
 .ps-cover.th-violet,.ps-end.th-violet{background:radial-gradient(120% 90% at 100% 0%,#7c3aed 0%,#5b21b6 40%,#1e1b4b 100%)}.ps-cover.th-violet .pc-y{background:#f9a8d4}.ps-cover.th-violet .pc-off{border-color:#f9a8d4}.ps-div.th-violet{background:radial-gradient(130% 100% at 100% 0%,#7c3aed 0%,#1e1b4b 85%)}
 .ps.fn-tajawal{font-family:'Tajawal',sans-serif}.ps.fn-almarai{font-family:'Almarai',sans-serif}.ps.fn-plex{font-family:'IBM Plex Sans Arabic',sans-serif}.ps.fn-amiri{font-family:'Amiri',serif}.ps.fn-messiri{font-family:'El Messiri',sans-serif}
+/* ===== الغلاف الفاخر ===== */
+.ps-cover.pcg{padding:0;background:radial-gradient(120% 100% at 50% 0%,var(--c0) 0%,var(--c1) 70%,#020617 100%);color:#fff;display:block;text-align:center}
+.pcg-bg{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 38%,rgba(255,255,255,.16),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(2,6,23,.55) 100%)}
+.ps-cover.pcg.has-img .pcg-bg{background:radial-gradient(70% 60% at 50% 42%,rgba(2,6,23,.55),rgba(2,6,23,.86) 100%)}
+.pcg-pt{position:absolute;inset:0}.pcg-pt svg{width:100%;height:100%;display:block}
+.pcg-beam{position:absolute;left:50%;top:-30mm;width:200mm;height:150mm;margin-left:-100mm;background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,rgba(255,255,255,.08) 15deg,transparent 30deg,rgba(255,255,255,.06) 45deg,transparent 60deg);opacity:.9}
+.pcg-kh{position:absolute;left:50%;top:50%;width:178mm;height:178mm;margin:-92mm 0 0 -89mm}.pcg-kh svg{width:100%;height:100%}
+.pcg-hd{position:absolute;top:10mm;left:14mm;right:14mm;display:flex;justify-content:space-between;align-items:flex-start;z-index:2}
+.pcg-off{display:flex;flex-direction:column;align-items:flex-start;gap:.4mm;text-align:right;font-weight:700;font-size:11.5pt;line-height:1.45;border-right:1.1mm solid var(--ac);padding-right:4mm}.pcg-off .sch{color:var(--ac);font-weight:800;font-size:12.5pt}
+.pcg-logo{height:21mm}
+.pcg-in{position:absolute;left:0;right:0;top:54mm;z-index:2;display:flex;flex-direction:column;align-items:center}
+.pcg-yr{display:flex;align-items:center;gap:3mm}.pcg-yr i{width:3mm;height:3mm;background:var(--ac);transform:rotate(45deg)}.pcg-yr span{background:var(--ac);color:#1f1300;font-weight:800;font-size:13pt;border-radius:99px;padding:1.2mm 8mm;box-shadow:0 2mm 6mm -2mm rgba(0,0,0,.45)}.pcg-yr em{font-style:normal;font-weight:700;font-size:11.5pt;border:.4mm solid rgba(255,255,255,.55);border-radius:99px;padding:1mm 5mm;background:rgba(255,255,255,.08)}
+.pcg-in h1{margin:6mm 10mm 0;font-size:48pt;line-height:1.25;font-weight:800;text-shadow:0 2mm 8mm rgba(0,0,0,.45),0 0 1mm rgba(0,0,0,.25)}
+.pcg-orn{display:flex;align-items:center;gap:2.5mm;margin:4mm 0 3mm}.pcg-orn i{width:34mm;height:.5mm;background:linear-gradient(90deg,transparent,var(--ac))}.pcg-orn i:last-child{background:linear-gradient(90deg,var(--ac),transparent)}.pcg-orn b{width:4mm;height:4mm;transform:rotate(45deg);border:.6mm solid var(--ac);box-shadow:0 0 0 1.2mm rgba(255,255,255,.08)}
+.pcg-in p{margin:0;font-size:16pt;font-weight:600;opacity:.93}
+.pcg-k{display:flex;justify-content:center;gap:5mm;margin-top:13mm}.pcg-k div{position:relative;width:calc(min(34mm, 200mm / var(--n)));padding:6mm 2mm 3mm;border-radius:5mm;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:.35mm solid rgba(255,255,255,.32);box-shadow:0 4mm 10mm -5mm rgba(0,0,0,.55),inset 0 .5mm 0 rgba(255,255,255,.25)}
+.pcg-ki{position:absolute;top:-5mm;left:50%;margin-left:-5mm;width:10mm;height:10mm;border-radius:50%;background:var(--c1);border:.5mm solid var(--ac);display:grid;place-items:center}.pcg-ki svg{width:5.4mm;height:5.4mm}
+.pcg-k b{display:block;font-size:22pt;line-height:1.15}.pcg-k small{font-size:10pt;font-weight:700;opacity:.88}
+.pcg-dm{position:absolute;bottom:9mm;left:48mm;right:48mm;z-index:2}.pcg-dm small{display:block;font-size:8.5pt;font-weight:800;letter-spacing:.3mm;color:var(--ac);margin-bottom:1.8mm}.pcg-dm div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6mm 2mm}.pcg-dm span{display:flex;align-items:center;gap:1.4mm;font-size:8.6pt;font-weight:700;background:rgba(255,255,255,.1);border:.3mm solid rgba(255,255,255,.22);border-radius:99px;padding:.7mm 3mm}.pcg-dm i{width:2.2mm;height:2.2mm;border-radius:50%}
+.pcg-qr{left:12mm;bottom:9mm}
+.pf-cvp{overflow:hidden;border-radius:14px;margin-bottom:12px;box-shadow:0 10px 24px -14px rgba(15,23,42,.5);display:flex;justify-content:center;background:#0f172a}.pf-cvp .page{zoom:.3;pointer-events:none;margin:0;box-shadow:none}@media(min-width:700px){.pf-cvp .page{zoom:.55}}
+.pf-cvs{display:flex;gap:8px;margin-bottom:10px}
 .pf-secs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.pf-sec{display:flex!important;flex-direction:row!important;margin:0!important;align-items:center;gap:7px;border:1.5px solid var(--line,#e2e8f0);border-radius:99px;padding:6px 12px;font-size:.85rem;font-weight:700;cursor:pointer;background:#fff;color:var(--muted)}.pf-sec input{display:none}.pf-sec i{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex:none}.pf-sec.on{border-color:#0f766e;background:#f0fdfa;color:#0f766e}.pf-sec.on i{background:#0f766e;border-color:#0f766e;box-shadow:inset 0 0 0 3px #fff}
 .pf-sug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.pf-sug small{width:100%;color:var(--muted);font-weight:700}.pf-sg{border:1.5px dashed var(--dc,#0f766e);background:#fff;color:var(--dc,#0f766e);border-radius:99px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.pf-sg.all{border-style:solid;background:var(--dc,#0f766e);color:#fff}
 #pfShow{position:fixed;inset:0;z-index:3000;background:#020617;overflow:hidden}#pfShow[hidden]{display:none}.pfs-st{position:absolute;inset:0}.pfs-st .page{position:absolute;left:50%;top:50%;transform-origin:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
@@ -8689,7 +8711,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796821102';
+var BUILD_ID = '1796825465';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10515,7 +10537,8 @@ function portSlides() {
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }
   const tocP = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${x.p + 1}</span></div>`).join('')}</div>`, '', 'books');
   /* أرقام صفحات المحتويات تُحسب بعد إدراج الفواصل */
-  const all = portSecOn('toc') ? [cover, tocP, ...pages] : [cover, ...pages];
+  const cov0 = portCovCfg().style === 'classic' ? cover : portCoverGrand();
+  const all = portSecOn('toc') ? [cov0, tocP, ...pages] : [cov0, ...pages];
   const pos = {}; all.forEach((h, i) => { const m = h.match(/<span class="ps-tag">([^<]*)<\/span>/); if (m && pos[m[1]] == null) pos[m[1]] = i + 1; });
   if (portSecOn('toc')) all[1] = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.slice().sort((a, b) => (pos[esc(a.t)] || 999) - (pos[esc(b.t)] || 999)).map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${pos[esc(x.t)] || ''}</span></div>`).join('')}</div>`, '', 'books');
   const TM = portTheme();
@@ -10606,15 +10629,32 @@ function portAdvice() {
   if ([T, Q].some(x => x && x.natP >= 70) && !rec.length) add(rec, 'المحافظة على الأداء ببرامج إثراء للمتفوقين');
   return { T, Q, str, con, rec };
 }
+/* رسم نواتج التعلم: لوحة مستقلة لكل اختبار بمقياسها الخاص — لا تتراكب الخطوط ولا الأرقام أبداً
+   القيم في كبسولات فوق النقاط، ومتوسط الإدارة خط متقطع وتسميته في رأس اللوحة لا فوق الرسم */
 function portLineSvg(W, H, fs) {
-  fs = fs || 1; const T = portOutStats('t'), Q = portOutStats('q'), S2 = [[T, '#0ea5e9', 'تحصيلي'], [Q, '#8b5cf6', 'قدرات']].filter(x => x[0]); if (!S2.length) return '';
-  const ys = [...new Set(S2.flatMap(x => x[0].ys))].sort(), all = S2.flatMap(x => [...x[0].v, x[0].reg || x[0].v[0]]), mn = Math.floor(Math.min(...all) - 1.5), mx = Math.ceil(Math.max(...all) + 1.5), L = 60 * fs, R = W - 30 * fs, T0 = 24 * fs, B = H - 40 * fs;
-  const X = y => ys.length === 1 ? (L + R) / 2 : L + (R - L) * ys.indexOf(y) / (ys.length - 1), Y = v => B - (B - T0) * (v - mn) / (mx - mn);
-  let g = ''; for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4; g += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0" stroke-dasharray="4 4"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="${11 * fs}" fill="#94a3b8">${v.toFixed(1)}</text>`; }
-  ys.forEach(y => g += `<text x="${X(y)}" y="${H - 12 * fs}" text-anchor="middle" font-size="${13 * fs}" font-weight="800" fill="#0f172a">${y}هـ</text>`);
-  S2.forEach(([S0, c, n]) => { if (S0.reg) g += `<line x1="${L}" x2="${R}" y1="${Y(S0.reg)}" y2="${Y(S0.reg)}" stroke="${c}" stroke-width="${1.6 * fs}" stroke-dasharray="7 5" opacity=".55"/><text x="${(L + R) / 2}" y="${Y(S0.reg) + (n === 'قدرات' ? -6 : 15) * fs}" text-anchor="middle" font-size="${10.5 * fs}" fill="${c}" font-weight="700" direction="rtl">متوسط الإدارة (${n}) ${S0.reg}</text>`;
-    const pts = S0.ys.map((y, i) => [X(y), Y(S0.v[i])]); g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${3.5 * fs}" stroke-linecap="round" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${5.5 * fs}" fill="#fff" stroke="${c}" stroke-width="${3 * fs}"/><text x="${p[0]}" y="${p[1] - 11 * fs}" text-anchor="middle" font-size="${12.5 * fs}" font-weight="800" fill="${c}">${S0.v[i]}</text>`).join(''); });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg" font-family="inherit">${g}</svg><div class="pf-leg">${S2.map(([, c, n]) => `<span><i style="background:${c}"></i>${n} علمي</span>`).join('')}<span><i class="ln"></i>متوسط إدارة التعليم</span></div>`;
+  fs = fs || 1; const T = portOutStats('t'), Q = portOutStats('q'), S2 = [[T, '#0284c7', '#e0f2fe', 'تحصيلي علمي'], [Q, '#7c3aed', '#ede9fe', 'قدرات علمي']].filter(x => x[0]); if (!S2.length) return '';
+  const n = S2.length, gap = 26 * fs, pw = (W - gap * (n - 1)) / n, u = Math.random().toString(36).slice(2, 7); let g = '';
+  S2.forEach(([S0, c, bg, nm], k) => {
+    const x0 = W - (k + 1) * pw - k * gap, L = x0 + 40 * fs, R = x0 + pw - 40 * fs, T0 = 78 * fs, B = H - 34 * fs, vals = [...S0.v, ...(S0.reg ? [S0.reg] : [])];
+    let mn = Math.min(...vals), mx = Math.max(...vals); const pad = Math.max(1.2, (mx - mn) * .35); mn -= pad; mx += pad;
+    const X = i => S0.ys.length === 1 ? (L + R) / 2 : L + (R - L) * i / (S0.ys.length - 1), Y = v => B - (B - T0) * (v - mn) / (mx - mn), pts = S0.v.map((v, i) => [X(i), Y(v)]);
+    /* إطار اللوحة ورأسها */
+    g += `<rect x="${x0}" y="0" width="${pw}" height="${H}" rx="${16 * fs}" fill="#fff" stroke="${bg}" stroke-width="${2 * fs}"/><rect x="${x0}" y="0" width="${pw}" height="${6 * fs}" rx="${3 * fs}" fill="${c}"/>`;
+    g += `<text x="${x0 + pw - 16 * fs}" y="${31 * fs}" direction="rtl" text-anchor="start" font-size="${16 * fs}" font-weight="800" fill="${c}">${nm}</text>`;
+    if (S0.reg) g += `<line x1="${x0 + pw - 16 * fs}" x2="${x0 + pw - 40 * fs}" y1="${49 * fs}" y2="${49 * fs}" stroke="${c}" stroke-width="${2.2 * fs}" stroke-dasharray="5 4"/><text x="${x0 + pw - 47 * fs}" y="${53.5 * fs}" direction="rtl" text-anchor="start" font-size="${12 * fs}" font-weight="700" fill="#475569">متوسط إدارة التعليم: ${S0.reg}</text>`;
+    /* شبكة خفيفة + منطقة مظللة تحت الخط */
+    for (let j = 0; j <= 3; j++) { const yy = T0 + (B - T0) * j / 3; g += `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="#f1f5f9" stroke-width="${1.2 * fs}"/>`; }
+    g += `<defs><linearGradient id="a${u}${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
+    if (pts.length > 1) g += `<path d="M${pts[0][0]},${B} L${pts.map(p => p.join(',')).join(' L')} L${pts[pts.length - 1][0]},${B} Z" fill="url(#a${u}${k})"/>`;
+    if (S0.reg) g += `<line x1="${L}" x2="${R}" y1="${Y(S0.reg)}" y2="${Y(S0.reg)}" stroke="${c}" stroke-width="${2 * fs}" stroke-dasharray="7 5" opacity=".75"/>`;
+    g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${4 * fs}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    /* النقاط وكبسولات القيم (فوق النقطة، أو تحتها إن اقتربت من الرأس) */
+    pts.forEach((p, i) => { const last = i === pts.length - 1, v = S0.v[i], w = (String(v).length * 7.6 + 18) * fs, h = 22 * fs, up = p[1] - h - 12 * fs > T0 - 10 * fs, y = up ? p[1] - h - 11 * fs : p[1] + 11 * fs;
+      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${(last ? 7.5 : 6) * fs}" fill="${last ? c : '#fff'}" stroke="${c}" stroke-width="${3 * fs}"/>`;
+      g += `<rect x="${p[0] - w / 2}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${last ? c : '#fff'}" stroke="${c}" stroke-width="${1.6 * fs}"/><text x="${p[0]}" y="${y + h / 2 + 4.6 * fs}" text-anchor="middle" font-size="${13 * fs}" font-weight="800" fill="${last ? '#fff' : c}">${v}</text>`;
+      g += `<text x="${p[0]}" y="${H - 12 * fs}" text-anchor="middle" font-size="${12.5 * fs}" font-weight="800" fill="#334155">${S0.ys[i]}هـ</text>`; });
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg" font-family="inherit">${g}</svg>`;
 }
 function portOutCard() {
   const O = portOutD(), A = portAdvice(), ys = [...new Set([...Object.keys(O.t.y), ...Object.keys(O.q.y)])].map(Number).sort(); if (!ys.length) ys.push((parseInt(PO().year) || 1448) - 2, (parseInt(PO().year) || 1448) - 1);
@@ -10626,12 +10666,12 @@ function portOutCard() {
     <tr><td>المئين وطنياً (أعلى من ٪)</td><td>${inp('out.t.natP', O.t.natP, '—')}</td><td>${inp('out.q.natP', O.q.natP, '—')}</td></tr>
     <tr><td>المئين في الإدارة (أعلى من ٪)</td><td>${inp('out.t.locP', O.t.locP, '—')}</td><td>${inp('out.q.locP', O.q.locP, '—')}</td></tr></table></div>
     <div class="acts wrap"><label class="btn sm pri">📥 استيراد «ملف المدرسة» من بوابة ترتيب (PDF)<input type="file" accept=".pdf,application/pdf" data-pa="tarteeb" hidden></label><button type="button" class="btn sm" data-pa="outYear">＋ عام</button>${ys.some(y => O.t.y[y] !== '' && O.t.y[y] != null || O.q.y[y] !== '' && O.q.y[y] != null) || O.t.reg || O.q.reg ? '<button type="button" class="btn sm ghost" data-pa="outClr">🧹 تفريغ الجدول</button>' : ''}</div><p class="hint">يدوياً: اكتب الأرقام مباشرة في الخانات · أو آلياً: ارفع «ملف المدرسة» كما تحفظه من بوابة ترتيب (مشاركة ← طباعة ← PDF).</p>
-    ${A.T || A.Q ? `<div class="pf-chart">${portLineSvg(560, 250)}</div><div class="pf-adv"><div><b>✅ نقاط القوة</b>${A.str.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>⚠️ مواطن القلق</b>${A.con.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>🧭 التوصيات</b>${A.rec.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}${A.rec.length ? '<button type="button" class="btn sm pri" data-pa="recAdd">➕ أضفها برامجاً في «نواتج التعلم»</button>' : ''}</div></div><p class="hint">القراءة التحليلية مبنية على قواعد تربوية من اتجاه الدرجات والمقارنة بالمتوسط والترتيب.</p>` : '<p class="hint">استورد ملف المدرسة من بوابة «ترتيب» أو أدخل الدرجات لتظهر الرسوم والقراءة التحليلية.</p>'}`;
+    ${A.T || A.Q ? `<div class="pf-chart">${portLineSvg(560, 280, .9)}</div><div class="pf-adv"><div><b>✅ نقاط القوة</b>${A.str.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>⚠️ مواطن القلق</b>${A.con.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>🧭 التوصيات</b>${A.rec.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}${A.rec.length ? '<button type="button" class="btn sm pri" data-pa="recAdd">➕ أضفها برامجاً في «نواتج التعلم»</button>' : ''}</div></div><p class="hint">القراءة التحليلية مبنية على قواعد تربوية من اتجاه الدرجات والمقارنة بالمتوسط والترتيب.</p>` : '<p class="hint">استورد ملف المدرسة من بوابة «ترتيب» أو أدخل الدرجات لتظهر الرسوم والقراءة التحليلية.</p>'}`;
 }
 function portOutSlide() {
   const A = portAdvice(); if (!A.T && !A.Q) return '';
   const kpi = (S0, n, c) => S0 ? `<div class="po2-k" style="--c:${c}"><small>${n} علمي ${S0.ys[S0.ys.length - 1]}هـ</small><b>${S0.last}</b>${S0.d1 != null ? `<em class="${S0.d1 >= 0 ? 'up' : 'dn'}">${S0.d1 >= 0 ? '▲' : '▼'} ${Math.abs(S0.d1)}</em>` : ''}${S0.natP != null ? `<span>🇸🇦 أعلى من ${S0.natP}% وطنياً</span>` : ''}${S0.locP != null ? `<span>🏙️ أعلى من ${S0.locP}% في الإدارة</span>` : ''}${S0.gap != null ? `<span>${S0.gap >= 0 ? 'فوق' : 'دون'} متوسط الإدارة بـ ${Math.abs(S0.gap)}</span>` : ''}</div>` : '';
-  return `<h2 class="ps-h">نواتج التعلم في الاختبارات الوطنية</h2><div class="po2"><div class="po2-l">${kpi(A.T, 'تحصيلي', '#0ea5e9')}${kpi(A.Q, 'قدرات', '#8b5cf6')}</div><div class="po2-c">${portLineSvg(620, 250, 1.15)}</div>
+  return `<h2 class="ps-h">نواتج التعلم في الاختبارات الوطنية</h2><div class="po2"><div class="po2-l">${kpi(A.T, 'تحصيلي', '#0ea5e9')}${kpi(A.Q, 'قدرات', '#8b5cf6')}</div><div class="po2-c">${portLineSvg(700, 340, 1.05)}</div>
     <div class="po2-a"><div class="g"><b>✅ نقاط القوة</b>${A.str.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="w"><b>⚠️ مواطن القلق</b>${A.con.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="r"><b>🧭 التوصيات</b>${A.rec.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div></div></div>`;
 }
 
@@ -11090,7 +11130,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* ---------- ١) المراحل ---------- */
 const PF_STG = [
-  { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['id', 'team', 'vm', 'goals', 'admin'] },
+  { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
   { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out'] },
   { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms'] },
   { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files'] },
@@ -11109,6 +11149,7 @@ function portStagePct(k) {
 function portStaged(hero, body, card) {
   const P = PO(), st = portStage(), map = {};
   body.split(/(?=<section class="card pf-c" data-pf=")/).forEach(h => { const m = /data-pf="([^"]+)"/.exec(h); if (m) map[m[1]] = h; });
+  if (st === 'id') map.cover = card('cover', '🎆 صفحة الغلاف', portCoverCard(), 'العنوان والتاريخ وبيانات المدرسة — بمعاينة حيّة');
   if (st === 'out') {
     map.ready = portReadyCard().replace('<section', '<section data-pf="ready"');
     map.design = card('design', '🎨 الثيم والخط', portDesignCard(), 'يتغيّر الملف كله بلمسة — الألوان والخلفيات والخط');
@@ -11353,6 +11394,50 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const P = PO();
   if (el.dataset.pa === 'covUp' && el.files[0]) { portCovUp(el.files[0], el.dataset.k); el.value = ''; }
   if (el.dataset.pa === 'covPick' && el.value) { const d = P.doms.find(x => x.id === el.dataset.k); if (d) { d.cov = el.value; delete PF_MED[el.value]; save(); render(); } } });
+
+/* ---------- ٩) الغلاف الفاخر: نقش هندسي إسلامي، خاتم ثماني، شريط السنة، بطاقات بيانات زجاجية، شريط المجالات ---------- */
+const PF_CK = [['stu', 'طالباً', 'cap'], ['tch', 'معلماً', 'users'], ['adm', 'إدارياً', 'school'], ['cls', 'فصلاً', 'book'], ['dom', 'مجالات', 'target'], ['prog', 'برنامجاً', 'star'], ['exe', 'تنفيذاً', 'chart'], ['ev', 'شاهداً', 'clip'], ['ben', 'مستفيداً', 'heart']];
+function portCovVals() { const C = portCounts(), D = portDoms(); return { stu: portSum(C.c), tch: C.t, adm: C.s, cls: portSum(C.cl), dom: D.length, prog: D.reduce((a, d) => a + portPrN(d), 0), exe: D.reduce((a, d) => a + portProgN(d), 0), ev: D.reduce((a, d) => a + portFN(d), 0), ben: portImpact().tot }; }
+function portCovCfg() { const P = PO(); P.cov = Object.assign({ style: 'grand', k: ['stu', 'tch', 'dom', 'prog', 'ev'], doms: 1, ill: 1, date: '' }, P.cov || {}); return P.cov; }
+function portCoverGrand() {
+  const P = PO(), K = portCovCfg(), V = portCovVals(), T = portTheme(), TH = PF_THEMES.find(x => x.k === T.th), c0 = TH.c[0], c1 = TH.c[1], ac = T.th === 'moe' ? '#fbbf24' : TH.c[2], img = PF_MED[P.cover], webU = portSecOn('qr') ? portWebUrl() : '', u = Math.random().toString(36).slice(2, 7);
+  const star = (r, sw, op) => { const p = a => [100 + r * Math.cos(a), 100 + r * Math.sin(a)].map(v => v.toFixed(2)).join(','), sq = o => [0, 1, 2, 3].map(i => p(o + i * Math.PI / 2)).join(' '); return `<polygon points="${sq(0)}" fill="none" stroke="${ac}" stroke-width="${sw}" opacity="${op}"/><polygon points="${sq(Math.PI / 4)}" fill="none" stroke="${ac}" stroke-width="${sw}" opacity="${op}"/>`; };
+  const khatam = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${star(96, .5, .5)}${star(80, .35, .35)}<circle cx="100" cy="100" r="70" fill="none" stroke="${ac}" stroke-width=".35" opacity=".35"/><circle cx="100" cy="100" r="98.5" fill="none" stroke="${ac}" stroke-width=".25" opacity=".3"/>${star(56, .3, .25)}</svg>`;
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="pt${u}" width="46" height="46" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width=".7" opacity=".09"><rect x="13" y="13" width="20" height="20"/><rect x="13" y="13" width="20" height="20" transform="rotate(45 23 23)"/><circle cx="23" cy="23" r="4"/><path d="M0 0L9 9M46 0L37 9M0 46L9 37M46 46L37 37"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pt${u})"/></svg>`;
+  const ks = K.k.filter(k => PF_CK.some(x => x[0] === k) && V[k]), D = portDoms();
+  return `<!--raw--><div class="ps ps-cover pcg${img ? ' has-img' : ''}" style="--c0:${c0};--c1:${c1};--ac:${ac}">
+    ${img ? `<div class="pc-img" style="background-image:url(${img})"></div>` : ''}<div class="pcg-bg"></div><div class="pcg-pt">${tile}</div><div class="pcg-beam"></div><div class="pcg-kh">${khatam}</div>
+    <div class="pcg-hd"><div class="pcg-off">${P.head.filter(Boolean).map((l, i, A) => `<span${i === A.length - 1 ? ' class="sch"' : ''} data-pe="head.${P.head.indexOf(l)}">${esc(l)}</span>`).join('')}</div><img class="pcg-logo" src="${LOGO.src}" alt=""></div>
+    <div class="pcg-in">
+      <div class="pcg-yr"><i></i><span data-pe="year">${esc(P.year)}</span>${K.date ? `<em data-pe="cov.date">${esc(K.date)}</em>` : ''}<i></i></div>
+      <h1 data-pe="title">${esc(P.title)}</h1>
+      <div class="pcg-orn"><i></i><b></b><i></i></div>
+      ${P.slogan ? `<p data-pe="slogan">${esc(P.slogan)}</p>` : ''}
+      ${ks.length ? `<div class="pcg-k" style="--n:${ks.length}">${ks.map(k => { const x = PF_CK.find(y => y[0] === k); return `<div><span class="pcg-ki">${ICO(x[2], 20, ac, 2)}</span><b>${Number(V[k]).toLocaleString('en')}</b><small>${x[1]}</small></div>`; }).join('')}</div>` : ''}
+    </div>
+    ${K.doms && D.length ? `<div class="pcg-dm"><small>مجالات التميز التشغيلي</small><div>${D.map(d => `<span><i style="background:${d.c}"></i>${esc(d.t)}</span>`).join('')}</div></div>` : ''}
+    ${webU ? `<div class="pc-qr pcg-qr">${portQR(webU, 84, c1)}<small>📱 الملف التفاعلي</small></div>` : ''}
+  </div>`;
+}
+function portCoverCard() {
+  const P = PO(), K = portCovCfg(), V = portCovVals();
+  const prev = `<div class="pf-cvp">${portCovPrev()}</div>`;
+  return `${prev}<div class="pf-cvs"><button type="button" class="pf-sg${K.style === 'grand' ? ' all' : ''}" data-pa="covStyle" data-k="grand">✨ فاخر (نقش هندسي)</button><button type="button" class="pf-sg${K.style === 'classic' ? ' all' : ''}" data-pa="covStyle" data-k="classic">🎨 كلاسيكي (رسوم)</button></div>
+    <label>عنوان الغلاف<input class="in" data-pk="title" value="${esc(P.title)}"></label>
+    <div class="pf-g2"><label>العبارة تحت العنوان<input class="in" data-pk="slogan" value="${esc(P.slogan)}"></label><label>السنة<input class="in" data-pk="year" value="${esc(P.year)}"></label></div>
+    <label>سطر تاريخ إضافي <small class="mut">(اختياري — مثل: الفصل الدراسي الأول · 2026م)</small><input class="in" data-pk="cov.date" value="${esc(K.date)}" placeholder="الفصل الدراسي الأول · 2026م"></label>
+    <div class="pf-sug"><small>بيانات المدرسة على الغلاف — المس لإظهارها أو إخفائها:</small>${PF_CK.map(([k, l]) => `<button type="button" class="pf-sg${K.k.includes(k) ? ' all' : ''}" data-pa="covK" data-k="${k}">${K.k.includes(k) ? '✓ ' : '＋ '}${Number(V[k] || 0).toLocaleString('en')} ${l}</button>`).join('')}</div>
+    <div class="pf-g2"><label class="pf-chk"><input type="checkbox" data-pa="covT" data-k="doms" ${K.doms ? 'checked' : ''}> شريط المجالات أسفل الغلاف</label><label class="pf-chk"><input type="checkbox" data-pa="secOn" data-k="qr" ${portSecOn('qr') ? 'checked' : ''}> باركود الملف التفاعلي</label></div>
+    <p class="hint">الأعداد تُحسب تلقائياً من بياناتك (الطلاب والمعلمون من «الملفات الأساسية»، والبرامج والشواهد من المجالات) — والصورة الخلفية من «٥ التصميم والإخراج ← صور الأغلفة».</p>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="covStyle"],[data-pa="covK"]'); if (!b || TAB !== 'port') return; const K = portCovCfg();
+  if (b.dataset.pa === 'covStyle') K.style = b.dataset.k; else { const i = K.k.indexOf(b.dataset.k); if (i >= 0) K.k.splice(i, 1); else K.k.splice(PF_CK.findIndex(x => x[0] === b.dataset.k), 0, b.dataset.k); K.k = PF_CK.map(x => x[0]).filter(k => K.k.includes(k)); }
+  save(); render(); });
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || el.dataset.pa !== 'covT') return; portCovCfg()[el.dataset.k] = el.checked ? 1 : 0; save(); render(); });
+
+function portCovPrev() { try { const h = portCovCfg().style === 'classic' ? portSlides()[0] : portCoverGrand(); const T = portTheme(); return pageWrap(h.replace(/class="ps(?=[ "])/, `class="ps th-${T.th} fn-${T.fn}`), true); } catch (e) { return ''; } }
+/* معاينة حيّة للغلاف أثناء الكتابة */
+document.addEventListener('input', e => { const el = e.target; if (TAB !== 'port' || !el.closest || !el.closest('[data-pf="cover"]')) return; clearTimeout(window.PF_CVT); window.PF_CVT = setTimeout(() => { const v = document.querySelector('.pf-cvp'); if (v) v.innerHTML = portCovPrev(); }, 450); });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،

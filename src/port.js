@@ -405,7 +405,8 @@ function portSlides() {
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }
   const tocP = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${x.p + 1}</span></div>`).join('')}</div>`, '', 'books');
   /* أرقام صفحات المحتويات تُحسب بعد إدراج الفواصل */
-  const all = portSecOn('toc') ? [cover, tocP, ...pages] : [cover, ...pages];
+  const cov0 = portCovCfg().style === 'classic' ? cover : portCoverGrand();
+  const all = portSecOn('toc') ? [cov0, tocP, ...pages] : [cov0, ...pages];
   const pos = {}; all.forEach((h, i) => { const m = h.match(/<span class="ps-tag">([^<]*)<\/span>/); if (m && pos[m[1]] == null) pos[m[1]] = i + 1; });
   if (portSecOn('toc')) all[1] = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.slice().sort((a, b) => (pos[esc(a.t)] || 999) - (pos[esc(b.t)] || 999)).map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${pos[esc(x.t)] || ''}</span></div>`).join('')}</div>`, '', 'books');
   const TM = portTheme();

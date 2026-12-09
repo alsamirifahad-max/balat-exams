@@ -52,15 +52,32 @@ function portAdvice() {
   if ([T, Q].some(x => x && x.natP >= 70) && !rec.length) add(rec, 'المحافظة على الأداء ببرامج إثراء للمتفوقين');
   return { T, Q, str, con, rec };
 }
+/* رسم نواتج التعلم: لوحة مستقلة لكل اختبار بمقياسها الخاص — لا تتراكب الخطوط ولا الأرقام أبداً
+   القيم في كبسولات فوق النقاط، ومتوسط الإدارة خط متقطع وتسميته في رأس اللوحة لا فوق الرسم */
 function portLineSvg(W, H, fs) {
-  fs = fs || 1; const T = portOutStats('t'), Q = portOutStats('q'), S2 = [[T, '#0ea5e9', 'تحصيلي'], [Q, '#8b5cf6', 'قدرات']].filter(x => x[0]); if (!S2.length) return '';
-  const ys = [...new Set(S2.flatMap(x => x[0].ys))].sort(), all = S2.flatMap(x => [...x[0].v, x[0].reg || x[0].v[0]]), mn = Math.floor(Math.min(...all) - 1.5), mx = Math.ceil(Math.max(...all) + 1.5), L = 60 * fs, R = W - 30 * fs, T0 = 24 * fs, B = H - 40 * fs;
-  const X = y => ys.length === 1 ? (L + R) / 2 : L + (R - L) * ys.indexOf(y) / (ys.length - 1), Y = v => B - (B - T0) * (v - mn) / (mx - mn);
-  let g = ''; for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4; g += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0" stroke-dasharray="4 4"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="${11 * fs}" fill="#94a3b8">${v.toFixed(1)}</text>`; }
-  ys.forEach(y => g += `<text x="${X(y)}" y="${H - 12 * fs}" text-anchor="middle" font-size="${13 * fs}" font-weight="800" fill="#0f172a">${y}هـ</text>`);
-  S2.forEach(([S0, c, n]) => { if (S0.reg) g += `<line x1="${L}" x2="${R}" y1="${Y(S0.reg)}" y2="${Y(S0.reg)}" stroke="${c}" stroke-width="${1.6 * fs}" stroke-dasharray="7 5" opacity=".55"/><text x="${(L + R) / 2}" y="${Y(S0.reg) + (n === 'قدرات' ? -6 : 15) * fs}" text-anchor="middle" font-size="${10.5 * fs}" fill="${c}" font-weight="700" direction="rtl">متوسط الإدارة (${n}) ${S0.reg}</text>`;
-    const pts = S0.ys.map((y, i) => [X(y), Y(S0.v[i])]); g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${3.5 * fs}" stroke-linecap="round" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${5.5 * fs}" fill="#fff" stroke="${c}" stroke-width="${3 * fs}"/><text x="${p[0]}" y="${p[1] - 11 * fs}" text-anchor="middle" font-size="${12.5 * fs}" font-weight="800" fill="${c}">${S0.v[i]}</text>`).join(''); });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg" font-family="inherit">${g}</svg><div class="pf-leg">${S2.map(([, c, n]) => `<span><i style="background:${c}"></i>${n} علمي</span>`).join('')}<span><i class="ln"></i>متوسط إدارة التعليم</span></div>`;
+  fs = fs || 1; const T = portOutStats('t'), Q = portOutStats('q'), S2 = [[T, '#0284c7', '#e0f2fe', 'تحصيلي علمي'], [Q, '#7c3aed', '#ede9fe', 'قدرات علمي']].filter(x => x[0]); if (!S2.length) return '';
+  const n = S2.length, gap = 26 * fs, pw = (W - gap * (n - 1)) / n, u = Math.random().toString(36).slice(2, 7); let g = '';
+  S2.forEach(([S0, c, bg, nm], k) => {
+    const x0 = W - (k + 1) * pw - k * gap, L = x0 + 40 * fs, R = x0 + pw - 40 * fs, T0 = 78 * fs, B = H - 34 * fs, vals = [...S0.v, ...(S0.reg ? [S0.reg] : [])];
+    let mn = Math.min(...vals), mx = Math.max(...vals); const pad = Math.max(1.2, (mx - mn) * .35); mn -= pad; mx += pad;
+    const X = i => S0.ys.length === 1 ? (L + R) / 2 : L + (R - L) * i / (S0.ys.length - 1), Y = v => B - (B - T0) * (v - mn) / (mx - mn), pts = S0.v.map((v, i) => [X(i), Y(v)]);
+    /* إطار اللوحة ورأسها */
+    g += `<rect x="${x0}" y="0" width="${pw}" height="${H}" rx="${16 * fs}" fill="#fff" stroke="${bg}" stroke-width="${2 * fs}"/><rect x="${x0}" y="0" width="${pw}" height="${6 * fs}" rx="${3 * fs}" fill="${c}"/>`;
+    g += `<text x="${x0 + pw - 16 * fs}" y="${31 * fs}" direction="rtl" text-anchor="start" font-size="${16 * fs}" font-weight="800" fill="${c}">${nm}</text>`;
+    if (S0.reg) g += `<line x1="${x0 + pw - 16 * fs}" x2="${x0 + pw - 40 * fs}" y1="${49 * fs}" y2="${49 * fs}" stroke="${c}" stroke-width="${2.2 * fs}" stroke-dasharray="5 4"/><text x="${x0 + pw - 47 * fs}" y="${53.5 * fs}" direction="rtl" text-anchor="start" font-size="${12 * fs}" font-weight="700" fill="#475569">متوسط إدارة التعليم: ${S0.reg}</text>`;
+    /* شبكة خفيفة + منطقة مظللة تحت الخط */
+    for (let j = 0; j <= 3; j++) { const yy = T0 + (B - T0) * j / 3; g += `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="#f1f5f9" stroke-width="${1.2 * fs}"/>`; }
+    g += `<defs><linearGradient id="a${u}${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
+    if (pts.length > 1) g += `<path d="M${pts[0][0]},${B} L${pts.map(p => p.join(',')).join(' L')} L${pts[pts.length - 1][0]},${B} Z" fill="url(#a${u}${k})"/>`;
+    if (S0.reg) g += `<line x1="${L}" x2="${R}" y1="${Y(S0.reg)}" y2="${Y(S0.reg)}" stroke="${c}" stroke-width="${2 * fs}" stroke-dasharray="7 5" opacity=".75"/>`;
+    g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${4 * fs}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    /* النقاط وكبسولات القيم (فوق النقطة، أو تحتها إن اقتربت من الرأس) */
+    pts.forEach((p, i) => { const last = i === pts.length - 1, v = S0.v[i], w = (String(v).length * 7.6 + 18) * fs, h = 22 * fs, up = p[1] - h - 12 * fs > T0 - 10 * fs, y = up ? p[1] - h - 11 * fs : p[1] + 11 * fs;
+      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${(last ? 7.5 : 6) * fs}" fill="${last ? c : '#fff'}" stroke="${c}" stroke-width="${3 * fs}"/>`;
+      g += `<rect x="${p[0] - w / 2}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${last ? c : '#fff'}" stroke="${c}" stroke-width="${1.6 * fs}"/><text x="${p[0]}" y="${y + h / 2 + 4.6 * fs}" text-anchor="middle" font-size="${13 * fs}" font-weight="800" fill="${last ? '#fff' : c}">${v}</text>`;
+      g += `<text x="${p[0]}" y="${H - 12 * fs}" text-anchor="middle" font-size="${12.5 * fs}" font-weight="800" fill="#334155">${S0.ys[i]}هـ</text>`; });
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg" font-family="inherit">${g}</svg>`;
 }
 function portOutCard() {
   const O = portOutD(), A = portAdvice(), ys = [...new Set([...Object.keys(O.t.y), ...Object.keys(O.q.y)])].map(Number).sort(); if (!ys.length) ys.push((parseInt(PO().year) || 1448) - 2, (parseInt(PO().year) || 1448) - 1);
@@ -72,12 +89,12 @@ function portOutCard() {
     <tr><td>المئين وطنياً (أعلى من ٪)</td><td>${inp('out.t.natP', O.t.natP, '—')}</td><td>${inp('out.q.natP', O.q.natP, '—')}</td></tr>
     <tr><td>المئين في الإدارة (أعلى من ٪)</td><td>${inp('out.t.locP', O.t.locP, '—')}</td><td>${inp('out.q.locP', O.q.locP, '—')}</td></tr></table></div>
     <div class="acts wrap"><label class="btn sm pri">📥 استيراد «ملف المدرسة» من بوابة ترتيب (PDF)<input type="file" accept=".pdf,application/pdf" data-pa="tarteeb" hidden></label><button type="button" class="btn sm" data-pa="outYear">＋ عام</button>${ys.some(y => O.t.y[y] !== '' && O.t.y[y] != null || O.q.y[y] !== '' && O.q.y[y] != null) || O.t.reg || O.q.reg ? '<button type="button" class="btn sm ghost" data-pa="outClr">🧹 تفريغ الجدول</button>' : ''}</div><p class="hint">يدوياً: اكتب الأرقام مباشرة في الخانات · أو آلياً: ارفع «ملف المدرسة» كما تحفظه من بوابة ترتيب (مشاركة ← طباعة ← PDF).</p>
-    ${A.T || A.Q ? `<div class="pf-chart">${portLineSvg(560, 250)}</div><div class="pf-adv"><div><b>✅ نقاط القوة</b>${A.str.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>⚠️ مواطن القلق</b>${A.con.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>🧭 التوصيات</b>${A.rec.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}${A.rec.length ? '<button type="button" class="btn sm pri" data-pa="recAdd">➕ أضفها برامجاً في «نواتج التعلم»</button>' : ''}</div></div><p class="hint">القراءة التحليلية مبنية على قواعد تربوية من اتجاه الدرجات والمقارنة بالمتوسط والترتيب.</p>` : '<p class="hint">استورد ملف المدرسة من بوابة «ترتيب» أو أدخل الدرجات لتظهر الرسوم والقراءة التحليلية.</p>'}`;
+    ${A.T || A.Q ? `<div class="pf-chart">${portLineSvg(560, 280, .9)}</div><div class="pf-adv"><div><b>✅ نقاط القوة</b>${A.str.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>⚠️ مواطن القلق</b>${A.con.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}</div><div><b>🧭 التوصيات</b>${A.rec.map(x => `<p>${esc(x)}</p>`).join('') || '<p>—</p>'}${A.rec.length ? '<button type="button" class="btn sm pri" data-pa="recAdd">➕ أضفها برامجاً في «نواتج التعلم»</button>' : ''}</div></div><p class="hint">القراءة التحليلية مبنية على قواعد تربوية من اتجاه الدرجات والمقارنة بالمتوسط والترتيب.</p>` : '<p class="hint">استورد ملف المدرسة من بوابة «ترتيب» أو أدخل الدرجات لتظهر الرسوم والقراءة التحليلية.</p>'}`;
 }
 function portOutSlide() {
   const A = portAdvice(); if (!A.T && !A.Q) return '';
   const kpi = (S0, n, c) => S0 ? `<div class="po2-k" style="--c:${c}"><small>${n} علمي ${S0.ys[S0.ys.length - 1]}هـ</small><b>${S0.last}</b>${S0.d1 != null ? `<em class="${S0.d1 >= 0 ? 'up' : 'dn'}">${S0.d1 >= 0 ? '▲' : '▼'} ${Math.abs(S0.d1)}</em>` : ''}${S0.natP != null ? `<span>🇸🇦 أعلى من ${S0.natP}% وطنياً</span>` : ''}${S0.locP != null ? `<span>🏙️ أعلى من ${S0.locP}% في الإدارة</span>` : ''}${S0.gap != null ? `<span>${S0.gap >= 0 ? 'فوق' : 'دون'} متوسط الإدارة بـ ${Math.abs(S0.gap)}</span>` : ''}</div>` : '';
-  return `<h2 class="ps-h">نواتج التعلم في الاختبارات الوطنية</h2><div class="po2"><div class="po2-l">${kpi(A.T, 'تحصيلي', '#0ea5e9')}${kpi(A.Q, 'قدرات', '#8b5cf6')}</div><div class="po2-c">${portLineSvg(620, 250, 1.15)}</div>
+  return `<h2 class="ps-h">نواتج التعلم في الاختبارات الوطنية</h2><div class="po2"><div class="po2-l">${kpi(A.T, 'تحصيلي', '#0ea5e9')}${kpi(A.Q, 'قدرات', '#8b5cf6')}</div><div class="po2-c">${portLineSvg(700, 340, 1.05)}</div>
     <div class="po2-a"><div class="g"><b>✅ نقاط القوة</b>${A.str.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="w"><b>⚠️ مواطن القلق</b>${A.con.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="r"><b>🧭 التوصيات</b>${A.rec.slice(0, 3).map(x => `<p>${esc(x)}</p>`).join('')}</div></div></div>`;
 }
 

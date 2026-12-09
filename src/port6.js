@@ -7,7 +7,7 @@
 
 /* ---------- ١) المراحل ---------- */
 const PF_STG = [
-  { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['id', 'team', 'vm', 'goals', 'admin'] },
+  { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
   { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out'] },
   { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms'] },
   { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files'] },
@@ -26,6 +26,7 @@ function portStagePct(k) {
 function portStaged(hero, body, card) {
   const P = PO(), st = portStage(), map = {};
   body.split(/(?=<section class="card pf-c" data-pf=")/).forEach(h => { const m = /data-pf="([^"]+)"/.exec(h); if (m) map[m[1]] = h; });
+  if (st === 'id') map.cover = card('cover', '🎆 صفحة الغلاف', portCoverCard(), 'العنوان والتاريخ وبيانات المدرسة — بمعاينة حيّة');
   if (st === 'out') {
     map.ready = portReadyCard().replace('<section', '<section data-pf="ready"');
     map.design = card('design', '🎨 الثيم والخط', portDesignCard(), 'يتغيّر الملف كله بلمسة — الألوان والخلفيات والخط');
@@ -270,3 +271,47 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const P = PO();
   if (el.dataset.pa === 'covUp' && el.files[0]) { portCovUp(el.files[0], el.dataset.k); el.value = ''; }
   if (el.dataset.pa === 'covPick' && el.value) { const d = P.doms.find(x => x.id === el.dataset.k); if (d) { d.cov = el.value; delete PF_MED[el.value]; save(); render(); } } });
+
+/* ---------- ٩) الغلاف الفاخر: نقش هندسي إسلامي، خاتم ثماني، شريط السنة، بطاقات بيانات زجاجية، شريط المجالات ---------- */
+const PF_CK = [['stu', 'طالباً', 'cap'], ['tch', 'معلماً', 'users'], ['adm', 'إدارياً', 'school'], ['cls', 'فصلاً', 'book'], ['dom', 'مجالات', 'target'], ['prog', 'برنامجاً', 'star'], ['exe', 'تنفيذاً', 'chart'], ['ev', 'شاهداً', 'clip'], ['ben', 'مستفيداً', 'heart']];
+function portCovVals() { const C = portCounts(), D = portDoms(); return { stu: portSum(C.c), tch: C.t, adm: C.s, cls: portSum(C.cl), dom: D.length, prog: D.reduce((a, d) => a + portPrN(d), 0), exe: D.reduce((a, d) => a + portProgN(d), 0), ev: D.reduce((a, d) => a + portFN(d), 0), ben: portImpact().tot }; }
+function portCovCfg() { const P = PO(); P.cov = Object.assign({ style: 'grand', k: ['stu', 'tch', 'dom', 'prog', 'ev'], doms: 1, ill: 1, date: '' }, P.cov || {}); return P.cov; }
+function portCoverGrand() {
+  const P = PO(), K = portCovCfg(), V = portCovVals(), T = portTheme(), TH = PF_THEMES.find(x => x.k === T.th), c0 = TH.c[0], c1 = TH.c[1], ac = T.th === 'moe' ? '#fbbf24' : TH.c[2], img = PF_MED[P.cover], webU = portSecOn('qr') ? portWebUrl() : '', u = Math.random().toString(36).slice(2, 7);
+  const star = (r, sw, op) => { const p = a => [100 + r * Math.cos(a), 100 + r * Math.sin(a)].map(v => v.toFixed(2)).join(','), sq = o => [0, 1, 2, 3].map(i => p(o + i * Math.PI / 2)).join(' '); return `<polygon points="${sq(0)}" fill="none" stroke="${ac}" stroke-width="${sw}" opacity="${op}"/><polygon points="${sq(Math.PI / 4)}" fill="none" stroke="${ac}" stroke-width="${sw}" opacity="${op}"/>`; };
+  const khatam = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${star(96, .5, .5)}${star(80, .35, .35)}<circle cx="100" cy="100" r="70" fill="none" stroke="${ac}" stroke-width=".35" opacity=".35"/><circle cx="100" cy="100" r="98.5" fill="none" stroke="${ac}" stroke-width=".25" opacity=".3"/>${star(56, .3, .25)}</svg>`;
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="pt${u}" width="46" height="46" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width=".7" opacity=".09"><rect x="13" y="13" width="20" height="20"/><rect x="13" y="13" width="20" height="20" transform="rotate(45 23 23)"/><circle cx="23" cy="23" r="4"/><path d="M0 0L9 9M46 0L37 9M0 46L9 37M46 46L37 37"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pt${u})"/></svg>`;
+  const ks = K.k.filter(k => PF_CK.some(x => x[0] === k) && V[k]), D = portDoms();
+  return `<!--raw--><div class="ps ps-cover pcg${img ? ' has-img' : ''}" style="--c0:${c0};--c1:${c1};--ac:${ac}">
+    ${img ? `<div class="pc-img" style="background-image:url(${img})"></div>` : ''}<div class="pcg-bg"></div><div class="pcg-pt">${tile}</div><div class="pcg-beam"></div><div class="pcg-kh">${khatam}</div>
+    <div class="pcg-hd"><div class="pcg-off">${P.head.filter(Boolean).map((l, i, A) => `<span${i === A.length - 1 ? ' class="sch"' : ''} data-pe="head.${P.head.indexOf(l)}">${esc(l)}</span>`).join('')}</div><img class="pcg-logo" src="${LOGO.src}" alt=""></div>
+    <div class="pcg-in">
+      <div class="pcg-yr"><i></i><span data-pe="year">${esc(P.year)}</span>${K.date ? `<em data-pe="cov.date">${esc(K.date)}</em>` : ''}<i></i></div>
+      <h1 data-pe="title">${esc(P.title)}</h1>
+      <div class="pcg-orn"><i></i><b></b><i></i></div>
+      ${P.slogan ? `<p data-pe="slogan">${esc(P.slogan)}</p>` : ''}
+      ${ks.length ? `<div class="pcg-k" style="--n:${ks.length}">${ks.map(k => { const x = PF_CK.find(y => y[0] === k); return `<div><span class="pcg-ki">${ICO(x[2], 20, ac, 2)}</span><b>${Number(V[k]).toLocaleString('en')}</b><small>${x[1]}</small></div>`; }).join('')}</div>` : ''}
+    </div>
+    ${K.doms && D.length ? `<div class="pcg-dm"><small>مجالات التميز التشغيلي</small><div>${D.map(d => `<span><i style="background:${d.c}"></i>${esc(d.t)}</span>`).join('')}</div></div>` : ''}
+    ${webU ? `<div class="pc-qr pcg-qr">${portQR(webU, 84, c1)}<small>📱 الملف التفاعلي</small></div>` : ''}
+  </div>`;
+}
+function portCoverCard() {
+  const P = PO(), K = portCovCfg(), V = portCovVals();
+  const prev = `<div class="pf-cvp">${portCovPrev()}</div>`;
+  return `${prev}<div class="pf-cvs"><button type="button" class="pf-sg${K.style === 'grand' ? ' all' : ''}" data-pa="covStyle" data-k="grand">✨ فاخر (نقش هندسي)</button><button type="button" class="pf-sg${K.style === 'classic' ? ' all' : ''}" data-pa="covStyle" data-k="classic">🎨 كلاسيكي (رسوم)</button></div>
+    <label>عنوان الغلاف<input class="in" data-pk="title" value="${esc(P.title)}"></label>
+    <div class="pf-g2"><label>العبارة تحت العنوان<input class="in" data-pk="slogan" value="${esc(P.slogan)}"></label><label>السنة<input class="in" data-pk="year" value="${esc(P.year)}"></label></div>
+    <label>سطر تاريخ إضافي <small class="mut">(اختياري — مثل: الفصل الدراسي الأول · 2026م)</small><input class="in" data-pk="cov.date" value="${esc(K.date)}" placeholder="الفصل الدراسي الأول · 2026م"></label>
+    <div class="pf-sug"><small>بيانات المدرسة على الغلاف — المس لإظهارها أو إخفائها:</small>${PF_CK.map(([k, l]) => `<button type="button" class="pf-sg${K.k.includes(k) ? ' all' : ''}" data-pa="covK" data-k="${k}">${K.k.includes(k) ? '✓ ' : '＋ '}${Number(V[k] || 0).toLocaleString('en')} ${l}</button>`).join('')}</div>
+    <div class="pf-g2"><label class="pf-chk"><input type="checkbox" data-pa="covT" data-k="doms" ${K.doms ? 'checked' : ''}> شريط المجالات أسفل الغلاف</label><label class="pf-chk"><input type="checkbox" data-pa="secOn" data-k="qr" ${portSecOn('qr') ? 'checked' : ''}> باركود الملف التفاعلي</label></div>
+    <p class="hint">الأعداد تُحسب تلقائياً من بياناتك (الطلاب والمعلمون من «الملفات الأساسية»، والبرامج والشواهد من المجالات) — والصورة الخلفية من «٥ التصميم والإخراج ← صور الأغلفة».</p>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="covStyle"],[data-pa="covK"]'); if (!b || TAB !== 'port') return; const K = portCovCfg();
+  if (b.dataset.pa === 'covStyle') K.style = b.dataset.k; else { const i = K.k.indexOf(b.dataset.k); if (i >= 0) K.k.splice(i, 1); else K.k.splice(PF_CK.findIndex(x => x[0] === b.dataset.k), 0, b.dataset.k); K.k = PF_CK.map(x => x[0]).filter(k => K.k.includes(k)); }
+  save(); render(); });
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || el.dataset.pa !== 'covT') return; portCovCfg()[el.dataset.k] = el.checked ? 1 : 0; save(); render(); });
+
+function portCovPrev() { try { const h = portCovCfg().style === 'classic' ? portSlides()[0] : portCoverGrand(); const T = portTheme(); return pageWrap(h.replace(/class="ps(?=[ "])/, `class="ps th-${T.th} fn-${T.fn}`), true); } catch (e) { return ''; } }
+/* معاينة حيّة للغلاف أثناء الكتابة */
+document.addEventListener('input', e => { const el = e.target; if (TAB !== 'port' || !el.closest || !el.closest('[data-pf="cover"]')) return; clearTimeout(window.PF_CVT); window.PF_CVT = setTimeout(() => { const v = document.querySelector('.pf-cvp'); if (v) v.innerHTML = portCovPrev(); }, 450); });
