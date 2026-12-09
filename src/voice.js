@@ -13,11 +13,14 @@
     if (B('بعد بكره|بعد غد|بعد باكر')) return { iso: addDays(t, 2), l: 'بعد غد' };
     if (B('بكره|وبكره|غدا|وغدا|غدوه|باكر|الغد|بالغد')) return { iso: addDays(t, 1), l: 'غداً' };
     if (B('امس|وامس|البارحه|امبارح')) return { iso: addDays(t, -1), l: 'أمس' };
-    for (let i = 0; i < 5; i++) if (new RegExp('(^|\\s)(يوم\\s+)?(ال)?' + DAYN[i].replace(/^ال/, '') + '(\\s|$)').test(q)) { let d = t; for (let k = 0; k < 7 && isoToDate(d).getUTCDay() !== i; k++) d = addDays(d, 1); return { iso: d, l: 'يوم ' + TT_DAYS[i] }; }
+    /* «أحد» و«اثنين» وحدهما تعنيان «شخص» و«عدد» — اليوم يُشترط معه «ال» أو «يوم» */
+    for (let i = 0; i < 5; i++) if (new RegExp('(^|\\s)' + (i < 2 ? '(يوم\\s+(ال)?|ال)' : '(يوم\\s+)?(ال)?') + DAYN[i].replace(/^ال/, '') + '(\\s|$)').test(q)) { let d = t; for (let k = 0; k < 7 && isoToDate(d).getUTCDay() !== i; k++) d = addDays(d, 1); return { iso: d, l: 'يوم ' + TT_DAYS[i] }; }
     return { iso: t, l: 'اليوم', def: 1 };
   }
-  const perAsked = q => V.num(q, '(?:الحصه|حصه)');
-  const tchFind = (q, ctx) => { const b = V.best(q, tchs()); if (b) { ctx.tch = b.v; return b.v; } if (/(ه|غيابه|جدوله|حصصه|عنده)(\s|$)/.test(q) && ctx.tch && !V.words(q).length) return ctx.tch; return null; };
+  const perAsked = q => V.num(q, '(?:الحصه|حصه)') || V.num(q, '(?:في|بال|فى)') && /(^|\s)(في|فى)\s+(ال)?(اولي|ثانيه|ثالثه|رابعه|خامسه|سادسه|سابعه|ثامنه|\d)/.test(q) ? (V.num(q, '(?:الحصه|حصه)') || V.num(q.replace(/^.*?(?:في|فى)\s+/, ''))) : V.num(q, '(?:الحصه|حصه)');
+  const tchFind = (q, ctx) => { const b = V.best(q, tchs()); if (b) { ctx.tch = b.v; return b.v; }
+    /* اسم أول واحد يطابق معلماً وحيداً ← هو المقصود دون سؤال */
+    { const W0 = V.words(q).filter(w => w.length > 2); for (const w of W0) { const L = tchs().filter(n => N(n).split(' ').some(x => x === w || x === 'ال' + w)); if (L.length === 1) { ctx.tch = L[0]; return L[0]; } } } if (/(ه|غيابه|جدوله|حصصه|عنده)(\s|$)/.test(q) && ctx.tch && !V.words(q).length) return ctx.tch; return null; };
   const listAr = (L, n = 8) => L.length > n ? L.slice(0, n).join('، ') + ` و${L.length - n} غيرهم` : L.join('، ');
   const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
   const blocks = iso => ((D().wait[iso] || {}).blocks || []);
@@ -26,7 +29,7 @@
   function gradesIn(q) { const out = []; G.forEach(g => { const nm = N(GNAME[g] || ''); const ord = nm.split(' ').slice(1, 2)[0]; if (ord && (q.includes(' ' + ord) || q.includes(ord.replace(/^ال/, '')))) out.push(g); }); return out; }
 
   /* ===================== 🖨 الإخراج: اطبع / عاين / PDF / Word / Excel / واتساب لأي نموذج أو تقرير أو حقيبة ===================== */
-  const OP = [['print', /(^|\s)(اطبع|اطبعه|اطبعها|اطبعلي|اطبعو|طباعه|طبع|اطبعي)(\s|$)/], ['pdf', /pdf|بي دي اف|بيدي اف|(^|\s)(نزل|نزلي|نزله|حمل|حملي|تنزيل|تحميل|صدر)(\s|$)/], ['word', /(^|\s)(وورد|ورد|word)(\s|$)/], ['xls', /اكسل|اكسيل|excel/], ['wa', /واتساب|واتس|(^|\s)ارسل(\s|$)/], ['pv', /(^|\s)(عاين|معاينه|اعرض|اعرضه|وريني|ورني|استعرض|شوفني)(\s|$)/]];
+  const OP = [['word', /(^|\s)(وورد|ورد|word)(\s|$)/i], ['xls', /اكسل|اكسيل|excel/i], ['wa', /واتساب|واتس|(^|\s)ارسل(\s|$)/], ['pdf', /pdf|بي دي اف|بيدي اف/i], ['print', /(^|\s)(اطبع|اطبعه|اطبعها|اطبعلي|اطبعو|طباعه|طبع|اطبعي)(\s|$)/], ['pdf', /(^|\s)(نزل|نزلي|نزله|حمل|حملي|تنزيل|تحميل|صدر)(\s|$)/], ['pv', /(^|\s)(عاين|معاينه|اعرض|اعرضه|وريني|ورني|استعرض|شوفني)(\s|$)/]];
   const OPW = /^(اطبع|اطبعه|اطبعها|اطبعلي|اطبعو|طباعه|طبع|اطبعي|pdf|بي|دي|اف|نزل|نزلي|نزله|حمل|حملي|تنزيل|تحميل|صدر|وورد|ورد|word|اكسل|اكسيل|excel|واتساب|واتس|ارسل|عاين|معاينه|اعرض|اعرضه|وريني|ورني|استعرض|شوفني|ملف|لي|لنا|الي|علي|ب|من|في|ابي|ابغي|اريد|بصيغه|صيغه|نسخه|اليوم|بكره|غدا|امس|بعد|الحين|الان|حق|تبع|حقت|ل|لل|و|الفتره|الحصه|حصه|فتره|الاولي|الثانيه|الثالثه|الرابعه|الخامسه|السادسه|السابعه|للصف|الصف|صف|الاول|الثاني|الثالث|ثانوي|متوسط|ابتدايي)$/;
   const FSYN = { schedule: 'جدول الاختبارات جدول الامتحانات الجدول العام', comSchedule: 'جدول اللجنه جدول اللجان باب اللجنه', qFile: 'توزيع الاسيله نماذج الاجابه', comCounts: 'اعداد اللجان', comPlaces: 'مقرات اللجان اماكن اللجان', sticker: 'كروكي ملصق الباب ملصقات اللجان', callSheet: 'المناداه كشف المناداه التسليم', deliver: 'لوحات التسليم', daily: 'كشف الملاحظين استلام الاوراق', obsNames: 'توقيع الملاحظين اسماء الملاحظين', obsTable: 'استلام اوراق الاجابات', gradeStmt: 'توزيع الدرجات', openEnv: 'فتح المظروف محضر فتح', agree: 'اتفاقيه التصحيح', qEnv: 'ظرف الاسيله ظروف الاسيله', aEnv: 'ظرف الاجابات ظروف الاجابه', specialRoll: 'القوايم الخاصه', special: 'الانتساب العوق البصري', taSheet: 'الاسناد كشف الاسناد', taLoad: 'النصاب نصاب المعلمين', stList: 'واضعو الاسيله معلمو المواد', exList: 'خارج اللجان المستبعدين', viCom: 'لجنه العوق البصري المكفوفين', statRep: 'احصاييه الطلاب اعداد الطلاب', statTrk: 'المسارات احصاييه المسار', tList: 'كشف المعلمين توقيع المعلمين', receipt: 'استلام الاسيله', assign: 'تكليف وضع الاسيله التكليفات', complete: 'انهاء المقرر', correct: 'التصحيح توزيع التصحيح', obsInstr: 'تعليمات الملاحظين', absence: 'محضر غياب طالب', violation: 'مخالفه', cheat: 'غش', dailyAbs: 'الغياب اليومي', late15: 'تعهد تاخر', lateMore: 'محضر تاخر', lateList: 'المتاخرين', absBySub: 'الغايبين حسب المواد', errQ: 'خطا في الاسيله', errA: 'خطا في الاجابه النموذجيه', qData: 'بيانات ورقه الاسيله', qOrig: 'اصل الاسيله', gradeEst: 'تقدير الدرجات', stuGuide: 'ارشادات الطلاب تعليمات الطلاب' };
   function targets() {
@@ -41,7 +44,7 @@
   function pickTarget(q) {
     const L = targets(), qn = ' ' + q + ' ';
     const ex = L.filter(x => qn.includes(' ' + N(x.t) + ' ')).sort((a, b) => b.t.length - a.t.length)[0]; if (ex) return { x: ex, sure: 1 };
-    const PHR = [['ملف الانجاز', 'p:port'], ['الانجاز', 'p:port'], ['اصل الاسيله', 'f:qOrig'], ['ظرف الاسيله', 'f:qEnv'], ['ظروف الاسيله', 'f:qEnv'], ['ظرف اسيله', 'f:qEnv'], ['ظرف الاجابات', 'f:aEnv'], ['ظروف الاجابات', 'f:aEnv'], ['ظرف اوراق الاجابه', 'f:aEnv'], ['ظرف الاجابه', 'f:aEnv'], ['اوراق اليوم', 'b:day'], ['حقيبه اليوم', 'b:day'], ['اوراق يوم', 'b:day'], ['حقيبه', 'b:day'], ['اوراق الاختبار', 'b:day'], ['كل الايام', 'b:alldays'], ['الملف الشامل', 'b:full'], ['كل النماذج', 'b:full'], ['جميع النماذج', 'b:full'],
+    const PHR = [['ملف الانجاز', 'p:port'], ['حقيبه اليوم', 'b:day'], ['شنطه اليوم', 'b:day'], ['اوراق اليوم', 'b:day'], ['كشف الطلاب', 's:stu'], ['اسماء الطلاب', 's:stu'], ['الانجاز', 'p:port'], ['اصل الاسيله', 'f:qOrig'], ['ظرف الاسيله', 'f:qEnv'], ['ظروف الاسيله', 'f:qEnv'], ['ظرف اسيله', 'f:qEnv'], ['ظرف الاجابات', 'f:aEnv'], ['ظروف الاجابات', 'f:aEnv'], ['ظرف اوراق الاجابه', 'f:aEnv'], ['ظرف الاجابه', 'f:aEnv'], ['اوراق اليوم', 'b:day'], ['حقيبه اليوم', 'b:day'], ['اوراق يوم', 'b:day'], ['حقيبه', 'b:day'], ['اوراق الاختبار', 'b:day'], ['كل الايام', 'b:alldays'], ['الملف الشامل', 'b:full'], ['كل النماذج', 'b:full'], ['جميع النماذج', 'b:full'],
       ['الانتظار', 'd:wait'], ['الاحتياط', 'd:wait'], ['عداله', 'd:stats'], ['المناوبه', 'd:duty'], ['الاشراف اليومي', 'd:duty'], ['جدول الحصص', 'd:tt'], ['الجدول المدرسي', 'd:tt'],
       ['جدول الاختبارات', 'f:schedule'], ['جدول الامتحانات', 'f:schedule'], ['جدول اللجنه', 'f:comSchedule'], ['جدول اللجان', 'f:comSchedule'], ['المناداه', 'f:callSheet'], ['كروكي', 'f:sticker'], ['ملصق', 'f:sticker'], ['كشف الطلاب', 's:stu'], ['اسماء الطلاب', 's:stu'], ['قايمه الطلاب', 's:stu']];
     for (const [ph, id] of PHR) if (qn.includes(' ' + ph + ' ') || qn.includes(' ل' + ph + ' ')) { const [k, i] = id.split(':'), y = L.find(z => z.k === k && z.id === i); if (y && !(k === 'd' && /عداله|احصاييه/.test(q) && i === 'wait')) return { x: y, sure: 1 }; }
@@ -75,6 +78,7 @@
     let p = pickTarget(q); if (!p && !(typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none')) p = pageDef();
     if (!p) { if (op === 'print' || op === 'pdf' || op === 'word') { if (typeof PV !== 'undefined' && PV && document.getElementById('pvModal') && getComputedStyle(document.getElementById('pvModal')).display !== 'none') return { t: 'جارٍ إخراج المعاينة المفتوحة.', ok: 1, go: () => hit({ print: 'pvPrint', pdf: 'pvPdf', word: 'pvWord' }[op]) };
         return { t: 'ماذا تريد أن أطبع؟', ask: 1, acts: ['جدول الاختبارات العام', 'كشف المناداة وتسليم أوراق الإجابة', 'أوراق اليوم', 'استمارة حصص الانتظار'].map(x => ({ l: x, cmd: ({ print: 'اطبع ', pdf: 'نزل pdf ', word: 'وورد ' }[op] || 'اطبع ') + x })) }; } return null; }
+    { const pd = pageDef(); if (pd && p && p.x !== pd.x) { const W0 = q.split(' ').filter(w => w.length > 2 && !OPW.test(w)); const gen = W0.every(w => /^(الملف|ملف|الجدول|جدول|الاستماره|استماره|الكشف|كشف|التقرير|تقرير|هذا|هذه|الصفحه|كامل|كله|الاوراق|اوراق|الورق)$/.test(w)); if (!p.sure && [p.x, ...(p.alts || [])].includes(pd.x) || gen) p = pd; } }
     const x = p.x, explicit = !wn.def || /(^|\s)اليوم(\s|$)/.test(q), iso = wn.iso, dl = wn.def ? 'اليوم' : wn.l, gs = gradesIn(q), per = V.num(q, '(?:الفتره|فتره|الحصه)');
     if (!p.sure && p.alts && p.alts.length) return { t: `أي نموذج تقصد ${OPL[op]}؟`, ask: 1, acts: [x, ...p.alts].slice(0, 4).map(y => ({ l: y.t, cmd: raw.replace(/\s+.*/, '') + ' ' + y.t + (wn.def ? '' : ' ' + wn.l) })) };
     const title = x.t + (gs.length && x.k === 'f' && (x.f.opts || []).includes('grade') ? ' — ' + gs.map(g => GNAME[g]).join(' و') : '');
@@ -120,26 +124,37 @@
     { const r0 = examOps(q); if (r0) return r0; }
     /* 🏆 ملف الإنجاز: التقاط الشاهد، التحليل، الجاهزية، التقرير الأسبوعي، العرض التقديمي */
     if (typeof portCapture === 'function') {
-      const mc = /(?:^|\s)(?:سجل|سجلي|صور|صوري|وثق|اضف|ارفع)\s+(?:لي\s+)?(?:شاهد|شواهد|صوره شاهد)\s*(.*)$/.exec(q);
-      if (mc) { const desc = (raw.replace(/^.*?(?:شاهد|شواهد)\s*/, '').trim() || mc[1] || '').replace(/[.،؟]+$/, ''); if (!desc) return { t: 'ما الشاهد؟ قل مثلاً: «سجّل شاهد زيارة صفية لمعلم الكيمياء».', ask: 1 };
+      const mc = /(?:^|\s)(?:سجل|سجلي|اسجل|نسجل|صور|صوري|اصور|وثق|اوثق|نوثق|وثقي|اضف|ضيف|اضيف|حط|احط|نحط|ارفع|نرفع|ارفعي|نزل)\s+(?:لي\s+)?(?:شاهد|شواهد|صوره شاهد)\s*(.*)$/.exec(q);
+      if (mc) { const desc = (raw.replace(/^.*?(?:شاهد|شواهد)\s*/, '').trim() || mc[1] || '').replace(/[.،؟]+$/, '').replace(/^(عن|حق|ل)\s+/, '').replace(/^لل(?=\S)/, 'ال'); if (!desc) return { t: 'ما الشاهد؟ قل مثلاً: «سجّل شاهد زيارة صفية لمعلم الكيمياء».', ask: 1 };
         return { t: `جاهز لتوثيق «${desc}» — التقط الصورة أو اختر الملف، وسيُوضع في مجاله وبرنامجه تلقائياً.`, ok: 1, acts: [{ l: '📷 التقط أو اختر الملف', p: 1, close: 1, f: () => portCapture(desc) }] }; }
-      if (/(حلل|تحليل)\s*(نتايج|نواتج|اداء|ادا)|لماذا\s*تراجع|ليش\s*تراجع|تراجعنا|وضعنا في (القدرات|التحصيلي)|ترتيب المدرسه|نتايج (القدرات|التحصيلي)/.test(q)) { const A = portAdvice();
+      if (/(حلل|تحليل|قراءه)\s*(نتايج|نواتج|اداء|ادا|القدرات|التحصيلي|قدرات|تحصيلي)|^(نتايج|نواتج)\s*(القدرات|التحصيلي)|لماذا\s*تراجع|ليش\s*تراجع|تراجعنا|وضعنا في (القدرات|التحصيلي)|ترتيب المدرسه|نتايج (القدرات|التحصيلي)/.test(q)) { const A = portAdvice();
         if (!A.T && !A.Q) return { t: 'لا توجد بيانات قدرات وتحصيلي بعد — استورد ملف المدرسة من بوابة «ترتيب» في ملف الإنجاز.', acts: [goAct('ملف الإنجاز', 'port')] };
         return { t: [A.T ? `التحصيلي ${A.T.last}${A.T.d1 != null ? ` (${A.T.d1 >= 0 ? '+' : ''}${A.T.d1})` : ''}` : '', A.Q ? `القدرات ${A.Q.last}${A.Q.d1 != null ? ` (${A.Q.d1 >= 0 ? '+' : ''}${A.Q.d1})` : ''}` : ''].filter(Boolean).join(' · ') + (A.con.length ? '\n⚠️ ' + A.con.slice(0, 3).join('\n⚠️ ') : '') + (A.str.length ? '\n✅ ' + A.str.slice(0, 2).join('\n✅ ') : '') + (A.rec.length ? '\n🧭 أوصي: ' + A.rec.slice(0, 3).join('، ') : ''), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
-      if (/جاهزيه|هل الملف جاهز|جاهز للزياره|نسبه الانجاز/.test(q)) { const R = portReady(); return { t: `جاهزية ملف الإنجاز ${R.pct}%` + (R.gaps.length ? '\nأهم ما ينقص:\n• ' + R.gaps.slice(0, 4).map(g => g.t).join('\n• ') : ' — جاهز للزيارة 👏'), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
+      if (/جاهزيه|الملف جاهز|جاهز الملف|جاهز للزياره|نسبه الانجاز|نسبه الجاهزيه|وش ناقص|ايش ناقص|ما ناقص|النواقص/.test(q)) { const R = portReady(); return { t: `جاهزية ملف الإنجاز ${R.pct}%` + (R.gaps.length ? '\nأهم ما ينقص:\n• ' + R.gaps.slice(0, 4).map(g => g.t).join('\n• ') : ' — جاهز للزيارة 👏'), ok: 1, acts: [goAct('ملف الإنجاز', 'port')] }; }
       if (/التقرير الاسبوعي|تقرير الاسبوع|ملخص الاسبوع/.test(q)) { const w = portWeekly(); return { t: w.txt.replace(/\*/g, ''), ok: 1, acts: [{ l: '🖨 معاينة وطباعة', p: 1, close: 1, f: () => openPreview(w.groups, fname('التقرير الأسبوعي')) }, { l: '🟢 أرسل واتساب', close: 1, f: () => window.open('https://wa.me/?text=' + encodeURIComponent(w.txt), '_blank') }] }; }
       if (/(احذف|امسح|الغ)\s*(اخر|آخر)\s*(شاهد|ملف|صوره)/.test(q)) { const L = PO().files.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)), f = L[0]; if (!f) return { t: 'لا توجد شواهد بعد.' };
         return { t: `آخر شاهد: «${f.name.replace(/\.[^.]+$/, '')}» في ${pfPlaceLbl(f)}. أنقله إلى السلة؟ (يُسترجع خلال ٣٠ يوماً)`, ask: 1, acts: [{ l: '🗑 نعم، احذفه', p: 1, close: 1, f: () => pfTrash([f.id]) }, { l: '🖼️ اعرض الشواهد', close: 1, f: () => { go('port'); setTimeout(() => pfGalOpen(f.dom), 350); } }] }; }
-      if (/(احذف|امسح|اعرض|افتح|ادار)\w*\s*(الشواهد|شواهد)|سله المحذوفات|المحذوفات/.test(q)) { const tr = /سله|محذوف/.test(q); return { t: tr ? 'أفتح سلة المحذوفات — تسترجع منها أي شاهد بلمسة.' : 'أفتح معرض الشواهد — المس الشاهد لتحديده ثم احذف أو انقل.', ok: 1, go: () => { go('port'); setTimeout(() => pfGalOpen('all', 'all', tr), 350); } }; }
+      if (/(احذف|امسح|اعرض|افتح|ادار)\S*\s*(معرض\s*|صفحه\s*|قايمه\s*)?(الشواهد|شواهد)|معرض الشواهد|(رجع|ارجع|استرجع|استعد|استعاده)\S*\s.*(محذوف|المحذوف|السله)|سله المحذوفات|المحذوفات|(^|\s)السله(\s|$)|^(احذف|امسح|شيل)\s+(شاهد|ملف|صوره)$/.test(q)) { const tr = /سله|محذوف/.test(q) && !/معرض/.test(q); return { t: tr ? 'أفتح سلة المحذوفات — تسترجع منها أي شاهد بلمسة.' : 'أفتح معرض الشواهد — المس الشاهد لتحديده ثم احذف أو انقل.', ok: 1, go: () => { go('port'); setTimeout(() => pfGalOpen('all', 'all', tr), 350); } }; }
       if (/راجع\S*\s*(توزيع\s*)?(الشواهد|الملفات)|اعتمد\S*\s*(توزيع|الشواهد)/.test(q)) { const n = PO().files.filter(f => f.auto).length; return n ? { t: `أفتح مراجعة توزيع ${n} من الشواهد.`, ok: 1, go: () => { go('port'); setTimeout(() => pfRevOpen(), 300); } } : { t: 'كل الشواهد معتمدة في أماكنها ✓', ok: 1 }; }
-      if (/عرض تقديمي|وضع العرض|اعرض ملف الانجاز|اعرض الملف/.test(q)) return { t: 'أبدأ العرض التقديمي لملف الإنجاز — استخدم الأسهم أو اسحب للتنقل.', ok: 1, go: () => { go('port'); setTimeout(portShow, 350); } };
+      if (/عرض\s*(ال)?تقديمي|العرض التقديمي|وضع العرض|اعرض ملف الانجاز|اعرض الملف|شغل العرض|ابدا العرض/.test(q)) return { t: 'أبدأ العرض التقديمي لملف الإنجاز — استخدم الأسهم أو اسحب للتنقل.', ok: 1, go: () => { go('port'); setTimeout(portShow, 350); } };
     }
+    /* 📋 ملخص اليوم */
+    if (has(q, /(^|\s)(الوضع|ملخص اليوم|ملخص|اخبار اليوم|تقرير اليوم|وضعنا اليوم|ما عندنا|ما الجديد|ما الاخبار)(\s|$)/) && !has(q, /(القدرات|التحصيلي|الملف|الانجاز)/)) {
+      const ab = blocks(iso).map(b => b.abs), d = (S.days || []).find(x => x.g === iso), u = wd >= 0 ? U(iso) : null, du = u ? (u.duty || []).map(r => r.n).filter(Boolean) : [], gaps = ab.length ? blocks(iso).reduce((a, b) => a + Object.values(b.rows || {}).filter(r => !r.t).length, 0) : 0;
+      return { t: [`ملخص ${dl}:`, ab.length ? `• الغياب (${ab.length}): ${listAr(ab, 6)}` : '• لا غياب مسجل', ab.length ? `• حصص انتظار بلا منتظر: ${gaps}` : '', d ? `• اختبارات: ${d.p.length} فترة` : '• لا اختبارات', du.length ? `• المناوبون: ${listAr(du, 4)}` : ''].filter(Boolean).join('\n'), ok: 1, acts: [goAct('صفحة الانتظار', 'daily')] }; }
+    /* سؤال عن الغياب (لا تسجيل) */
+    if (has(q, /^(اعرض|ما|من|كم)\s+(ال)?(غياب|الغايبين|غايبين|الغايبون|المتغيبين)(\s|$)|(^|\s)(الي|اللي|الذين)\s+(غايبين|غايبون|متغيبين)|^(الغياب|غياب)$/) && !has(q, /^(سجل|اضف|حط)/)) {
+      const L = blocks(iso).map(b => b.abs + (b.part ? ` (جزئي: ${b.part.a}–${b.part.b})` : ''));
+      return { t: L.length ? `الغائبون ${dl} (${L.length}): ${listAr(L, 12)}.` : `لا يوجد غائبون مسجلون ${dl}.`, ok: 1, acts: [goAct('صفحة الانتظار', 'daily')] }; }
     { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
+    /* اسم نموذج بلا فعل («كشف المناداة»، «حقيبة اليوم») ← معاينته مباشرة */
+    if (q.split(' ').length <= 6 && /(^|\s)(كشف|كشوف|جدول|محضر|محاضر|استماره|حقيبه|اوراق|نموذج|نماذج|تقرير|قايمه|ملف|ظرف|ظروف|اقرار|بيان|قرار|قرارات)(\s|$)/.test(q) && !has(q, /^(افتح|اذهب|روح|ودني|خذني)/) && !has(q, /(كم|عدد|متي|من |مين|اين|وين)/) && !PAGES.some(p => q === N(p.t)) && !(has(q, /جدول|حصص/) && tchFind(q, {}))) { const pt = pickTarget(q); if (pt) { const r1 = output('pv', q, raw, ctx, wn); if (r1) return r1; } }
 
     /* ===== التنقل ===== */
     const SYN = { 'الانتظار': 'daily', 'الاحتياط': 'daily', 'المناوبه': 'daily', 'الحصص': 'daily', 'جدول الحصص': 'daily', 'الطلاب': 'files', 'الملفات': 'files', 'نور': 'files', 'الملاحظين': 'staff', 'الملاحظه': 'staff', 'الاعدادات': 'settings', 'الرييسيه': 'home', 'اللوحه': 'home', 'البدايه': 'home', 'المطبوعات': 'forms', 'النماذج': 'forms', 'يوم الاختبار': 'today', 'جدول الاختبارات': 'schedule', 'اللجان': 'committees', 'النسخ الاحتياطي': 'backup', 'النسخه الاحتياطيه': 'backup', 'النشاط': 'act', 'الاسناد': 'ta', 'ملف الانجاز': 'port', 'الانجاز': 'port' };
+    { const m = /^(اين|وين)\s+(صفحه\s+)?(.+)$/.exec(q); if (m) { const p0 = V.best(m[3], PAGES.filter(x => TABS.some(y => y[0] === x.k)).map(x => x.t), 2); if (p0 && N(p0.v).split(' ').some(w => m[3].split(' ').includes(w))) { const k = PAGES.find(x => x.t === p0.v).k; return { t: `فتحت «${p0.v}».`, ok: 1, go: () => go(k) }; } } }
     if (has(q, /^(افتح|اذهب|روح|انتقل|ودني|خذني|اعرض|وريني|صفحه|قسم)/) || PAGES.some(p => q === N(p.t))) {
-      const t = q.replace(/^(افتح|اذهب الي|اذهب|روح|انتقل الي|انتقل|ودني|خذني|اعرض|وريني)\s*(صفحه|قسم)?\s*/, '');
+      const t = q.replace(/^(افتح|اذهب الي|اذهب|روح الي|روح|انتقل الي|انتقل|ودني الي|ودني|خذني الي|خذني|اعرض|وريني)\s*(صفحه|قسم)?\s*/, '').replace(/^لل/, 'ال').replace(/^ل(?=ا)/, '');
       if (/خطه التحسين|الخطه|استماره المدرسه|استماره 2/.test(t)) return { t: 'أفتح استمارة خطة التحسين.', ok: 1, go: () => { location.href = '/plan/'; } };
       let k = Object.entries(SYN).find(([w]) => t.includes(w)); k = k ? k[1] : null;
       if (!k || !TABS.some(x => x[0] === k)) { const p = V.best(t, PAGES.filter(x => TABS.some(y => y[0] === x.k)).map(x => x.t), 2); k = p && PAGES.find(x => x.t === p.v).k; }
@@ -147,15 +162,16 @@
       const f = V.best(t, FORMS.map(x => x.t), 2); if (f) return run(N('عاين ' + f.v), raw, ctx);
     }
     /* ===== إلغاء غياب ===== */
-    if (has(q, /(^|\s)(الغ|الغي|الغاء|شيل|احذف|امسح)\s.*(غياب|غايب)|(^|\s)(حضر|وصل|جاء|جا)(\s|$)/) && !has(q, /^من /)) {
+    if (has(q, /(^|\s)(الغ|الغي|الغاء|شيل|احذف|امسح)\s.*(غياب|غايب)|(^|\s)(حضر|وصل|جاء|جا|داوم)(\s|$)/) && !has(q, /^من |(^|\s)(ما|لم|مو|ماهو|بعده ما)\s+(حضر|وصل|جاء|جا|داوم)|غايب|مستاذن|اجازه|مريض/)) {
       if (!can('daily')) return { t: 'ليست لديك صلاحية الانتظار.' };
       const L = blocks(iso).map(b => b.abs); if (!L.length) return { t: `لا يوجد غائبون مسجلون ${dl}.` };
-      const b = V.best(q, L) || (L.length === 1 ? { v: L[0] } : null); if (!b) return { t: `من تقصد؟ الغائبون ${dl}: ${listAr(L)}.`, ask: 1, acts: L.slice(0, 4).map(n => ({ l: 'ألغِ غياب ' + n, cmd: 'الغ غياب ' + n + (wn.def ? '' : ' ' + wn.l) })) };
+      const b = V.best(q, L) || (L.length === 1 && !V.words(q).filter(w => w.length > 2 && !/^(حضر|وصل|جاء|جا|داوم|غيابه|غيابها|الغ|الغي|الغاء)$/.test(w)).length ? { v: L[0] } : null); if (b && V.words(q).length && !V.words(q).some(w => N(b.v).split(' ')[0] === w || N(b.v).split(' ')[0] === 'ال' + w)) return { t: `هل تقصد إلغاء غياب ${b.v}؟`, ask: 1, acts: [{ l: 'نعم، ألغِ غياب ' + b.v, p: 1, cmd: 'الغ غياب ' + b.v + (wn.def ? '' : ' ' + wn.l) }] };
+      if (!b) return { t: `من تقصد؟ الغائبون ${dl}: ${listAr(L)}.`, ask: 1, acts: L.slice(0, 4).map(n => ({ l: 'ألغِ غياب ' + n, cmd: 'الغ غياب ' + n + (wn.def ? '' : ' ' + wn.l) })) };
       const w = W(iso), i = w.blocks.findIndex(x => normName(x.abs) === normName(b.v)), rm = w.blocks.splice(i, 1)[0]; save(); render(); ctx.tch = b.v;
       return { t: `أُلغي غياب ${b.v} ${dl}، وأُعيدت حصص انتظاره.`, ok: 1, und: { l: 'إلغاء الغياب', f: () => { w.blocks.splice(i, 0, rm); save(); render(); } } };
     }
     /* ===== قائمة الغائبين ===== */
-    if (has(q, /الغايبون|الغايبين|من غايب|مين غايب|كم غايب|من الغايب|غياب المعلمين|المعلمين الغايب|غياب (اليوم|بكره|امس)$|^غياب$/)) {
+    if (has(q, /الغايبون|الغايبين|من غايب|مين غايب|كم غايب|من الغايب|في احد غايب|احد غايب|كم واحد غايب|كم معلم غايب|في غياب|عندنا غياب|من متغيب|المتغيبين|غياب المعلمين|المعلمين الغايب|غياب (اليوم|بكره|امس)$|^غياب$/) && !has(q, /^(سجل|اضف|حط|سجلي)/)) {
       const L = blocks(iso).map(b => b.abs + (b.part ? ` (جزئي: ${b.part.a}–${b.part.b})` : ''));
       return { t: L.length ? `الغائبون ${dl} (${L.length}): ${listAr(L, 12)}.` : `لا يوجد غائبون مسجلون ${dl}.`, ok: 1, acts: [goAct('صفحة الانتظار', 'daily')] };
     }
@@ -163,7 +179,7 @@
     if (has(q, /غياب|غايب|ما حضر|لم يحضر|ما جا|متغيب|اجازه|مستاذن|مريض/)) {
       if (!can('daily')) return { t: 'ليست لديك صلاحية الانتظار.' };
       if (wd < 0) return { t: `${dl} ليس يوماً دراسياً.` };
-      const n = tchFind(q, ctx); if (!n) { const g = V.best(q, tchs(), 2); return g ? { t: `هل تقصد ${g.v}؟`, ask: 1, acts: [{ l: 'نعم، سجّل غياب ' + g.v, p: 1, cmd: 'سجل غياب ' + g.v + (wn.def ? '' : ' ' + wn.l) }] } : { t: 'لم أتعرف على اسم المعلم — قل الاسم الأول واسم العائلة.' }; }
+      const n = tchFind(q, ctx); if (!n) { const W1 = V.words(q).filter(w => w.length > 2), C1 = tchs().filter(t => N(t).split(' ').some(x => W1.includes(x) || W1.includes(x.replace(/^ال/, '')))); if (C1.length > 1 && C1.length <= 6) return { t: `أي معلم تقصد؟ (${C1.length} بنفس الاسم)`, ask: 1, acts: C1.map(t => ({ l: 'غياب ' + t, cmd: 'سجل غياب ' + t + (wn.def ? '' : ' ' + wn.l) })) }; const g = V.best(q, tchs(), 2); return g ? { t: `هل تقصد ${g.v}؟`, ask: 1, acts: [{ l: 'نعم، سجّل غياب ' + g.v, p: 1, cmd: 'سجل غياب ' + g.v + (wn.def ? '' : ' ' + wn.l) }] } : { t: 'لم أتعرف على اسم المعلم — قل الاسم الأول واسم العائلة.' }; }
       const w = W(iso); if (w.blocks.some(b => normName(b.abs) === normName(n))) return { t: `${n} مسجّل غائباً ${dl} من قبل.`, ok: 1, acts: [{ l: 'ألغِ غيابه', cmd: 'الغ غياب ' + n + (wn.def ? '' : ' ' + wn.l) }] };
       const pa = /من الحصه\s+(\S+)\s+(?:الي|حتي|لين)\s+(?:الحصه\s+)?(\S+)/.exec(q), part = pa && V.num(pa[1]) && V.num(pa[2]) ? { a: V.num(pa[1]), b: V.num(pa[2]) } : null;
       const nb = { abs: n, rows: {} }; if (part) nb.part = part; w.blocks.push(nb); const x = reflow(iso, n) || {}; save(); render();
@@ -194,7 +210,7 @@
     if (has(q, /اختبار|اختبارات|امتحان|امتحانات|متي ماده|جدول الاختبارات/)) {
       const ds = S.days || []; if (!ds.length) return { t: 'لم يُضَف جدول الاختبارات بعد.', acts: [goAct('جدول الاختبارات', 'schedule')] };
       const subjOf = (d, pi) => G.map(g => (d.p[pi].s[g] || '').trim() ? `${GSHORT[g] || GNAME[g]}: ${d.p[pi].s[g].trim()}` : '').filter(Boolean);
-      if (has(q, /كم باقي|متي تبدا|متي يبدا|متي تبدأ|بدايه الاختبارات/)) { const f = ds[0], n = Math.round((isoToDate(f.g) - isoToDate(todayIso())) / 864e5); return { t: n > 0 ? `تبدأ الاختبارات ${dayName(f)} ${dateShort(f)} — بعد ${plural(n, 'يوم واحد', 'يومين', 'أيام', 'يوماً')}.` : n === 0 ? 'الاختبارات تبدأ اليوم.' : `بدأت الاختبارات ${dayName(f)} ${dateShort(f)}، وتنتهي ${dayName(ds[ds.length - 1])} ${dateShort(ds[ds.length - 1])}.`, ok: 1 }; }
+      if (has(q, /كم باقي|متي تبدا|متي يبدا|متي تبدأ|بدايه الاختبارات|متي تخلص|متي تنتهي|متي تنتهي|نهايه الاختبارات|اخر يوم|متي الاختبارات|موعد الاختبارات/)) { const f = ds[0], n = Math.round((isoToDate(f.g) - isoToDate(todayIso())) / 864e5); return { t: n > 0 ? `تبدأ الاختبارات ${dayName(f)} ${dateShort(f)} — بعد ${plural(n, 'يوم واحد', 'يومين', 'أيام', 'يوماً')}.` : n === 0 ? 'الاختبارات تبدأ اليوم.' : `بدأت الاختبارات ${dayName(f)} ${dateShort(f)}، وتنتهي ${dayName(ds[ds.length - 1])} ${dateShort(ds[ds.length - 1])}.`, ok: 1 }; }
       // مادة محددة
       const subs = [...new Set(ds.flatMap(d => d.p.flatMap(p => G.map(g => (p.s[g] || '').trim()).filter(Boolean))))], sb = V.best(q.replace(/اختبار(ات)?|امتحان(ات)?|ماده|متي|موعد/g, ' '), subs, 2);
       if (sb) { const base = N(sb.v).replace(/\s*\d+$/, ''), gs = gradesIn(q), L = []; ds.forEach(d => d.p.forEach((p, pi) => G.forEach(g => { const sv = N(p.s[g] || ''); if (sv && (sv === N(sb.v) || sv.replace(/\s*\d+$/, '') === base) && (!gs.length || gs.includes(g))) L.push(`${p.s[g].trim()} — ${GNAME[g]}: ${dayName(d)} ${dateShort(d)}${d.p.length > 1 ? ' — الفترة ' + (p.n || pi + 1) : ''}`); })));
@@ -204,16 +220,16 @@
       return { t: `اختبارات ${dl}:\n` + d.p.map((p, pi) => `${d.p.length > 1 ? 'الفترة ' + (p.n || pi + 1) + ': ' : ''}${subjOf(d, pi).join('، ')}`).join('\n'), ok: 1, acts: [goAct('يوم الاختبار', 'today')] };
     }
     /* ===== ملاحظ لجنة ===== */
-    if (has(q, /ملاحظ|يلاحظ|مراقب/) && has(q, /لجنه/)) {
+    if (has(q, /ملاحظ|يلاحظ|مراقب|يراقب|مراقبه/) && has(q, /لجنه/)) {
       const no = V.num(q, 'لجنه'), c = (S.com || []).find(x => +x.no === no); if (!c) return { t: 'لم أجد هذه اللجنة.' };
       const di = S.days.findIndex(d => d.g === iso); if (di < 0) return { t: `لا يوجد اختبار ${dl}.`, ok: 1 };
       const L = S.days[di].p.map((p, pi) => { const o = obsList(`${di}_${pi}_${c.no}`).filter(Boolean); return `${S.days[di].p.length > 1 ? 'الفترة ' + (p.n || pi + 1) + ': ' : ''}${o.length ? o.join(' و') : 'بلا ملاحظ ⚠️'}`; });
       return { t: `ملاحظ لجنة ${c.no} ${dl}: ${L.join('\n')}`, ok: 1, acts: [goAct('الملاحظون', 'staff')] };
     }
     /* ===== أعداد ===== */
-    if (has(q, /كم عدد|عدد|كم طالب|كم معلم|احصاييه|احصاء/)) {
+    if (has(q, /كم عدد|عدد|كم طالب|كم معلم|كم لجنه|كم لجان|كم فصل|احصاييه|احصاء/)) {
       if (has(q, /معلم|المعلمين|الملاحظين/)) return { t: `عدد المعلمين: ${tchs().length}.`, ok: 1 };
-      if (has(q, /لجان|اللجان/)) return { t: `عدد اللجان: ${(S.com || []).length}.`, ok: 1 };
+      if (has(q, /لجان|اللجان|لجنه/)) return { t: `عدد اللجان: ${(S.com || []).length}.`, ok: 1 };
       const gs = gradesIn(q), L = S.students.filter(x => !gs.length || gs.includes(x.g)), sec = V.num(q, '(?:فصل|الفصل)');
       const L2 = sec ? L.filter(x => +secLbl(x) === sec) : L, ex = L2.filter(x => exOut(x)).length;
       if (!gs.length && !sec) return { t: `عدد الطلاب: ${L.length}\n` + G.filter(g => S.students.some(x => x.g === g)).map(g => `${GNAME[g]}: ${S.students.filter(x => x.g === g).length}`).join('\n'), ok: 1 };
@@ -230,7 +246,7 @@
     /* ===== طالب ===== */
     if (has(q, /طالب|لجنه|رقم جلوس|جلوس|اين لجنه|وين لجنه|وين يختبر|اين يختبر/)) {
       const st = V.best(q, S.students.map(x => x.n)); if (st) return stuAns(S.students.find(y => y.n === st.v), ctx);
-      if (has(q, /طالب|جلوس/)) return { t: 'لم أجد هذا الطالب — قل اسمه الثلاثي.' };
+      if (has(q, /طالب|جلوس|يختبر|لجنه الطالب/)) return { t: S.students.length ? 'لم أجد هذا الطالب — قل اسمه الثلاثي.' : 'لا توجد بيانات طلاب بعد — استورد الطلاب من «الملفات الأساسية».', ok: 1 };
     }
     /* ===== اسم فقط: معلم أو طالب ===== */
     const bt = V.best(q, tchs()), bs = V.best(q, S.students.map(x => x.n));

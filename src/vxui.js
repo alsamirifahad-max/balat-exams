@@ -107,7 +107,7 @@
     if (a === 'sp') { ls('sp', VX_SP() ? '0' : '1'); b.textContent = VX_SP() ? '🔊' : '🔇'; if (!VX_SP()) try { speechSynthesis.cancel(); } catch (_) { } return; }
     if (a === 'cont') { ls('cont', VX_CONT() ? '0' : '1'); b.classList.toggle('on', VX_CONT()); return; }
     if (a === 'ex') { var t = b.dataset.t; if (/…/.test(t)) { var i = q$('#vxIn'); i.value = t.replace(/\s*…\s*/, ' ').replace(/؟/, '').trim() + ' '; i.focus(); } else run(t); return; }
-    if (a === 'act') { var A = X.acts[+b.dataset.i]; if (!A) return; if (A.cmd) return run(A.cmd); var r; try { r = A.f && A.f(); } catch (err) { r = { t: 'تعذر تنفيذ ذلك.' }; } if (A.close) close(); else if (r && r.t) show(r, A.l); }
+    if (a === 'act') { var A = X.acts[+b.dataset.i]; if (!A) return; if (A.cmd) { var mq = X.miss; run(A.cmd); if (mq && X.miss == null) learnAlias(mq, A.cmd); return; } var r; try { r = A.f && A.f(); } catch (err) { r = { t: 'تعذر تنفيذ ذلك.' }; } if (A.close) close(); else if (r && r.t) show(r, A.l); }
   }
   function listenNow() {
     var S = SR(); if (!S || X.on) return; try { speechSynthesis.cancel(); } catch (e) { }
@@ -143,10 +143,16 @@
   function guess(q) {
     var W = words(q), C = []; try { C = CFG.catalog() || []; } catch (e) { }
     var sc = C.map(function (c) { var b0 = best(W, [c.l + ' ' + (c.k || '')], 2); return { c: c, s: b0 ? b0.s : 0 }; }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 4);
-    return { t: sc.length ? 'لم أفهم تماماً — هل تقصد:' : 'لم أفهم الأمر. قل «مساعدة» لمعرفة ما أستطيع، أو جرّب أحد الأمثلة بالأسفل.', ask: 1, acts: sc.map(function (x) { return { l: x.c.l, cmd: x.c.cmd || x.c.l }; }) };
+    var acts = sc.map(function (x) { return { l: x.c.l, cmd: x.c.cmd || x.c.l }; });
+    if (acts.length < 4) { var ex = []; try { ex = (typeof CFG.examples === 'function' ? CFG.examples() : CFG.examples) || []; } catch (e) { } ex.filter(function (e) { return !/…/.test(e) && !acts.some(function (a) { return a.l === e; }); }).slice(0, 4 - acts.length).forEach(function (e) { acts.push({ l: e, cmd: e }); }); }
+    return { t: 'ما المقصود بـ«' + q + '»؟ اختر الأقرب — وسأتذكّر اختيارك لهذه العبارة فأنفّذها مباشرة في المرة القادمة.', ask: 1, acts: acts };
   }
+  /* 🧠 عباراتك الخاصة: إن لم أفهم عبارة ثم اخترتَ أمراً من «هل تقصد» حُفظت، فتُنفَّذ مباشرة في المرة القادمة */
+  function aliases() { try { return JSON.parse(ls('alias') || '{}'); } catch (e) { return {}; } }
+  function learnAlias(from, cmd) { if (!from || !cmd || N(cmd) === from) return; var A = aliases(); A[from] = cmd; var k = Object.keys(A); if (k.length > 150) delete A[k[0]]; ls('alias', JSON.stringify(A)); }
   function exec(raw) {
     var q = N(raw); if (!q) return null;
+    { var A = aliases(), al = A[q] || A[DIA(q)]; if (al && N(al) !== q) { var ra = exec(al); if (ra && ra.ok) return ra; } }
     var r = core(q, raw); if (r) return r;
     /* متابعة السياق: «وبكرة؟» «والحصة الرابعة؟» تعيد آخر سؤال بالتعديل الجديد */
     if (X.last && /^و/.test(q) && /^و/.test(DIA(q)) && q.split(' ').length <= 4) {
@@ -163,6 +169,7 @@
     var r = null, used = text;
     try { r = exec(text); if ((!r || !r.ok) && alts) for (var i = 1; i < alts.length; i++) { var r2 = exec(alts[i]); if (r2 && r2.ok) { r = r2; used = alts[i]; break; } } } catch (e) { r = { t: 'حدث خطأ أثناء التنفيذ — جرّب بصيغة أخرى.' }; try { CFG.err && CFG.err(e); } catch (_) { } }
     if (!r) r = guess(N(text));
+    X.miss = r.ok ? null : N(used);
     try { CFG.tel(r.ok ? 'voice_ok' : 'voice_miss'); } catch (e) { }
     if (r.ok) { X.hist = X.hist.filter(function (h) { return h !== used.trim(); }); X.hist.push(used.trim()); if (X.hist.length > 8) X.hist.shift(); }
     if (r.und) { X.und.push(r.und); if (X.und.length > 10) X.und.shift(); }
