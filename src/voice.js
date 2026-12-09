@@ -35,12 +35,13 @@
     L.push({ k: 'b', id: 'day', t: 'حقيبة أوراق يوم الاختبار', s: 'اوراق اليوم حقيبه اليوم اوراق الاختبار ملف اليوم' }, { k: 'b', id: 'alldays', t: 'ملف أوراق كل أيام الاختبارات', s: 'كل الايام جميع الايام' }, { k: 'b', id: 'full', t: 'الملف الشامل لأعمال الاختبارات', s: 'الملف الشامل كل النماذج جميع النماذج' });
     try { STAGES.forEach(st => L.push({ k: 'b', id: 'stage', arg: st.k, t: 'ملف ' + st.t, s: N(st.t) })); } catch (e) { }
     L.push({ k: 's', id: 'stu', t: 'كشف أسماء الطلاب', s: 'قايمه الطلاب اسماء الطلاب كشف الطلاب' });
+    if (typeof portOut === 'function') L.push({ k: 'p', id: 'port', t: 'ملف الإنجاز', s: 'ملف الانجاز الانجاز' });
     return L;
   }
   function pickTarget(q) {
     const L = targets(), qn = ' ' + q + ' ';
     const ex = L.filter(x => qn.includes(' ' + N(x.t) + ' ')).sort((a, b) => b.t.length - a.t.length)[0]; if (ex) return { x: ex, sure: 1 };
-    const PHR = [['اصل الاسيله', 'f:qOrig'], ['ظرف الاسيله', 'f:qEnv'], ['ظروف الاسيله', 'f:qEnv'], ['ظرف اسيله', 'f:qEnv'], ['ظرف الاجابات', 'f:aEnv'], ['ظروف الاجابات', 'f:aEnv'], ['ظرف اوراق الاجابه', 'f:aEnv'], ['ظرف الاجابه', 'f:aEnv'], ['اوراق اليوم', 'b:day'], ['حقيبه اليوم', 'b:day'], ['اوراق يوم', 'b:day'], ['حقيبه', 'b:day'], ['اوراق الاختبار', 'b:day'], ['كل الايام', 'b:alldays'], ['الملف الشامل', 'b:full'], ['كل النماذج', 'b:full'], ['جميع النماذج', 'b:full'],
+    const PHR = [['ملف الانجاز', 'p:port'], ['الانجاز', 'p:port'], ['اصل الاسيله', 'f:qOrig'], ['ظرف الاسيله', 'f:qEnv'], ['ظروف الاسيله', 'f:qEnv'], ['ظرف اسيله', 'f:qEnv'], ['ظرف الاجابات', 'f:aEnv'], ['ظروف الاجابات', 'f:aEnv'], ['ظرف اوراق الاجابه', 'f:aEnv'], ['ظرف الاجابه', 'f:aEnv'], ['اوراق اليوم', 'b:day'], ['حقيبه اليوم', 'b:day'], ['اوراق يوم', 'b:day'], ['حقيبه', 'b:day'], ['اوراق الاختبار', 'b:day'], ['كل الايام', 'b:alldays'], ['الملف الشامل', 'b:full'], ['كل النماذج', 'b:full'], ['جميع النماذج', 'b:full'],
       ['الانتظار', 'd:wait'], ['الاحتياط', 'd:wait'], ['عداله', 'd:stats'], ['المناوبه', 'd:duty'], ['الاشراف اليومي', 'd:duty'], ['جدول الحصص', 'd:tt'], ['الجدول المدرسي', 'd:tt'],
       ['جدول الاختبارات', 'f:schedule'], ['جدول الامتحانات', 'f:schedule'], ['جدول اللجنه', 'f:comSchedule'], ['جدول اللجان', 'f:comSchedule'], ['المناداه', 'f:callSheet'], ['كروكي', 'f:sticker'], ['ملصق', 'f:sticker'], ['كشف الطلاب', 's:stu'], ['اسماء الطلاب', 's:stu'], ['قايمه الطلاب', 's:stu']];
     for (const [ph, id] of PHR) if (qn.includes(' ' + ph + ' ') || qn.includes(' ل' + ph + ' ')) { const [k, i] = id.split(':'), y = L.find(z => z.k === k && z.id === i); if (y && !(k === 'd' && /عداله|احصاييه/.test(q) && i === 'wait')) return { x: y, sure: 1 }; }
@@ -74,6 +75,7 @@
       const nm = x.id === 'day' ? `أوراق يوم ${dayName(S.days[arg])} ${dateShort(S.days[arg])}` : x.t;
       return { t: `«${nm}» ${OPL[op]}.`, ok: 1, go: () => { runBag(bop, x.id, arg); after(); } };
     }
+    if (x.k === 'p') return { t: `«${x.t}» ${OPL[op]}.`, ok: 1, go: () => { go('port'); setTimeout(async () => { await portOut(op === 'print' ? 'pv' : op === 'wa' ? 'pv' : op); after(); }, 300); } };
     if (x.k === 's') { const act = { print: 'stuPrint', pv: 'stuPrint', pdf: 'stuPdf', word: 'stuWord', xls: 'stuExcel' }[op] || 'stuPrint'; return { t: `«${x.t}» ${OPL[op]}.`, ok: 1, go: () => { go('files'); setTimeout(() => hit(act), 300); } }; }
     /* نموذج من المطبوعات */
     const f = x.f, opts = f.opts || [], o = {}; if (gs.length && opts.includes('grade')) o.g = gs;
@@ -103,7 +105,7 @@
     { const op = (OP.find(([, re]) => re.test(q)) || [])[0]; if (op && !(op === 'pv' && !pickTarget(q))) { const r1 = output(op, q, raw, ctx, wn); if (r1) return r1; } }
 
     /* ===== التنقل ===== */
-    const SYN = { 'الانتظار': 'daily', 'الاحتياط': 'daily', 'المناوبه': 'daily', 'الحصص': 'daily', 'جدول الحصص': 'daily', 'الطلاب': 'files', 'الملفات': 'files', 'نور': 'files', 'الملاحظين': 'staff', 'الملاحظه': 'staff', 'الاعدادات': 'settings', 'الرييسيه': 'home', 'اللوحه': 'home', 'البدايه': 'home', 'المطبوعات': 'forms', 'النماذج': 'forms', 'يوم الاختبار': 'today', 'جدول الاختبارات': 'schedule', 'اللجان': 'committees', 'النسخ الاحتياطي': 'backup', 'النسخه الاحتياطيه': 'backup', 'النشاط': 'act', 'الاسناد': 'ta' };
+    const SYN = { 'الانتظار': 'daily', 'الاحتياط': 'daily', 'المناوبه': 'daily', 'الحصص': 'daily', 'جدول الحصص': 'daily', 'الطلاب': 'files', 'الملفات': 'files', 'نور': 'files', 'الملاحظين': 'staff', 'الملاحظه': 'staff', 'الاعدادات': 'settings', 'الرييسيه': 'home', 'اللوحه': 'home', 'البدايه': 'home', 'المطبوعات': 'forms', 'النماذج': 'forms', 'يوم الاختبار': 'today', 'جدول الاختبارات': 'schedule', 'اللجان': 'committees', 'النسخ الاحتياطي': 'backup', 'النسخه الاحتياطيه': 'backup', 'النشاط': 'act', 'الاسناد': 'ta', 'ملف الانجاز': 'port', 'الانجاز': 'port' };
     if (has(q, /^(افتح|اذهب|روح|انتقل|ودني|خذني|اعرض|وريني|صفحه|قسم)/) || PAGES.some(p => q === N(p.t))) {
       const t = q.replace(/^(افتح|اذهب الي|اذهب|روح|انتقل الي|انتقل|ودني|خذني|اعرض|وريني)\s*(صفحه|قسم)?\s*/, '');
       if (/خطه التحسين|الخطه|استماره المدرسه|استماره 2/.test(t)) return { t: 'أفتح استمارة خطة التحسين.', ok: 1, go: () => { location.href = '/plan/'; } };

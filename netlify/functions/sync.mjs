@@ -53,6 +53,25 @@ export async function handle(req, ip, store, env) {
   if (url.searchParams.has('ping')) return json({ ok: true, ready: !!(env.SYNC_SALT && env.SYNC_HASH) });
   if (!env.SYNC_SALT || !env.SYNC_HASH) return json({ error: 'not-configured' }, 503);
 
+  /* ملف الإنجاز — روابط عامة للقراءة فقط بمعرّف عشوائي طويل لا يُخمَّن (تُستخدم في الباركودات) */
+  const pubId = v => String(v || '').replace(/[^\w-]/g, '').slice(0, 48);
+  if (req.method === 'GET' && url.searchParams.has('pf')) {
+    const id = pubId(url.searchParams.get('pf')); if (id.length < 16) return json({ error: 'id' }, 400);
+    const m = await store.get('pfm/' + id, { type: 'json' }); if (!m || !m.n) return new Response('الملف غير متاح', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    const parts = []; for (let i = 0; i < m.n; i++) { const b = await store.get('pfc/' + id + '/' + i, { type: 'arrayBuffer' }); if (!b) return new Response('الملف لم يكتمل رفعه', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } }); parts.push(new Uint8Array(b)); }
+    const data = parts.length === 1 ? parts[0] : (() => { const L = parts.reduce((a, b) => a + b.byteLength, 0), o = new Uint8Array(L); let k = 0; parts.forEach(b => { o.set(b, k); k += b.byteLength; }); return o; })();
+    const nm = String(m.name || 'file');
+    return new Response(data, { headers: { 'content-type': m.type || 'application/octet-stream', 'content-disposition': (url.searchParams.has('dl') ? 'attachment' : 'inline') + "; filename*=UTF-8''" + encodeURIComponent(nm), 'cache-control': 'public, max-age=3600', 'x-robots-tag': 'noindex' } });
+  }
+  if (req.method === 'GET' && url.searchParams.has('pv')) {
+    const id = pubId(url.searchParams.get('pv')); if (id.length < 16) return json({ error: 'id' }, 400);
+    const d = await store.get('pfi/' + id, { type: 'json' });
+    const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const ic = t => /pdf/.test(t) ? '📕' : /word|document/.test(t) ? '📘' : /sheet|excel/.test(t) ? '📗' : /image/.test(t) ? '🖼️' : /presentation|powerpoint/.test(t) ? '📙' : '📄';
+    const html = !d ? '<p class="emp">لا توجد شواهد منشورة بعد.</p>' : `<header style="--c:${e(d.c || '#0f766e')}"><small>${e(d.school || '')}</small><h1>${e(d.t || 'شواهد التنفيذ')}</h1><p>${e(d.sub || '')}</p></header><main>${(d.items || []).map(x => `<a class="it" href="?pf=${e(x.id)}" target="_blank" rel="noopener"><span class="ic">${ic(x.type || '')}</span><span class="tx"><b>${e(x.name)}</b>${x.p ? `<small>${e(x.p)}</small>` : ''}</span><span class="go">فتح ←</span></a>`).join('') || '<p class="emp">لا توجد شواهد منشورة بعد.</p>'}</main><footer>${e(d.foot || '')}</footer>`;
+    return new Response(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(d && d.t || 'شواهد التنفيذ')}</title><style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a}header{background:linear-gradient(135deg,var(--c),#0b3b5c);color:#fff;padding:28px 18px 34px;border-radius:0 0 26px 26px}header small{opacity:.85}header h1{margin:6px 0 4px;font-size:1.5rem}header p{margin:0;opacity:.9}main{max-width:720px;margin:-18px auto 0;padding:0 14px 30px;display:grid;gap:10px}.it{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px;text-decoration:none;color:inherit;box-shadow:0 6px 18px -10px rgba(15,23,42,.35)}.ic{font-size:28px}.tx{flex:1;display:flex;flex-direction:column}.tx small{color:#64748b;margin-top:2px}.go{color:#0f766e;font-weight:700;white-space:nowrap}.emp{background:#fff;border-radius:16px;padding:24px;text-align:center;color:#64748b}footer{text-align:center;color:#94a3b8;font-size:.8rem;padding-bottom:24px}</style></head><body>${html}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-robots-tag': 'noindex' } });
+  }
+
   // تحديد المحاولات الخاطئة لكل عنوان IP وعلى مستوى الموقع
   const rk = 'rl/' + String(ip || 'x').replace(/[^0-9a-zA-Z.:]/g, '_');
   const now = Date.now();
@@ -108,6 +127,16 @@ export async function handle(req, ip, store, env) {
       for (let i = 0; i < days; i++) { const d = new Date(Date.now() - i * 864e5), v = await store.get(dayKey(d), { type: 'json' }); if (v) out.push(Object.assign({ day: d.toISOString().slice(0, 10) }, v)); }
       return json(out);
     }
+  }
+  /* ملف الإنجاز: رفع الملفات (PDF/Word/Excel/صور) وفهارس الشواهد العامة — الكتابة بالرمز فقط */
+  if (url.searchParams.has('pfput') || url.searchParams.has('pfdel') || url.searchParams.has('pfidx')) {
+    const id = pubId(url.searchParams.get('pfput') || url.searchParams.get('pfdel') || url.searchParams.get('pfidx')); if (id.length < 16) return json({ error: 'id' }, 400);
+    if (url.searchParams.has('pfdel')) { const m = await store.get('pfm/' + id, { type: 'json' }); for (let i = 0; i < ((m && m.n) || 0); i++) await store.delete('pfc/' + id + '/' + i); await store.delete('pfm/' + id); return json({ ok: true }); }
+    if (url.searchParams.has('pfidx')) { const d = await req.json().catch(() => null); if (!d) return json({ error: 'body' }, 400); const raw = JSON.stringify(d); if (raw.length > 200000) return json({ error: 'size' }, 413); await store.setJSON('pfi/' + id, d); return json({ ok: true }); }
+    const b = new Uint8Array(await req.arrayBuffer()); if (!b.byteLength || b.byteLength > 4.5 * 1024 * 1024) return json({ error: 'size' }, 413);
+    const name = decodeURIComponent(req.headers.get('x-name') || 'file').slice(0, 160), type = (req.headers.get('content-type') || 'application/octet-stream').slice(0, 120);
+    const part = Math.max(0, Math.min(40, +url.searchParams.get('part') || 0)), of = Math.max(1, Math.min(40, +url.searchParams.get('of') || 1));
+    await store.set('pfc/' + id + '/' + part, b); if (part === 0) await store.setJSON('pfm/' + id, { name, type, n: of, at: Date.now() }); return json({ ok: true });
   }
   /* شواهد خطة التحسين بالصور: صورة JPEG مضغوطة لكل شاهد (محمية بالرمز) */
   if (url.searchParams.has('img')) {

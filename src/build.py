@@ -1,7 +1,7 @@
 import pathlib
 d = pathlib.Path(__file__).parent
 src = (d / 'index.src.html').read_text(encoding='utf-8')
-app = ((d / 'app.js').read_text(encoding='utf-8') + '\n' + (d / 'home.js').read_text(encoding='utf-8') + '\n' + (d / 'daily.js').read_text(encoding='utf-8') + '\n' + (d / 'term.js').read_text(encoding='utf-8') + '\n' + (d / 'plan.js').read_text(encoding='utf-8') + '\n' + (d / 'road.js').read_text(encoding='utf-8') + '\n' + (d / 'activity.js').read_text(encoding='utf-8') + '\n' + (d / 'dash.js').read_text(encoding='utf-8') + '\n' + (d / 'vxui.js').read_text(encoding='utf-8') + '\n' + (d / 'voice.js').read_text(encoding='utf-8')).replace('__LOGO__', (d / 'logo_white.b64').read_text().strip())
+app = ((d / 'app.js').read_text(encoding='utf-8') + '\n' + (d / 'home.js').read_text(encoding='utf-8') + '\n' + (d / 'daily.js').read_text(encoding='utf-8') + '\n' + (d / 'term.js').read_text(encoding='utf-8') + '\n' + (d / 'plan.js').read_text(encoding='utf-8') + '\n' + (d / 'road.js').read_text(encoding='utf-8') + '\n' + (d / 'activity.js').read_text(encoding='utf-8') + '\n' + (d / 'dash.js').read_text(encoding='utf-8') + '\n' + (d / 'port.js').read_text(encoding='utf-8') + '\n' + (d / 'vxui.js').read_text(encoding='utf-8') + '\n' + (d / 'voice.js').read_text(encoding='utf-8')).replace('__LOGO__', (d / 'logo_white.b64').read_text().strip())
 import time
 BUILD = str(int(time.time()))
 app = app.replace('__BUILD__', BUILD)
@@ -22,6 +22,7 @@ shutil.copy(nm/'docx/build/index.umd.js', d.parent/'site'/'docx.umd.js')
 shutil.copy(nm/'pdfjs-dist/build/pdf.min.js', d.parent/'site'/'pdf.min.js')
 shutil.copy(nm/'html2canvas/dist/html2canvas.min.js', d.parent/'site'/'html2canvas.min.js')
 shutil.copy(nm/'jspdf/dist/jspdf.umd.min.js', d.parent/'site'/'jspdf.umd.min.js')
+shutil.copy(nm/'qrcode-generator/qrcode.js', d.parent/'site'/'qrcode.js')
 shutil.copy(d/'cal-1448.webp', d.parent/'site'/'cal-1448.webp')
 shutil.copy(d/'cal-1448-t2.jpg', d.parent/'site'/'cal-1448-t2.jpg')
 for f in ('manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'): shutil.copy(d/f, d.parent/'site'/f)
