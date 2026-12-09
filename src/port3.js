@@ -15,7 +15,7 @@ const PF_DX = {
   al: { unit: 'برنامجاً تطبيقياً', tag: 'الطالب محور التعلّم', lay: 'tiles', sug: ['التعلم التعاوني', 'التعلم الذاتي', 'العصف الذهني', 'التعلم بالأقران', 'خرائط المفاهيم', 'الحوار والمناقشة', 'التعلم بالاستكشاف', 'القراءة الفعالة', 'المقابلات الثلاثية', 'التفكير الناقد', 'التعلم بالمشاريع', 'فكّر - زاوج - شارك', 'الخرائط الذهنية', 'الصف المقلوب', 'التعلم باللعب والمحاكاة'] }
 };
 function portDX(d) { const x = PF_DX[d.id] || {}; return { unit: d.unit != null && d.unit !== '' ? d.unit : (x.unit || 'برنامجاً'), tag: d.tag != null ? d.tag : (x.tag || ''), lay: d.lay || x.lay || 'pills', sug: x.sug || [] }; }
-function portSecOn(k) { const s = PO().sec; return s[k] == null ? (k === 'gal' ? 0 : 1) : !!+s[k]; }
+function portSecOn(k) { if (k === 'voices') return false; const s = PO().sec; return s[k] == null ? (k === 'gal' ? 0 : 1) : !!+s[k]; }
 function portStyle() { const P = PO(); P.style = Object.assign({ vm: 'pyr', goals: 'wheel' }, P.style || {}); return P.style; }
 
 /* ---------- أيقونات خطية (SVG) تُختار تلقائياً من النص ---------- */
@@ -54,9 +54,9 @@ const pfWave = (c, u) => `<svg class="pin-wv" viewBox="0 0 1000 60" preserveAspe
 
 /* ---------- ١) صفحة «محاور وبرامج التنفيذ» الإنفوجرافيكية ---------- */
 function portDomInfo(d) {
-  const di = PO().doms.indexOf(d), X = portDX(d), link = portDomLink(d), prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), nF = portFN(d), nX = portProgN(d), tiles = X.lay === 'tiles', avg = prs.reduce((a, o) => a + o.p.t.trim().length, 0) / Math.max(1, prs.length), long = !tiles && avg > 22, per = tiles ? 21 : long ? 10 : 18, out = [], dk = pfDark(d.c, .35);
+  const di = PO().doms.indexOf(d), X = portDX(d), link = portDomLink(d), prs = d.pr.map((p, pi) => ({ p, pi })).filter(o => (o.p.t || '').trim()), nF = portFN(d), nX = portProgN(d), tiles = X.lay === 'tiles', avg = prs.reduce((a, o) => a + o.p.t.trim().length, 0) / Math.max(1, prs.length), long = !tiles && avg > 22, per = tiles ? 21 : 16, out = [], dk = pfDark(d.c, .35);
   for (let k = 0; k < Math.max(1, prs.length); k += per) {
-    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 6 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : .98) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
+    const part = prs.slice(k, k + per), n = part.length, cols = tiles ? (n <= 4 ? Math.max(2, n) : n <= 6 ? 3 : n <= 8 ? 4 : Math.min(7, Math.ceil(n / Math.ceil(n / 7)))) : long || n <= 6 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), sc = tiles ? (rows <= 1 ? 1.9 : rows === 2 ? 1.6 : rows === 3 ? 1.1 : .85) : long ? (rows <= 3 ? 1.15 : rows <= 4 ? 1.05 : rows <= 5 ? 1.02 : rows <= 6 ? 1 : rows <= 7 ? .96 : .86) : (n <= 2 ? 1.45 : n <= 4 ? 1.35 : n <= 6 ? 1.22 : n <= 9 ? 1.02 : n <= 12 ? 1 : .94), u = Math.random().toString(36).slice(2, 7);
     const qr = link ? portQR(link, 112, dk) : '';
     const body = `<div class="pin${!tiles && n > 8 ? ' cmp' : ''}" style="${pfv(d.c)};--dk:${dk}">
       <div class="pin-hd"><i></i><h2>${ICO(pfIcoK(d.t + ' ' + d.id), 30, '#fff', 2)}<span><i data-pe="doms.${di}.t" style="font-style:normal">${esc(d.t)}</i> <em>..</em> محاور وبرامج التنفيذ${k ? ' <small>(تابع)</small>' : ''}</span></h2><i></i></div>
@@ -65,7 +65,7 @@ function portDomInfo(d) {
           <div class="pin-al">${d.ax.filter(Boolean).slice(0, 4).map(a => `<div class="pin-a"><span class="pin-ai">${ICO(pfIcoK(a), 22, '#fff', 2)}</span><p data-pe="doms.${di}.ax.${d.ax.indexOf(a)}">${esc(a)}</p></div>`).join('')}</div></div>
         <div class="pin-pr"><div class="pin-cap">${ICO('clip', 18, '#fff', 2.2)} البرامج المنفذة</div>
           ${tiles ? `<div class="pin-tg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));padding:${rows <= 1 ? 16 : rows === 2 ? 3 : 0}mm ${cols <= 3 ? 6 : 0}mm;--sc:${sc.toFixed(2)};--sl:${Math.min(1.15, sc).toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-t" style="--k:${i % 2 ? dk : d.c}"><b>${v || '✓'}</b><span data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</span></div>`; }).join('')}</div>`
-            : `<div class="pin-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-p"><span class="pin-n" style="background:${(k + i) % 2 ? dk : d.c}">${k + i + 1}</span><span class="pin-pi">${ICO(pfIcoK(p.t), 17, d.c, 2)}</span><b data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</b>${v ? `<em>نُفّذ ${v}</em>` : ''}</div>`; }).join('')}</div>`}</div>
+            : `<div class="pin-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-p"><span class="pin-n" style="background:${(k + i) % 2 ? dk : d.c}">${k + i + 1}</span><span class="pin-pi">${ICO(pfIcoK(p.t), 17, d.c, 2)}</span><b data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</b>${v ? `<em>نفذ ${v}</em>` : ''}</div>`; }).join('')}</div>`}</div>
         <div class="pin-q"><div class="pin-qh">${ICO('clip', 16, '#fff', 2.2)} شواهد التنفيذ</div>${qr ? `<div class="pin-qr">${qr}</div><small>${!d.url && PO().files.some(f => f.dom === d.id && !f.up) ? '⏳ يكتمل الرفع' : 'امسح الباركود'}</small>` : `<div class="pin-nq">${ICO('clip', 40, '#cbd5e1', 1.6)}</div><small>${nF ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}
           <div class="pin-qs">${nF ? `<span><b>${nF}</b>شاهداً</span>` : ''}${nX ? `<span><b>${nX}</b>تنفيذاً</span>` : ''}</div></div>
       </div>
@@ -87,10 +87,14 @@ function portDomCover(d) {
 }
 
 /* ---------- ٣) صفحات الشواهد العائمة: صفحة لكل برنامج، عنوانه أعلاها وتحته صور الشواهد عائمة بأحجام متناسقة ---------- */
-let PF_ASP = {};
+let PF_ASP = {}, PF_INK = {};
+/* «كثافة المحتوى» لصفحة: نسبة الحواف في صورة مصغّرة — صفحة الغلاف (لون واحد وزخرفة صغيرة) قليلة الحواف، وصفحة المستند أو الصورة كثيرتها */
+function pfInk(im) { try { const W = 48, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, hist = {}; let white = 0, n = W * H;
+  for (let p = 0; p < d.length; p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2]; if (r > 228 && g > 228 && b > 228) { white++; continue; } const k = (r >> 5) + '-' + (g >> 5) + '-' + (b >> 5); hist[k] = (hist[k] || 0) + 1; }
+  c.width = c.height = 0; const dom = Math.max(0, ...Object.values(hist)) / n; /* غلاف: لون واحد غير أبيض يغطي معظم الصفحة، أو صفحة بيضاء فارغة */ return dom >= .5 || white / n > .992 ? 0 : 1; } catch (err) { return 1; } }
 async function portAspects() {
   const P = PO(), us = [...Object.values(P.thumbs || {}).flat(), ...Object.values(P.pthumbs || {}).map(t => t.u)].filter(u => u && PF_ASP[u] == null);
-  await Promise.all(us.map(u => new Promise(r => { const im = new Image(); im.onload = () => { PF_ASP[u] = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : .72; r(); }; im.onerror = () => { PF_ASP[u] = .72; r(); }; im.src = u; })));
+  await Promise.all(us.map(u => new Promise(r => { const im = new Image(); im.onload = () => { PF_ASP[u] = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : .72; PF_INK[u] = pfInk(im); r(); }; im.onerror = () => { PF_ASP[u] = .72; r(); }; im.src = u; })));
 }
 /* تخطيط عائم: يجرّب صفاً أو صفين أو ثلاثة ويختار الأكثر امتلاءً، ثم يضيف دوراناً وتدرّجاً رأسياً خفيفاً */
 function pfFloat(A, W, H) {
@@ -108,7 +112,7 @@ function pfFloat(A, W, H) {
 }
 function portEvItems(d) {
   const P = PO(), TH = P.thumbs || {}, G0 = [];
-  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k })); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
+  const push = (key, t, fs) => { const it = []; fs.forEach(f => { const T = TH[f.id] || [], HI = PF_HI[f.id] || []; if (T.length || HI.length) (HI.length ? HI : T).forEach((u, k) => { /* صفحة غلاف فارغة المحتوى يليها محتوى حقيقي ← تُتخطّى */ if (k === 0 && T.length > 1 && PF_INK[T[0]] === 0 && PF_INK[T[1]] === 1) return; it.push({ u, a: PF_ASP[T[k]] || PF_ASP[u] || .72, f, k }); }); else it.push({ u: null, a: .72, f }); }); if (it.length) G0.push({ key, t, it }); };
   d.pr.forEach((p, pi) => { if ((p.t || '').trim()) push(pi, p.t, P.files.filter(f => f.dom === d.id && f.prog === pi)); });
   push(-1, 'شواهد عامة — ' + d.t, P.files.filter(f => f.dom === d.id && !(f.prog >= 0 && d.pr[f.prog] && (d.pr[f.prog].t || '').trim())));
   return G0;
@@ -149,7 +153,7 @@ function portGoalsWheel() {
 }
 
 /* ---------- ٦) مدير الأقسام والتصميم (واجهة) ---------- */
-const PF_SECS = [['toc', 'المحتويات'], ['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['vm', 'الرؤية والرسالة والقيم'], ['goals', 'الأهداف'], ['div', 'صفحات الفواصل'], ['admin', 'الفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم الوطنية'], ['impact', 'أثر البرامج'], ['story', 'قصة العام'], ['ba', 'قبل وبعد'], ['voices', 'صوت المستفيدين'], ['gmap', 'خريطة الأثر'], ['exec', 'ملخص المشرف'], ['doms', 'لوحة المحاور الشاملة'], ['dcov', 'غلاف لكل مجال'], ['dinfo', 'محاور وبرامج كل مجال'], ['dev', 'صفحات الشواهد العائمة'], ['gal', 'معرض الشواهد (فسيفساء)'], ['end', 'الختام']];
+const PF_SECS = [['toc', 'المحتويات'], ['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['vm', 'الرؤية والرسالة والقيم'], ['goals', 'الأهداف'], ['div', 'صفحات الفواصل'], ['admin', 'الفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم الوطنية'], ['impact', 'أثر البرامج'], ['story', 'قصة العام'], ['ba', 'قبل وبعد'], ['gmap', 'خريطة الأثر'], ['exec', 'ملخص المشرف'], ['doms', 'لوحة المحاور الشاملة'], ['dcov', 'غلاف لكل مجال'], ['dinfo', 'محاور وبرامج كل مجال'], ['dev', 'صفحات الشواهد العائمة'], ['gal', 'معرض الشواهد (فسيفساء)'], ['end', 'الختام']];
 function portSecCard() {
   const P = PO(), St = portStyle(), sel = (k, o) => `<select class="in sm" data-pa="style" data-k="${k}">${o.map(([v, l]) => `<option value="${v}"${St[k] === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   return `<div class="pf-secs">${PF_SECS.map(([k, l]) => `<label class="pf-sec${portSecOn(k) ? ' on' : ''}"><input type="checkbox" data-pa="secOn" data-k="${k}" ${portSecOn(k) ? 'checked' : ''}><i></i>${l}</label>`).join('')}</div>

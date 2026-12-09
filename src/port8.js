@@ -96,7 +96,7 @@ function portExecData() {
 function portExecSlide() {
   const X = portExecData(), K = X.K;
   return `<h2 class="ps-h">ملخص تنفيذي للمشرف</h2><div class="pex"><div class="pex-k" style="grid-template-columns:repeat(${K.length > 8 ? 5 : 4},minmax(0,1fr))">${K.map(([v, l, ic, c]) => `<div style="--c:${c}"><span>${ICO(ic, 18, c, 2.2)}</span><b>${typeof v === 'number' ? pfNum(v) : esc(v)}</b><small>${l}</small></div>`).join('')}</div>
-    <div class="pex-r"><div class="pex-b"><b>⭐ أقوى الشواهد</b><div class="pex-e">${X.best.map(f => `<figure><div class="pfcv"${pfLnk(f)}><img class="pfc" src="${X.img(f)}" alt=""></div><figcaption>${esc(X.pl(f))}</figcaption></figure>`).join('') || '<small>ميّز شواهدك بـ⭐ من معرض الشواهد</small>'}</div></div>
+    <div class="pex-r"><div class="pex-b"><b>⭐ أقوى الشواهد</b><div class="pex-e">${X.best.map(f => `<figure><div class="pfcv"${pfLnk(f)}><img class="pfc" src="${X.img(f)}" alt=""></div><figcaption>${esc((t => t.length > 44 ? t.slice(0, 42).replace(/\s+\S*$/, '') + '…' : t)(X.pl(f)))}</figcaption></figure>`).join('') || '<small>ميّز شواهدك بـ⭐ من معرض الشواهد</small>'}</div></div>
       <div class="pex-s"><b>✅ أبرز نقاط القوة</b>${X.str.map(x => `<p>${esc(x)}</p>`).join('')}${X.u ? `<div class="pex-q">${portQR(X.u, 70, '#0b3b5c')}<small>الملف التفاعلي كاملاً</small></div>` : ''}</div></div></div>`;
 }
 

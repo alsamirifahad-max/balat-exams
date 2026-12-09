@@ -6,8 +6,8 @@
 const PORT_DOMS = [
   { id: 'adm', t: 'الإدارة المدرسية', c: '#1d4ed8', ic: '🏫', ax: ['بناء خطة تشغيلية دقيقة تنظّم العمل المدرسي وتضمن انسيابيته.', 'تكامل أدوار الفريق الإداري والتعليمي وتفويض الصلاحيات بوضوح.', 'تطبيق معايير الحوكمة وضمان كفاءة الأداء والالتزام باللوائح.'], pr: ['الاجتماعات واللقاءات', 'الزيارات الصفية', 'التقويم المدرسي (الذاتي والخارجي)', 'الخطة التشغيلية ومتابعتها', 'اللجان والحوكمة'] },
   { id: 'tch', t: 'التدريس', c: '#0f766e', ic: '📚', ax: ['تخطيط الدروس وفق نواتج التعلم ونظام المسارات.', 'تنويع استراتيجيات التدريس وتوظيف التقنية والمنصات التعليمية.', 'التقويم البنائي المستمر والتغذية الراجعة الفاعلة.'], pr: ['التخطيط للدروس', 'تنويع استراتيجيات التدريس', 'توظيف التقنية ومنصة مدرستي', 'التقويم البنائي', 'المشاريع والواجبات الأدائية'] },
-  { id: 'out', t: 'نواتج التعلم', c: '#7c3aed', ic: '🎯', ax: ['تحليل نتائج الاختبارات وبناء الخطط العلاجية والإثرائية.', 'الاستعداد المبكر للاختبارات الوطنية (القدرات والتحصيلي ونافس).', 'رعاية الموهوبين والمتفوقين وتحفيزهم.'], pr: ['تحليل نتائج الاختبارات', 'الخطط العلاجية والإثرائية', 'الاستعداد لاختبارات القدرات والتحصيلي', 'رعاية الموهوبين', 'تكريم المتفوقين'] },
-  { id: 'gui', t: 'التوجيه الطلابي', c: '#0891b2', ic: '🧭', ax: ['برامج وقائية وإنمائية تعزّز الصحة النفسية والسلوك الإيجابي.', 'الإرشاد الأكاديمي والمهني لاختيار المسارات والتخصص الجامعي.', 'شراكة فاعلة مع الأسرة ومتابعة الحالات الفردية.'], pr: ['البرامج الوقائية', 'دراسة الحالات الفردية', 'الإرشاد المهني والجامعي', 'تعزيز السلوك الإيجابي والانضباط', 'التواصل مع أولياء الأمور', 'الشراكة المجتمعية'] },
+  { id: 'out', t: 'نواتج التعلم', c: '#7c3aed', ic: '🎯', ax: ['تحليل نتائج الاختبارات وبناء الخطط العلاجية والإثرائية.', 'الاستعداد المبكر للاختبارات الوطنية (القدرات والتحصيلي ونافس).', 'رعاية الموهوبين والمتفوقين وتحفيزهم.'], pr: ['تحليل نتائج الاختبارات', 'الخطط العلاجية والإثرائية', 'الاستعداد لاختبارات القدرات والتحصيلي', 'رعاية الموهوبين'] },
+  { id: 'gui', t: 'التوجيه الطلابي', c: '#0891b2', ic: '🧭', ax: ['برامج وقائية وإنمائية تعزّز الصحة النفسية والسلوك الإيجابي.', 'الإرشاد الأكاديمي والمهني لاختيار المسارات والتخصص الجامعي.', 'شراكة فاعلة مع الأسرة ومتابعة الحالات الفردية.'], pr: ['البرامج الوقائية', 'دراسة الحالات الفردية', 'الإرشاد المهني والجامعي', 'تعزيز السلوك الإيجابي والانضباط', 'التواصل مع أولياء الأمور', 'تكريم المتفوقين', 'الشراكة المجتمعية'] },
   { id: 'pd', t: 'التطوير المهني', c: '#ea580c', ic: '📈', ax: ['تحديد الاحتياجات التدريبية وبناء خطة تطوير مهني.', 'نقل أثر التدريب إلى الممارسة الصفية.', 'بناء مجتمعات تعلم مهنية فاعلة وتبادل الخبرات.'], pr: ['الدورات التدريبية', 'مجتمعات التعلم المهنية', 'الزيارات المتبادلة', 'الدروس التطبيقية', 'الورش والقراءات التربوية'] },
   { id: 'act', t: 'النشاط الطلابي', c: '#16a34a', ic: '🏅', ax: ['برامج نوعية تعزّز الهوية الوطنية والقيم.', 'اكتشاف المواهب وتنمية المهارات عبر الأندية والمسابقات.', 'العمل التطوعي والشراكة المجتمعية.'], pr: ['خطة برامج النشاط (حسبة 10%)', 'الأندية الطلابية', 'المناسبات الوطنية والعالمية', 'المسابقات', 'البرامج التطوعية', 'الرحلات والزيارات'] },
   { id: 'env', t: 'البيئة المدرسية', c: '#ca8a04', ic: '🌿', ax: ['بيئة آمنة وصحية ومحفّزة للتعلم.', 'جاهزية المرافق والمعامل والتجهيزات.', 'خطط الأمن والسلامة والإخلاء.'], pr: ['الأمن والسلامة والإخلاء', 'النظافة والصيانة', 'تهيئة الفصول والمعامل', 'الصحة المدرسية', 'تحسين المرافق'] },
@@ -47,8 +47,15 @@ function portAdminSeed() {
   const ord = w => ['مدير', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'وكيل شؤون الطلاب', 'موجه', 'مرشد', 'رائد'].findIndex(k => w.includes(k));
   return L.sort((a, b) => ((ord(a.w) + 1) || 99) - ((ord(b.w) + 1) || 99));
 }
-function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); return P; }
+function PO() { if (!S.port || S.port.v !== 1) S.port = portDef(); const P = S.port; if (!Array.isArray(P.head)) P.head = ['المملكة العربية السعودية', 'وزارة التعليم', 'إدارة تعليم جدة', S.s.school || 'مدرسة بلاط الشهداء الثانوية']; if (P.teamNote == null) P.teamNote = ''; if (!P.sec || P.sec.div == null) P.sec = Object.assign({ div: 1 }, P.sec || {}); if (!P.mig2) portMig2(P); if (!P.mig3) portMig3(P); if (!P.mig4) portMig4(P); return P; }
 /* ترحيل تربوي: برامج التطوير المهني (المتبادلة، التطبيقية، الدورات، مجتمعات التعلم) مكانها «التطوير المهني» لا «الإدارة المدرسية» — تُنقل مع شواهدها */
+/* ترحيل ٤: «تكريم المتفوقين» ينتقل إلى التوجيه الطلابي (بشواهده وتفاصيله)، و«صوت المستفيدين» يُخفى، والمواضع الواثقة تُعتمد تلقائياً */
+function portMig4(P) {
+  P.mig4 = 1; const gui = P.doms.find(d => d.id === 'gui');
+  if (gui) P.doms.forEach(d => { if (d.id === 'gui') return; for (let i = d.pr.length - 1; i >= 0; i--) if (/تكريم/.test(d.pr[i].t || '') && /متفوق|المتميز/.test(d.pr[i].t || '')) { const ex = gui.pr.findIndex(p => normName(p.t || '') === normName(d.pr[i].t));
+      if (ex >= 0) { (P.files || []).forEach(f => { if (f.dom === d.id) { if (f.prog === i) { f.dom = 'gui'; f.prog = ex; } else if (f.prog > i) f.prog--; } }); d.pr.splice(i, 1); } else portMoveProg(d.id, i, 'gui'); } });
+  P.sec = P.sec || {}; P.sec.voices = 0; (P.files || []).forEach(f => { if (f.auto && (f.conf ?? 0) >= 2) f.auto = 0; });
+}
 /* ترحيل ٣: «الشراكة المجتمعية» برنامج في التوجيه الطلابي (تنتقل بشواهدها وتفاصيلها)، وشاهد التعاون مع مجمع ندى ناصر الطبي يوضع فيها */
 function portMig3(P) {
   P.mig3 = 1; const gui = P.doms.find(d => d.id === 'gui'); if (!gui) return; const isP = t => /الشراك[ةه] المجتمعي[ةه]/.test(String(t || ''));
@@ -271,17 +278,18 @@ async function pfAdd(files, dom, prog) {
   /* ملف موجود مسبقاً (نفس الاسم والحجم): يُنقل لمكانه الصحيح بدل تكراره */
   let moved = 0; ex.forEach(x => { const dup = P.files.find(f => f.size === x.file.size && normName(f.name) === normName(x.file.name)) || P.files.find(f => f.size === x.file.size && x.m && x.m.was && x.m.was.includes(f.name)); if (dup) { x.dup = 1; dup.name = x.file.name; const fx = fixed.get(x.file); if (fx && (dup.dom !== fx.dom || dup.prog !== fx.prog)) { dup.dom = fx.dom; dup.prog = fx.prog; dup.auto = 0; dup.name = x.file.name; moved++; const dd = P.doms.find(y => y.id === fx.dom); if (dd && !dd.pub) dd.pub = pid(); } } });
   files = ex.filter(x => !x.dup).map(x => x.file); if (moved) toast(`↪️ نُقل ${moved} من الشواهد الموجودة إلى أماكنها الصحيحة`);
-  const nAuto = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2)).length, nImg = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2) && pfIsImg(f)).length, rev = []; let k = 0;
+  let nSure = 0; const nAuto = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2)).length, nImg = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2) && pfIsImg(f)).length, rev = []; let k = 0;
   if (nAuto) toast(nImg ? `🔎 أقرأ محتوى ${nAuto} ملفاً (منها ${nImg} صورة تُقرأ نصوصها)…` : '🪄 جارٍ قراءة الملفات وتصنيفها…');
   for (const file of files) { if (file.size > 150 * 1024 * 1024) { big.push(file.name); continue; }
     let D = dom, pr = prog, auto = 0, txt = '', conf = 3, why = '';
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
-    else if (dom === 'auto' || prog === -2) { k++; if (nAuto > 1) toast(`🔎 قراءة الملف ${k} من ${nAuto}: ${file.name.slice(0, 40)}`); txt = await pfReadText(file); const c = pfClassify2(file.name, txt, dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; auto = 1; conf = c.conf; why = c.why || ''; }
+    else if (dom === 'auto' || prog === -2) { k++; if (nAuto > 1) toast(`🔎 قراءة الملف ${k} من ${nAuto}: ${file.name.slice(0, 40)}`); txt = await pfReadText(file); const c = pfClassify2(file.name, txt, dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; conf = c.conf; auto = conf >= 2 ? 0 : 1; why = c.why || ''; if (!auto) nSure++; }
     const id = pid(); await pfPut(id, file); P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), up: 0, auto, conf, txt: txt.slice(0, 1500), why }); n++; if (auto) rev.push(id);
     { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); pfRevDraw(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
   save(); render();
   if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع`, false); }
+  if (nSure) setTimeout(() => toast(`✅ ${nSure} ${nSure > 2 && nSure < 11 ? 'شواهد وُضعت' : 'شاهداً وُضع'} بثقة عالية واعتُمد تلقائياً${rev.length ? ` · ${rev.length} فقط تحتاج نظرتك` : ''}`), 1800);
   if (rev.length) pfRevOpen(rev);
   if (big.length) toast('ملفات كبيرة جداً لم تُرفق: ' + big.join('، '), true);
   pfPublish();

@@ -54,7 +54,7 @@ function portPdfSheet() {
 const PF_EVS = [['float', '🪶 عائم'], ['polaroid', '📸 بولارويد'], ['timeline', '🕒 خط زمني'], ['mosaic', '🧩 فسيفساء']];
 function portEvStyle(d) { const P = PO(); return d.evs || P.evs || 'float'; }
 const pfDateAr = ts => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long' }).format(new Date(ts)); } catch (e) { return ''; } };
-const pfNm = f => esc(String((f && f.name) || '').replace(/\.[^.]+$/, ''));
+const pfNm = f => esc(String((f && f.name) || '').replace(/\.[^.]+$/, '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '').replace(/[_]+/g, ' ').trim());
 /* صورة الشاهد عنصر <img> حقيقي (لا خلفية): أداة تحويل الصفحات إلى PDF ترسم الخلفيات بحجمها على الشاشة فقط فتفقد الدقة، أما <img> فتُرسم بكامل دقتها
    «contain» للعائمة (تُرى كاملة)، و«cover» لباقي الأنماط (تُقص من الأعلى بحساب دقيق بعد التخطيط). ورابط للملف الأصلي إن كان منشوراً */
 const pfLnk = f => f && f.up && f.id ? ` data-lnk="${PF_ORIGIN()}/api/sync?pf=${f.id}"` : '';

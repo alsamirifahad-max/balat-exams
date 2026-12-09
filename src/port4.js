@@ -81,7 +81,7 @@ const PF_LEX = [
   [/اختبار(ات)? محاكي|محاكاه (اختبار )?(القدرات|التحصيلي)|نماذج (القدرات|التحصيلي)/, 'out', /محاكيه|محاكي|قدرات/, 9],
   [/اختبار(ات)? القدرات|القدرات اختبار|القدرات دوره|(ال)?قدرات والتحصيلي|مؤشرات (ال)?قدرات|اختبار التحصيلي|القدرات العامه|الاختبار(ات)? الوطنيه|نافس|هييه (تقويم|قياس)|استراتيجيات القدرات|اكاديميه القدرات|دوره (استراتيجيات )?القدرات/, 'out', /قدرات|تحصيلي|اكاديميه/, 8],
   [/موهوب|موهبه|اولمبياد|البرنامج الوطني للكشف|ابداع علمي/, 'out', /موهوب/, 8],
-  [/تكريم|المتفوقين|لوحه الشرف|شهاده (شكر|تقدير)|حفل (التكريم|تكريم)/, 'out', /تكريم|متفوق/, 7],
+  [/تكريم|المتفوقين|لوحه الشرف|شهاده (شكر|تقدير)|حفل (التكريم|تكريم)|المتميزين|المثاليين/, 'gui', /تكريم|متفوق/, 8],
   [/مهارات التفكير|التفكير (العليا|الناقد|الابداعي)|التحليل والاستدلال/, 'out', /تفكير/, 8],
   [/مقارنه مرجعيه|المدارس المتميزه|تبادل الخبرات مع (مدرسه|المدارس)/, 'out', /مقارنه/, 8],
   [/خطه تحسين|تحسين (النتايج|نواتج)|مؤشرات ربع سنويه/, 'out', /تحسين/, 7],
@@ -188,10 +188,10 @@ async function pfSmartRedistribute() {
   if (!L.length) return toast('كل الشواهد في أماكن حدّدتها بنفسك ✓');
   for (let i = 0; i < L.length; i++) { const f = L[i]; toast(`🧠 أقرأ الشاهد ${i + 1} من ${L.length}: ${String(f.name).slice(0, 34)}`);
     let t = f.txt || ''; if (t.replace(/\s/g, '').length < 120) { try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (b) { const fl = new File([b], f.name, { type: f.type || b.type }); const t2 = await pfReadText(fl); if (t2.length > t.length) { t = t2; f.txt = t2.slice(0, 1500); } } } catch (e) { } }
-    const c = pfClassify2(f.name, t, null); if (c.conf >= 1 && c.dom !== 'gen' && (c.dom !== f.dom || c.prog !== f.prog)) { f.dom = c.dom; f.prog = c.prog; f.auto = 1; f.conf = c.conf; f.why = c.why || ''; moved.push(f.id); const dd = P.doms.find(x => x.id === c.dom); if (dd && !dd.pub) dd.pub = pid(); } }
+    const c = pfClassify2(f.name, t, null); if (c.conf >= 1 && c.dom !== 'gen' && (c.dom !== f.dom || c.prog !== f.prog)) { f.dom = c.dom; f.prog = c.prog; f.auto = c.conf >= 2 ? 0 : 1; f.conf = c.conf; f.why = c.why || ''; moved.push(f.id); const dd = P.doms.find(x => x.id === c.dom); if (dd && !dd.pub) dd.pub = pid(); } }
   save(); render(); pfPublish();
   if (!moved.length) return toast('✓ راجعت كل الشواهد — كلها في أماكنها الصحيحة');
   pfToastU(`🧠 نقلتُ ${moved.length} شاهداً إلى أماكنها الأدق — راجعها الآن`, () => { before.forEach(([id, dm, pr]) => { const f = P.files.find(x => x.id === id); if (f) { f.dom = dm; f.prog = pr; } }); save(); render(); });
-  pfRevOpen(moved);
+  const unsure = moved.filter(id => (P.files.find(f => f.id === id) || {}).auto); if (unsure.length) pfRevOpen(unsure);
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="smartRe"]'); if (!b || TAB !== 'port') return; e.preventDefault(); pfSmartRedistribute(); });

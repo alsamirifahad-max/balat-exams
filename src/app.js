@@ -944,7 +944,7 @@ async function downloadPdf(groups, name, opt) {
       $('#pdfProgT').textContent = `جارٍ تجهيز ملف PDF… صفحة ${i + 1} من ${pages.length}`; $('#pdfProgB').style.width = Math.round((i / pages.length) * 100) + '%';
       box.innerHTML = pageWrap(pages[i].pg, pages[i].land);
       const el = box.firstElementChild; el.style.zoom = '';
-      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let tn; while ((tn = tw.nextNode())) { const v = tn.nodeValue; const nv = fixAr(toWestern(v)).replace(/([\u0600-\u06FF])(\d)/g, '$1 $2').replace(/(\d)([\u0600-\u06EF])/g, '$1 $2'); if (nv !== v) tn.nodeValue = nv; }
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let tn; while ((tn = tw.nextNode())) { const v = tn.nodeValue; const nv = fixAr(toWestern(v)).replace(/[\u064B-\u0652\u0670\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '').replace(/([\u0600-\u06FF])(\d)/g, '$1 $2').replace(/(\d)([\u0600-\u06EF])/g, '$1 $2'); if (nv !== v) tn.nodeValue = nv; }
       const imgs = $$('img', el); await Promise.all(imgs.map(im => im.complete ? 1 : new Promise(r => { im.onload = r; im.onerror = r; })));
       layoutPages([el]); if (window.portAutoFit) portAutoFit(el);
       const cv = await html2canvas(el, { scale: (opt && opt.scale) || 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
