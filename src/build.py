@@ -1,7 +1,7 @@
 import pathlib
 d = pathlib.Path(__file__).parent
 src = (d / 'index.src.html').read_text(encoding='utf-8')
-app = ((d / 'app.js').read_text(encoding='utf-8') + '\n' + (d / 'home.js').read_text(encoding='utf-8') + '\n' + (d / 'daily.js').read_text(encoding='utf-8') + '\n' + (d / 'term.js').read_text(encoding='utf-8') + '\n' + (d / 'plan.js').read_text(encoding='utf-8') + '\n' + (d / 'road.js').read_text(encoding='utf-8') + '\n' + (d / 'activity.js').read_text(encoding='utf-8') + '\n' + (d / 'dash.js').read_text(encoding='utf-8') + '\n' + (d / 'port.js').read_text(encoding='utf-8') + '\n' + (d / 'port2.js').read_text(encoding='utf-8') + '\n' + (d / 'port3.js').read_text(encoding='utf-8') + '\n' + (d / 'port4.js').read_text(encoding='utf-8') + '\n' + (d / 'port5.js').read_text(encoding='utf-8') + '\n' + (d / 'vxui.js').read_text(encoding='utf-8') + '\n' + (d / 'voice.js').read_text(encoding='utf-8')).replace('__LOGO__', (d / 'logo_white.b64').read_text().strip())
+app = ((d / 'app.js').read_text(encoding='utf-8') + '\n' + (d / 'home.js').read_text(encoding='utf-8') + '\n' + (d / 'daily.js').read_text(encoding='utf-8') + '\n' + (d / 'term.js').read_text(encoding='utf-8') + '\n' + (d / 'plan.js').read_text(encoding='utf-8') + '\n' + (d / 'road.js').read_text(encoding='utf-8') + '\n' + (d / 'activity.js').read_text(encoding='utf-8') + '\n' + (d / 'dash.js').read_text(encoding='utf-8') + '\n' + (d / 'port.js').read_text(encoding='utf-8') + '\n' + (d / 'port2.js').read_text(encoding='utf-8') + '\n' + (d / 'port3.js').read_text(encoding='utf-8') + '\n' + (d / 'port4.js').read_text(encoding='utf-8') + '\n' + (d / 'port5.js').read_text(encoding='utf-8') + '\n' + (d / 'port6.js').read_text(encoding='utf-8') + '\n' + (d / 'vxui.js').read_text(encoding='utf-8') + '\n' + (d / 'voice.js').read_text(encoding='utf-8')).replace('__LOGO__', (d / 'logo_white.b64').read_text().strip())
 import time
 BUILD = str(int(time.time()))
 app = app.replace('__BUILD__', BUILD)
@@ -23,6 +23,10 @@ shutil.copy(nm/'pdfjs-dist/build/pdf.min.js', d.parent/'site'/'pdf.min.js')
 shutil.copy(nm/'html2canvas/dist/html2canvas.min.js', d.parent/'site'/'html2canvas.min.js')
 shutil.copy(nm/'jspdf/dist/jspdf.umd.min.js', d.parent/'site'/'jspdf.umd.min.js')
 shutil.copy(nm/'qrcode-generator/qrcode.js', d.parent/'site'/'qrcode.js')
+# 📊 تصدير بوربوينت + خطوط ثيمات ملف الإنجاز (تُحمَّل عند الحاجة فقط)
+shutil.copy(nm/'pptxgenjs/dist/pptxgen.bundle.js', d.parent/'site'/'pptxgen.bundle.js')
+for fam, w in [('tajawal', (400, 700, 800)), ('almarai', (400, 700, 800)), ('ibm-plex-sans-arabic', (400, 700)), ('amiri', (400, 700)), ('el-messiri', (400, 700))]:
+    for x in w: shutil.copy(nm/f'@fontsource/{fam}/files/{fam}-arabic-{x}-normal.woff2', d.parent/'site'/'fonts'/f'{fam}-arabic-{x}-normal.woff2')
 # 🔎 قراءة النص من الصور (OCR) — مستضافة ذاتياً وتُحمَّل عند الحاجة فقط
 ocr = d.parent/'site'/'ocr'; ocr.mkdir(exist_ok=True)
 for src, dst in [('tesseract.js/dist/tesseract.min.js', 'tesseract.min.js'), ('tesseract.js/dist/worker.min.js', 'worker.min.js'), ('tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract-core-lstm.wasm.js'), ('tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'), ('@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz', 'ara.traineddata.gz')]:

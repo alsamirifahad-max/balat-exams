@@ -97,7 +97,7 @@ function portReady() {
 function portReadyCard() {
   const R = portReady(), c = R.pct >= 85 ? '#16a34a' : R.pct >= 60 ? '#f59e0b' : '#dc2626', r = 34, L = 2 * Math.PI * r;
   return `<section class="card pf-ready"><div class="pr-ring"><svg viewBox="0 0 84 84" width="96" height="96"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L * R.pct / 100} ${L}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="18" font-weight="800" fill="${c}">${R.pct}%</text></svg></div>
-    <div class="pr-tx"><b>جاهزية الزيارة الإشرافية</b><small>${R.pct >= 85 ? 'ملفك جاهز للعرض 👏' : R.pct >= 60 ? 'قريب من الجاهزية — أكمل ما يلي' : 'ابدأ بالأهم أولاً'}</small>${R.gaps.slice(0, 6).map(x => `<button type="button" class="pr-g" data-pa="goSec" data-k="${x.k}">• ${esc(x.t)}</button>`).join('')}${R.gaps.length > 6 ? `<small>و${R.gaps.length - 6} ملاحظات أخرى</small>` : ''}</div></section>`;
+    <div class="pr-tx"><b>جاهزية الزيارة الإشرافية</b><small>${R.pct >= 85 ? 'ملفك جاهز للعرض 👏' : R.pct >= 60 ? 'قريب من الجاهزية — أكمل ما يلي' : 'ابدأ بالأهم أولاً'}</small>${R.gaps.slice(0, 6).map(x => `<button type="button" class="pr-g" data-pa="goSec" data-k="${x.k}">• ${esc(x.t)}</button>`).join('')}${R.gaps.length > 6 ? `<small>＋ ${R.gaps.length - 6} ملاحظات أخرى</small>` : ''}</div></section>`;
 }
 
 /* ---------- ٣) جسر خطة التحسين: العناصر المنفذة وصور شواهدها ---------- */
@@ -119,7 +119,7 @@ async function portPlanThumbs() {
 /* ---------- ٤) وضع العرض التقديمي ---------- */
 let PF_SH = null;
 async function portShow() {
-  try { await portQRLib(); } catch (e) { } try { await portEnsureThumbs(); await portPlanThumbs(); await portAspects(); } catch (e) { }
+  try { await portQRLib(); } catch (e) { } try { await portEnsureThumbs(); await portPlanThumbs(); await portAspects(); await portMediaLoad(); await portFontsReady(); } catch (e) { }
   const sl = portSlides(); let i = 0, ov = document.getElementById('pfShow'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfShow'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="pfs-st"></div><div class="pfs-bar"><i></i></div><div class="pfs-ui"><button type="button" data-s="x" title="إغلاق (Esc)">✕</button><span class="pfs-n"></span><button type="button" data-s="p" title="السابقة">›</button><button type="button" data-s="n" title="التالية">‹</button></div>`; ov.hidden = false;
   const st = ov.querySelector('.pfs-st'), fit = () => { const pg = st.firstElementChild; if (!pg) return; const k = Math.min(innerWidth / 1123, innerHeight / 794); pg.style.transform = `translate(-50%,-50%) scale(${k})`; };
@@ -182,7 +182,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'outYear') { const O = portOutD(), ys = [...Object.keys(O.t.y), ...Object.keys(O.q.y)].map(Number), y = ys.length ? Math.max(...ys) + 1 : (parseInt(P.year) || 1448); O.t.y[y] = O.t.y[y] ?? ''; save(); render(); }
   if (a === 'recAdd') { const d = P.doms.find(x => x.id === 'out'); if (!d) return; let n = 0; portAdvice().rec.forEach(t => { if (!d.pr.some(p => normName(p.t) === normName(t))) { d.pr.push({ t, n: '', who: '' }); n++; } }); save(); render(); toast(n ? `أُضيفت ${n} برامج إلى «نواتج التعلم»` : 'التوصيات موجودة مسبقاً'); }
   if (a === 'occAdd') { const d = P.doms.find(x => x.id === 'act'); if (d && !d.pr.some(p => normName(p.t) === normName(b.dataset.t))) { d.pr.push({ t: b.dataset.t, n: '', who: '' }); save(); render(); toast(`أُضيف «${b.dataset.t}» إلى برامج النشاط — حدّد مسؤوله ووثّق شاهده`); } }
-  if (a === 'goSec') { const s = document.querySelector(`[data-pf="${b.dataset.k}"]`); if (s) { s.classList.remove('closed'); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+  if (a === 'goSec') portGoCard(b.dataset.k);
   if (a === 'show') portShow();
   if (a === 'weekly') { const w = portWeekly(); openPreview(w.groups, fname('التقرير الأسبوعي')); }
   if (a === 'weeklyWa') { const w = portWeekly(); window.open('https://wa.me/?text=' + encodeURIComponent(w.txt), '_blank'); }

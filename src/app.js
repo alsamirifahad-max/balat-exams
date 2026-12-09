@@ -3278,7 +3278,7 @@ function openPreview(groups, name, orig) {
   const z = PV && PV.name === name ? PV.z : 0, src = orig.__src || null; PV = { groups, orig, name, pages, z, src, fid: src ? src.fid : undefined }; pvColsBar(); pvNamesBar(); pvOffBar(); pvEditBtn();
   $('#pvTitle').textContent = name.replace(/ - [^-]*$/, '');
   $('#pvCount').textContent = `${pages.length} صفحة`;
-  const LIM = 40;
+  const LIM = window.PV_LIM || 40;
   $('#pvBody').innerHTML = pages.slice(0, LIM).map((x, i) => `<div class="pvp"><span class="pvn">${i + 1}</span>${pageWrap(x.pg, x.land)}</div>`).join('') + (pages.length > LIM ? `<div class="emptyp">تعرض المعاينة أول ${LIM} صفحة؛ الطباعة والتحميل تشمل جميع الصفحات (${pages.length}).</div>` : '');
   $('#pvModal').hidden = false; document.body.classList.add('noscroll');
   waitImgs($('#pvBody')).then(() => { const els = $$('#pvBody .page'); layoutPages(els); const sc = fitScales(els); els.forEach((p, i) => { p.dataset.fit = sc[i]; p.classList.toggle('fitted', sc[i] < 1); }); pvFit(); });
