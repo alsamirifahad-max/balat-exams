@@ -134,7 +134,7 @@ textarea.el{min-height:70px;background:#fffef7;border-color:#e8dfb9;font-weight:
 .sheet .lb{background:var(--gl)}
 .sheet th{background:var(--g);color:#fff}
 .sheet td.d{background:var(--gl2)}
-.sheet td.s{font-size:14px}
+.sheet td.s{font-size:14px}.sheet .nw{white-space:nowrap}
 .sheet .foot{display:flex;justify-content:space-between;margin-top:18px;font-weight:700;font-size:16px}
 .sheet .foot div{line-height:2}
 #pdfHost{position:fixed;left:-30000px;top:0;width:1056px}
@@ -2165,7 +2165,7 @@ function generate(domain, element, seed){
     units.slice().reverse().forEach(u=>{ if(P.filter(l=>!/^الشواهد/.test(l)).length>=units.length) return; const kb=u.e?rankBy(u.e.p,u.line).map(s=>tidyLine(fill(s,audience(u.line),occasionOf(u.line)))).find(s=>!P.some(x=>nearDup(x,s,0.8))):null; const c=kb||`تنفيذ «${se(u.line)}» وفق برنامج محدد المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`; if(!P.includes(c)) P.splice(Math.max(0,P.length-(/^الشواهد/.test(P[P.length-1]||"")?1:0)),0,c); }); }
   /* قابلية القياس: إن خلت الإجراءات من مؤشر قياس أو توثيق أُضيف إلى آخر إجراء */
   if(P.length&&!/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/.test(P.join(" "))){ const i=P.length-1; P[i]=P[i].replace(/[.،\s]+$/,"")+"، ورصد أثره وتوثيق شواهده."; }
-  return {proc:P.join("\n"), comm:comm.slice(0,cap).join(" / "), sup:S.join("\n"), matched};
+  return {proc:P.join("\n"), comm:commFix(comm.slice(0,cap).join(" / ")), sup:S.join("\n"), matched};
 }
 
 /* تصنيف عنصر إلى مجاله */
@@ -2802,8 +2802,11 @@ function deriveSup(line){
   return "متابعة "+l+" وتقديم التغذية الراجعة.";
 }
 const cleanLines=s=>(s||"").split(/\n+|(?:^|\s)[❑▪●◆✓✔•]\s*/).map(x=>x.replace(/^[\s\-–*•❑▪●◆✓✔\d.)]+|[\s*]+$/g,"").trim()).filter(x=>x.length>3);
+/* لجان المدرسة: «رائد النشاط» بدل «فريق النشاط»، و«لجنة الأمن والسلامة» بدل «فريق البيئة المدرسية»، مع حذف المكرر */
+function commFix(t){ t=String(t||"").replace(/فريق\s+النشاط(?:\s+الطلابي)?/g,"رائد النشاط").replace(/فريق\s+البيئة\s+المدرسية/g,"لجنة الأمن والسلامة");
+  return t.split("\n").map(l=>{ const a=[]; l.split("/").map(x=>x.replace(/\s+/g," ").trim()).forEach(x=>{ if(x&&!a.includes(x)) a.push(x); }); return a.join(" / "); }).filter(Boolean).join("\n"); }
 function commOf(s){
-  return (s||"").split(/[+\/،,\n:؛]|\s-\s/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&x.length<45&&!/مشرف|مقدم خدمات/.test(x));
+  return [...new Set(commFix(s||"").split(/[+\/،,\n:؛]|\s-\s/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&x.length<45&&!/مشرف|مقدم خدمات/.test(x)))];
 }
 /* بناء صف الاستمارة من بند خطة المدرسة — يختار الإجراءات حسب مرحلة المبادرة في الأسبوع الحالي */
 function fromSchool(it, line, per, seed){
@@ -3672,7 +3675,7 @@ async function repPdf(print){
   try{
     const [h2c,jp]=await Promise.all([LIBX.load("h2c"),LIBX.load("jspdf")]); try{ await document.fonts.ready; }catch(e){}
     const host=$("#pdfHost"), pdf=new jp.jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true}), PW=297, PH=210, M=7, pages=repPages(REP_T);
-    for(let i=0;i<pages.length;i++){ host.innerHTML=`<div class="sheet rep">${pages[i]}</div>`; const c=await h2c(host.firstElementChild,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true}); const img=c.toDataURL("image/jpeg",0.93); let w=PW-2*M, h=c.height*w/c.width; if(h>PH-2*M){ h=PH-2*M; w=c.width*h/c.height; } if(i) pdf.addPage("a4","landscape"); pdf.addImage(img,"JPEG",(PW-w)/2,M,w,h); }
+    for(let i=0;i<pages.length;i++){ host.innerHTML=`<div class="sheet rep">${pages[i]}</div>`; h2cPrep(host.firstElementChild); const c=await h2c(host.firstElementChild,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true}); const img=c.toDataURL("image/jpeg",0.93); let w=PW-2*M, h=c.height*w/c.width; if(h>PH-2*M){ h=PH-2*M; w=c.width*h/c.height; } if(i) pdf.addPage("a4","landscape"); pdf.addImage(img,"JPEG",(PW-w)/2,M,w,h); }
     host.innerHTML=""; if(print) pdf.autoPrint(); busy(null);
     const ok=await saveFile(`التقرير الفصلي - تنفيذ خطة التحسين - ${REP_T?CAL[REP_T].name:"العام الدراسي"}${print?" (طباعة)":""}.pdf`,pdf.output("blob"));
     if(ok&&print) toast("افتح الملف وستظهر نافذة الطباعة تلقائياً 🖨️",4500);
@@ -3722,6 +3725,15 @@ $("#bankQ").addEventListener("input",()=>drawBank(ROWS[bankRow]?.d));
 $("#bankList").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;if(b.dataset.bx!==undefined){ BANKX.add(+b.dataset.bx); drawBank(ROWS[bankRow]?.d); return; }addEl(bankRow,b.dataset.v);hide("#ovBank");toast("تمت الإضافة وتوليد البيانات");});
 
 /* ================= المعاينة ================= */
+/* تجهيز الصفحة لالتقاطها صورةً (PDF): html2canvas على سفاري يُشوّه أول كلمة بعد كل سطر جديد داخل النص وعلامات التشكيل،
+   فيُحوَّل كل سطر إلى عنصر مستقل وتُحذف علامات التشكيل والاتجاه غير المرئية */
+function h2cPrep(root){
+  const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), L=[]; let n; while((n=W.nextNode())) L.push(n);
+  L.forEach(t=>{ let v=t.nodeValue.replace(/[ً-ٰٟ‎‏‪-‮⁦-⁩]/g,"");
+    if(v.includes("\n")&&t.parentElement&&/pre/.test(getComputedStyle(t.parentElement).whiteSpace)){
+      const f=document.createDocumentFragment(); v.split("\n").forEach(line=>{ if(!line.trim()) return; const d=document.createElement("div"); d.textContent=line.trim(); f.appendChild(d); }); t.replaceWith(f); }
+    else if(v!==t.nodeValue) t.nodeValue=v; });
+}
 function sheetHTML(x,rows,rec){
   const s=ST, L=t=>`<td class="lb">${t}</td>`, V=t=>`<td>${esc(t)}</td>`;
   return `<div class="hd">${LOGO?`<img src="${LOGO.url}" alt="">`:""}<div class="ttl">${esc(title(x))}</div></div>
@@ -3733,7 +3745,7 @@ function sheetHTML(x,rows,rec){
   <table><colgroup><col style="width:8%"><col style="width:18%"><col style="width:33%"><col style="width:15%"><col style="width:26%"></colgroup>
   <tr><th rowspan="2">المجال</th><th rowspan="2">العنصر / المكون / العملية المراد تحسينها</th><th rowspan="2">الإجراءات المنفذة</th><th colspan="2">مقدم خدمات دعم التميز المدرسي</th></tr>
   <tr><th>لجان المدرسة</th><th>المشرف التربوي</th></tr>
-  ${rows.map(r=>`<tr><td class="d">${esc(r.d)}</td><td class="s">${esc(r.el)}</td><td class="s">${esc(r.proc)}</td><td class="s">${esc(r.comm)}</td><td class="s">${esc(r.sup)}</td></tr>`).join("")}
+  ${rows.map(r=>`<tr><td class="d">${esc(r.d)}</td><td class="s">${esc(r.el)}</td><td class="s">${esc(r.proc)}</td><td class="s">${String(r.comm||"").split("\n").map(l=>l.split(" / ").map(x=>`<span class="nw">${esc(x)}</span>`).join(" / ")).join("<br>")}</td><td class="s">${esc(r.sup)}</td></tr>`).join("")}
   </table>
   <h4 style="font-size:16px;margin-top:12px">ثالثاً: ${esc(rec)}</h4>
   <div class="foot"><div>مدير المدرسة: ${esc(s.principal)}<br>التوقيع: ................................</div><div>مشرف الدعم: ${esc(s.supervisor)}<br>التوقيع: ................................</div><div style="align-self:center">ختم المدرسة</div></div>`;
@@ -3747,7 +3759,7 @@ function outProc(p){
   if(ST.showMeth===false) L=L.map(l=>l.replace(/ بأساليب: [^\n]*?\.\s*$/,"."));
   return {t:L.filter(l=>l.trim()).join("\n"),has};
 }
-const visRows=rows=>(rows||ROWS).filter(r=>r.el.trim()&&!(ST.hideAct&&r.d==="النشاط الطلابي")).map(r=>Object.assign({},r,{el:stripNo(r.el),proc:outProc(r.proc).t}));
+const visRows=rows=>(rows||ROWS).filter(r=>r.el.trim()&&!(ST.hideAct&&r.d==="النشاط الطلابي")).map(r=>Object.assign({},r,{comm:commFix(r.comm),el:stripNo(r.el),proc:outProc(r.proc).t}));
 function drawOutOpts(){
   const any={evid:false,meth:false}; ROWS.forEach(r=>{ const h=outProc(r.proc).has; any.evid=any.evid||h.evid; any.meth=any.meth||h.meth; });
   $$("[data-oo]").forEach(box=>{
@@ -3911,7 +3923,7 @@ async function exportPdf(keys,print){
     for(let i=0;i<pages.length;i++){
       busy(`جارٍ تجهيز الصفحة ${i+1} من ${pages.length}…`);
       const p=pages[i]; host.innerHTML=`<div class="sheet">${sheetHTML(p.x,p.rows,p.rec)}</div>`;
-      const el=host.firstElementChild;
+      const el=host.firstElementChild; h2cPrep(el);
       const c=await h2c(el,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true});
       const img=c.toDataURL("image/jpeg",0.93);
       let w=PW-2*M, h=c.height*w/c.width; if(h>PH-2*M){ h=PH-2*M; w=c.width*h/c.height; }
@@ -4030,7 +4042,7 @@ async function evPdf(keys){ keys=keys.filter(k=>evList(k).length); if(!keys.leng
     for(let i=0;i<pages.length;i++){ busy(`جارٍ تجهيز الصفحة ${i+1} من ${pages.length}…`); host.innerHTML=`<div class="ep-pg">${pages[i]}<div class="ep-ft">${i+1} / ${pages.length}</div></div>`;
       await Promise.all([...host.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{ im.onload=im.onerror=r; })));
       host.querySelectorAll(".ep-g figure>div").forEach(bx=>{ const im=bx.querySelector("img"), W=bx.clientWidth-8, H=bx.clientHeight-8, r=Math.min(W/(im.naturalWidth||1),H/(im.naturalHeight||1)); im.style.width=Math.floor(im.naturalWidth*r)+"px"; im.style.height=Math.floor(im.naturalHeight*r)+"px"; });
-      const c=await h2c(host.firstElementChild,{scale:2,backgroundColor:"#ffffff",logging:false}); if(i) pdf.addPage("a4","portrait");
+      h2cPrep(host.firstElementChild); const c=await h2c(host.firstElementChild,{scale:2,backgroundColor:"#ffffff",logging:false}); if(i) pdf.addPage("a4","portrait");
       pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,297); }
     host.remove(); busy(null); try{ IPF_TEL.ev("ev_pdf"); }catch(_){}
     const name=keys.length===1?`ملف الشواهد - الفصل ${tName(+keys[0].split("-")[0])} - الأسبوع ${keys[0].split("-")[1]}.pdf`:`ملف شواهد خطة التحسين - ${keys.length} أسابيع.pdf`;
@@ -4064,7 +4076,7 @@ ${schCtx}${ctx&&!SCH.cfg.strict?"\nمقتطفات من ملفات المدرسة
   try{
     const o=await AI.json(prompt);
     r.proc=(Array.isArray(o.proc)?o.proc:[o.proc]).filter(Boolean).join("\n");
-    r.comm=String(o.comm||r.comm); r.sup=(Array.isArray(o.sup)?o.sup:[o.sup]).filter(Boolean).join("\n");
+    r.comm=commFix(String(o.comm||r.comm)); r.sup=(Array.isArray(o.sup)?o.sup:[o.sup]).filter(Boolean).join("\n");
     r.man={proc:true,comm:true,sup:true}; renderRows(); renderPrev(); save(); toast("تمت الصياغة بالذكاء الاصطناعي ✓");
   }catch(e){ toast(e&&e.code==="rate_limited"?"طلبات كثيرة — حاول بعد قليل":"تعذرت الصياغة الآن"); btn.innerHTML=old; btn.disabled=false; }
 }
@@ -4350,7 +4362,7 @@ function bRows(){ // تحويل الاختيارات إلى صفوف الاست�
   const DO=[...DOMAINS,"الإدارة المدرسية","البيئة المدرسية"]; const rank=d=>{ const i=DO.indexOf(d); if(i>=0) return i; const c=DOMAINS.indexOf(canonDom(d)); return c>=0?c+0.5:99; };
   const allPlan=Object.values(BLD.sel).every(s=>s.dom==="plan");
   if(!allPlan) groups.sort((a,b)=>rank(a.d)-rank(b.d));
-  return groups.map(g=>({d:g.d, el:g.els.join("\n"), proc:g.proc.join("\n"), comm:g.comm.join(" / "), sup:g.sup.join("\n"), seed:0, man:{proc:true,comm:true,sup:true}, src:BLD.src}));
+  return groups.map(g=>({d:g.d, el:g.els.join("\n"), proc:g.proc.join("\n"), comm:commFix(g.comm.join(" / ")), sup:g.sup.join("\n"), seed:0, man:{proc:true,comm:true,sup:true}, src:BLD.src}));
 }
 function bIssues(rows){
   const out=[]; rows.forEach(r=>{ if(!r.proc.trim()) out.push(`«${r.d}»: لم تختر أي إجراء`); if(!r.comm.trim()) out.push(`«${r.d}»: لم تختر لجان المدرسة`); if(!r.sup.trim()) out.push(`«${r.d}»: دور المشرف غير محدد`); });
