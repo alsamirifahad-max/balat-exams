@@ -2822,12 +2822,14 @@ const CV = {
     rows: [['day', 'اليوم والتاريخ', cvDay], ['per', 'الفترة', cvPer], ['place', 'مقر اللجنة', x => x.c ? esc(comPlace(x.c)) : '', 1], ['sec', 'الشعبة', () => 'جميع الشعب'], ['year', 'العام الدراسي', x => `${esc(S.s.yearTxt)} <span class="ed">الفصل ${esc(S.s.sem)} — الدور ${esc(S.s.round)}</span>`]],
     blks: [{ k: 'rc', n: 'خانة الاستلام', kind: 'cols', t: 'استلام الظرف وإعادته', c: ['المستلم', 'التوقيع', 'وقت الاستلام'] }],
     ft: 'يُسلَّم الظرف مغلقاً، ولا يُفتح إلا داخل اللجنة في موعد الاختبار.' },
-  qCov: { kind: 'cover', ttl: 'اختبار',
+  qCov: { kind: 'cover', ttl: () => `نموذج أسئلة الاختبار النهائي للفصل الدراسي ${S.s.sem || ''} ${S.s.yearTxt || ''}`.replace(/\s+/g, ' ').trim(),
     rows: CV_BASE.concat([['time', 'زمن الاختبار', () => ''], ['pages', 'عدد الصفحات', () => ''], ['full', 'الدرجة الكاملة', () => '', 0, 1]]),
-    blks: [{ k: 'stu', n: 'بيانات الطالب', kind: 'kv', t: 'بيانات الطالب', c: ['اسم الطالب', 'رقم الجلوس', 'الشعبة'] },
-      { k: 'gr', n: 'خانة الدرجة والتصحيح', kind: 'cols', t: '', c: ['الدرجة رقماً', 'الدرجة كتابةً', 'المصحح', 'المراجع'] }],
+    blks: [{ k: 'tch', n: 'بيانات المعلم', kind: 'cols', t: '', c: ['معلم المادة (معد الأسئلة)', 'التوقيع'], val: x => [esc(settersOf(x.x.sub, x.x.g).join('، ')), ''] },
+      { k: 'rev', n: 'المراجعة والاعتماد', kind: 'cols', t: '', c: ['المراجع', 'التوقيع', 'مدير المدرسة'], val: () => ['', '', esc(S.s.principal || '')] },
+      { k: 'stu', n: 'بيانات الطالب', kind: 'kv', t: 'بيانات الطالب', c: ['اسم الطالب', 'رقم الجلوس', 'الشعبة'], off: 1 },
+      { k: 'gr', n: 'خانة الدرجة والتصحيح', kind: 'cols', t: '', c: ['الدرجة رقماً', 'الدرجة كتابةً', 'المصحح', 'المراجع'], off: 1 }],
     ft: 'استعن بالله، واقرأ الأسئلة بعناية قبل الإجابة.' },
-  aCov: { kind: 'cover', ttl: 'نموذج الإجابة',
+  aCov: { kind: 'cover', ttl: () => `نموذج إجابة الاختبار النهائي للفصل الدراسي ${S.s.sem || ''} ${S.s.yearTxt || ''}`.replace(/\s+/g, ' ').trim(),
     rows: CV_BASE.concat([['time', 'زمن الاختبار', () => '', 0, 1], ['pages', 'عدد الصفحات', () => ''], ['full', 'الدرجة الكاملة', () => '', 0, 1]]),
     blks: [{ k: 'tch', n: 'معلم المادة', kind: 'cols', t: '', c: ['معلم المادة (معد الأسئلة)', 'التوقيع'], val: x => [esc(settersOf(x.x.sub, x.x.g).join('، ')), ''] },
       { k: 'rev', n: 'المراجعة والاعتماد', kind: 'cols', t: '', c: ['المراجع', 'التوقيع', 'مدير المدرسة'], val: () => ['', '', esc(S.s.principal || '')] }],
@@ -2861,7 +2863,7 @@ function cvPage(id, ctx) {
   let head;
   if (D.kind === 'env') { const hl = (q.h || {})[m] || {}, nh = (q.noH || {})[m] || {}, H = D.hero(m).map((h, i) => nh[i] ? '' : `<div><div class="enk">${esc(hl[i] || h[0])}</div><div class="env-n">${h[1](ctx)}</div></div>`).join('');
     head = title(Array.isArray(D.ttl) ? D.ttl[ctx.v || 0] : D.ttl) + (q.noSub ? '' : `<div class="envsub">${esc(ctx.x.sub)} <span>— ${GNAME[ctx.x.g]}</span></div>`) + (H ? `<div class="envhero">${H}</div>` : ''); }
-  else head = `<div class="cvban"><span>${ttlOv(D.ttl)}</span></div>`;
+  else { const T0 = q.t || D.ttl(), z = T0.length <= 14 ? '' : T0.length <= 32 ? ' m' : ' l'; head = `<div class="cvban${z}"><span>${esc(T0)}</span></div>`; }
   const kv = rows.length ? `<table class="envkv${D.kind === 'cover' ? ' cvkv' : rows.length > 6 ? ' cvd' : ''}" dir="rtl">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>` : '';
   const blks = D.blks.filter(B => !cvOff(((q.blk || {})[B.k]) || null, 'off', B.off)).map(B => cvBlk(B, (q.blk || {})[B.k] || {}, ctx)).join('');
   const ft = q.ft == null ? D.ft : q.ft;
@@ -2885,9 +2887,9 @@ function cvPanel(id) {
   const vl = sc ? (((q.per || {})[sc] || {}).val || {}) : (q.val || {}), gv = q.val || {}, vp = sc ? `per.${sc}.val.` : 'val.';
   const inp = (p, v, ph, ex = '') => `<input class="in" data-cv="${id}" data-p="${esc(p)}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph)}"${ex}>`;
   const ck = (p, on, l) => `<label class="envck"><input type="checkbox" data-cv="${id}" data-p="${esc(p)}" data-inv="1"${on ? ' checked' : ''}>${l ? ' ' + l : ''}</label>`;
-  const TO = (S.s.ttl || {})[id] || {}, tv = [].concat(D.ttl).some(t => TO[t]);
+  const TO = (S.s.ttl || {})[id] || {}, tv = typeof D.ttl !== 'function' && [].concat(D.ttl).some(t => TO[t]);
   let h = `<div class="envp" data-cvp="${id}"><div class="tsh">✎ تحرير النموذج <small class="mut">— الخانة الفارغة تعني القيمة التلقائية</small></div>
-  ${[].concat(D.ttl).map(t => `<label class="cvf"><span>العنوان${Array.isArray(D.ttl) ? ' — ' + esc(t) : ''}</span><input class="in" data-tt="${id}" data-orig="${esc(t)}" value="${esc(TO[t] || t)}"></label>`).join('')}`;
+  ${typeof D.ttl === 'function' ? `<label class="cvf"><span>العنوان</span><input class="in" data-cv="${id}" data-p="t" data-def="${esc(D.ttl())}" value="${esc(q.t || D.ttl())}"></label>` : [].concat(D.ttl).map(t => `<label class="cvf"><span>العنوان${Array.isArray(D.ttl) ? ' — ' + esc(t) : ''}</span><input class="in" data-tt="${id}" data-orig="${esc(t)}" value="${esc(TO[t] || t)}"></label>`).join('')}`;
   if (D.modes) h += `<label class="cvf"><span>طريقة الإعداد</span><select class="in" data-cv="${id}" data-p="mode">${D.modes.map(([k, l]) => `<option value="${k}"${m === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   if (D.kind === 'env') { const H = D.hero(m), hl = (q.h || {})[m] || {}, nh = (q.noH || {})[m] || {};
     h += `<div class="envg">${ck('noSub', !q.noSub, 'سطر المادة والصف')}</div>` + (H.length ? `<div class="tsh">البطاقتان الكبيرتان</div>` : '') + `<div class="envr2">${H.map((x, i) => `<div class="cvhr">${ck(`noH.${m}.${i}`, !nh[i], '')}${inp(`h.${m}.${i}`, hl[i], x[0])}</div>`).join('')}</div>`; }
