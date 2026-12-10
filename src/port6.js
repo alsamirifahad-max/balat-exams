@@ -10,7 +10,7 @@ const PF_STG = [
   { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
   { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out', 'story'] },
   { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap'] },
-  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'ba'] },
+  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'ba'] },
   { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'vers'] }
 ];
 function portStage() { let k = ''; try { k = localStorage.getItem('pf-stage') || ''; } catch (e) { } return PF_STG.some(s => s.k === k) ? k : 'id'; }
@@ -28,7 +28,7 @@ function portStaged(hero, body, card) {
   body.split(/(?=<section class="card pf-c" data-pf=")/).forEach(h => { const m = /data-pf="([^"]+)"/.exec(h); if (m) map[m[1]] = h; });
   if (st === 'num') map.story = card('story', '📖 قصة العام', portStoryCard(), 'صفحة تروي رحلة المدرسة: أين كنا ← ماذا صنعنا ← أين وصلنا');
   if (st === 'dom') map.gmap = card('gmap', '🗺️ خريطة الأثر', portGmapCard(), 'كل هدف ← البرامج التي خدمته ← شواهدها');
-  if (st === 'ev') { map.ba = card('ba', '🔁 قبل وبعد', portBACard(), 'صورتان متقابلتان لكل تحسين ملموس'); map.voices = card('voices', '💬 صوت المستفيدين', portVoicesCard(), 'اقتباسات الطلاب والمعلمين وأولياء الأمور'); }
+  if (st === 'ev') { map.intel = card('intel', '🧠 التحليل الذكي للشواهد والأثر', portIntelCard(), 'يقرأ كل شاهد ويقيس قوته وأثره تلقائياً، ويُبرز أقواها ويقترح ما يرفع تقييم المدرسة'); map.ba = card('ba', '🔁 قبل وبعد', portBACard(), 'صورتان متقابلتان لكل تحسين ملموس'); map.voices = card('voices', '💬 صوت المستفيدين', portVoicesCard(), 'اقتباسات الطلاب والمعلمين وأولياء الأمور'); }
   if (st === 'id') map.cover = card('cover', '🎆 صفحة الغلاف', portCoverCard(), 'العنوان والتاريخ وبيانات المدرسة — بمعاينة حيّة');
   if (st === 'out') {
     map.ready = portReadyCard().replace('<section', '<section data-pf="ready"');
@@ -268,7 +268,7 @@ async function portSnapRestore(id) {
 }
 
 /* ---------- ٨) التعديل المباشر على المعاينة + ترتيب الأقسام ---------- */
-const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
+const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['intel', 'الأثر وقوة الشواهد'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
 function portOrder() { const P = PO(), def = PF_ORD.map(x => x[0]), o = (P.order || []).filter(k => def.includes(k)); def.forEach(k => { if (!o.includes(k)) o.splice(def.indexOf(k), 0, k); }); return o; }
 function portOrderHtml() { const o = portOrder(); return `<div class="pf-ord"><small>ترتيب أقسام الملف — حرّك أي قسم بالأسهم:</small>${o.map((k, i) => `<div class="pf-or"><span>${i + 1}</span><b>${(PF_ORD.find(x => x[0] === k) || [])[1]}</b><button type="button" data-pa="ordMv" data-k="${k}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="ordMv" data-k="${k}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'}>▼</button></div>`).join('')}<button type="button" class="btn sm ghost" data-pa="ordReset">↺ الترتيب الافتراضي</button></div>`; }
 let PF_PVED = false;

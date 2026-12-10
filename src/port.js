@@ -305,7 +305,7 @@ async function pfUnzip(file) {
   return out;
 }
 async function pfAdd(files, dom, prog) {
-  const P = PO(), big = [], placed = {}; let n = 0; prog = +prog;
+  const P = PO(), big = [], placed = {}; let n = 0; prog = +prog; try { PF_INTEL_TOP = pfIntel().top.map(f => f.id); } catch (e) { }
   const ex = []; for (const f of files) { if (/\.zip$/i.test(f.name)) { try { ex.push(...await pfUnzip(f)); } catch (e) { toast('تعذر فتح الحزمة ' + f.name, true); } } else ex.push({ file: f }); }
   const fixed = new Map(); ex.forEach(x => { if (x.m && x.m.dom) { const d = P.doms.find(y => y.id === x.m.dom); if (d) { let pi = x.m.prog ? d.pr.findIndex(p => normName(p.t) === normName(x.m.prog)) : -1; if (x.m.prog && pi < 0) { d.pr.push({ t: x.m.prog, n: '', who: '' }); pi = d.pr.length - 1; } fixed.set(x.file, { dom: d.id, prog: pi }); } } });
   /* ملف موجود مسبقاً (نفس الاسم والحجم): يُنقل لمكانه الصحيح بدل تكراره */
@@ -320,9 +320,9 @@ async function pfAdd(files, dom, prog) {
     const id = pid(); await pfPut(id, file); const dt = pfIsImg(file) ? await pfExifDate(file) : 0; P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), lm: file.lastModified || 0, dt, lock: !auto && (fixed.has(file) || (dom !== 'auto' && prog !== -2)) ? 1 : 0, up: 0, auto, conf, txt: txt.slice(0, 1500), why }); n++; if (auto) rev.push(id);
     { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); pfRevDraw(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
-  save(); render();
+  save(); render(); pfIntelWatch();
   if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع`, false); }
-  if (nSure) setTimeout(() => toast(`✅ ${nSure} ${pfW(nSure, 'شاهد')} ${nSure > 2 && nSure < 11 ? 'وُضعت' : 'وُضع'} بثقة عالية واعتُمد تلقائياً${rev.length ? ` · ${rev.length} فقط تحتاج نظرتك` : ''}`), 1800);
+  if (nSure) setTimeout(() => toast(`✅ ${nSure === 1 ? 'شاهد واحد وُضع' : nSure === 2 ? 'شاهدان وُضعا' : nSure + ' ' + pfW(nSure, 'شاهد') + (nSure > 2 && nSure < 11 ? ' وُضعت' : ' وُضع')} بثقة عالية واعتُمد${nSure === 2 ? 'ا' : nSure > 2 && nSure < 11 ? 'ت' : ''} تلقائياً${rev.length ? ` · ${rev.length} فقط تحتاج نظرتك` : ''}`), 1800);
   if (rev.length) pfRevOpen(rev);
   if (big.length) toast('ملفات كبيرة جداً لم تُرفق: ' + big.join('، '), true);
   pfPublish();
@@ -503,6 +503,7 @@ function portSlides() {
   SK = 'ba'; if (portSecOn('ba')) portBASlides().forEach((b, i) => add('قبل وبعد', b, 'ps-ba', !i));
   SK = 'voices'; if (portSecOn('voices')) portVoiceSlides().forEach((b, i) => add('صوت المستفيدين', b, 'ps-vo', !i));
   SK = 'gmap'; if (portSecOn('gmap')) { const gm = portGmapSlide(); if (gm) add('خريطة الأثر', gm, 'ps-gm', true); }
+  SK = 'intel'; if (portSecOn('intel')) { const h = portIntelSlide(); if (h) add('الأثر وقوة الشواهد', h, 'ps-in', true); }
   SK = 'exec'; if (portSecOn('exec')) add('ملخص المشرف', portExecSlide(), 'ps-ex', true);
   SK = 'end'; if (portSecOn('end')) add(P.closing || 'شكراً لكم', `<div class="pz"><div class="pz-ill">${['cap', 'trophy', 'books'].map(k => ILL(k, 110)).join('')}</div><h1 data-pe="closing">${esc(P.closing || 'شكراً لكم')}</h1><p>${esc(S.s.school || '')}</p><div class="pz-d">${D.map(d => `<i style="background:${d.c}"></i>`).join('')}</div></div>`, 'ps-end');
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }
