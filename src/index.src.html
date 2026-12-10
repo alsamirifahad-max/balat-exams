@@ -426,6 +426,11 @@ body.noscroll{overflow:hidden}
 .page table.envrc th{background:#0f4c5c;color:#fff;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page table.envrc tr:nth-child(2) td{background:#d9e2f3;font-weight:800;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envrc tr:nth-child(3) td{height:18mm}
 .page .envft{text-align:center;font-size:12pt;font-weight:700;color:#0f4c5c;margin:4mm 0 2mm}
+.envp{display:flex;flex-direction:column;gap:6px}.envp .in{min-width:0}
+.envg{display:flex;flex-wrap:wrap;gap:6px 14px}.envck{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer}.envck input{width:20px;height:20px}
+.envr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center}.envr .x{width:28px;height:28px}
+.envr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.envr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pvenv{max-height:46vh;overflow:auto}
 /* النوافذ */
 .modal{position:fixed;inset:0;background:rgba(5,20,24,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .box{background:var(--surface);color:var(--ink);border-radius:12px;padding:22px;width:min(380px,100%);border:1px solid var(--line)}
@@ -2222,11 +2227,12 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 <div class="pvmodal" id="pvModal" hidden role="dialog" aria-label="معاينة قبل الطباعة">
   <div class="pvbar">
     <div class="pvt"><b id="pvTitle">معاينة</b><span id="pvCount"></span></div><button class="pvx" data-act="pvClose" type="button" aria-label="إغلاق">✕</button>
-    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
+    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm ghost" data-act="pvEnv" id="pvEnv" type="button" hidden>✉ تحرير الظرف</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
   </div>
   <div class="pvcols" id="pvCols" hidden></div>
   <div class="pvnames" id="pvNamesBox" hidden></div>
   <div class="pvoff" id="pvOffBox" hidden></div>
+  <div class="pvoff pvenv" id="pvEnvBox" hidden></div>
   <div class="pvbody" id="pvBody"></div>
 </div>
 <div class="palmodal" id="palModal" hidden><div class="palbox" role="dialog" aria-label="بحث سريع"><input class="in palin" id="palIn" type="search" placeholder="اكتب: كروكي، تكليف، غياب، اسم معلم أو طالب…" autocomplete="off"><ul class="pallist" id="palList"></ul><div class="palf">↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق</div></div></div>

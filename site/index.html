@@ -426,6 +426,11 @@ body.noscroll{overflow:hidden}
 .page table.envrc th{background:#0f4c5c;color:#fff;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page table.envrc tr:nth-child(2) td{background:#d9e2f3;font-weight:800;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envrc tr:nth-child(3) td{height:18mm}
 .page .envft{text-align:center;font-size:12pt;font-weight:700;color:#0f4c5c;margin:4mm 0 2mm}
+.envp{display:flex;flex-direction:column;gap:6px}.envp .in{min-width:0}
+.envg{display:flex;flex-wrap:wrap;gap:6px 14px}.envck{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer}.envck input{width:20px;height:20px}
+.envr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center}.envr .x{width:28px;height:28px}
+.envr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.envr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pvenv{max-height:46vh;overflow:auto}
 /* النوافذ */
 .modal{position:fixed;inset:0;background:rgba(5,20,24,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .box{background:var(--surface);color:var(--ink);border-radius:12px;padding:22px;width:min(380px,100%);border:1px solid var(--line)}
@@ -2222,11 +2227,12 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 <div class="pvmodal" id="pvModal" hidden role="dialog" aria-label="معاينة قبل الطباعة">
   <div class="pvbar">
     <div class="pvt"><b id="pvTitle">معاينة</b><span id="pvCount"></span></div><button class="pvx" data-act="pvClose" type="button" aria-label="إغلاق">✕</button>
-    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
+    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm ghost" data-act="pvEnv" id="pvEnv" type="button" hidden>✉ تحرير الظرف</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
   </div>
   <div class="pvcols" id="pvCols" hidden></div>
   <div class="pvnames" id="pvNamesBox" hidden></div>
   <div class="pvoff" id="pvOffBox" hidden></div>
+  <div class="pvoff pvenv" id="pvEnvBox" hidden></div>
   <div class="pvbody" id="pvBody"></div>
 </div>
 <div class="palmodal" id="palModal" hidden><div class="palbox" role="dialog" aria-label="بحث سريع"><input class="in palin" id="palIn" type="search" placeholder="اكتب: كروكي، تكليف، غياب، اسم معلم أو طالب…" autocomplete="off"><ul class="pallist" id="palList"></ul><div class="palf">↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق</div></div></div>
@@ -5181,27 +5187,47 @@ function agreePage(se) {
     `<p class="txt">تم مراجعة نموذج الأسئلة مع نموذج الإجابة وتبين لنا صحة وسلامة فقرات الأسئلة وفق جدول المواصفات وخلوها من الأخطاء وتوافقها مع المقرر الدراسي، وصحة نموذج الإجابة.</p><p class="txt">وعلى هذا تم تحرير هذا المحضر.</p>` + T(rows, { cls: 'tall' }) + sp(16) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]);
 }
 function envBox(rows) { return T(rows.map(r => r.map((c, i) => i % 2 === 0 ? L(c, { w: '22%' }) : { v: `<b>${c}</b>` }))); }
+/* إعدادات ظرف الأسئلة القابلة للتحرير (كلها اختيارية — الفارغ يعني التلقائي) */
+const ENVQ_ROWS = [['day', 'اليوم والتاريخ'], ['per', 'الفترة'], ['place', 'مقر اللجنة'], ['sec', 'الشعبة'], ['year', 'العام الدراسي']];
+const ENVQ_FT = 'يُسلَّم الظرف مغلقاً، ولا يُفتح إلا داخل اللجنة في موعد الاختبار.';
+function envQ() { return S.s.envQ || {}; }
+function envQSet(path, v) { S.s.envQ = S.s.envQ || {}; const ks = path.split('.'); let o = S.s.envQ; ks.slice(0, -1).forEach(k => { o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}; }); const last = ks[ks.length - 1]; if (v === '' || v == null) delete o[last]; else o[last] = v; }
 function qEnvPages(o) {
   /* ظرف لكل صفحة: يُطبع على ورقة A4 كاملة تُلصق على الظرف — رقم اللجنة وعدد الطلاب بارزان، ثم البيانات، ثم خانة الاستلام */
-  const out = []; const cs = comOpt(o);
+  const out = []; const cs = comOpt(o), q = envQ(), lb = q.lbl || {}, vl = q.val || {}, off = q.off || {}, rcC = q.rcC || [];
   sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => cs.forEach(c => {
     const cn = comN(c, x.g, se); if (!(cn > 0)) return;
-    const kv = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    const auto = { day: `${dayName(se.day)} <span class="ed">${dateTxt(se.day, ' — ')}</span>`, per: esc(se.per.n) + (se.per.t ? ` <span class="et">${esc(se.per.t)}</span>` : ''), place: esc(comPlace(c)), sec: 'جميع الشعب', year: `${esc(S.s.yearTxt)} <span class="ed">الفصل ${esc(S.s.sem)} — الدور ${esc(S.s.round)}</span>` };
+    const rows = ENVQ_ROWS.filter(([k]) => !off[k]).map(([k, l]) => [esc(lb[k] || l), vl[k] ? esc(vl[k]) : auto[k]]).concat((q.add || []).filter(r => r && (r.k || r.v)).map(r => [esc(r.k || ''), esc(r.v || '')]));
+    const ft = q.ft == null ? ENVQ_FT : q.ft;
     out.push(`<div class="env env1">` + title('ظرف أسئلة الطلاب') +
-      `<div class="envsub">${esc(x.sub)} <span>— ${GNAME[x.g]}</span></div>` +
-      `<div class="envhero"><div><div class="enk">رقم اللجنة</div><div class="env-n">${c.no}</div></div><div><div class="enk">عدد طلاب اللجنة</div><div class="env-n">${cn}</div></div></div>` +
-      `<table class="envkv" dir="rtl">` +
-        kv('اليوم والتاريخ', `${dayName(se.day)} <span class="ed">${dateTxt(se.day, ' — ')}</span>`) +
-        kv('الفترة', esc(se.per.n) + (se.per.t ? ` <span class="et">${esc(se.per.t)}</span>` : '')) +
-        kv('مقر اللجنة', esc(comPlace(c))) +
-        kv('الشعبة', 'جميع الشعب') +
-        kv('العام الدراسي', `${esc(S.s.yearTxt)} <span class="ed">الفصل ${esc(S.s.sem)} — الدور ${esc(S.s.round)}</span>`) +
-      `</table>` +
-      `<table class="envrc" dir="rtl"><tr><th colspan="3">استلام الظرف وإعادته</th></tr><tr><td>المراقب</td><td>التوقيع</td><td>وقت الاستلام</td></tr><tr><td></td><td></td><td></td></tr></table>` +
-      `<p class="envft">يُسلَّم الظرف مغلقاً، ولا يُفتح إلا داخل اللجنة في موعد الاختبار.</p></div>`);
+      (q.noSub ? '' : `<div class="envsub">${esc(x.sub)} <span>— ${GNAME[x.g]}</span></div>`) +
+      `<div class="envhero"><div><div class="enk">${esc(q.h1 || 'رقم اللجنة')}</div><div class="env-n">${c.no}</div></div>${q.noH2 ? '' : `<div><div class="enk">${esc(q.h2 || 'عدد طلاب اللجنة')}</div><div class="env-n">${cn}</div></div>`}</div>` +
+      (rows.length ? `<table class="envkv" dir="rtl">` + rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('') + `</table>` : '') +
+      (q.noRc ? '' : `<table class="envrc" dir="rtl"><tr><th colspan="3">${esc(q.rcT || 'استلام الظرف وإعادته')}</th></tr><tr>${['المراقب', 'التوقيع', 'وقت الاستلام'].map((d, i) => `<td>${esc(rcC[i] || d)}</td>`).join('')}</tr><tr><td></td><td></td><td></td></tr></table>`) +
+      (ft.trim() ? `<p class="envft">${esc(ft)}</p>` : '') + `</div>`);
   })));
   return out;
 }
+/* لوحة تحرير الظرف — في «خيارات النموذج» وفي المعاينة */
+function envQPanel() {
+  const q = envQ(), lb = q.lbl || {}, vl = q.val || {}, off = q.off || {}, rcC = q.rcC || [];
+  const inp = (path, v, ph, w) => `<input class="in" data-envq="${path}" value="${esc(v || '')}" placeholder="${esc(ph)}"${w ? ` style="${w}"` : ''}>`;
+  const chk = (path, on, l) => `<label class="envck"><input type="checkbox" data-envq="${path}" data-inv="1"${on ? ' checked' : ''}> ${l}</label>`;
+  return `<div class="envp"><div class="tsh">✉ تحرير الظرف <small class="mut">— الخانة الفارغة تعني القيمة التلقائية</small></div>
+  <input class="in" data-tt="qEnv" data-orig="ظرف أسئلة الطلاب" value="${esc(((S.s.ttl || {}).qEnv || {})['ظرف أسئلة الطلاب'] || 'ظرف أسئلة الطلاب')}" placeholder="عنوان الظرف">
+  <div class="envg">${chk('noSub', !q.noSub, 'سطر المادة والصف')}${chk('noH2', !q.noH2, 'بطاقة عدد الطلاب')}${chk('noRc', !q.noRc, 'خانة الاستلام')}</div>
+  <div class="envr2">${inp('h1', q.h1, 'رقم اللجنة')}${inp('h2', q.h2, 'عدد طلاب اللجنة')}</div>
+  <div class="tsh">صفوف البيانات</div>
+  ${ENVQ_ROWS.map(([k, l]) => `<div class="envr"><label class="envck"><input type="checkbox" data-envq="off.${k}" data-inv="1"${off[k] ? '' : ' checked'}></label>${inp('lbl.' + k, lb[k], l)}${inp('val.' + k, vl[k], 'تلقائي')}</div>`).join('')}
+  ${(q.add || []).map((r, j) => `<div class="envr"><button type="button" class="x" data-act="envDel" data-j="${j}" title="حذف">×</button>${inp('add.' + j + '.k', r.k, 'عنوان الصف')}${inp('add.' + j + '.v', r.v, 'القيمة')}</div>`).join('')}
+  <button type="button" class="btn sm ghost" data-act="envAdd">＋ صف جديد</button>
+  ${q.noRc ? '' : `<div class="tsh">خانة الاستلام</div>${inp('rcT', q.rcT, 'استلام الظرف وإعادته')}<div class="envr3">${['المراقب', 'التوقيع', 'وقت الاستلام'].map((d, i) => inp('rcC.' + i, rcC[i], d)).join('')}</div>`}
+  <div class="tsh">السطر الختامي <small class="mut">(امسحه لإخفائه)</small></div>
+  <input class="in" data-envq="ft" data-raw="1" value="${esc(q.ft == null ? ENVQ_FT : q.ft)}">
+  ${S.s.envQ && Object.keys(S.s.envQ).length ? `<div class="acts"><button type="button" class="btn sm ghost" data-act="envReset">استعادة الأصل</button></div>` : ''}</div>`;
+}
+function envQChanged(st = true) { save(); toast('حُفظ — يسري على كل الظروف'); if (st) { const b = $('#pvEnvBox'); if (b && !b.hidden) b.innerHTML = envQPanel(); $$('.envp').forEach(p => { if (!p.closest('#pvEnvBox')) p.outerHTML = envQPanel(); }); } setTimeout(pvRefresh, 0); }
 function aEnvPages(o) {
   const out = [];
   sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => {
@@ -5580,8 +5606,8 @@ function qbar(id, label, extra = '', opts) {
   /* شريط واحد نظيف: الاسم + زر المعاينة + «⚙ خيارات» مطوية تضم التاريخ والعنوان والتواقيع والأسماء */
   const isF = FORMS.some(f => f.id === id), hasFx = !!FX_FORMS[id];
   const fxn = hasFx ? ((fxOf(id).rm || []).length + fxAdds(id).length) : 0, sgc = isF && ((S.s.sg || {})[id] || Object.keys((S.s.ttl || {})[id] || {}).length);
-  const tags = [sum, fxn ? '👥 أسماء معدّلة' : '', sgc ? '✎ عنوان/تواقيع معدّلة' : ''].filter(Boolean).join(' · ');
-  const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (hasFx && !FX_PER[id] ? `<div class="qsec">${fxPanel(id)}</div>` : '');
+  const tags = [sum, fxn ? '👥 أسماء معدّلة' : '', sgc ? '✎ عنوان/تواقيع معدّلة' : '', id === 'qEnv' && S.s.envQ && Object.keys(S.s.envQ).length ? '✉ الظرف معدّل' : ''].filter(Boolean).join(' · ');
+  const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (id === 'qEnv' ? `<div class="qsec">${envQPanel()}</div>` : '') + (hasFx && !FX_PER[id] ? `<div class="qsec">${fxPanel(id)}</div>` : '');
   return `<div class="qbar q1"><span class="qlbl">${label}</span>${extra}<span class="sp1"></span>${PV_EDIT[id] && PV_EDIT[id] !== TAB ? `<button class="btn sm ghost qed" data-tab="${PV_EDIT[id]}" type="button" title="البيانات التي يُبنى عليها هذا النموذج">✎ ${PV_EDIT[id] === 'assign' ? 'الأسماء والمواد' : 'تعديل البيانات'}</button>` : ''}<button class="btn pri qgo" data-act="qopen" data-form="${id}"${od} type="button">🖨 معاينة وطباعة</button>${body ? `<details class="qopt" data-qo="${ok}"${QOPEN[ok] ? ' open' : ''}><summary>⚙ خيارات النموذج${tags ? ` <b>${esc(tags)}</b>` : ''}</summary><div class="qopts">${body}</div></details>` : ''}</div>` + (FX_PER[id] ? `<div class="fxinl" data-fxinl="${id}">${fxPanel(id)}</div>` : '');
 }
 let PV = null; var QOPEN = {}, PVCOLS = false;
@@ -5626,6 +5652,8 @@ function offPanel() {
   const f = (k, l) => `<label><span>${l}</span><input class="in" data-off="${k}" value="${esc(S.s[k] || '')}" placeholder="الاسم"></label>`;
   return `<div class="offp"><b>👤 المسؤولون في التواقيع</b><small>يُحفظ ويسري على كل النماذج</small>${f('principal', 'مدير المدرسة')}${f('eduDep', 'وكيل الشؤون التعليمية')}${f('stuDep', 'وكيل شؤون الطلاب')}</div>`;
 }
+let PVENV = false;
+function pvEnvBar() { const b = $('#pvEnv'), box = $('#pvEnvBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && PV.src.fid === 'qEnv'); b.classList.toggle('on', PVENV && !b.hidden); const show = PVENV && !b.hidden; box.hidden = !show; box.innerHTML = show ? envQPanel() : ''; }
 function pvOffBar() { const b = $('#pvOff'), box = $('#pvOffBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && PV.src.rebuild); const show = PVOFF && !b.hidden; box.hidden = !show; if (!show) box.innerHTML = ''; else if (!box.querySelector('.offp')) box.innerHTML = offPanel(); }
 function pvNamesBar() {
   const btn = $('#pvNames'), box = $('#pvNamesBox'); if (!btn || !box) return;
@@ -5663,7 +5691,7 @@ function openPreview(groups, name, orig) {
   orig = orig || groups; groups = applyCols(orig, name);
   const pages = groups.flatMap(g => g.pages.map(pg => ({ pg, land: !!g.land })));
   if (!pages.length) return toast('لا توجد بيانات تطابق اختيارك — جرّب اختيار صف أو مسار آخر', true);
-  const z = PV && PV.name === name ? PV.z : 0, src = orig.__src || null; PV = { groups, orig, name, pages, z, src, fid: src ? src.fid : undefined }; pvColsBar(); pvNamesBar(); pvOffBar(); pvEditBtn();
+  const z = PV && PV.name === name ? PV.z : 0, src = orig.__src || null; PV = { groups, orig, name, pages, z, src, fid: src ? src.fid : undefined }; pvColsBar(); pvNamesBar(); pvOffBar(); pvEnvBar(); pvEditBtn();
   $('#pvTitle').textContent = name.replace(/ - [^-]*$/, '');
   $('#pvCount').textContent = `${pages.length} صفحة`;
   const LIM = window.PV_LIM || 40;
@@ -6585,7 +6613,13 @@ document.addEventListener('change', async e => {
   if (el.dataset.sf) { SF[el.dataset.sf] = el.value; if (el.dataset.sf === 'g') SF.sec = 'all'; saveSF(); render(); return; }
   if (el.dataset.fd) { if (!S.s.fdate) S.s.fdate = {}; const k = el.dataset.fd, o = S.s.fdate[k] = S.s.fdate[k] || {}; o[el.dataset.f] = el.value;
     if (el.dataset.f === 'm' && el.value === 'fix' && !o.d) o.d = todayIso(); if (el.dataset.f === 'm' && el.value === 'all') delete S.s.fdate[k]; save(); render(); return; }
-  if (el.dataset.tt) { const id = el.dataset.tt, o = el.dataset.orig; S.s.ttl = S.s.ttl || {}; const m = S.s.ttl[id] = S.s.ttl[id] || {}; const v = el.value.trim(); if (!v || v === o.replace(/<[^>]+>/g, '')) delete m[o]; else m[o] = v; save(); return toast('حُفظ العنوان'); }
+  if (el.dataset.envq) { const pth = el.dataset.envq; if (el.type === 'checkbox') envQSet(pth, el.dataset.inv ? (el.checked ? '' : true) : el.checked || '');
+    else if (/^add\.\d+\./.test(pth)) { const [, j, f] = pth.split('.'); S.s.envQ = S.s.envQ || {}; const A = S.s.envQ.add = S.s.envQ.add || []; A[+j] = A[+j] || {}; A[+j][f] = el.value.trim(); }
+    else if (/^rcC\.\d$/.test(pth)) { S.s.envQ = S.s.envQ || {}; const A = S.s.envQ.rcC = S.s.envQ.rcC || []; A[+pth.slice(4)] = el.value.trim(); if (!A.some(Boolean)) delete S.s.envQ.rcC; }
+    else if (el.dataset.raw) { const v = el.value.trim(); S.s.envQ = S.s.envQ || {}; if (v === ENVQ_FT) delete S.s.envQ.ft; else S.s.envQ.ft = v; }
+    else envQSet(pth, el.value.trim());
+    return envQChanged(el.type === 'checkbox'); }
+  if (el.dataset.tt) { const id = el.dataset.tt, o = el.dataset.orig; S.s.ttl = S.s.ttl || {}; const m = S.s.ttl[id] = S.s.ttl[id] || {}; const v = el.value.trim(); if (!v || v === o.replace(/<[^>]+>/g, '')) delete m[o]; else m[o] = v; save(); setTimeout(pvRefresh, 0); return toast('حُفظ العنوان'); }
   if (el.dataset.sg) { const L = sgEdit(el.dataset.sg); const r = L[+el.dataset.j]; if (r) r[+el.dataset.p] = el.value.trim(); save(); return toast('حُفظت التواقيع'); }
   if (el.dataset.ins != null) { const L = String(S.s.instr || '').split('\n').filter(x => x.trim()); L[+el.dataset.ins] = el.value.replace(/\n/g, ' ').trim(); S.s.instr = L.filter(Boolean).join('\n'); save(); return render(); }
   if (el.dataset.ttlink != null) { const T = S.daily.tt, x = T.teachers[+el.dataset.ttlink]; if (!x) return; const v = el.value;
@@ -6771,6 +6805,10 @@ document.addEventListener('click', async e => {
     case 'pvCols': PVCOLS = !PVCOLS; return pvColsBar();
     case 'pvNames': PVNAMES = !(PVNAMES === null ? !!(PV && PV.src && FX_PER[PV.src.fid]) : PVNAMES); return pvNamesBar();
     case 'pvOff': PVOFF = !PVOFF; return pvOffBar();
+    case 'pvEnv': PVENV = !PVENV; return pvEnvBar();
+    case 'envAdd': { S.s.envQ = S.s.envQ || {}; (S.s.envQ.add = S.s.envQ.add || []).push({ k: '', v: '' }); return envQChanged(); }
+    case 'envDel': { const A = (S.s.envQ || {}).add || []; A.splice(+b.dataset.j, 1); if (!A.length) delete S.s.envQ.add; return envQChanged(); }
+    case 'envReset': { delete S.s.envQ; return envQChanged(); }
     case 'pvCol': case 'pvColAll': { if (!PV) return; const k = colKey(PV.name); S.s.colsHide = S.s.colsHide || {}; let h = S.s.colsHide[k] || [];
       h = a === 'pvColAll' ? [] : h.includes(b.dataset.v) ? h.filter(x => x !== b.dataset.v) : h.concat(b.dataset.v);
       if (h.length) S.s.colsHide[k] = h; else delete S.s.colsHide[k]; save(); const y = $('#pvBody').scrollTop; openPreview(PV.orig, PV.name); $('#pvBody').scrollTop = y; return; }
@@ -8879,7 +8917,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796882790';
+var BUILD_ID = '1796883147';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
