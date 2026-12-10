@@ -59,11 +59,19 @@ function portImpact() {
   D.forEach(d => d.pr.forEach((p, pi) => { const im = portImp(d, p); if ((p.t || '').trim() && (pfBen(p) || im)) rows.push({ d, p, b: pfBen(p), im }); }));
   return { rows, byD, tot: byD.reduce((a, x) => a + x.b, 0) };
 }
+/* المستفيدون في صفحة «أثر البرامج»: نص افتراضي «جميع أعضاء الهيئة التعليمية والطلاب»، أو مجموع الأعداد تلقائياً، أو رقم يدوي */
+const PF_BEN_TXT = 'جميع أعضاء الهيئة التعليمية والطلاب';
+function pfBenHead(tot) { const H = PO().benH || {}, m = H.m || 'txt';
+  if (m === 'num' && +H.n > 0) return { v: (+H.n).toLocaleString('en'), s: pfBenW(+H.n, 'مستفيد') + ' من البرامج', pe: 'benH.n', txt: 0 };
+  if (m === 'auto' && tot > 0) return { v: tot.toLocaleString('en'), s: pfBenW(tot, 'مستفيد') + ' من البرامج', txt: 0 };
+  return { v: (H.txt || '').trim() || PF_BEN_TXT, s: 'المستفيدون من البرامج', pe: 'benH.txt', txt: 1 }; }
+function portBenHCtl() { const H = PO().benH || {}, m = H.m || 'txt', tot = portImpact().tot;
+  return `<div class="pf-benh"><b>👥 المستفيدون في صفحة «أثر البرامج»</b><select class="in sm" data-pk="benH.m"><option value="txt"${m === 'txt' ? ' selected' : ''}>نص</option><option value="auto"${m === 'auto' ? ' selected' : ''}>مجموع أعداد البرامج تلقائياً${tot ? ' (' + tot.toLocaleString('en') + ')' : ''}</option><option value="num"${m === 'num' ? ' selected' : ''}>رقم أكتبه</option></select>${m === 'num' ? `<input class="in sm" data-pk="benH.n" value="${esc(H.n || '')}" inputmode="numeric" placeholder="مثال: 1250">` : m === 'txt' ? `<input class="in" data-pk="benH.txt" value="${esc(H.txt || '')}" placeholder="${PF_BEN_TXT}">` : tot ? '' : '<small>لا توجد أعداد مدخلة في البرامج بعد — سيظهر النص الافتراضي</small>'}</div>`; }
 function portImpactSlide() {
   const I = portImpact(); if (!I.rows.length) return '';
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
-  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً منفذاً ذا أثر</small></div>
-    <div class="pim-bars">${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
+  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l">${(B => `<div class="pim-k${B.txt ? ' t' : ''}"><b${B.pe ? ` data-pe="${B.pe}"` : ''}>${esc(B.v)}</b><small>${B.s}</small></div>`)(pfBenHead(I.tot))}<div class="pim-k s"><b>${I.rows.length}</b><small>${I.rows.length === 1 ? 'برنامج منفذ ذو أثر' : I.rows.length === 2 ? 'برنامجان منفذان ذوا أثر' : I.rows.length % 100 >= 3 && I.rows.length % 100 <= 10 ? 'برامج منفذة ذات أثر' : 'برنامجاً منفذاً ذا أثر'}</small></div>
+    ${I.byD.length ? '' : '<!--nobars-->'}<div class="pim-bars"${I.byD.length ? '' : ' hidden'}>${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
     <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 <i style="font-style:normal" data-pe="doms.${PO().doms.indexOf(x.d)}.pr.${x.d.pr.indexOf(x.p)}.ben">${x.b.toLocaleString('en')}</i></span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${portImpHtml(x.d, x.p)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
@@ -195,8 +203,8 @@ async function portPptx() {
     [[O1, 'تحصيلي علمي', '0EA5E9'], [O2, 'قدرات علمي', '8B5CF6']].filter(x => x[0]).forEach(([o, n, c], i) => { const y = 1.5 + i * 2.55; s.addShape(px.ShapeType.roundRect, { x: 8.6, y, w: 4.1, h: 2.35, fill: { color: 'FFFFFF' }, line: { color: c, width: 2 }, rectRadius: .12 }); T0(s, n, 8.75, y + .1, 3.8, { h: .4, fontSize: 13, bold: true, color: c }); T0(s, String(o.last), 8.75, y + .5, 3.8, { h: .8, fontSize: 34, bold: true, color: c }); T0(s, [o.natP != null ? `أعلى من ${o.natP}% وطنياً` : '', o.locP != null ? `أعلى من ${o.locP}% في الإدارة` : '', o.gap != null ? `${o.gap >= 0 ? 'فوق' : 'دون'} متوسط الإدارة بـ ${Math.abs(o.gap)}` : ''].filter(Boolean).join('\n'), 8.75, y + 1.3, 3.8, { h: 1, fontSize: 11, color: '334155', valign: 'top' }); }); } }
   };
   SEC.impact = async () => {
-  if (portSecOn('impact')) { const I = portImpact(); if (I.byD.length) { const s = base('أثر البرامج المنفذة'); s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
-    T0(s, I.tot.toLocaleString('en'), 8.5, 1.5, 4.2, { h: 1, fontSize: 44, bold: true, color: c1, align: 'center' }); T0(s, 'مستفيداً من البرامج', 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
+  if (portSecOn('impact')) { const I = portImpact(); if (I.rows.length) { const s = base('أثر البرامج المنفذة'); if (I.byD.length) s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
+    const BH = pfBenHead(I.tot); T0(s, BH.v, 8.5, 1.5, 4.2, { h: 1, fontSize: BH.txt ? 20 : 44, bold: true, color: c1, align: 'center' }); T0(s, BH.s, 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
     I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.im ? '\n✨ ' + x.im : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
   };
   SEC.domains = async () => {

@@ -159,16 +159,20 @@ function portVoicesCard() { const L = PO().voices || [];
     <button type="button" class="btn pri" data-pa="voAdd">＋ اقتباس</button><p class="hint">اقتباسات قصيرة صادقة من طلاب ومعلمين وأولياء أمور ومشرفين — تُظهر الأثر بلسان أصحابه. يُفضّل استئذان صاحب الاقتباس أو الاكتفاء بوصفه دون اسمه.</p>`; }
 
 /* ---------- ٤) خريطة الأثر ---------- */
+/* توسيع دلالي لنص الهدف: «بيئة آمنة» تعني الأمن والسلامة والإخلاء والصيانة، و«شراكة» تعني الأسرة والمجتمع... */
+const PF_GEXP = [[/امن|سلام/, 'الامن السلامه الاخلاء الطوارئ'], [/بيي/, 'البيئه المدرسيه المرافق الصيانه النظافه الفصول المعامل الصحه'], [/شراك|مجتمع|اسر/, 'الشراكه المجتمعيه الاسره اولياء الامور التواصل'], [/انضباط|قيم|سلوك/, 'الانضباط السلوك المواظبه القيم الوقائيه'], [/نواتج|تحصيل/, 'نتائج الاختبارات العلاجيه الاثرائيه القدرات التحصيلي'], [/مسار/, 'الارشاد الجامعي المسارات التخصصات والجامعات'], [/(التطوير|النمو|التنميه) المهني/, 'الدورات مجتمعات التعلم المهنيه الزيارات المتبادله الدروس التطبيقيه'], [/تدريس|ممارس/, 'استراتيجيات التدريس التعلم النشط التقويم البنايي التخطيط']];
+function pfGoalExp(t) { const n = normName(t || ''); return PF_GEXP.filter(([r]) => r.test(n)).map(x => x[1]).join(' '); }
 function portGmapLinks() {
   const P = PO(), D = portDoms(), G2 = P.goals.map((g, i) => ({ g, i })).filter(o => (o.g.t || '').trim()).slice(0, 8), PR = [];
   D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim()) PR.push({ k: d.id + '|' + pi, d, p, pi, toks: pfToks(p.t + ' ' + d.t + ' ' + (PF_DKW[d.id] || '')) }); }));
   return G2.map(({ g, i }) => { const man = P.gmap && P.gmap[i]; if (man) return { g, i, L: man.map(k => PR.find(x => x.k === k)).filter(Boolean) };
-    const T = pfToks(g.t + ' ' + (g.d || '')), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    const T = pfToks(g.t + ' ' + (g.d || '') + ' ' + pfGoalExp(g.t + ' ' + (g.d || ''))), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
     return { g, i, L: sc.slice(0, 3).map(o => o.x) }; });
 }
 function portGmapSlide() {
   const P = PO(), LK = portGmapLinks().filter(o => o.L.length); if (!LK.length) return '';
-  const progs = []; LK.forEach(o => o.L.forEach(x => { if (!progs.some(y => y.k === x.k)) progs.push(x); })); const PRS = progs.slice(0, 14);
+  /* كل هدف يُضمن له برامجه: توزيع دوري (برنامج من كل هدف بالتناوب) حتى ١٨ برنامجاً، فلا يبقى هدف بلا روابط */
+  const progs = []; for (let r = 0; r < 3; r++) LK.forEach(o => { const x = o.L[r]; if (x && !progs.some(y => y.k === x.k) && progs.length < 18) progs.push(x); }); const PRS = progs.slice().sort((a, b) => LK.findIndex(o => o.L.some(z => z.k === a.k)) - LK.findIndex(o => o.L.some(z => z.k === b.k)));
   const W = 269, H = 146, gh = Math.min(22, (H - 4 * (LK.length - 1)) / LK.length), ph = Math.min(14, (H - 2.5 * (PRS.length - 1)) / PRS.length), gy = i => (H - (LK.length * gh + (LK.length - 1) * 4)) / 2 + i * (gh + 4), py = i => (H - (PRS.length * ph + (PRS.length - 1) * 2.5)) / 2 + i * (ph + 2.5);
   const col = i => PF_GC[i % PF_GC.length], gx = W - 82, px0 = 106; let paths = '';
   LK.forEach((o, gi) => o.L.forEach(x => { const pi = PRS.findIndex(y => y.k === x.k); if (pi < 0) return; const y1 = gy(gi) + gh / 2, y2 = py(pi) + ph / 2; paths += `<path d="M${gx} ${y1} C${gx - 50} ${y1} ${px0 + 50} ${y2} ${px0} ${y2}" fill="none" stroke="${col(gi)}" stroke-width="${Math.max(.9, ph * .12)}" opacity=".55"/>`; }));

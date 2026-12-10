@@ -149,7 +149,7 @@ function pfClassify2(name, body, only) {
   const nm = o => { const d = P.doms.find(x => x.id === o.dom); return d ? (o.prog >= 0 && d.pr[o.prog] ? d.pr[o.prog].t : d.t) : ''; };
   return { dom: b0.dom, prog: b0.prog, s: b0.s, conf, top, alt: b1.s ? { dom: b1.dom, prog: b1.prog } : null, why: conf < 2 && b1.s ? `متردد بين «${nm(b0)}» و«${nm(b1)}» — اختر الأدق` : conf < 2 ? 'الدلائل قليلة — تأكد من الموضع' : '' };
 }
-function pfLearn(f) { const P = PO(); if (!f || f.dom === 'gen') return; const d = P.doms.find(x => x.id === f.dom); if (!d) return; const k = ((pfNameUseful(f.name) ? f.name + ' ' : '') + (f.txt || '')).slice(0, 400).trim(); if (k.length < 6) return;
+function pfLearn(f) { const P = PO(); if (!f || f.dom === 'gen') return; f.lock = 1; const d = P.doms.find(x => x.id === f.dom); if (!d) return; const k = ((pfNameUseful(f.name) ? f.name + ' ' : '') + (f.txt || '')).slice(0, 400).trim(); if (k.length < 6) return;
   P.learn = (P.learn || []).filter(L => L.fid !== f.id); P.learn.push({ fid: f.id, k, dom: d.id, pt: f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : '' }); if (P.learn.length > 300) P.learn.splice(0, P.learn.length - 300); }
 
 /* ---------- ٤) شاشة مراجعة التوزيع ---------- */
@@ -184,7 +184,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* ===== 🧠 إعادة القراءة والتوزيع الذكي: يقرأ كل شاهد من جديد (نص PDF/Word + قراءة الصور) ويقترح مكانه الأدق
    لا يلمس ما صحّحتَه بيدك، ويفتح شاشة المراجعة لما نقله مع إمكانية التراجع الكامل ===== */
 async function pfSmartRedistribute() {
-  const P = PO(), mine = new Set((P.learn || []).map(L => L.fid)), L = P.files.filter(f => (!mine.has(f.id) || /ندي ناصر/.test(normName((f.name || '') + ' ' + (f.txt || '')))) && P.doms.some(d => d.id === f.dom || f.dom === 'gen')), before = P.files.map(f => [f.id, f.dom, f.prog]), moved = [];
+  const P = PO(), mine = new Set((P.learn || []).map(L => L.fid)), L = P.files.filter(f => !f.lock && (!mine.has(f.id) || /ندي ناصر/.test(normName((f.name || '') + ' ' + (f.txt || '')))) && P.doms.some(d => d.id === f.dom || f.dom === 'gen')), before = P.files.map(f => [f.id, f.dom, f.prog]), moved = [];
   if (!L.length) return toast('كل الشواهد في أماكن حدّدتها بنفسك ✓');
   for (let i = 0; i < L.length; i++) { const f = L[i]; toast(`🧠 أقرأ الشاهد ${i + 1} من ${L.length}: ${String(f.name).slice(0, 34)}`);
     let t = f.txt || ''; if (t.replace(/\s/g, '').length < 120) { try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (b) { const fl = new File([b], f.name, { type: f.type || b.type }); const t2 = await pfReadText(fl); if (t2.length > t.length) { t = t2; f.txt = t2.slice(0, 1500); } } } catch (e) { } }

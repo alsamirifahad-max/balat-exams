@@ -2053,6 +2053,8 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 /* بطاقة البرنامج */
 .pmv.has{color:#0f766e}.pf-pdr td{background:#f8fafc}.pf-pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:6px 2px}.pf-pd label{font-size:.78rem;font-weight:700;color:var(--muted,#64748b)}.pf-pd label.w{grid-column:1/-1}.pf-pd .in{width:100%;margin-top:3px}
 /* صفحة الأثر */
+.pim-k.t b{font-size:15pt;line-height:1.35;white-space:normal}.pim-k.t{align-items:center;flex-direction:column;gap:1mm;text-align:center}
+.pf-benh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e5e7eb);width:100%}.pf-benh b{flex:1 1 100%;font-size:.9rem}.pf-benh .in{flex:1;min-width:140px}.pf-benh small{color:var(--muted,#64748b)}.pf-benh input[data-pk="benH.txt"]{flex:1 1 100%}
 .pim{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6mm}.pim-l{display:flex;flex-direction:column;gap:4mm}.pim-k{background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;border-radius:6mm;padding:4mm 6mm;display:flex;align-items:baseline;gap:4mm;box-shadow:0 4mm 10mm -6mm rgba(15,118,110,.8)}.pim-k b{font-size:30pt}.pim-k small{font-size:12pt;font-weight:700}.pim-k.s{background:#fff;color:#0f172a;border:.6mm solid #e2e8f0}.pim-k.s b{color:#7c3aed;font-size:22pt}
 .pim-bars{background:#fff;border-radius:6mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:2.6mm;box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35)}.pim-b{display:grid;grid-template-columns:42mm minmax(0,1fr) 16mm;align-items:center;gap:2.5mm;font-size:10.5pt;font-weight:700}.pim-b i{height:5mm;background:#f1f5f9;border-radius:99px;overflow:hidden}.pim-b em{display:block;height:100%;background:linear-gradient(90deg,var(--c),#0f172a);border-radius:99px}.pim-b>b{color:var(--c);text-align:left}
 .pim-r{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;align-content:start}.pim-c{background:#fff;border-radius:5mm;padding:3.5mm 4mm;border-top:1.6mm solid var(--c);box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35)}.pim-ch{display:flex;align-items:flex-start;gap:2mm}.pim-ch b{flex:1;font-size:12pt;line-height:1.4}.pim-ch span{background:var(--c);color:#fff;border-radius:99px;padding:.6mm 3mm;font-size:9.5pt;font-weight:800;white-space:nowrap}.pim-c small{display:block;color:#64748b;font-size:9pt;margin-top:1mm}.pim-c p{margin:1.5mm 0 0;font-size:10pt;line-height:1.6;color:#334155}
@@ -8981,7 +8983,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796891041';
+var BUILD_ID = '1796892720';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10543,7 +10545,7 @@ function vPort() {
     card('out', '🎯 نواتج التعلم الوطنية (قدرات وتحصيلي)', portOutCard(), 'استورد ملف المدرسة من بوابة «ترتيب» فتُقرأ الدرجات والترتيب، وتظهر قراءة تحليلية وتوصيات') +
     (portOccUpcoming(30).length ? card('occ', '📅 المناسبات القادمة', portOccCard(), 'أضف المناسبة برنامجاً في النشاط، وسيذكّرك النظام برفع شاهدها بعد انقضائها') : '') +
     card('doms', '🧩 محاور التميز التشغيلي ومجالاته', `<p class="hint">فعّل المجالات التي تريدها، وعدّل محاور التنفيذ والبرامج وأعدادها ومسؤوليها، وأرفق شواهد كل برنامج. يُولَّد لكل مجال باركود يفتح شواهده.</p>
-      <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domBuild">🧩 مجال جديد</button><div class="pf-impbar"><label class="pf-chk"><input type="checkbox" data-pa="impAuto" ${pfImpOn() ? 'checked' : ''}> ✨ <b>الأثر التلقائي</b> — لكل برنامج نُفّذ ولم تكتب أثره يُكتب أثر متوائم مع مجاله، مع عدد مستفيديه الحقيقي</label><button type="button" class="btn sm" data-pa="impAll" title="يكتب الأثر المقترح في خانة كل برنامج فارغ لتراجعه وتعدّله">✍️ اكتب الأثر المقترح في الخانات الفارغة</button></div>`) +
+      <div class="pf-doms">${P.doms.map((d, di) => portDomCard(d, di)).join('')}</div><button type="button" class="btn sm pri" data-pa="domBuild">🧩 مجال جديد</button><div class="pf-impbar"><label class="pf-chk"><input type="checkbox" data-pa="impAuto" ${pfImpOn() ? 'checked' : ''}> ✨ <b>الأثر التلقائي</b> — لكل برنامج نُفّذ ولم تكتب أثره يُكتب أثر متوائم مع مجاله، مع عدد مستفيديه الحقيقي</label><button type="button" class="btn sm" data-pa="impAll" title="يكتب الأثر المقترح في خانة كل برنامج فارغ لتراجعه وتعدّله">✍️ اكتب الأثر المقترح في الخانات الفارغة</button>${portBenHCtl()}</div>`) +
     card('files', '🗂️ الملفات والشواهد', portFilesHtml(), 'PDF · Word · Excel · صور — تُحفظ في حساب المدرسة وتُنشر برابط وباركود'), card);
 }
 function portPeopleList() {
@@ -10573,7 +10575,7 @@ function portFilesHtml() {
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
   const nRev = P.files.filter(f => f.auto).length;
   const gen = pfGenFiles();
-  return upl + (gen.length ? `<div class="pf-revb pf-genb"><span>📁 <b>${gen.length}</b> ${gen.length > 2 && gen.length < 11 ? 'شواهد' : 'شاهداً'} بلا مجال — ${gen.length === 1 ? 'لن يظهر' : 'لن تظهر'} في الملف حتى تضعها في مكانها</span><button type="button" class="btn sm pri" data-pa="genFix">🎯 ضعها في أماكنها</button></div>` : '') + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${pfStat(f)}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span>${pfIsRemote(f) ? `<button type="button" class="btn sm pf-reup" data-pa="fReup" data-id="${f.id}" title="الملف الأصلي ليس على هذا الجهاز ولم يُنشر — ارفع نسخة منه هنا ليبقى في مكانه نفسه">📤 ارفع نسخة منه</button>` : ''}<button type="button" class="btn sm pf-plc" data-pa="mvSheet" data-id="${f.id}" title="المس لنقل الشاهد — اقتراحات ذكية وبحث">🎯 ${esc(pfPlName(f.dom, f.prog))}</button><button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
+  return upl + (gen.length ? `<div class="pf-revb pf-genb"><span>📁 <b>${gen.length}</b> ${pfW(gen.length, 'شاهد')} بلا مجال — ${gen.length === 1 ? 'لن يظهر' : 'لن تظهر'} في الملف حتى تضعها في مكانها</span><button type="button" class="btn sm pri" data-pa="genFix">🎯 ضعها في أماكنها</button></div>` : '') + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${pfStat(f)}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span>${pfIsRemote(f) ? `<button type="button" class="btn sm pf-reup" data-pa="fReup" data-id="${f.id}" title="الملف الأصلي ليس على هذا الجهاز ولم يُنشر — ارفع نسخة منه هنا ليبقى في مكانه نفسه">📤 ارفع نسخة منه</button>` : ''}<button type="button" class="btn sm pf-plc" data-pa="mvSheet" data-id="${f.id}" title="المس لنقل الشاهد — اقتراحات ذكية وبحث">🎯 ${esc(pfPlName(f.dom, f.prog))}</button><button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
     `<div class="acts wrap"><button type="button" class="btn sm pri" data-pa="galOpen" data-dom="all">🖼️ عرض كل الشواهد كصور</button>${P.files.length ? `<button type="button" class="btn sm" data-pa="smartRe" title="يقرأ كل شاهد من جديد ويضعه في برنامجه الأدق — لا يلمس ما صحّحته بيدك">🧠 إعادة القراءة والتوزيع الذكي</button>` : ''}${(P.trash || []).length ? `<button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button>` : ''}${P.files.some(f => !f.up) ? '<button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button>' : ''}</div>`;
 }
 
@@ -10719,12 +10721,12 @@ async function pfAdd(files, dom, prog) {
     let D = dom, pr = prog, auto = 0, txt = '', conf = 3, why = '';
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
     else if (dom === 'auto' || prog === -2) { k++; if (nAuto > 1) toast(`🔎 قراءة الملف ${k} من ${nAuto}: ${file.name.slice(0, 40)}`); txt = await pfReadText(file); const c = pfClassify2(file.name, txt, dom === 'auto' ? null : dom); D = c.dom; pr = c.prog; conf = c.conf; auto = conf >= 2 ? 0 : 1; why = c.why || ''; if (!auto) nSure++; }
-    const id = pid(); await pfPut(id, file); const dt = pfIsImg(file) ? await pfExifDate(file) : 0; P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), lm: file.lastModified || 0, dt, up: 0, auto, conf, txt: txt.slice(0, 1500), why }); n++; if (auto) rev.push(id);
+    const id = pid(); await pfPut(id, file); const dt = pfIsImg(file) ? await pfExifDate(file) : 0; P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), lm: file.lastModified || 0, dt, lock: !auto && (fixed.has(file) || (dom !== 'auto' && prog !== -2)) ? 1 : 0, up: 0, auto, conf, txt: txt.slice(0, 1500), why }); n++; if (auto) rev.push(id);
     { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); pfRevDraw(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
   save(); render();
   if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع`, false); }
-  if (nSure) setTimeout(() => toast(`✅ ${nSure} ${nSure > 2 && nSure < 11 ? 'شواهد وُضعت' : 'شاهداً وُضع'} بثقة عالية واعتُمد تلقائياً${rev.length ? ` · ${rev.length} فقط تحتاج نظرتك` : ''}`), 1800);
+  if (nSure) setTimeout(() => toast(`✅ ${nSure} ${pfW(nSure, 'شاهد')} ${nSure > 2 && nSure < 11 ? 'وُضعت' : 'وُضع'} بثقة عالية واعتُمد تلقائياً${rev.length ? ` · ${rev.length} فقط تحتاج نظرتك` : ''}`), 1800);
   if (rev.length) pfRevOpen(rev);
   if (big.length) toast('ملفات كبيرة جداً لم تُرفق: ' + big.join('، '), true);
   pfPublish();
@@ -10776,6 +10778,9 @@ async function portImport(file) {
 }
 
 /* ===================== الأحداث ===================== */
+/* تمييز العدد بصيغة عربية صحيحة: ١ مفرد، ٢ مثنى، ٣–١٠ جمع، ١١+ مفرد منصوب */
+const PF_NW = { 'شاهد': ['شاهد', 'شاهدان', 'شواهد', 'شاهداً'], 'برنامج': ['برنامج', 'برنامجان', 'برامج', 'برنامجاً'], 'تنفيذ': ['تنفيذ', 'تنفيذان', 'تنفيذات', 'تنفيذاً'], 'طالب': ['طالب', 'طالبان', 'طلاب', 'طالباً'], 'معلم': ['معلم', 'معلمان', 'معلمين', 'معلماً'], 'إداري': ['إداري', 'إداريان', 'إداريين', 'إدارياً'], 'فصل': ['فصل', 'فصلان', 'فصول', 'فصلاً'], 'مجال': ['مجال', 'مجالان', 'مجالات', 'مجالاً'] };
+function pfW(n, k) { const F = PF_NW[k] || [k, k, k, k]; n = Math.abs(+n || 0); const r = n % 100; return n === 1 ? F[0] : n === 2 ? F[1] : r >= 3 && r <= 10 ? F[2] : F[3]; }
 function portSetPath(path, v) { const P = PO(), ks = path.split('.'); let o = P; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i]; if (o[k] == null) o[k] = /^\d+$/.test(ks[i + 1]) && k !== 'counts' && k !== 'cls' ? [] : {}; o = o[k]; } o[ks[ks.length - 1]] = v; }
 let PF_T = null;
 document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-pk]'); if (!el || TAB !== 'port') return; let v = el.value; if (/^out\./.test(el.dataset.pk) && !/\.reg$/.test(el.dataset.pk)) { clearTimeout(PF_T); PF_T = setTimeout(() => { save(); const y = scrollY, f = el.dataset.pk; render(); scrollTo(0, y); const n = document.querySelector(`[data-pk="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (_) { } } }, 900); return; } if (el.type === 'checkbox') v = el.checked ? 1 : 0; else if (el.dataset.lines) v = v.split('\n').map(x => x.trim()).filter(Boolean); else if (/^(counts|cls)\.|^(tchN|staffN)$|\.n$/.test(el.dataset.pk) && el.dataset.pk !== 'title' && !/^(ba|voices|story|team)\./.test(el.dataset.pk)) v = v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '');
@@ -11217,7 +11222,7 @@ function portDomInfo(d) {
           ${tiles ? `<div class="pin-tg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));padding:${rows <= 1 ? 16 : rows === 2 ? 3 : 0}mm ${cols <= 3 ? 6 : 0}mm;--sc:${sc.toFixed(2)};--sl:${Math.min(1.15, sc).toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-t" style="--k:${i % 2 ? dk : d.c}"><b>${v || '✓'}</b><span data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</span></div>`; }).join('')}</div>`
             : `<div class="pin-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-p"><span class="pin-n" style="background:${(k + i) % 2 ? dk : d.c}">${k + i + 1}</span><span class="pin-pi">${ICO(pfIcoK(p.t), 17, d.c, 2)}</span><b data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</b>${v ? `<em>نفذ ${v}</em>` : ''}</div>`; }).join('')}</div>`}</div>
         <div class="pin-q"><div class="pin-qh">${ICO('clip', 16, '#fff', 2.2)} شواهد التنفيذ</div>${qr ? `<div class="pin-qr">${qr}</div><small>${!d.url && PO().files.some(f => f.dom === d.id && !f.up) ? '⏳ يكتمل الرفع' : 'امسح الباركود'}</small>` : `<div class="pin-nq">${ICO('clip', 40, '#cbd5e1', 1.6)}</div><small>${nF ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}
-          <div class="pin-qs">${nF ? `<span><b>${nF}</b>شاهداً</span>` : ''}${nX ? `<span><b>${nX}</b>تنفيذاً</span>` : ''}</div></div>
+          <div class="pin-qs">${nF ? `<span><b>${nF}</b>${pfW(nF, 'شاهد')}</span>` : ''}${nX ? `<span><b>${nX}</b>${pfW(nX, 'تنفيذ')}</span>` : ''}</div></div>
       </div>
       <div class="pin-ft">${pfWave(d.c, u)}<span class="pin-bk">${ICO('book', 30, d.c, 1.8)}</span>${X.tag ? `<span class="pin-tag">${ICO('leaf', 15, d.c, 2.2)} <i data-pe="doms.${di}.tag" style="font-style:normal">${esc(X.tag)}</i></span>` : ''}</div></div>`;
     out.push(body);
@@ -11232,7 +11237,7 @@ function portDomCover(d) {
   return `<!--raw--><div class="ps ps-dcov${im ? ' has-img' : ''}" style="--c:${d.c};--dk:${dk};--dk2:${dk2}">${im ? `<div class="pdc-img" style="background-image:url(${im})"></div><div class="pdc-shade"></div>` : `<div class="pdc-bg"></div><div class="pdc-grid"></div><div class="pdc-rings"><i></i><i></i><i></i></div>`}
     <img class="pdc-logo" src="${LOGO.src}" alt="">${im ? '' : `<div class="pdc-ill">${ILL(PF_DILL[d.id] || 'bulb', 300)}</div>`}
     <div class="pdc-in"><small>${esc(S.s.school || '')}</small><div class="pdc-lb"><span data-pe="doms.${di}.t">${esc(d.t)}</span><i></i></div>
-      ${d.ax[0] ? `<p>${esc(d.ax[0])}</p>` : ''}<div class="pdc-k"><span><b>${portPrN(d)}</b>${esc(X.unit)}</span>${nX ? `<span><b>${nX}</b>تنفيذاً</span>` : ''}${nF ? `<span><b>${nF}</b>شاهداً</span>` : ''}</div>${X.tag ? `<em>${esc(X.tag)}</em>` : ''}</div>
+      ${d.ax[0] ? `<p>${esc(d.ax[0])}</p>` : ''}<div class="pdc-k"><span><b>${portPrN(d)}</b>${esc(X.unit)}</span>${nX ? `<span><b>${nX}</b>${pfW(nX, 'تنفيذ')}</span>` : ''}${nF ? `<span><b>${nF}</b>${pfW(nF, 'شاهد')}</span>` : ''}</div>${X.tag ? `<em>${esc(X.tag)}</em>` : ''}</div>
     <div class="ps-ft"><span>${esc(PO().title)}</span><span class="ps-pn"></span></div></div>`;
 }
 
@@ -11272,7 +11277,7 @@ function portEvPages(d) {
   portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
     for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
-      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 <i style="font-style:normal" data-pe="doms.${di}.pr.${g.key}.ben">${bn.toLocaleString('en')}</i> ${pfBenW(bn, pr.benU)}</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${portImpHtml(d, pr, 1)}</em>` : ''}</div>` : ''}</div>
+      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length === 1 ? 'شاهد واحد' : g.it.length === 2 ? 'شاهدان' : g.it.length + ' ' + pfW(g.it.length, 'شاهد')}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 <i style="font-style:normal" data-pe="doms.${di}.pr.${g.key}.ben">${bn.toLocaleString('en')}</i> ${pfBenW(bn, pr.benU)}</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${portImpHtml(d, pr, 1)}</em>` : ''}</div>` : ''}</div>
         ${portEvBody(d, g, part, k, sty)}</div>`); } });
   return out;
 }
@@ -11477,7 +11482,7 @@ function pfClassify2(name, body, only) {
   const nm = o => { const d = P.doms.find(x => x.id === o.dom); return d ? (o.prog >= 0 && d.pr[o.prog] ? d.pr[o.prog].t : d.t) : ''; };
   return { dom: b0.dom, prog: b0.prog, s: b0.s, conf, top, alt: b1.s ? { dom: b1.dom, prog: b1.prog } : null, why: conf < 2 && b1.s ? `متردد بين «${nm(b0)}» و«${nm(b1)}» — اختر الأدق` : conf < 2 ? 'الدلائل قليلة — تأكد من الموضع' : '' };
 }
-function pfLearn(f) { const P = PO(); if (!f || f.dom === 'gen') return; const d = P.doms.find(x => x.id === f.dom); if (!d) return; const k = ((pfNameUseful(f.name) ? f.name + ' ' : '') + (f.txt || '')).slice(0, 400).trim(); if (k.length < 6) return;
+function pfLearn(f) { const P = PO(); if (!f || f.dom === 'gen') return; f.lock = 1; const d = P.doms.find(x => x.id === f.dom); if (!d) return; const k = ((pfNameUseful(f.name) ? f.name + ' ' : '') + (f.txt || '')).slice(0, 400).trim(); if (k.length < 6) return;
   P.learn = (P.learn || []).filter(L => L.fid !== f.id); P.learn.push({ fid: f.id, k, dom: d.id, pt: f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : '' }); if (P.learn.length > 300) P.learn.splice(0, P.learn.length - 300); }
 
 /* ---------- ٤) شاشة مراجعة التوزيع ---------- */
@@ -11512,7 +11517,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* ===== 🧠 إعادة القراءة والتوزيع الذكي: يقرأ كل شاهد من جديد (نص PDF/Word + قراءة الصور) ويقترح مكانه الأدق
    لا يلمس ما صحّحتَه بيدك، ويفتح شاشة المراجعة لما نقله مع إمكانية التراجع الكامل ===== */
 async function pfSmartRedistribute() {
-  const P = PO(), mine = new Set((P.learn || []).map(L => L.fid)), L = P.files.filter(f => (!mine.has(f.id) || /ندي ناصر/.test(normName((f.name || '') + ' ' + (f.txt || '')))) && P.doms.some(d => d.id === f.dom || f.dom === 'gen')), before = P.files.map(f => [f.id, f.dom, f.prog]), moved = [];
+  const P = PO(), mine = new Set((P.learn || []).map(L => L.fid)), L = P.files.filter(f => !f.lock && (!mine.has(f.id) || /ندي ناصر/.test(normName((f.name || '') + ' ' + (f.txt || '')))) && P.doms.some(d => d.id === f.dom || f.dom === 'gen')), before = P.files.map(f => [f.id, f.dom, f.prog]), moved = [];
   if (!L.length) return toast('كل الشواهد في أماكن حدّدتها بنفسك ✓');
   for (let i = 0; i < L.length; i++) { const f = L[i]; toast(`🧠 أقرأ الشاهد ${i + 1} من ${L.length}: ${String(f.name).slice(0, 34)}`);
     let t = f.txt || ''; if (t.replace(/\s/g, '').length < 120) { try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (b) { const fl = new File([b], f.name, { type: f.type || b.type }); const t2 = await pfReadText(fl); if (t2.length > t.length) { t = t2; f.txt = t2.slice(0, 1500); } } } catch (e) { } }
@@ -11663,11 +11668,19 @@ function portImpact() {
   D.forEach(d => d.pr.forEach((p, pi) => { const im = portImp(d, p); if ((p.t || '').trim() && (pfBen(p) || im)) rows.push({ d, p, b: pfBen(p), im }); }));
   return { rows, byD, tot: byD.reduce((a, x) => a + x.b, 0) };
 }
+/* المستفيدون في صفحة «أثر البرامج»: نص افتراضي «جميع أعضاء الهيئة التعليمية والطلاب»، أو مجموع الأعداد تلقائياً، أو رقم يدوي */
+const PF_BEN_TXT = 'جميع أعضاء الهيئة التعليمية والطلاب';
+function pfBenHead(tot) { const H = PO().benH || {}, m = H.m || 'txt';
+  if (m === 'num' && +H.n > 0) return { v: (+H.n).toLocaleString('en'), s: pfBenW(+H.n, 'مستفيد') + ' من البرامج', pe: 'benH.n', txt: 0 };
+  if (m === 'auto' && tot > 0) return { v: tot.toLocaleString('en'), s: pfBenW(tot, 'مستفيد') + ' من البرامج', txt: 0 };
+  return { v: (H.txt || '').trim() || PF_BEN_TXT, s: 'المستفيدون من البرامج', pe: 'benH.txt', txt: 1 }; }
+function portBenHCtl() { const H = PO().benH || {}, m = H.m || 'txt', tot = portImpact().tot;
+  return `<div class="pf-benh"><b>👥 المستفيدون في صفحة «أثر البرامج»</b><select class="in sm" data-pk="benH.m"><option value="txt"${m === 'txt' ? ' selected' : ''}>نص</option><option value="auto"${m === 'auto' ? ' selected' : ''}>مجموع أعداد البرامج تلقائياً${tot ? ' (' + tot.toLocaleString('en') + ')' : ''}</option><option value="num"${m === 'num' ? ' selected' : ''}>رقم أكتبه</option></select>${m === 'num' ? `<input class="in sm" data-pk="benH.n" value="${esc(H.n || '')}" inputmode="numeric" placeholder="مثال: 1250">` : m === 'txt' ? `<input class="in" data-pk="benH.txt" value="${esc(H.txt || '')}" placeholder="${PF_BEN_TXT}">` : tot ? '' : '<small>لا توجد أعداد مدخلة في البرامج بعد — سيظهر النص الافتراضي</small>'}</div>`; }
 function portImpactSlide() {
   const I = portImpact(); if (!I.rows.length) return '';
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
-  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l"><div class="pim-k"><b>${I.tot.toLocaleString('en')}</b><small>مستفيداً من البرامج</small></div><div class="pim-k s"><b>${I.rows.length}</b><small>برنامجاً منفذاً ذا أثر</small></div>
-    <div class="pim-bars">${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
+  return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l">${(B => `<div class="pim-k${B.txt ? ' t' : ''}"><b${B.pe ? ` data-pe="${B.pe}"` : ''}>${esc(B.v)}</b><small>${B.s}</small></div>`)(pfBenHead(I.tot))}<div class="pim-k s"><b>${I.rows.length}</b><small>${I.rows.length === 1 ? 'برنامج منفذ ذو أثر' : I.rows.length === 2 ? 'برنامجان منفذان ذوا أثر' : I.rows.length % 100 >= 3 && I.rows.length % 100 <= 10 ? 'برامج منفذة ذات أثر' : 'برنامجاً منفذاً ذا أثر'}</small></div>
+    ${I.byD.length ? '' : '<!--nobars-->'}<div class="pim-bars"${I.byD.length ? '' : ' hidden'}>${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
     <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 <i style="font-style:normal" data-pe="doms.${PO().doms.indexOf(x.d)}.pr.${x.d.pr.indexOf(x.p)}.ben">${x.b.toLocaleString('en')}</i></span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${portImpHtml(x.d, x.p)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
@@ -11799,8 +11812,8 @@ async function portPptx() {
     [[O1, 'تحصيلي علمي', '0EA5E9'], [O2, 'قدرات علمي', '8B5CF6']].filter(x => x[0]).forEach(([o, n, c], i) => { const y = 1.5 + i * 2.55; s.addShape(px.ShapeType.roundRect, { x: 8.6, y, w: 4.1, h: 2.35, fill: { color: 'FFFFFF' }, line: { color: c, width: 2 }, rectRadius: .12 }); T0(s, n, 8.75, y + .1, 3.8, { h: .4, fontSize: 13, bold: true, color: c }); T0(s, String(o.last), 8.75, y + .5, 3.8, { h: .8, fontSize: 34, bold: true, color: c }); T0(s, [o.natP != null ? `أعلى من ${o.natP}% وطنياً` : '', o.locP != null ? `أعلى من ${o.locP}% في الإدارة` : '', o.gap != null ? `${o.gap >= 0 ? 'فوق' : 'دون'} متوسط الإدارة بـ ${Math.abs(o.gap)}` : ''].filter(Boolean).join('\n'), 8.75, y + 1.3, 3.8, { h: 1, fontSize: 11, color: '334155', valign: 'top' }); }); } }
   };
   SEC.impact = async () => {
-  if (portSecOn('impact')) { const I = portImpact(); if (I.byD.length) { const s = base('أثر البرامج المنفذة'); s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
-    T0(s, I.tot.toLocaleString('en'), 8.5, 1.5, 4.2, { h: 1, fontSize: 44, bold: true, color: c1, align: 'center' }); T0(s, 'مستفيداً من البرامج', 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
+  if (portSecOn('impact')) { const I = portImpact(); if (I.rows.length) { const s = base('أثر البرامج المنفذة'); if (I.byD.length) s.addChart(px.ChartType.bar, [{ name: 'المستفيدون', labels: I.byD.map(x => x.d.t), values: I.byD.map(x => x.b) }], { x: .6, y: 1.4, w: 7.4, h: 5.1, barDir: 'bar', chartColors: I.byD.map(x => h(x.d.c)), showValue: true, catAxisLabelFontFace: FAM, catAxisLabelFontSize: 13, valAxisHidden: true, valGridLine: { style: 'none' } });
+    const BH = pfBenHead(I.tot); T0(s, BH.v, 8.5, 1.5, 4.2, { h: 1, fontSize: BH.txt ? 20 : 44, bold: true, color: c1, align: 'center' }); T0(s, BH.s, 8.5, 2.45, 4.2, { h: .45, fontSize: 14, color: '475569', align: 'center' });
     I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 4).forEach((x, i) => T0(s, `${x.p.t}${x.b ? ' — ' + x.b + ' مستفيداً' : ''}${x.im ? '\n✨ ' + x.im : ''}`, 8.5, 3.1 + i * .9, 4.2, { h: .82, fontSize: 11, color: '1E293B', fill: { color: 'FFFFFF' }, line: { color: h(x.d.c), width: 1 }, valign: 'top' })); } }
   };
   SEC.domains = async () => {
@@ -12089,7 +12102,7 @@ async function portQA(silent) {
   portDoms().forEach(d => { const pr = d.pr.filter(p => (p.t || '').trim()); if (!pr.length) add(2, 0, `مجال «${d.t}» بلا برامج`, { l: 'أضف البرامج', a: 'go', k: 'doms' }); else if (!portFN(d)) add(1, 0, `مجال «${d.t}» بلا شواهد`, { l: 'ارفع شواهده', a: 'go', k: 'files' }); const nf = pr.filter(p => !P.files.some(f => f.dom === d.id && f.prog === d.pr.indexOf(p))).length; if (portFN(d) && nf > 2) add(0, 0, `مجال «${d.t}»: ${nf} برامج بلا شواهد`, null); });
   if (!portOutStats('t') && !portOutStats('q')) add(1, 0, 'نواتج القدرات والتحصيلي غير مضافة', { l: 'أضف ملف «ترتيب»', a: 'go', k: 'out' });
   if (!P.cover) add(0, 0, 'الغلاف بلا صورة للمدرسة — صورة حقيقية تمنحه حضوراً أقوى', { l: 'أضف صورة', a: 'go', k: 'covers' });
-  { const g = pfGenFiles(); if (g.length) add(2, 0, `${g.length} ${g.length > 2 && g.length < 11 ? 'شواهد' : 'شاهداً'} بلا مجال — لن ${g.length === 1 ? 'يظهر' : 'تظهر'} في الملف: ${g.slice(0, 3).map(f => '«' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 30) + '»').join('، ')}${g.length > 3 ? '…' : ''}`, { l: 'ضعها في أماكنها', a: 'gen' }); }
+  { const g = pfGenFiles(); if (g.length) add(2, 0, `${g.length} ${pfW(g.length, 'شاهد')} بلا مجال — لن ${g.length === 1 ? 'يظهر' : 'تظهر'} في الملف: ${g.slice(0, 3).map(f => '«' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 30) + '»').join('، ')}${g.length > 3 ? '…' : ''}`, { l: 'ضعها في أماكنها', a: 'gen' }); }
   if (P.files.some(f => f.auto)) add(1, 0, `${P.files.filter(f => f.auto).length} شواهد لم يُعتمد توزيعها`, { l: 'راجع التوزيع', a: 'rev' });
   if (!portImpact().rows.length) add(0, 0, 'لا بيانات مستفيدين أو أثر للبرامج — صفحة «أثر البرامج» لن تظهر', { l: 'أضف بطاقات البرامج', a: 'go', k: 'doms' });
   /* دمج المكررات */
@@ -12293,16 +12306,20 @@ function portVoicesCard() { const L = PO().voices || [];
     <button type="button" class="btn pri" data-pa="voAdd">＋ اقتباس</button><p class="hint">اقتباسات قصيرة صادقة من طلاب ومعلمين وأولياء أمور ومشرفين — تُظهر الأثر بلسان أصحابه. يُفضّل استئذان صاحب الاقتباس أو الاكتفاء بوصفه دون اسمه.</p>`; }
 
 /* ---------- ٤) خريطة الأثر ---------- */
+/* توسيع دلالي لنص الهدف: «بيئة آمنة» تعني الأمن والسلامة والإخلاء والصيانة، و«شراكة» تعني الأسرة والمجتمع... */
+const PF_GEXP = [[/امن|سلام/, 'الامن السلامه الاخلاء الطوارئ'], [/بيي/, 'البيئه المدرسيه المرافق الصيانه النظافه الفصول المعامل الصحه'], [/شراك|مجتمع|اسر/, 'الشراكه المجتمعيه الاسره اولياء الامور التواصل'], [/انضباط|قيم|سلوك/, 'الانضباط السلوك المواظبه القيم الوقائيه'], [/نواتج|تحصيل/, 'نتائج الاختبارات العلاجيه الاثرائيه القدرات التحصيلي'], [/مسار/, 'الارشاد الجامعي المسارات التخصصات والجامعات'], [/(التطوير|النمو|التنميه) المهني/, 'الدورات مجتمعات التعلم المهنيه الزيارات المتبادله الدروس التطبيقيه'], [/تدريس|ممارس/, 'استراتيجيات التدريس التعلم النشط التقويم البنايي التخطيط']];
+function pfGoalExp(t) { const n = normName(t || ''); return PF_GEXP.filter(([r]) => r.test(n)).map(x => x[1]).join(' '); }
 function portGmapLinks() {
   const P = PO(), D = portDoms(), G2 = P.goals.map((g, i) => ({ g, i })).filter(o => (o.g.t || '').trim()).slice(0, 8), PR = [];
   D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim()) PR.push({ k: d.id + '|' + pi, d, p, pi, toks: pfToks(p.t + ' ' + d.t + ' ' + (PF_DKW[d.id] || '')) }); }));
   return G2.map(({ g, i }) => { const man = P.gmap && P.gmap[i]; if (man) return { g, i, L: man.map(k => PR.find(x => x.k === k)).filter(Boolean) };
-    const T = pfToks(g.t + ' ' + (g.d || '')), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    const T = pfToks(g.t + ' ' + (g.d || '') + ' ' + pfGoalExp(g.t + ' ' + (g.d || ''))), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
     return { g, i, L: sc.slice(0, 3).map(o => o.x) }; });
 }
 function portGmapSlide() {
   const P = PO(), LK = portGmapLinks().filter(o => o.L.length); if (!LK.length) return '';
-  const progs = []; LK.forEach(o => o.L.forEach(x => { if (!progs.some(y => y.k === x.k)) progs.push(x); })); const PRS = progs.slice(0, 14);
+  /* كل هدف يُضمن له برامجه: توزيع دوري (برنامج من كل هدف بالتناوب) حتى ١٨ برنامجاً، فلا يبقى هدف بلا روابط */
+  const progs = []; for (let r = 0; r < 3; r++) LK.forEach(o => { const x = o.L[r]; if (x && !progs.some(y => y.k === x.k) && progs.length < 18) progs.push(x); }); const PRS = progs.slice().sort((a, b) => LK.findIndex(o => o.L.some(z => z.k === a.k)) - LK.findIndex(o => o.L.some(z => z.k === b.k)));
   const W = 269, H = 146, gh = Math.min(22, (H - 4 * (LK.length - 1)) / LK.length), ph = Math.min(14, (H - 2.5 * (PRS.length - 1)) / PRS.length), gy = i => (H - (LK.length * gh + (LK.length - 1) * 4)) / 2 + i * (gh + 4), py = i => (H - (PRS.length * ph + (PRS.length - 1) * 2.5)) / 2 + i * (ph + 2.5);
   const col = i => PF_GC[i % PF_GC.length], gx = W - 82, px0 = 106; let paths = '';
   LK.forEach((o, gi) => o.L.forEach(x => { const pi = PRS.findIndex(y => y.k === x.k); if (pi < 0) return; const y1 = gy(gi) + gh / 2, y2 = py(pi) + ph / 2; paths += `<path d="M${gx} ${y1} C${gx - 50} ${y1} ${px0 + 50} ${y2} ${px0} ${y2}" fill="none" stroke="${col(gi)}" stroke-width="${Math.max(.9, ph * .12)}" opacity=".55"/>`; }));
@@ -12659,7 +12676,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (b.dataset.pa === 'impAll') { const snap = P.doms.map(d => d.pr.map(p => p.imp || '')); let n = 0; P.doms.forEach(d => d.pr.forEach(p => { if (!(p.imp || '').trim()) { const v = portImp(d, p) || ((p.t || '').trim() ? pfImpSug(d, p)[0] : ''); if (v) { p.imp = v; n++; } } }));
     save(); render(); pfToastU(`✨ كُتب الأثر لـ${n} برنامجاً — راجعه وعدّله كما تشاء`, () => { P.doms.forEach((d, i) => d.pr.forEach((p, j) => { p.imp = (snap[i] || [])[j] || ''; })); save(); render(); }); } });
 
-document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.pa !== 'impAuto' || TAB !== 'port') return; PO().impAuto = el.checked; save(); render(); toast(el.checked ? '✨ الأثر التلقائي مفعّل' : 'أُوقف الأثر التلقائي — يظهر ما كتبته فقط'); });
+document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.pk === 'benH.m' && TAB === 'port') { portSetPath('benH.m', el.value); save(); render(); return; } if (!el.dataset || el.dataset.pa !== 'impAuto' || TAB !== 'port') return; PO().impAuto = el.checked; save(); render(); toast(el.checked ? '✨ الأثر التلقائي مفعّل' : 'أُوقف الأثر التلقائي — يظهر ما كتبته فقط'); });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،

@@ -140,7 +140,7 @@ async function portQA(silent) {
   portDoms().forEach(d => { const pr = d.pr.filter(p => (p.t || '').trim()); if (!pr.length) add(2, 0, `مجال «${d.t}» بلا برامج`, { l: 'أضف البرامج', a: 'go', k: 'doms' }); else if (!portFN(d)) add(1, 0, `مجال «${d.t}» بلا شواهد`, { l: 'ارفع شواهده', a: 'go', k: 'files' }); const nf = pr.filter(p => !P.files.some(f => f.dom === d.id && f.prog === d.pr.indexOf(p))).length; if (portFN(d) && nf > 2) add(0, 0, `مجال «${d.t}»: ${nf} برامج بلا شواهد`, null); });
   if (!portOutStats('t') && !portOutStats('q')) add(1, 0, 'نواتج القدرات والتحصيلي غير مضافة', { l: 'أضف ملف «ترتيب»', a: 'go', k: 'out' });
   if (!P.cover) add(0, 0, 'الغلاف بلا صورة للمدرسة — صورة حقيقية تمنحه حضوراً أقوى', { l: 'أضف صورة', a: 'go', k: 'covers' });
-  { const g = pfGenFiles(); if (g.length) add(2, 0, `${g.length} ${g.length > 2 && g.length < 11 ? 'شواهد' : 'شاهداً'} بلا مجال — لن ${g.length === 1 ? 'يظهر' : 'تظهر'} في الملف: ${g.slice(0, 3).map(f => '«' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 30) + '»').join('، ')}${g.length > 3 ? '…' : ''}`, { l: 'ضعها في أماكنها', a: 'gen' }); }
+  { const g = pfGenFiles(); if (g.length) add(2, 0, `${g.length} ${pfW(g.length, 'شاهد')} بلا مجال — لن ${g.length === 1 ? 'يظهر' : 'تظهر'} في الملف: ${g.slice(0, 3).map(f => '«' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 30) + '»').join('، ')}${g.length > 3 ? '…' : ''}`, { l: 'ضعها في أماكنها', a: 'gen' }); }
   if (P.files.some(f => f.auto)) add(1, 0, `${P.files.filter(f => f.auto).length} شواهد لم يُعتمد توزيعها`, { l: 'راجع التوزيع', a: 'rev' });
   if (!portImpact().rows.length) add(0, 0, 'لا بيانات مستفيدين أو أثر للبرامج — صفحة «أثر البرامج» لن تظهر', { l: 'أضف بطاقات البرامج', a: 'go', k: 'doms' });
   /* دمج المكررات */

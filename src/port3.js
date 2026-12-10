@@ -67,7 +67,7 @@ function portDomInfo(d) {
           ${tiles ? `<div class="pin-tg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));padding:${rows <= 1 ? 16 : rows === 2 ? 3 : 0}mm ${cols <= 3 ? 6 : 0}mm;--sc:${sc.toFixed(2)};--sl:${Math.min(1.15, sc).toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-t" style="--k:${i % 2 ? dk : d.c}"><b>${v || '✓'}</b><span data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</span></div>`; }).join('')}</div>`
             : `<div class="pin-g" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--sc:${sc.toFixed(2)}">${part.map(({ p, pi }, i) => { const v = portPN(d, pi); return `<div class="pin-p"><span class="pin-n" style="background:${(k + i) % 2 ? dk : d.c}">${k + i + 1}</span><span class="pin-pi">${ICO(pfIcoK(p.t), 17, d.c, 2)}</span><b data-pe="doms.${di}.pr.${pi}.t">${esc(p.t)}</b>${v ? `<em>نفذ ${v}</em>` : ''}</div>`; }).join('')}</div>`}</div>
         <div class="pin-q"><div class="pin-qh">${ICO('clip', 16, '#fff', 2.2)} شواهد التنفيذ</div>${qr ? `<div class="pin-qr">${qr}</div><small>${!d.url && PO().files.some(f => f.dom === d.id && !f.up) ? '⏳ يكتمل الرفع' : 'امسح الباركود'}</small>` : `<div class="pin-nq">${ICO('clip', 40, '#cbd5e1', 1.6)}</div><small>${nF ? 'تُنشر عند المزامنة' : 'أرفق الشواهد'}</small>`}
-          <div class="pin-qs">${nF ? `<span><b>${nF}</b>شاهداً</span>` : ''}${nX ? `<span><b>${nX}</b>تنفيذاً</span>` : ''}</div></div>
+          <div class="pin-qs">${nF ? `<span><b>${nF}</b>${pfW(nF, 'شاهد')}</span>` : ''}${nX ? `<span><b>${nX}</b>${pfW(nX, 'تنفيذ')}</span>` : ''}</div></div>
       </div>
       <div class="pin-ft">${pfWave(d.c, u)}<span class="pin-bk">${ICO('book', 30, d.c, 1.8)}</span>${X.tag ? `<span class="pin-tag">${ICO('leaf', 15, d.c, 2.2)} <i data-pe="doms.${di}.tag" style="font-style:normal">${esc(X.tag)}</i></span>` : ''}</div></div>`;
     out.push(body);
@@ -82,7 +82,7 @@ function portDomCover(d) {
   return `<!--raw--><div class="ps ps-dcov${im ? ' has-img' : ''}" style="--c:${d.c};--dk:${dk};--dk2:${dk2}">${im ? `<div class="pdc-img" style="background-image:url(${im})"></div><div class="pdc-shade"></div>` : `<div class="pdc-bg"></div><div class="pdc-grid"></div><div class="pdc-rings"><i></i><i></i><i></i></div>`}
     <img class="pdc-logo" src="${LOGO.src}" alt="">${im ? '' : `<div class="pdc-ill">${ILL(PF_DILL[d.id] || 'bulb', 300)}</div>`}
     <div class="pdc-in"><small>${esc(S.s.school || '')}</small><div class="pdc-lb"><span data-pe="doms.${di}.t">${esc(d.t)}</span><i></i></div>
-      ${d.ax[0] ? `<p>${esc(d.ax[0])}</p>` : ''}<div class="pdc-k"><span><b>${portPrN(d)}</b>${esc(X.unit)}</span>${nX ? `<span><b>${nX}</b>تنفيذاً</span>` : ''}${nF ? `<span><b>${nF}</b>شاهداً</span>` : ''}</div>${X.tag ? `<em>${esc(X.tag)}</em>` : ''}</div>
+      ${d.ax[0] ? `<p>${esc(d.ax[0])}</p>` : ''}<div class="pdc-k"><span><b>${portPrN(d)}</b>${esc(X.unit)}</span>${nX ? `<span><b>${nX}</b>${pfW(nX, 'تنفيذ')}</span>` : ''}${nF ? `<span><b>${nF}</b>${pfW(nF, 'شاهد')}</span>` : ''}</div>${X.tag ? `<em>${esc(X.tag)}</em>` : ''}</div>
     <div class="ps-ft"><span>${esc(PO().title)}</span><span class="ps-pn"></span></div></div>`;
 }
 
@@ -122,7 +122,7 @@ function portEvPages(d) {
   portEvItems(d).forEach(g => { const sty = portEvStyle(d), per = sty === 'timeline' ? 4 : sty === 'polaroid' ? 6 : sty === 'mosaic' ? 5 : g.it.length <= 7 ? 7 : 6;
     for (let k = 0; k < g.it.length; k += per) { const part = g.it.slice(k, k + per);
       const pr = g.key >= 0 ? d.pr[g.key] : null, di = PO().doms.indexOf(d), bn = pr ? pfBen(pr) : 0;
-      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length} ${g.it.length > 2 && g.it.length < 11 ? 'شواهد' : 'شاهداً'}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 <i style="font-style:normal" data-pe="doms.${di}.pr.${g.key}.ben">${bn.toLocaleString('en')}</i> ${pfBenW(bn, pr.benU)}</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${portImpHtml(d, pr, 1)}</em>` : ''}</div>` : ''}</div>
+      out.push(`<div class="pev" style="${pfv(d.c)}"><div class="pev-hw"><div class="pev-h"><b${g.key >= 0 ? ` data-pe="doms.${di}.pr.${g.key}.t"` : ''}>${esc(g.t)}</b>${k ? ' <small>(تابع)</small>' : ''}<span>${ICO(pfIcoK(g.t), 16, d.c, 2.2)} ${g.it.length === 1 ? 'شاهد واحد' : g.it.length === 2 ? 'شاهدان' : g.it.length + ' ' + pfW(g.it.length, 'شاهد')}</span></div>${pr && (pr.date || pr.tgt || bn || portImp(d, pr, 1)) ? `<div class="pev-m">${pr.date ? `<span>📅 ${esc(pr.date)}</span>` : ''}${pr.tgt ? `<span>🎯 ${esc(pr.tgt)}</span>` : ''}${bn ? `<span class="b">👥 <i style="font-style:normal" data-pe="doms.${di}.pr.${g.key}.ben">${bn.toLocaleString('en')}</i> ${pfBenW(bn, pr.benU)}</span>` : ''}${portImp(d, pr, 1) ? `<em>✨ ${portImpHtml(d, pr, 1)}</em>` : ''}</div>` : ''}</div>
         ${portEvBody(d, g, part, k, sty)}</div>`); } });
   return out;
 }
