@@ -421,15 +421,21 @@ body.noscroll{overflow:hidden}
 .page table.envkv th{width:32%;white-space:nowrap;background:#d9e2f3;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envkv td{font-weight:800}
 .page .envkv .ed{font-weight:600;font-size:14pt;color:#333;margin-inline-start:4mm;unicode-bidi:isolate}
 .page .envkv .et{font-weight:600;font-size:14pt;color:#333;margin-inline-start:4mm;direction:ltr;unicode-bidi:isolate}
-.page table.envrc{width:100%;border-collapse:collapse;margin-top:auto}
-.page table.envrc th,.page table.envrc td{border:1.2px solid #333;text-align:center;font-size:13pt;width:33.3%}
+.page .cvbot{margin-top:auto;display:flex;flex-direction:column;gap:5mm;padding-top:4mm}
+.page table.envrc{width:100%;border-collapse:collapse}
+.page table.envrc th,.page table.envrc td{border:1.2px solid #333;text-align:center;font-size:13pt}
 .page table.envrc th{background:#0f4c5c;color:#fff;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page table.envrc tr:nth-child(2) td{background:#d9e2f3;font-weight:800;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envrc tr:nth-child(3) td{height:18mm}
+.page table.envrc tr.cvh td{background:#d9e2f3;font-weight:800;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envrc tr.cvv td{height:15mm;font-size:14pt;font-weight:800}
+.page table.cvst td{height:10.5mm}.page table.cvst td.cvl{width:28%;background:#d9e2f3;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page .cvban{align-self:center;min-width:56%;margin:5mm 0 7mm;text-align:center;border:3px solid #0f4c5c;border-radius:8mm;background:#fff;padding:2mm}
+.page .cvban span{display:block;border:1.5px solid #0f4c5c;border-radius:6mm;background:#e4eff3;padding:2.5mm 14mm;font-size:33pt;font-weight:800;color:#0f4c5c;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page table.cvd th,.page table.cvd td{height:12mm;font-size:15pt}
+.page table.cvkv th,.page table.cvkv td{height:11.6mm;font-size:15.5pt}.page table.cvkv th{width:30%}
 .page .envft{text-align:center;font-size:12pt;font-weight:700;color:#0f4c5c;margin:4mm 0 2mm}
 .envp{display:flex;flex-direction:column;gap:6px}.envp .in{min-width:0}
 .envg{display:flex;flex-wrap:wrap;gap:6px 14px}.envck{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer}.envck input{width:20px;height:20px}
 .envr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center}.envr .x{width:28px;height:28px}
-.envr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.envr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.envr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cvhr{display:flex;gap:6px;align-items:center}.cvhr .in{flex:1}.cvf{display:flex;flex-direction:column;gap:3px;font-size:.82rem}.cvb{display:flex;flex-direction:column;gap:6px}.envr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pvenv{max-height:46vh;overflow:auto}
 /* النوافذ */
 .modal{position:fixed;inset:0;background:rgba(5,20,24,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -2227,7 +2233,7 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 <div class="pvmodal" id="pvModal" hidden role="dialog" aria-label="معاينة قبل الطباعة">
   <div class="pvbar">
     <div class="pvt"><b id="pvTitle">معاينة</b><span id="pvCount"></span></div><button class="pvx" data-act="pvClose" type="button" aria-label="إغلاق">✕</button>
-    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm ghost" data-act="pvEnv" id="pvEnv" type="button" hidden>✉ تحرير الظرف</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
+    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm ghost" data-act="pvEnv" id="pvEnv" type="button" hidden>✎ تحرير النموذج</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
   </div>
   <div class="pvcols" id="pvCols" hidden></div>
   <div class="pvnames" id="pvNamesBox" hidden></div>

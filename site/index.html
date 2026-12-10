@@ -421,15 +421,21 @@ body.noscroll{overflow:hidden}
 .page table.envkv th{width:32%;white-space:nowrap;background:#d9e2f3;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envkv td{font-weight:800}
 .page .envkv .ed{font-weight:600;font-size:14pt;color:#333;margin-inline-start:4mm;unicode-bidi:isolate}
 .page .envkv .et{font-weight:600;font-size:14pt;color:#333;margin-inline-start:4mm;direction:ltr;unicode-bidi:isolate}
-.page table.envrc{width:100%;border-collapse:collapse;margin-top:auto}
-.page table.envrc th,.page table.envrc td{border:1.2px solid #333;text-align:center;font-size:13pt;width:33.3%}
+.page .cvbot{margin-top:auto;display:flex;flex-direction:column;gap:5mm;padding-top:4mm}
+.page table.envrc{width:100%;border-collapse:collapse}
+.page table.envrc th,.page table.envrc td{border:1.2px solid #333;text-align:center;font-size:13pt}
 .page table.envrc th{background:#0f4c5c;color:#fff;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page table.envrc tr:nth-child(2) td{background:#d9e2f3;font-weight:800;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envrc tr:nth-child(3) td{height:18mm}
+.page table.envrc tr.cvh td{background:#d9e2f3;font-weight:800;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page table.envrc tr.cvv td{height:15mm;font-size:14pt;font-weight:800}
+.page table.cvst td{height:10.5mm}.page table.cvst td.cvl{width:28%;background:#d9e2f3;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page .cvban{align-self:center;min-width:56%;margin:5mm 0 7mm;text-align:center;border:3px solid #0f4c5c;border-radius:8mm;background:#fff;padding:2mm}
+.page .cvban span{display:block;border:1.5px solid #0f4c5c;border-radius:6mm;background:#e4eff3;padding:2.5mm 14mm;font-size:33pt;font-weight:800;color:#0f4c5c;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page table.cvd th,.page table.cvd td{height:12mm;font-size:15pt}
+.page table.cvkv th,.page table.cvkv td{height:11.6mm;font-size:15.5pt}.page table.cvkv th{width:30%}
 .page .envft{text-align:center;font-size:12pt;font-weight:700;color:#0f4c5c;margin:4mm 0 2mm}
 .envp{display:flex;flex-direction:column;gap:6px}.envp .in{min-width:0}
 .envg{display:flex;flex-wrap:wrap;gap:6px 14px}.envck{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer}.envck input{width:20px;height:20px}
 .envr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center}.envr .x{width:28px;height:28px}
-.envr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.envr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.envr2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cvhr{display:flex;gap:6px;align-items:center}.cvhr .in{flex:1}.cvf{display:flex;flex-direction:column;gap:3px;font-size:.82rem}.cvb{display:flex;flex-direction:column;gap:6px}.envr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pvenv{max-height:46vh;overflow:auto}
 /* النوافذ */
 .modal{position:fixed;inset:0;background:rgba(5,20,24,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -2227,7 +2233,7 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 <div class="pvmodal" id="pvModal" hidden role="dialog" aria-label="معاينة قبل الطباعة">
   <div class="pvbar">
     <div class="pvt"><b id="pvTitle">معاينة</b><span id="pvCount"></span></div><button class="pvx" data-act="pvClose" type="button" aria-label="إغلاق">✕</button>
-    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm ghost" data-act="pvEnv" id="pvEnv" type="button" hidden>✉ تحرير الظرف</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
+    <div class="pva"><button class="btn pri pvp" data-act="pvPrint" type="button">🖨 طباعة</button><button class="btn sm ghost" data-act="pvEnv" id="pvEnv" type="button" hidden>✎ تحرير النموذج</button><button class="btn sm" data-act="pvPdf" type="button">PDF</button><button class="btn sm" data-act="pvWord" type="button">Word</button><button class="btn sm" data-act="pvExcel" type="button">Excel</button><button class="btn sm ghost" data-act="pvEdit" id="pvEdit" type="button" hidden>✎ تعديل البيانات</button><button class="btn sm ghost" data-act="pvNames" id="pvNames" type="button" hidden>👥 الأسماء</button><button class="btn sm ghost" data-act="pvOff" id="pvOff" type="button" hidden>👤 المدير والوكيل</button><button class="btn sm ghost" data-act="pvCols" type="button">☰ الخانات</button><button class="btn sm ghost" data-act="pvZoom" type="button">🔍 تكبير</button></div>
   </div>
   <div class="pvcols" id="pvCols" hidden></div>
   <div class="pvnames" id="pvNamesBox" hidden></div>
@@ -4983,7 +4989,7 @@ const FORMS = [
   { id: 'gradeStmt', grp: 'المعلمون والأسئلة', t: 'بيان توزيع الدرجات', build: () => [title('بيان توزيع الدرجات', yearLine()) + gsContent(false)] },
   { id: 'openEnv', grp: 'الأعمال اليومية', t: 'محضر فتح مظروف أسئلة', opts: ['ses'], build: o => sesOpt(o).map(openEnvPage) },
   { id: 'agree', grp: 'الأعمال اليومية', t: 'محضر اتفاقية التصحيح وسلامة الأسئلة', opts: ['ses'], build: o => sesOpt(o).map(agreePage) },
-  { id: 'qEnv', grp: 'الأعمال اليومية', t: 'ظرف أسئلة الطلاب (لكل لجنة)', opts: ['ses', 'com'], build: o => qEnvPages(o) },
+  { id: 'qEnv', grp: 'الأعمال اليومية', t: 'ظرف أسئلة الطلاب', opts: ['ses', 'com'], build: o => qEnvPages(o) },
   { id: 'aEnv', grp: 'الأعمال اليومية', t: 'ظرف أوراق إجابات الطلاب (لكل مادة)', opts: ['ses'], build: o => aEnvPages(o) },
   { id: 'specialRoll', grp: 'الأعمال اليومية', t: 'بيان القوائم الخاصة (الأسماء واللجان)', opts: ['list'], build: o => specialRollPages(o) },
   { id: 'special', grp: 'الأعمال اليومية', t: 'القوائم الخاصة (انتساب / عوق بصري)', opts: ['list'], build: o => specialPages(o) },
@@ -4998,6 +5004,8 @@ const FORMS = [
   { id: 'tList', grp: 'المعلمون والأسئلة', t: 'كشف بأسماء المعلمين مع التوقيع', opts: ['dens'], build: () => tListPages() },
   { id: 'receipt', grp: 'المعلمون والأسئلة', t: 'بيان استلام أسئلة الاختبارات من المعلمين', build: () => [title('بيان استلام أسئلة الاختبارات من المعلمين', yearLine()) + receiptTable()] },
   { id: 'assign', grp: 'المعلمون والأسئلة', t: 'تكليف وضع أسئلة الاختبارات', opts: ['grade', 'gs'], build: o => assignPages(o) },
+  { id: 'qCov', grp: 'المعلمون والأسئلة', t: 'غلاف نموذج الأسئلة', opts: ['ses'], build: o => covPages('qCov', o) },
+  { id: 'aCov', grp: 'المعلمون والأسئلة', t: 'غلاف نموذج الإجابة', opts: ['ses'], build: o => covPages('aCov', o) },
   { id: 'complete', grp: 'المعلمون والأسئلة', t: 'إقرار إنهاء المقرر الدراسي', opts: ['grade'], build: o => completePages(o) },
   { id: 'correct', grp: 'اللجان', t: 'توزيع الطلاب على لجان الاختبارات (حسب المادة والمعلم)', opts: ['grade'], build: o => correctPages(o) },
   { id: 'obsInstr', grp: 'المعلمون والأسئلة', t: 'تعليمات ملاحظي اللجان مع توقيع المعلمين', build: () => obsInstrPages() },
@@ -5013,7 +5021,7 @@ const FORMS = [
   { id: 'errQ', grp: 'المحاضر والنماذج', t: 'محضر اكتشاف خطأ في الأسئلة', opts: ['copies'], build: o => rep(o, () => errPage('الأسئلة')) },
   { id: 'errA', grp: 'المحاضر والنماذج', t: 'محضر اكتشاف خطأ في الإجابة النموذجية', opts: ['copies'], build: o => rep(o, () => errPage('الإجابة النموذجية')) },
   { id: 'qData', grp: 'المحاضر والنماذج', t: 'البيانات الأولية لورقة الأسئلة', opts: ['grade'], build: o => subjectPages(o, qDataPage) },
-  { id: 'qOrig', grp: 'المحاضر والنماذج', t: 'ظرف أصل الأسئلة / أصل الإجابة النموذجية', opts: ['grade'], build: o => subjectPages(o, origEnvPage) },
+  { id: 'qOrig', grp: 'المحاضر والنماذج', t: 'ظرف أصل الأسئلة / أصل الإجابة النموذجية', opts: ['grade'], build: o => origPages(o) },
   { id: 'gradeEst', grp: 'المحاضر والنماذج', t: 'بيان تقدير الدرجات', opts: ['grade'], build: o => subjectPages(o, gradeEstPage) },
   { id: 'stuGuide', grp: 'المحاضر والنماذج', t: 'إرشادات هامة للطلاب', build: () => [stuGuidePage()] }
 ];
@@ -5187,47 +5195,99 @@ function agreePage(se) {
     `<p class="txt">تم مراجعة نموذج الأسئلة مع نموذج الإجابة وتبين لنا صحة وسلامة فقرات الأسئلة وفق جدول المواصفات وخلوها من الأخطاء وتوافقها مع المقرر الدراسي، وصحة نموذج الإجابة.</p><p class="txt">وعلى هذا تم تحرير هذا المحضر.</p>` + T(rows, { cls: 'tall' }) + sp(16) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]);
 }
 function envBox(rows) { return T(rows.map(r => r.map((c, i) => i % 2 === 0 ? L(c, { w: '22%' }) : { v: `<b>${c}</b>` }))); }
-/* إعدادات ظرف الأسئلة القابلة للتحرير (كلها اختيارية — الفارغ يعني التلقائي) */
-const ENVQ_ROWS = [['day', 'اليوم والتاريخ'], ['per', 'الفترة'], ['place', 'مقر اللجنة'], ['sec', 'الشعبة'], ['year', 'العام الدراسي']];
-const ENVQ_FT = 'يُسلَّم الظرف مغلقاً، ولا يُفتح إلا داخل اللجنة في موعد الاختبار.';
-function envQ() { return S.s.envQ || {}; }
-function envQSet(path, v) { S.s.envQ = S.s.envQ || {}; const ks = path.split('.'); let o = S.s.envQ; ks.slice(0, -1).forEach(k => { o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}; }); const last = ks[ks.length - 1]; if (v === '' || v == null) delete o[last]; else o[last] = v; }
+/* ===== نماذج قابلة للتحرير بالكامل: ظرف أسئلة الطلاب، غلاف نموذج الأسئلة، غلاف نموذج الإجابة =====
+   كل شيء اختياري: الخانة الفارغة = القيمة التلقائية من البيانات. القيم يمكن ضبطها لكل المواد أو لمادة بعينها. */
+const CV_KEY = { qEnv: 'envQ', qCov: 'cvQ', aCov: 'cvA', qOrig: 'cvO' };
+const cvDay = x => `${dayName(x.se.day)} <span class="ed">${dateTxt(x.se.day, ' — ')}</span>`;
+const cvPer = x => esc(x.se.per.n) + (x.se.per.t ? ` <span class="et">${esc(x.se.per.t)}</span>` : '');
+const CV_BASE = [['sub', 'المادة', x => esc(x.x.sub)], ['grade', 'الصف', x => GNAME[x.x.g]], ['round', 'الدور', () => esc(S.s.round)], ['sem', 'الفصل الدراسي', () => esc(S.s.sem)], ['year', 'العام الدراسي', () => esc(S.s.yearTxt)], ['day', 'اليوم والتاريخ', cvDay], ['per', 'الفترة', cvPer, 0, 1]];
+const CV = {
+  qEnv: { kind: 'env', ttl: 'ظرف أسئلة الطلاب', modes: [['grade', 'ظرف واحد لكل مادة — العدد الكلي للطلاب'], ['com', 'ظرف لكل لجنة']],
+    hero: m => m === 'com' ? [['رقم اللجنة', x => x.c.no], ['عدد طلاب اللجنة', x => x.n]] : [['العدد الكلي للطلاب', x => x.n], ['عدد اللجان', x => x.ncom]],
+    rows: [['day', 'اليوم والتاريخ', cvDay], ['per', 'الفترة', cvPer], ['place', 'مقر اللجنة', x => x.c ? esc(comPlace(x.c)) : '', 1], ['sec', 'الشعبة', () => 'جميع الشعب'], ['year', 'العام الدراسي', x => `${esc(S.s.yearTxt)} <span class="ed">الفصل ${esc(S.s.sem)} — الدور ${esc(S.s.round)}</span>`]],
+    blks: [{ k: 'rc', n: 'خانة الاستلام', kind: 'cols', t: 'استلام الظرف وإعادته', c: ['المستلم', 'التوقيع', 'وقت الاستلام'] }],
+    ft: 'يُسلَّم الظرف مغلقاً، ولا يُفتح إلا داخل اللجنة في موعد الاختبار.' },
+  qCov: { kind: 'cover', ttl: 'اختبار',
+    rows: CV_BASE.concat([['time', 'زمن الاختبار', () => ''], ['pages', 'عدد الصفحات', () => ''], ['full', 'الدرجة الكاملة', () => '', 0, 1]]),
+    blks: [{ k: 'stu', n: 'بيانات الطالب', kind: 'kv', t: 'بيانات الطالب', c: ['اسم الطالب', 'رقم الجلوس', 'الشعبة'] },
+      { k: 'gr', n: 'خانة الدرجة والتصحيح', kind: 'cols', t: '', c: ['الدرجة رقماً', 'الدرجة كتابةً', 'المصحح', 'المراجع'] }],
+    ft: 'استعن بالله، واقرأ الأسئلة بعناية قبل الإجابة.' },
+  aCov: { kind: 'cover', ttl: 'نموذج الإجابة',
+    rows: CV_BASE.concat([['time', 'زمن الاختبار', () => '', 0, 1], ['pages', 'عدد الصفحات', () => ''], ['full', 'الدرجة الكاملة', () => '', 0, 1]]),
+    blks: [{ k: 'tch', n: 'معلم المادة', kind: 'cols', t: '', c: ['معلم المادة (معد الأسئلة)', 'التوقيع'], val: x => [esc(settersOf(x.x.sub, x.x.g).join('، ')), ''] },
+      { k: 'rev', n: 'المراجعة والاعتماد', kind: 'cols', t: '', c: ['المراجع', 'التوقيع', 'مدير المدرسة'], val: () => ['', '', esc(S.s.principal || '')] }],
+    ft: '' },
+  qOrig: { kind: 'env', ttl: ['ظرف أصل الأسئلة', 'ظرف أصل الإجابة النموذجية'], modes: [['both', 'الظرفان: أصل الأسئلة وأصل الإجابة'], ['q', 'ظرف أصل الأسئلة فقط'], ['a', 'ظرف أصل الإجابة النموذجية فقط']], hero: () => [],
+    rows: [['year', 'العام الدراسي', () => esc(S.s.yearTxt)], ['sem', 'الفصل الدراسي', () => esc(S.s.sem)], ['round', 'الدور', () => '☐ الأول &nbsp;&nbsp; ☐ الثاني'], ['qt', 'الأسئلة', () => '☐ الأساسية &nbsp;&nbsp; ☐ البديلة'],
+      ['sub', 'المادة', x => esc(x.x.sub)], ['grade', 'الصف', x => GNAME[x.x.g]], ['sec', 'الشعبة', () => 'جميع الشعب'], ['tch', 'اسم المعلم', x => esc(x.x.t || ''), 0], ['cnt', 'عدد الأوراق', () => '', 0, 1]],
+    blks: [{ k: 'sg', n: 'توقيع المعلم', kind: 'cols', t: '', c: ['توقيع المعلم', 'التاريخ'] }, { k: 'rc', n: 'خانة الاستلام', kind: 'cols', t: 'استلام الظرف', c: ['المستلم', 'التوقيع', 'التاريخ'] }],
+    ft: 'يُحفظ الظرف مغلقاً ومختوماً لدى إدارة المدرسة.' }
+};
+const CV_SCOPE = {};
+function cvSK(x) { return String(x.sub + '|' + x.g).replace(/\./g, '·'); }
+function cvCfg(id) { const c = S.s[CV_KEY[id]] || {};
+  if (id === 'qEnv' && ['h1', 'h2', 'noH2', 'noRc', 'rcT', 'rcC'].some(k => k in c)) { /* ترحيل الصيغة الأولى للظرف */
+    const H = (c.h = c.h || {}).com = c.h.com || {}; if (c.h1) H[0] = c.h1; if (c.h2) H[1] = c.h2; if (c.noH2) ((c.noH = c.noH || {}).com = {})[1] = true;
+    const R = (c.blk = c.blk || {}).rc = c.blk.rc || {}; if (c.noRc) R.off = true; if (c.rcT) R.t = c.rcT; if (c.rcC) R.c = Object.assign({}, c.rcC); ['h1', 'h2', 'noH2', 'noRc', 'rcT', 'rcC'].forEach(k => delete c[k]); }
+  return c; }
+function cvSet(id, path, v, raw) { const K = CV_KEY[id]; S.s[K] = S.s[K] || {}; const ks = path.split('.'); let o = S.s[K];
+  ks.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = k === 'add' ? [] : {}; o = o[k]; });
+  const last = ks[ks.length - 1]; if (v == null || (v === '' && !raw)) delete o[last]; else o[last] = v; if (!Object.keys(S.s[K]).length) delete S.s[K]; }
+const cvOff = (m, k, def) => m && k in m ? !!m[k] : !!def;
+function cvBlk(B, c, ctx) {
+  const t = c.t != null ? c.t : B.t, cols = B.c.map((d, i) => (c.c && c.c[i]) || d), vals = B.val ? B.val(ctx) : [];
+  if (B.kind === 'kv') return `<table class="envrc cvst" dir="rtl">${t.trim() ? `<tr><th colspan="2">${esc(t)}</th></tr>` : ''}${cols.map(l => `<tr><td class="cvl">${esc(l)}</td><td></td></tr>`).join('')}</table>`;
+  return `<table class="envrc" dir="rtl">${t.trim() ? `<tr><th colspan="${cols.length}">${esc(t)}</th></tr>` : ''}<tr class="cvh">${cols.map(l => `<td>${esc(l)}</td>`).join('')}</tr><tr class="cvv">${cols.map((_, i) => `<td>${vals[i] || ''}</td>`).join('')}</tr></table>`;
+}
+function cvPage(id, ctx) {
+  const D = CV[id], q = cvCfg(id), lb = q.lbl || {}, pv = ((q.per || {})[cvSK(ctx.x)] || {}).val || {}, vl = q.val || {}, m = q.mode || D.modes && D.modes[0][0];
+  const rows = D.rows.filter(r => !cvOff(q.off, r[0], r[4])).map(r => { const man = pv[r[0]] || vl[r[0]], v = man ? esc(man) : r[2](ctx); return r[3] && !v ? null : [esc(lb[r[0]] || r[1]), v || '']; }).filter(Boolean)
+    .concat((q.add || []).filter(r => r && (r.k || r.v)).map(r => [esc(r.k || ''), esc(r.v || '')]));
+  let head;
+  if (D.kind === 'env') { const hl = (q.h || {})[m] || {}, nh = (q.noH || {})[m] || {}, H = D.hero(m).map((h, i) => nh[i] ? '' : `<div><div class="enk">${esc(hl[i] || h[0])}</div><div class="env-n">${h[1](ctx)}</div></div>`).join('');
+    head = title(Array.isArray(D.ttl) ? D.ttl[ctx.v || 0] : D.ttl) + (q.noSub ? '' : `<div class="envsub">${esc(ctx.x.sub)} <span>— ${GNAME[ctx.x.g]}</span></div>`) + (H ? `<div class="envhero">${H}</div>` : ''); }
+  else head = `<div class="cvban"><span>${ttlOv(D.ttl)}</span></div>`;
+  const kv = rows.length ? `<table class="envkv${D.kind === 'cover' ? ' cvkv' : rows.length > 6 ? ' cvd' : ''}" dir="rtl">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>` : '';
+  const blks = D.blks.filter(B => !cvOff(((q.blk || {})[B.k]) || null, 'off', B.off)).map(B => cvBlk(B, (q.blk || {})[B.k] || {}, ctx)).join('');
+  const ft = q.ft == null ? D.ft : q.ft;
+  return `<div class="env env1${D.kind === 'cover' ? ' cv1' : ''}">` + head + kv + `<div class="cvbot">${blks}${ft.trim() ? `<p class="envft">${esc(ft)}</p>` : ''}</div></div>`;
+}
 function qEnvPages(o) {
-  /* ظرف لكل صفحة: يُطبع على ورقة A4 كاملة تُلصق على الظرف — رقم اللجنة وعدد الطلاب بارزان، ثم البيانات، ثم خانة الاستلام */
-  const out = []; const cs = comOpt(o), q = envQ(), lb = q.lbl || {}, vl = q.val || {}, off = q.off || {}, rcC = q.rcC || [];
-  sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => cs.forEach(c => {
-    const cn = comN(c, x.g, se); if (!(cn > 0)) return;
-    const auto = { day: `${dayName(se.day)} <span class="ed">${dateTxt(se.day, ' — ')}</span>`, per: esc(se.per.n) + (se.per.t ? ` <span class="et">${esc(se.per.t)}</span>` : ''), place: esc(comPlace(c)), sec: 'جميع الشعب', year: `${esc(S.s.yearTxt)} <span class="ed">الفصل ${esc(S.s.sem)} — الدور ${esc(S.s.round)}</span>` };
-    const rows = ENVQ_ROWS.filter(([k]) => !off[k]).map(([k, l]) => [esc(lb[k] || l), vl[k] ? esc(vl[k]) : auto[k]]).concat((q.add || []).filter(r => r && (r.k || r.v)).map(r => [esc(r.k || ''), esc(r.v || '')]));
-    const ft = q.ft == null ? ENVQ_FT : q.ft;
-    out.push(`<div class="env env1">` + title('ظرف أسئلة الطلاب') +
-      (q.noSub ? '' : `<div class="envsub">${esc(x.sub)} <span>— ${GNAME[x.g]}</span></div>`) +
-      `<div class="envhero"><div><div class="enk">${esc(q.h1 || 'رقم اللجنة')}</div><div class="env-n">${c.no}</div></div>${q.noH2 ? '' : `<div><div class="enk">${esc(q.h2 || 'عدد طلاب اللجنة')}</div><div class="env-n">${cn}</div></div>`}</div>` +
-      (rows.length ? `<table class="envkv" dir="rtl">` + rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('') + `</table>` : '') +
-      (q.noRc ? '' : `<table class="envrc" dir="rtl"><tr><th colspan="3">${esc(q.rcT || 'استلام الظرف وإعادته')}</th></tr><tr>${['المراقب', 'التوقيع', 'وقت الاستلام'].map((d, i) => `<td>${esc(rcC[i] || d)}</td>`).join('')}</tr><tr><td></td><td></td><td></td></tr></table>`) +
-      (ft.trim() ? `<p class="envft">${esc(ft)}</p>` : '') + `</div>`);
-  })));
+  /* الافتراضي: ظرف واحد لكل مادة بالعدد الكلي لطلاب الصف؛ ويمكن التحويل إلى ظرف لكل لجنة */
+  const out = [], q = cvCfg('qEnv');
+  sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => {
+    if ((q.mode || 'grade') === 'com') comOpt(o).forEach(c => { const n = comN(c, x.g, se); if (n > 0) out.push(cvPage('qEnv', { se, x, c, n })); });
+    else { const ns = S.com.map(c => comN(c, x.g, se)), n = ns.reduce((a, b) => a + b, 0); if (n > 0) out.push(cvPage('qEnv', { se, x, n, ncom: ns.filter(v => v > 0).length })); }
+  }));
   return out;
 }
-/* لوحة تحرير الظرف — في «خيارات النموذج» وفي المعاينة */
-function envQPanel() {
-  const q = envQ(), lb = q.lbl || {}, vl = q.val || {}, off = q.off || {}, rcC = q.rcC || [];
-  const inp = (path, v, ph, w) => `<input class="in" data-envq="${path}" value="${esc(v || '')}" placeholder="${esc(ph)}"${w ? ` style="${w}"` : ''}>`;
-  const chk = (path, on, l) => `<label class="envck"><input type="checkbox" data-envq="${path}" data-inv="1"${on ? ' checked' : ''}> ${l}</label>`;
-  return `<div class="envp"><div class="tsh">✉ تحرير الظرف <small class="mut">— الخانة الفارغة تعني القيمة التلقائية</small></div>
-  <input class="in" data-tt="qEnv" data-orig="ظرف أسئلة الطلاب" value="${esc(((S.s.ttl || {}).qEnv || {})['ظرف أسئلة الطلاب'] || 'ظرف أسئلة الطلاب')}" placeholder="عنوان الظرف">
-  <div class="envg">${chk('noSub', !q.noSub, 'سطر المادة والصف')}${chk('noH2', !q.noH2, 'بطاقة عدد الطلاب')}${chk('noRc', !q.noRc, 'خانة الاستلام')}</div>
-  <div class="envr2">${inp('h1', q.h1, 'رقم اللجنة')}${inp('h2', q.h2, 'عدد طلاب اللجنة')}</div>
-  <div class="tsh">صفوف البيانات</div>
-  ${ENVQ_ROWS.map(([k, l]) => `<div class="envr"><label class="envck"><input type="checkbox" data-envq="off.${k}" data-inv="1"${off[k] ? '' : ' checked'}></label>${inp('lbl.' + k, lb[k], l)}${inp('val.' + k, vl[k], 'تلقائي')}</div>`).join('')}
-  ${(q.add || []).map((r, j) => `<div class="envr"><button type="button" class="x" data-act="envDel" data-j="${j}" title="حذف">×</button>${inp('add.' + j + '.k', r.k, 'عنوان الصف')}${inp('add.' + j + '.v', r.v, 'القيمة')}</div>`).join('')}
-  <button type="button" class="btn sm ghost" data-act="envAdd">＋ صف جديد</button>
-  ${q.noRc ? '' : `<div class="tsh">خانة الاستلام</div>${inp('rcT', q.rcT, 'استلام الظرف وإعادته')}<div class="envr3">${['المراقب', 'التوقيع', 'وقت الاستلام'].map((d, i) => inp('rcC.' + i, rcC[i], d)).join('')}</div>`}
-  <div class="tsh">السطر الختامي <small class="mut">(امسحه لإخفائه)</small></div>
-  <input class="in" data-envq="ft" data-raw="1" value="${esc(q.ft == null ? ENVQ_FT : q.ft)}">
-  ${S.s.envQ && Object.keys(S.s.envQ).length ? `<div class="acts"><button type="button" class="btn sm ghost" data-act="envReset">استعادة الأصل</button></div>` : ''}</div>`;
+function origPages(o) { const m = cvCfg('qOrig').mode || 'both', out = []; S.st.filter(x => gOk(o, x.g)).forEach(x => { if (m !== 'a') out.push(cvPage('qOrig', { x, v: 0 })); if (m !== 'q') out.push(cvPage('qOrig', { x, v: 1 })); }); return out; }
+function covPages(id, o) { const out = []; sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => out.push(cvPage(id, { se, x })))); return out; }
+function cvSubs(id) { const m = new Map(); try { (id === 'qOrig' ? [{ L: S.st }] : sessions().map(se => ({ L: sessionSubjects(se) }))).forEach(({ L }) => L.forEach(x => { const k = cvSK(x); if (!m.has(k)) m.set(k, x.sub + ' — ' + (GSHORT[x.g] || GNAME[x.g] || '')); })); } catch (e) { } return [...m]; }
+/* لوحة التحرير — في «خيارات النموذج» وفي المعاينة */
+function cvPanel(id) {
+  const D = CV[id], q = cvCfg(id), lb = q.lbl || {}, subs = cvSubs(id), sc = subs.some(([k]) => k === CV_SCOPE[id]) ? CV_SCOPE[id] : '', m = q.mode || D.modes && D.modes[0][0];
+  const vl = sc ? (((q.per || {})[sc] || {}).val || {}) : (q.val || {}), gv = q.val || {}, vp = sc ? `per.${sc}.val.` : 'val.';
+  const inp = (p, v, ph, ex = '') => `<input class="in" data-cv="${id}" data-p="${esc(p)}" value="${esc(v == null ? '' : v)}" placeholder="${esc(ph)}"${ex}>`;
+  const ck = (p, on, l) => `<label class="envck"><input type="checkbox" data-cv="${id}" data-p="${esc(p)}" data-inv="1"${on ? ' checked' : ''}>${l ? ' ' + l : ''}</label>`;
+  const TO = (S.s.ttl || {})[id] || {}, tv = [].concat(D.ttl).some(t => TO[t]);
+  let h = `<div class="envp" data-cvp="${id}"><div class="tsh">✎ تحرير النموذج <small class="mut">— الخانة الفارغة تعني القيمة التلقائية</small></div>
+  ${[].concat(D.ttl).map(t => `<label class="cvf"><span>العنوان${Array.isArray(D.ttl) ? ' — ' + esc(t) : ''}</span><input class="in" data-tt="${id}" data-orig="${esc(t)}" value="${esc(TO[t] || t)}"></label>`).join('')}`;
+  if (D.modes) h += `<label class="cvf"><span>طريقة الإعداد</span><select class="in" data-cv="${id}" data-p="mode">${D.modes.map(([k, l]) => `<option value="${k}"${m === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  if (D.kind === 'env') { const H = D.hero(m), hl = (q.h || {})[m] || {}, nh = (q.noH || {})[m] || {};
+    h += `<div class="envg">${ck('noSub', !q.noSub, 'سطر المادة والصف')}</div>` + (H.length ? `<div class="tsh">البطاقتان الكبيرتان</div>` : '') + `<div class="envr2">${H.map((x, i) => `<div class="cvhr">${ck(`noH.${m}.${i}`, !nh[i], '')}${inp(`h.${m}.${i}`, hl[i], x[0])}</div>`).join('')}</div>`; }
+  h += `<div class="tsh">صفوف البيانات</div>${subs.length > 1 ? `<label class="cvf"><span>القيم اليدوية تُطبَّق على</span><select class="in" data-cvscope="${id}"><option value="">كل المواد</option>${subs.map(([k, l]) => `<option value="${esc(k)}"${sc === k ? ' selected' : ''}>${esc(l)} فقط</option>`).join('')}</select></label>` : ''}
+  ${D.rows.map(([k, l, , , d]) => `<div class="envr">${ck('off.' + k, !cvOff(q.off, k, d), '')}${inp('lbl.' + k, lb[k], l)}${inp(vp + k, vl[k], sc && gv[k] ? gv[k] : 'تلقائي')}</div>`).join('')}
+  ${(q.add || []).map((r, j) => r ? `<div class="envr"><button type="button" class="x" data-act="cvDel" data-cv="${id}" data-j="${j}" title="حذف الصف">×</button>${inp(`add.${j}.k`, r.k, 'عنوان الصف')}${inp(`add.${j}.v`, r.v, 'القيمة')}</div>` : '').join('')}
+  <button type="button" class="btn sm ghost" data-act="cvAdd" data-cv="${id}">＋ صف جديد</button>`;
+  D.blks.forEach(B => { const c = (q.blk || {})[B.k] || {}, on = !cvOff(c, 'off', B.off);
+    h += `<div class="tsh">${ck(`blk.${B.k}.off`, on, B.n)}</div>` + (on ? `<div class="cvb">${inp(`blk.${B.k}.t`, c.t != null ? c.t : B.t, 'بلا عنوان', ` data-def="${esc(B.t)}"`)}<div class="envr3">${B.c.map((d, i) => inp(`blk.${B.k}.c.${i}`, (c.c || {})[i], d)).join('')}</div></div>` : ''); });
+  h += `<div class="tsh">السطر الختامي <small class="mut">(امسحه لإخفائه)</small></div>${inp('ft', q.ft == null ? D.ft : q.ft, 'لا يوجد سطر ختامي', ` data-def="${esc(D.ft)}"`)}`;
+  if (S.s[CV_KEY[id]] || tv) h += `<div class="acts"><button type="button" class="btn sm ghost" data-act="cvReset" data-cv="${id}">استعادة الأصل</button></div>`;
+  return h + '</div>';
 }
-function envQChanged(st = true) { save(); toast('حُفظ — يسري على كل الظروف'); if (st) { const b = $('#pvEnvBox'); if (b && !b.hidden) b.innerHTML = envQPanel(); $$('.envp').forEach(p => { if (!p.closest('#pvEnvBox')) p.outerHTML = envQPanel(); }); } setTimeout(pvRefresh, 0); }
+function cvPanels(id) { $$(`.envp[data-cvp="${id}"]`).forEach(p => { p.outerHTML = cvPanel(id); }); }
+function cvChanged(id, st = true) { save(); toast('حُفظ — يسري على كل الصفحات'); if (st) cvPanels(id); setTimeout(pvRefresh, 0); }
 function aEnvPages(o) {
   const out = [];
   sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => {
@@ -5606,8 +5666,8 @@ function qbar(id, label, extra = '', opts) {
   /* شريط واحد نظيف: الاسم + زر المعاينة + «⚙ خيارات» مطوية تضم التاريخ والعنوان والتواقيع والأسماء */
   const isF = FORMS.some(f => f.id === id), hasFx = !!FX_FORMS[id];
   const fxn = hasFx ? ((fxOf(id).rm || []).length + fxAdds(id).length) : 0, sgc = isF && ((S.s.sg || {})[id] || Object.keys((S.s.ttl || {})[id] || {}).length);
-  const tags = [sum, fxn ? '👥 أسماء معدّلة' : '', sgc ? '✎ عنوان/تواقيع معدّلة' : '', id === 'qEnv' && S.s.envQ && Object.keys(S.s.envQ).length ? '✉ الظرف معدّل' : ''].filter(Boolean).join(' · ');
-  const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (id === 'qEnv' ? `<div class="qsec">${envQPanel()}</div>` : '') + (hasFx && !FX_PER[id] ? `<div class="qsec">${fxPanel(id)}</div>` : '');
+  const tags = [sum, fxn ? '👥 أسماء معدّلة' : '', sgc ? '✎ عنوان/تواقيع معدّلة' : '', CV[id] && S.s[CV_KEY[id]] ? '✎ التصميم معدّل' : ''].filter(Boolean).join(' · ');
+  const body = (optsHtml ? `<div class="qsec">${optsHtml}</div>` : '') + (isF ? `<div class="qsec tsp" data-tsp="${id}"><div class="qsh">✎ العنوان والتواقيع</div><div class="tspb"></div></div>` : '') + (CV[id] ? `<div class="qsec">${cvPanel(id)}</div>` : '') + (hasFx && !FX_PER[id] ? `<div class="qsec">${fxPanel(id)}</div>` : '');
   return `<div class="qbar q1"><span class="qlbl">${label}</span>${extra}<span class="sp1"></span>${PV_EDIT[id] && PV_EDIT[id] !== TAB ? `<button class="btn sm ghost qed" data-tab="${PV_EDIT[id]}" type="button" title="البيانات التي يُبنى عليها هذا النموذج">✎ ${PV_EDIT[id] === 'assign' ? 'الأسماء والمواد' : 'تعديل البيانات'}</button>` : ''}<button class="btn pri qgo" data-act="qopen" data-form="${id}"${od} type="button">🖨 معاينة وطباعة</button>${body ? `<details class="qopt" data-qo="${ok}"${QOPEN[ok] ? ' open' : ''}><summary>⚙ خيارات النموذج${tags ? ` <b>${esc(tags)}</b>` : ''}</summary><div class="qopts">${body}</div></details>` : ''}</div>` + (FX_PER[id] ? `<div class="fxinl" data-fxinl="${id}">${fxPanel(id)}</div>` : '');
 }
 let PV = null; var QOPEN = {}, PVCOLS = false;
@@ -5653,7 +5713,7 @@ function offPanel() {
   return `<div class="offp"><b>👤 المسؤولون في التواقيع</b><small>يُحفظ ويسري على كل النماذج</small>${f('principal', 'مدير المدرسة')}${f('eduDep', 'وكيل الشؤون التعليمية')}${f('stuDep', 'وكيل شؤون الطلاب')}</div>`;
 }
 let PVENV = false;
-function pvEnvBar() { const b = $('#pvEnv'), box = $('#pvEnvBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && PV.src.fid === 'qEnv'); b.classList.toggle('on', PVENV && !b.hidden); const show = PVENV && !b.hidden; box.hidden = !show; box.innerHTML = show ? envQPanel() : ''; }
+function pvEnvBar() { const b = $('#pvEnv'), box = $('#pvEnvBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && CV[PV.src.fid]); b.classList.toggle('on', PVENV && !b.hidden); const show = PVENV && !b.hidden; box.hidden = !show; box.innerHTML = show ? cvPanel(PV.src.fid) : ''; }
 function pvOffBar() { const b = $('#pvOff'), box = $('#pvOffBox'); if (!b || !box) return; b.hidden = !(PV && PV.src && PV.src.rebuild); const show = PVOFF && !b.hidden; box.hidden = !show; if (!show) box.innerHTML = ''; else if (!box.querySelector('.offp')) box.innerHTML = offPanel(); }
 function pvNamesBar() {
   const btn = $('#pvNames'), box = $('#pvNamesBox'); if (!btn || !box) return;
@@ -6613,13 +6673,11 @@ document.addEventListener('change', async e => {
   if (el.dataset.sf) { SF[el.dataset.sf] = el.value; if (el.dataset.sf === 'g') SF.sec = 'all'; saveSF(); render(); return; }
   if (el.dataset.fd) { if (!S.s.fdate) S.s.fdate = {}; const k = el.dataset.fd, o = S.s.fdate[k] = S.s.fdate[k] || {}; o[el.dataset.f] = el.value;
     if (el.dataset.f === 'm' && el.value === 'fix' && !o.d) o.d = todayIso(); if (el.dataset.f === 'm' && el.value === 'all') delete S.s.fdate[k]; save(); render(); return; }
-  if (el.dataset.envq) { const pth = el.dataset.envq; if (el.type === 'checkbox') envQSet(pth, el.dataset.inv ? (el.checked ? '' : true) : el.checked || '');
-    else if (/^add\.\d+\./.test(pth)) { const [, j, f] = pth.split('.'); S.s.envQ = S.s.envQ || {}; const A = S.s.envQ.add = S.s.envQ.add || []; A[+j] = A[+j] || {}; A[+j][f] = el.value.trim(); }
-    else if (/^rcC\.\d$/.test(pth)) { S.s.envQ = S.s.envQ || {}; const A = S.s.envQ.rcC = S.s.envQ.rcC || []; A[+pth.slice(4)] = el.value.trim(); if (!A.some(Boolean)) delete S.s.envQ.rcC; }
-    else if (el.dataset.raw) { const v = el.value.trim(); S.s.envQ = S.s.envQ || {}; if (v === ENVQ_FT) delete S.s.envQ.ft; else S.s.envQ.ft = v; }
-    else envQSet(pth, el.value.trim());
-    return envQChanged(el.type === 'checkbox'); }
-  if (el.dataset.tt) { const id = el.dataset.tt, o = el.dataset.orig; S.s.ttl = S.s.ttl || {}; const m = S.s.ttl[id] = S.s.ttl[id] || {}; const v = el.value.trim(); if (!v || v === o.replace(/<[^>]+>/g, '')) delete m[o]; else m[o] = v; save(); setTimeout(pvRefresh, 0); return toast('حُفظ العنوان'); }
+  if (el.dataset.cvscope) { CV_SCOPE[el.dataset.cvscope] = el.value; return cvPanels(el.dataset.cvscope); }
+  if (el.dataset.cv) { const id = el.dataset.cv, pth = el.dataset.p; const v = el.type === 'checkbox' ? (el.dataset.inv ? !el.checked : el.checked) : el.value.replace(/\s+/g, ' ').trim();
+    if (el.dataset.def != null) cvSet(id, pth, v === el.dataset.def ? null : v, true); else cvSet(id, pth, v);
+    return cvChanged(id, el.type === 'checkbox' || el.tagName === 'SELECT'); }
+  if (el.dataset.tt) { const id = el.dataset.tt, o = el.dataset.orig; S.s.ttl = S.s.ttl || {}; const m = S.s.ttl[id] = S.s.ttl[id] || {}; const v = el.value.trim(); if (!v || v === o.replace(/<[^>]+>/g, '')) delete m[o]; else m[o] = v; save(); setTimeout(pvRefresh, 0); if (CV[id]) cvPanels(id); return toast('حُفظ العنوان'); }
   if (el.dataset.sg) { const L = sgEdit(el.dataset.sg); const r = L[+el.dataset.j]; if (r) r[+el.dataset.p] = el.value.trim(); save(); return toast('حُفظت التواقيع'); }
   if (el.dataset.ins != null) { const L = String(S.s.instr || '').split('\n').filter(x => x.trim()); L[+el.dataset.ins] = el.value.replace(/\n/g, ' ').trim(); S.s.instr = L.filter(Boolean).join('\n'); save(); return render(); }
   if (el.dataset.ttlink != null) { const T = S.daily.tt, x = T.teachers[+el.dataset.ttlink]; if (!x) return; const v = el.value;
@@ -6806,9 +6864,9 @@ document.addEventListener('click', async e => {
     case 'pvNames': PVNAMES = !(PVNAMES === null ? !!(PV && PV.src && FX_PER[PV.src.fid]) : PVNAMES); return pvNamesBar();
     case 'pvOff': PVOFF = !PVOFF; return pvOffBar();
     case 'pvEnv': PVENV = !PVENV; return pvEnvBar();
-    case 'envAdd': { S.s.envQ = S.s.envQ || {}; (S.s.envQ.add = S.s.envQ.add || []).push({ k: '', v: '' }); return envQChanged(); }
-    case 'envDel': { const A = (S.s.envQ || {}).add || []; A.splice(+b.dataset.j, 1); if (!A.length) delete S.s.envQ.add; return envQChanged(); }
-    case 'envReset': { delete S.s.envQ; return envQChanged(); }
+    case 'cvAdd': { const id = b.dataset.cv, K = CV_KEY[id]; S.s[K] = S.s[K] || {}; (S.s[K].add = S.s[K].add || []).push({ k: '', v: '' }); return cvChanged(id); }
+    case 'cvDel': { const id = b.dataset.cv, A = (S.s[CV_KEY[id]] || {}).add || []; A.splice(+b.dataset.j, 1); if (!A.length) cvSet(id, 'add', null); return cvChanged(id); }
+    case 'cvReset': { const id = b.dataset.cv; delete S.s[CV_KEY[id]]; if (S.s.ttl) delete S.s.ttl[id]; CV_SCOPE[id] = ''; return cvChanged(id); }
     case 'pvCol': case 'pvColAll': { if (!PV) return; const k = colKey(PV.name); S.s.colsHide = S.s.colsHide || {}; let h = S.s.colsHide[k] || [];
       h = a === 'pvColAll' ? [] : h.includes(b.dataset.v) ? h.filter(x => x !== b.dataset.v) : h.concat(b.dataset.v);
       if (h.length) S.s.colsHide[k] = h; else delete S.s.colsHide[k]; save(); const y = $('#pvBody').scrollTop; openPreview(PV.orig, PV.name); $('#pvBody').scrollTop = y; return; }
@@ -8917,7 +8975,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796883147';
+var BUILD_ID = '1796883939';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
