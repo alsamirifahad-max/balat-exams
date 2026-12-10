@@ -1899,7 +1899,7 @@ function foreignTopic(line,el){ const a=clustersOf(line); if(!a.size) return fal
 const EVID_LINE=/^\s*الشواهد/;
 const isBoiler=l=>/وفق ما يُعتمد في خطة المدرسة\.?$/.test(l)||/^متابعة تنفيذ .+ وتقديم الدعم والتغذية الراجعة\.?$/.test(l);
 const boilerCore=l=>l.replace(/وفق ما يُعتمد في خطة المدرسة|وتقديم الدعم والتغذية الراجعة|^متابعة تنفيذ|^تنفيذ|^إعداد/g," ");
-function lineBelongs(line,el){ if(foreignTopic(line,el)) return false; if(isBoiler(line)&&sim(el,boilerCore(line))<2) return false; return true; }
+function lineBelongs(line,el){ if(sharesPhrase(el,line)) return true; if(foreignTopic(line,el)) return false; if(isBoiler(line)&&sim(el,boilerCore(line))<2) return false; return true; }
 /* تشابه جوهري بين نصين دون الكلمات العامة */
 const GEN_STEM=new Set(stems("الطلاب الطالب المدرسة المدرسي المعلمين تنفيذ متابعة تفعيل برنامج برامج انشطة نشاط تعزيز تحسين تطوير رفع دعم اجراءات خطة"));
 function csim(a,b){ const A=new Set(stems(a).filter(x=>!GEN_STEM.has(x))); let n=0; new Set(stems(b).filter(x=>!GEN_STEM.has(x))).forEach(x=>{ if(A.has(x)) n++; }); return n; }
@@ -1907,9 +1907,11 @@ const GENERIC_OK=/توثيق|قياس|رصد|مؤشر|شواهد|تغذية را
 function kbLinesFor(el,domain){ const set=new Set(), es=new Set(); matchEntries(el,domain).forEach(x=>es.add(x)); rankEntries(el,domain).slice(0,3).forEach(r=>es.add(r.e));
   es.forEach(x=>(x.p||[]).concat(x.s||[]).forEach(s=>set.add(norm(s.replace(/\{(?:aud|occ)\|([^}]*)\}/g,"$1")).slice(0,40)))); return set; }
 /* أسطر الصف التي لا تخص عناصره: افتراضياً بقواعد دقيقة، وstrict بإضافة شرط التقاطع الموضوعي */
+/* السطر يرتبط بالعنصر إن تضمّن عبارة من كلمتين متتاليتين من نصه (مثل «الوعي الفكري»، «التقويم البنائي») */
+function sharesPhrase(el,l){ const L=" "+norm(l)+" "; return splitLines(el).some(e=>{ const w=norm(e).split(" ").filter(x=>x.length>1); for(let i=0;i+1<w.length;i++){ const bg=w[i]+" "+w[i+1]; if(bg.length>=8&&L.includes(" "+bg+" ")) return true; } return false; }); }
 function rowIncoherent(r,strict){ const el=r.el||"", kb=strict?kbLinesFor(el,r.d):null;
   const bad=t=>linesOf(t).filter(l=>{ if(EVID_LINE.test(l)) return false; if(!lineBelongs(l,el)) return true;
-    if(strict&&csim(el,l)<1&&!kb.has(norm(l).slice(0,40))&&!GENERIC_OK.test(l)) return true; return false; });
+    if(strict&&csim(el,l)<1&&!kb.has(norm(l).slice(0,40))&&!GENERIC_OK.test(l)&&!sharesPhrase(el,l)) return true; return false; });
   return {proc:bad(r.proc),sup:bad(r.sup)}; }
 function cleanRows(rows,strict){ let n=0;
   (rows||[]).forEach(r=>{ if(!r.el||!r.el.trim()) return; const b=rowIncoherent(r,strict); if(!b.proc.length&&!b.sup.length) return;
@@ -3542,6 +3544,7 @@ function pasteRefine(rows){
       else { P.push(`تنفيذ «${arFix(line).replace(/[.،\s]+$/,"")}» وفق خطة تنفيذية محددة المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`); addC(g&&g.comm||DOMAIN_DEFAULT_COMM[r.d]); }
       if(g) (g.sup||"").split("\n").map(x=>x.trim()).filter(x=>x&&covers(line,x)).slice(0,1).forEach(x=>{ if(!Sp.includes(x)) Sp.push(x); });
     });
+    const MEAS=/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/; if(P.length&&!MEAS.test(P.join(" "))){ const i=P.length-1; P[i]=P[i].replace(/[.،\s]+$/,"")+"، ورصد أثره وتوثيق الشواهد."; }
     r.proc=[...new Set(P.map(tidyLine))].join("\n"); r.comm=commFix(C.join(" / "),r.d);
     if(Sp.length) r.sup=Sp.join("\n");
   });
