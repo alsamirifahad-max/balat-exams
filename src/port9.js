@@ -225,3 +225,21 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     save(); render(); pfToastU(`✨ كُتب الأثر لـ${n} برنامجاً — راجعه وعدّله كما تشاء`, () => { P.doms.forEach((d, i) => d.pr.forEach((p, j) => { p.imp = (snap[i] || [])[j] || ''; })); save(); render(); }); } });
 
 document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.pk === 'benH.m' && TAB === 'port') { portSetPath('benH.m', el.value); save(); render(); return; } if (!el.dataset || el.dataset.pa !== 'impAuto' || TAB !== 'port') return; PO().impAuto = el.checked; save(); render(); toast(el.checked ? '✨ الأثر التلقائي مفعّل' : 'أُوقف الأثر التلقائي — يظهر ما كتبته فقط'); });
+
+/* ===== عارض الصور داخل التطبيق ===== */
+let PF_LB = null;
+async function pfLbx(id) { const P = PO(), f0 = P.files.find(x => x.id === id); if (!f0) return;
+  const L = P.files.filter(f => pfIsImgRec(f) && f.dom === f0.dom && f.prog === f0.prog); let i = Math.max(0, L.findIndex(f => f.id === id));
+  let ov = document.getElementById('pfLbx'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfLbx'; ov.setAttribute('role', 'dialog');
+    ov.innerHTML = '<button type="button" class="lx" aria-label="إغلاق">✕</button><button type="button" class="lp" aria-label="السابق">‹</button><button type="button" class="ln" aria-label="التالي">›</button><figure><img alt=""><figcaption><span class="lc"></span><b class="lt"></b><button type="button" class="lo">⬇️ حفظ</button></figcaption></figure>'; document.body.appendChild(ov); }
+  let url = '';
+  const show = async () => { const f = L[i]; ov.querySelector('.lt').textContent = f.name.replace(/\.[^.]+$/, ''); ov.querySelector('.lc').textContent = (i + 1) + ' من ' + L.length; ov.querySelector('.lp').disabled = i <= 0; ov.querySelector('.ln').disabled = i >= L.length - 1;
+    const im = ov.querySelector('img'); im.src = PF_MED[f.id] || PF_THC[f.id] || ''; if (url) { URL.revokeObjectURL(url); url = ''; }
+    const b = await pfGet(f.id).catch(() => null); if (L[i] !== f) return; if (b) { url = URL.createObjectURL(b); im.src = url; } else if (f.up) im.src = '/api/sync?pf=' + f.id; };
+  const close = fromPop => { if (ov.hidden) return; ov.hidden = true; document.body.style.overflow = ''; if (url) { URL.revokeObjectURL(url); url = ''; } ov.querySelector('img').removeAttribute('src'); PF_LB = null; if (!fromPop) { try { if (history.state && history.state.pfLb) history.back(); } catch (e) { } } };
+  PF_LB = close; ov.hidden = false; document.body.style.overflow = 'hidden'; try { history.pushState({ pfLb: 1 }, ''); } catch (e) { }
+  ov.onclick = e => { const t = e.target; if (t === ov || t.closest('.lx')) return close(); if (t.closest('.lp') && i > 0) { i--; show(); } if (t.closest('.ln') && i < L.length - 1) { i++; show(); } if (t.closest('.lo')) pfGet(L[i].id).then(b => b ? download(b, L[i].name) : window.open('/api/sync?pf=' + L[i].id, '_blank')); };
+  let sx = 0; ov.ontouchstart = e => { sx = e.touches[0].clientX; }; ov.ontouchend = e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { if (dx < 0 && i < L.length - 1) { i++; show(); } else if (dx > 0 && i > 0) { i--; show(); } } };
+  show(); }
+window.addEventListener('popstate', () => { if (PF_LB) PF_LB(true); });
+document.addEventListener('keydown', e => { const ov = document.getElementById('pfLbx'); if (!ov || ov.hidden) return; if (e.key === 'Escape') PF_LB && PF_LB(); if (e.key === 'ArrowLeft') ov.querySelector('.ln').click(); if (e.key === 'ArrowRight') ov.querySelector('.lp').click(); });

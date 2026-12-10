@@ -335,7 +335,11 @@ function pfPubReport(R, loud) { if (!R) return; const nm = L => L.slice(0, 2).ma
   if (R.nolocal.length) msg.push(`⚠️ ${R.nolocal.length === 1 ? 'ملف واحد أصله' : R.nolocal.length === 2 ? 'ملفان أصلهما' : R.nolocal.length + (R.nolocal.length < 11 ? ' ملفات أصلها' : ' ملفاً أصله')} على جهاز آخر (${nm(R.nolocal)}) — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا`);
   if (R.fail.length) msg.push(R.why === 'auth' ? '⛔ رمز المزامنة غير مقبول — تحقق منه' : R.why === 'size' ? `⛔ ${nm(R.fail)} أكبر من المسموح` : `⏳ تعذّر رفع ${nm(R.fail)} بسبب ضعف الاتصال — سأعيد المحاولة تلقائياً`);
   if (!msg.length) msg.push('☁️ كل الملفات منشورة'); if (loud || R.nolocal.length || R.fail.length) toast(msg.join(' · '), !!(R.nolocal.length || R.fail.length)); }
-async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return; const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('📱 أصل هذا الملف على جهاز آخر (غالباً جوالك) ولم يُنشر منه بعد — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا', true); }
+/* فتح الشاهد: الصور في عارض داخل الصفحة (لا مغادرة، والرجوع يغلقه)، والملفات المنشورة برابطها الثابت — فلا تظهر صفحة سوداء عند العودة كما يحدث مع روابط blob في سفاري */
+async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return;
+  if (pfIsImgRec(f) && (PF_THC[id] || PF_MED[id] || f.up || await pfGet(id))) return pfLbx(id);
+  if (f.up) { window.open('/api/sync?pf=' + id, '_blank'); return; }
+  const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); setTimeout(() => URL.revokeObjectURL(u), 600000); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('📱 أصل هذا الملف على جهاز آخر (غالباً جوالك) ولم يُنشر منه بعد — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا', true); }
 /* رفع نسخة لملف أصله على جهاز آخر: يبقى في مكانه وتصنيفه نفسه، ثم يُنشر فوراً */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="fReup"]'); if (!b || TAB !== 'port') return; e.preventDefault(); const f = PO().files.find(x => x.id === b.dataset.id); if (!f) return;
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = f.type || ''; inp.onchange = async () => { const file = inp.files && inp.files[0]; if (!file) return; toast('📤 أرفع النسخة…');

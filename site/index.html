@@ -2107,7 +2107,7 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 .pcg-k{display:flex;justify-content:center;gap:5mm;margin-top:13mm}.pcg-k div{position:relative;width:calc(min(34mm, 200mm / var(--n)));padding:6mm 2mm 3mm;border-radius:5mm;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:.35mm solid rgba(255,255,255,.32);box-shadow:0 4mm 10mm -5mm rgba(0,0,0,.55),inset 0 .5mm 0 rgba(255,255,255,.25)}
 .pcg-ki{position:absolute;top:-5mm;left:50%;margin-left:-5mm;width:10mm;height:10mm;border-radius:50%;background:var(--c1);border:.5mm solid var(--ac);display:grid;place-items:center}.pcg-ki svg{width:5.4mm;height:5.4mm}
 .pcg-k b{display:block;font-size:22pt;line-height:1.15}.pcg-k small{font-size:10pt;font-weight:700;opacity:.88}
-.pcg-dm{position:absolute;bottom:9mm;left:48mm;right:48mm;z-index:2}.pcg-dm small{display:table;margin:0 auto 2mm;font-size:10.5pt;font-weight:800;letter-spacing:0;word-spacing:.4mm;color:var(--ac);line-height:1.5;padding:.6mm 5mm;border-radius:99px;background:rgba(0,0,0,.28);text-shadow:0 .3mm 1mm rgba(0,0,0,.45)}.pcg-dm div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6mm 2mm}.pcg-dm span{display:flex;align-items:center;gap:1.4mm;font-size:8.6pt;font-weight:700;background:rgba(255,255,255,.1);border:.3mm solid rgba(255,255,255,.22);border-radius:99px;padding:.7mm 3mm}.pcg-dm i{width:2.2mm;height:2.2mm;border-radius:50%}
+.pcg-dm{position:absolute;bottom:9mm;left:48mm;right:48mm;z-index:2}.pcg-dm small{display:block;width:max-content;max-width:100%;margin:0 auto 2mm;font-size:10.5pt;font-weight:800;letter-spacing:0;word-spacing:0;color:var(--ac);line-height:1.5;padding:.6mm 5mm;border-radius:99px;background:rgba(0,0,0,.34)}.pcg-dm div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6mm 2mm}.pcg-dm span{display:flex;align-items:center;gap:1.4mm;font-size:8.6pt;font-weight:700;background:rgba(255,255,255,.1);border:.3mm solid rgba(255,255,255,.22);border-radius:99px;padding:.7mm 3mm}.pcg-dm i{width:2.2mm;height:2.2mm;border-radius:50%}
 .pcg-qr{left:12mm;bottom:9mm}
 .pf-cvp{overflow:hidden;border-radius:14px;margin-bottom:12px;box-shadow:0 10px 24px -14px rgba(15,23,42,.5);display:flex;justify-content:center;background:#0f172a}.pf-cvp .page{zoom:.3;pointer-events:none;margin:0;box-shadow:none}@media(min-width:700px){.pf-cvp .page{zoom:.55}}
 .pf-cvs{display:flex;gap:8px;margin-bottom:10px}
@@ -2212,6 +2212,12 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 .pf-occ{display:grid;gap:8px}.pf-oc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}.pf-oc b{flex:1}.pf-od{background:#fef3c7;color:#92400e;border-radius:10px;padding:4px 8px;font-weight:800;font-size:.8rem;text-align:center;min-width:72px}.pf-od small{display:block;font-weight:600}.pf-oc em{color:#16a34a;font-style:normal;font-weight:700;font-size:.85rem}
 .pf-pl{font-size:.75rem;background:#f5f3ff;color:#6d28d9;border-radius:99px;padding:2px 9px;font-weight:700}
 }
+
+/* التقاط PDF: html2canvas يرسم العربية حرفاً حرفاً (فتتفكك الكلمات) إذا وُجد تباعد أحرف أو كلمات، وظل النص يربك الرسم على سفاري */
+.pdfstage *{letter-spacing:0!important;word-spacing:0!important;text-shadow:none!important;font-feature-settings:normal!important}
+#pfLbx{position:fixed;inset:0;z-index:9000;background:rgba(2,6,23,.95);display:flex;align-items:center;justify-content:center}#pfLbx[hidden]{display:none}#pfLbx figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:96vw}#pfLbx img{max-width:96vw;max-height:80vh;object-fit:contain;border-radius:10px;touch-action:pinch-zoom;background:#0f172a}
+#pfLbx figcaption{color:#e2e8f0;font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0 12px}#pfLbx .lc{background:rgba(255,255,255,.15);border-radius:99px;padding:2px 10px;font-size:.75rem}#pfLbx .lo{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;padding:5px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+#pfLbx>button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;width:46px;height:46px;border-radius:50%;font-size:1.5rem;cursor:pointer}#pfLbx .lx{top:calc(14px + env(safe-area-inset-top));left:14px}#pfLbx .lp{right:10px;top:50%}#pfLbx .ln{left:10px;top:50%}#pfLbx>button:disabled{opacity:.2}
 </style>
 </head>
 <body>
@@ -8983,7 +8989,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796894442';
+var BUILD_ID = '1796937058';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10739,7 +10745,11 @@ function pfPubReport(R, loud) { if (!R) return; const nm = L => L.slice(0, 2).ma
   if (R.nolocal.length) msg.push(`⚠️ ${R.nolocal.length === 1 ? 'ملف واحد أصله' : R.nolocal.length === 2 ? 'ملفان أصلهما' : R.nolocal.length + (R.nolocal.length < 11 ? ' ملفات أصلها' : ' ملفاً أصله')} على جهاز آخر (${nm(R.nolocal)}) — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا`);
   if (R.fail.length) msg.push(R.why === 'auth' ? '⛔ رمز المزامنة غير مقبول — تحقق منه' : R.why === 'size' ? `⛔ ${nm(R.fail)} أكبر من المسموح` : `⏳ تعذّر رفع ${nm(R.fail)} بسبب ضعف الاتصال — سأعيد المحاولة تلقائياً`);
   if (!msg.length) msg.push('☁️ كل الملفات منشورة'); if (loud || R.nolocal.length || R.fail.length) toast(msg.join(' · '), !!(R.nolocal.length || R.fail.length)); }
-async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return; const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('📱 أصل هذا الملف على جهاز آخر (غالباً جوالك) ولم يُنشر منه بعد — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا', true); }
+/* فتح الشاهد: الصور في عارض داخل الصفحة (لا مغادرة، والرجوع يغلقه)، والملفات المنشورة برابطها الثابت — فلا تظهر صفحة سوداء عند العودة كما يحدث مع روابط blob في سفاري */
+async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return;
+  if (pfIsImgRec(f) && (PF_THC[id] || PF_MED[id] || f.up || await pfGet(id))) return pfLbx(id);
+  if (f.up) { window.open('/api/sync?pf=' + id, '_blank'); return; }
+  const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); setTimeout(() => URL.revokeObjectURL(u), 600000); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('📱 أصل هذا الملف على جهاز آخر (غالباً جوالك) ولم يُنشر منه بعد — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا', true); }
 /* رفع نسخة لملف أصله على جهاز آخر: يبقى في مكانه وتصنيفه نفسه، ثم يُنشر فوراً */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="fReup"]'); if (!b || TAB !== 'port') return; e.preventDefault(); const f = PO().files.find(x => x.id === b.dataset.id); if (!f) return;
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = f.type || ''; inp.onchange = async () => { const file = inp.files && inp.files[0]; if (!file) return; toast('📤 أرفع النسخة…');
@@ -11743,7 +11753,7 @@ async function portWebPublish(quiet) {
   if (!P.webId) { P.webId = pid(); save(); }
   const C = portCounts(), A = portAdvice(), T = portTheme(), th = PF_THEMES.find(x => x.k === T.th);
   const d = { kind: 'port', t: P.title, sub: P.slogan + ' · ' + P.year, school: S.s.school || '', c: th.c[0], c2: th.c[1], acc: th.c[2], intro: P.intro, vision: P.vision, mission: P.mission, values: P.values.filter(v => v.t).map(v => v.t), goals: P.goals.filter(g => g.t).map(g => ({ t: g.t, d: g.d })),
-    admin: P.admin.filter(x => x.n).map(x => ({ n: x.n, w: x.w })), kpi: [[portSum(C.c), 'طالباً'], [C.t, 'معلماً'], [portDoms().length, 'مجالات'], [portDoms().reduce((a, d) => a + portPrN(d), 0), 'برنامجاً'], [P.files.filter(f => f.up).length, 'شاهداً'], [portImpact().tot, 'مستفيداً']].filter(x => x[0]),
+    admin: P.admin.filter(x => x.n).map(x => ({ n: x.n, w: x.w })), kpi: [[portSum(C.c), 'طالب'], [C.t, 'معلم'], [portDoms().length, 'مجال'], [portDoms().reduce((a, d) => a + portPrN(d), 0), 'برنامج'], [P.files.filter(f => f.up).length, 'شاهد']].filter(x => x[0]).map(x => [x[0], pfW(x[0], x[1])]).concat((B => { const n = +String(B.v).replace(/,/g, ''); return B.txt || !(n > 0) ? [] : [[n, pfBenW(n, 'مستفيد')]]; })(pfBenHead(portImpact().tot))).filter(x => x[0]), benTxt: (B => B.txt ? B.v : '')(pfBenHead(portImpact().tot)),
     out: [A.T && { n: 'تحصيلي', v: A.T.last, y: A.T.ys[A.T.ys.length - 1], reg: A.T.reg }, A.Q && { n: 'قدرات', v: A.Q.last, y: A.Q.ys[A.Q.ys.length - 1], reg: A.Q.reg }].filter(Boolean),
     doms: portDoms().map(dm => ({ t: dm.t, c: dm.c, ic: dm.ic, ax: dm.ax.filter(Boolean), tag: portDX(dm).tag, pr: dm.pr.map((p, pi) => ({ t: p.t, n: portPN(dm, pi), date: p.date || '', tgt: p.tgt || '', ben: pfBen(p), imp: portImp(dm, p, 1) || '', f: P.files.filter(f => f.dom === dm.id && f.prog === pi && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })).filter(p => (p.t || '').trim()), g: P.files.filter(f => f.dom === dm.id && f.prog < 0 && f.up).map(f => ({ id: f.id, name: f.name.replace(/\.[^.]+$/, ''), type: f.type })) })),
     ts: Date.now() };
@@ -12689,6 +12699,24 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     save(); render(); pfToastU(`✨ كُتب الأثر لـ${n} برنامجاً — راجعه وعدّله كما تشاء`, () => { P.doms.forEach((d, i) => d.pr.forEach((p, j) => { p.imp = (snap[i] || [])[j] || ''; })); save(); render(); }); } });
 
 document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.pk === 'benH.m' && TAB === 'port') { portSetPath('benH.m', el.value); save(); render(); return; } if (!el.dataset || el.dataset.pa !== 'impAuto' || TAB !== 'port') return; PO().impAuto = el.checked; save(); render(); toast(el.checked ? '✨ الأثر التلقائي مفعّل' : 'أُوقف الأثر التلقائي — يظهر ما كتبته فقط'); });
+
+/* ===== عارض الصور داخل التطبيق ===== */
+let PF_LB = null;
+async function pfLbx(id) { const P = PO(), f0 = P.files.find(x => x.id === id); if (!f0) return;
+  const L = P.files.filter(f => pfIsImgRec(f) && f.dom === f0.dom && f.prog === f0.prog); let i = Math.max(0, L.findIndex(f => f.id === id));
+  let ov = document.getElementById('pfLbx'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfLbx'; ov.setAttribute('role', 'dialog');
+    ov.innerHTML = '<button type="button" class="lx" aria-label="إغلاق">✕</button><button type="button" class="lp" aria-label="السابق">‹</button><button type="button" class="ln" aria-label="التالي">›</button><figure><img alt=""><figcaption><span class="lc"></span><b class="lt"></b><button type="button" class="lo">⬇️ حفظ</button></figcaption></figure>'; document.body.appendChild(ov); }
+  let url = '';
+  const show = async () => { const f = L[i]; ov.querySelector('.lt').textContent = f.name.replace(/\.[^.]+$/, ''); ov.querySelector('.lc').textContent = (i + 1) + ' من ' + L.length; ov.querySelector('.lp').disabled = i <= 0; ov.querySelector('.ln').disabled = i >= L.length - 1;
+    const im = ov.querySelector('img'); im.src = PF_MED[f.id] || PF_THC[f.id] || ''; if (url) { URL.revokeObjectURL(url); url = ''; }
+    const b = await pfGet(f.id).catch(() => null); if (L[i] !== f) return; if (b) { url = URL.createObjectURL(b); im.src = url; } else if (f.up) im.src = '/api/sync?pf=' + f.id; };
+  const close = fromPop => { if (ov.hidden) return; ov.hidden = true; document.body.style.overflow = ''; if (url) { URL.revokeObjectURL(url); url = ''; } ov.querySelector('img').removeAttribute('src'); PF_LB = null; if (!fromPop) { try { if (history.state && history.state.pfLb) history.back(); } catch (e) { } } };
+  PF_LB = close; ov.hidden = false; document.body.style.overflow = 'hidden'; try { history.pushState({ pfLb: 1 }, ''); } catch (e) { }
+  ov.onclick = e => { const t = e.target; if (t === ov || t.closest('.lx')) return close(); if (t.closest('.lp') && i > 0) { i--; show(); } if (t.closest('.ln') && i < L.length - 1) { i++; show(); } if (t.closest('.lo')) pfGet(L[i].id).then(b => b ? download(b, L[i].name) : window.open('/api/sync?pf=' + L[i].id, '_blank')); };
+  let sx = 0; ov.ontouchstart = e => { sx = e.touches[0].clientX; }; ov.ontouchend = e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { if (dx < 0 && i < L.length - 1) { i++; show(); } else if (dx > 0 && i > 0) { i--; show(); } } };
+  show(); }
+window.addEventListener('popstate', () => { if (PF_LB) PF_LB(true); });
+document.addEventListener('keydown', e => { const ov = document.getElementById('pfLbx'); if (!ov || ov.hidden) return; if (e.key === 'Escape') PF_LB && PF_LB(); if (e.key === 'ArrowLeft') ov.querySelector('.ln').click(); if (e.key === 'ArrowRight') ov.querySelector('.lp').click(); });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،
