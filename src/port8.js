@@ -34,19 +34,53 @@ function portStoryCard() { const P = PO(), st = P.story || {};
 /* ---------- ٢) قبل وبعد ---------- */
 function pfImgList() { const P = PO(); return P.files.filter(f => pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name)); }
 function pfAnyImg(id) { const TH = PO().thumbs || {}; return PF_MED[id] || (PF_HI[id] || [])[0] || (TH[id] || [])[0] || ''; }
+/* ===== 🔄 قبل وبعد — تلقائي ومرن: مقارنات بالأرقام من نواتجك الحقيقية، وأزواج صور من شواهدك، وكل شيء قابل للتعديل ===== */
+const pfBAok = x => x.k === 'num' ? x.bv !== '' && x.bv != null && x.av !== '' && x.av != null : !!(x.b && x.a);
+const pfNumF = v => { const n = +String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); return isNaN(n) ? null : n; };
+/* الاقتراحات: (١) مؤشرات القدرات والتحصيلي من أول سنة لآخر سنة (٢) صور تحمل «قبل/بعد» في اسمها أو نصها (٣) برامج التحسين المادي التي لها صورتان أو أكثر */
+function portBASug() {
+  const P = PO(), out = [], have = new Set((P.ba || []).map(x => x.k === 'num' ? 'num:' + x.src : 'img:' + x.b + '|' + x.a));
+  [['t', 'التحصيلي (علمي)'], ['q', 'القدرات (علمي)']].forEach(([k, nm]) => { const S0 = portOutStats(k); if (!S0 || S0.ys.length < 2 || have.has('num:' + k)) return; const d = S0.dAll;
+    out.push({ k: 'num', src: k, t: `نتائج ${nm}: من ${S0.ys[0]} إلى ${S0.ys[S0.ys.length - 1]}هـ`, bv: S0.v[0], bl: `عام ${S0.ys[0]}هـ`, av: S0.last, al: `عام ${S0.ys[S0.ys.length - 1]}هـ`, n: d > 0 ? `تحسّن بمقدار ${d} نقطة خلال ${S0.ys.length - 1 === 1 ? 'سنة واحدة' : S0.ys.length - 1 === 2 ? 'سنتين' : (S0.ys.length - 1) + ' سنوات'}` : d < 0 ? `انخفاض ${Math.abs(d)} نقطة — مؤشر لخطة التحسين` : 'ثبات في الأداء', dom: 'out', up: d > 0 }); });
+  const im = P.files.filter(f => pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name)), cue = (f, re) => re.test(normName((f.name || '') + ' ' + (f.txt || '').slice(0, 300)));
+  const B = im.filter(f => cue(f, /(^|[\s_\-(])قبل($|[\s_\-)0-9.])|before/i)), A = im.filter(f => cue(f, /(^|[\s_\-(])بعد($|[\s_\-)0-9.])|after/i)), used = new Set();
+  B.forEach(b => { const st = normName(b.name).replace(/قبل|before|\.[a-z]+$/gi, '').trim(); const a = A.filter(x => !used.has(x.id) && x.id !== b.id).sort((x, y) => (x.dom === b.dom && x.prog === b.prog ? -1 : 0) - (y.dom === b.dom && y.prog === b.prog ? -1 : 0) || pfScore(pfToks(st), y.name) - pfScore(pfToks(st), x.name))[0]; if (!a || have.has('img:' + b.id + '|' + a.id)) return; used.add(a.id);
+    const d = P.doms.find(z => z.id === a.dom), pr = d && d.pr[a.prog]; out.push({ k: 'img', b: b.id, a: a.id, t: pr ? pr.t : String(b.name).replace(/\.[^.]+$/, '').replace(/قبل/g, '').trim(), n: d && pr ? portImp(d, pr, 1) : '', dom: a.dom, why: 'اسم الصورة يحدد «قبل» و«بعد»' }); });
+  P.doms.forEach(d => d.pr.forEach((p, pi) => { if (!/تحسين|تهيئ|صيان|تجهيز|مرافق|نظاف|تطوير|ترميم|تشجير/.test(normName(p.t || '')) && d.id !== 'env') return;
+    const L = im.filter(f => f.dom === d.id && f.prog === pi && pfIsImgRec(f) && !used.has(f.id)).sort((x, y) => (x.ts || 0) - (y.ts || 0)); if (L.length < 2) return; const b = L[0], a = L[L.length - 1]; if (have.has('img:' + b.id + '|' + a.id)) return;
+    out.push({ k: 'img', b: b.id, a: a.id, t: p.t, n: portImp(d, p, 1), dom: d.id, why: 'أقدم صورة وأحدث صورة في البرنامج' }); }));
+  return out.slice(0, 6);
+}
 function portBASlides() {
-  const P = PO(); return (P.ba || []).filter(x => x.b && x.a).map((x, i) => { const ib = pfAnyImg(x.b), ia = pfAnyImg(x.a), d = P.doms.find(z => z.id === x.dom);
-    return `<h2 class="ps-h" data-pe="ba.${i}.t">${esc(x.t || 'قبل وبعد')}</h2><div class="pba" style="--c:${d ? d.c : '#0f766e'}"><figure class="pba-f b"><div class="pba-i pfcv"><img class="pfc" src="${ib}" alt=""></div><figcaption>قبل</figcaption></figure>
+  const P = PO(); return (P.ba || []).map((x, i) => ({ x, i })).filter(o => pfBAok(o.x)).map(({ x, i }) => { const d = P.doms.find(z => z.id === x.dom), c = d ? d.c : '#0f766e';
+    if (x.k === 'num') { const bv = pfNumF(x.bv), av = pfNumF(x.av), mx = Math.max(bv || 0, av || 0) || 1, lo = Math.min(bv || 0, av || 0) * .9, hb = v => mx - lo > 0 ? 30 + 55 * ((v || 0) - lo) / (mx - lo) : 60, df = bv != null && av != null ? +(av - bv).toFixed(2) : null, up = df > 0;
+      return `<h2 class="ps-h" data-pe="ba.${i}.t">${esc(x.t || 'قبل وبعد')}</h2><div class="pbn" style="--c:${c}">
+        <div class="pbn-c b"><small>قبل</small><b data-pe="ba.${i}.bv">${esc(String(x.bv))}</b><em data-pe="ba.${i}.bl">${esc(x.bl || '')}</em><i style="--h:${hb(bv).toFixed(1)}%"></i></div>
+        <div class="pbn-m"><span class="${up ? 'up' : df < 0 ? 'dn' : ''}">${df == null ? '' : (up ? '▲ +' : df < 0 ? '▼ ' : '') + df}</span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+        <div class="pbn-c a"><small>بعد</small><b data-pe="ba.${i}.av">${esc(String(x.av))}</b><em data-pe="ba.${i}.al">${esc(x.al || '')}</em><i style="--h:${hb(av).toFixed(1)}%"></i></div></div>${x.n ? `<p class="pba-n" data-pe="ba.${i}.n">✨ ${esc(x.n)}</p>` : ''}`; }
+    const ib = pfAnyImg(x.b), ia = pfAnyImg(x.a);
+    return `<h2 class="ps-h" data-pe="ba.${i}.t">${esc(x.t || 'قبل وبعد')}</h2><div class="pba" style="--c:${c}"><figure class="pba-f b"><div class="pba-i pfcv"><img class="pfc" src="${ib}" alt=""></div><figcaption>قبل</figcaption></figure>
       <div class="pba-m"><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div><figure class="pba-f a"><div class="pba-i pfcv"><img class="pfc" src="${ia}" alt=""></div><figcaption>بعد</figcaption></figure></div>${x.n ? `<p class="pba-n" data-pe="ba.${i}.n">✨ ${esc(x.n)}</p>` : ''}`; });
 }
 function portBACard() {
-  const P = PO(), L = P.ba || [], im = pfImgList(), TH = P.thumbs || {}, sel = (i, k) => `<select class="in sm" data-pk="ba.${i}.${k}"><option value="">اختر صورة من الشواهد…</option>${im.map(f => `<option value="${f.id}"${L[i][k] === f.id ? ' selected' : ''}>${esc(f.name.replace(/\.[^.]+$/, '').slice(0, 44))}</option>`).join('')}</select>`;
-  return `${L.map((x, i) => `<div class="pf-ba"><div class="pf-bah"><input class="in" data-pk="ba.${i}.t" value="${esc(x.t || '')}" placeholder="العنوان: مثال — تحسين المكتبة المدرسية"><button type="button" class="pmv" data-pa="baDel" data-i="${i}">✕</button></div>
-    <div class="pf-bag"><div><small>قبل</small><div class="pf-bat"${x.b && pfAnyImg(x.b) ? ` style="background-image:url(${pfAnyImg(x.b)})"` : ''}></div>${sel(i, 'b')}</div><div><small>بعد</small><div class="pf-bat"${x.a && pfAnyImg(x.a) ? ` style="background-image:url(${pfAnyImg(x.a)})"` : ''}></div>${sel(i, 'a')}</div></div>
-    <input class="in" data-pk="ba.${i}.n" value="${esc(x.n || '')}" placeholder="ما الذي تغيّر؟ (اختياري)"></div>`).join('')}
-    <button type="button" class="btn pri" data-pa="baAdd">＋ مقارنة قبل/بعد</button>${im.length ? '' : '<p class="hint">ارفع صور «قبل» و«بعد» أولاً ضمن الشواهد، ثم اخترها هنا.</p>'}`;
+  const P = PO(), L = P.ba || [], im = pfImgList(), SG = portBASug();
+  const pick = (i, k) => { const f = P.files.find(z => z.id === L[i][k]), u = f && pfAnyImg(f.id); return `<button type="button" class="pf-bat${u ? ' on' : ''}" data-pa="baPick" data-i="${i}" data-k="${k}"${u ? ` style="background-image:url(${u})"` : ''}>${u ? `<span>${esc(String(f.name).replace(/\.[^.]+$/, '').slice(0, 34))} · تغيير</span>` : '<span>🖼️ المس لاختيار صورة</span>'}</button>`; };
+  const doms = `<option value="">المجال (للون)</option>${P.doms.map(d => `<option value="${d.id}">${esc(d.ic + ' ' + d.t)}</option>`).join('')}`;
+  const sug = SG.length ? `<div class="pf-bas"><b>🪄 مقارنات جاهزة من بياناتك — المس «＋» لإضافتها</b>${SG.map((o, j) => { const ub = o.k === 'img' && pfAnyImg(o.b), ua = o.k === 'img' && pfAnyImg(o.a);
+      return `<div class="pf-basi"><div class="pf-basv">${o.k === 'num' ? `<span class="n">${o.bv}</span><i>←</i><span class="n ${o.up ? 'up' : 'dn'}">${o.av}</span>` : `<span class="t"${ub ? ` style="background-image:url(${ub})"` : ''}></span><i>←</i><span class="t"${ua ? ` style="background-image:url(${ua})"` : ''}></span>`}</div><div class="pf-bast"><b>${esc(o.t)}</b><small>${o.k === 'num' ? '📈 من نتائج «ترتيب» الحقيقية' : '🖼️ ' + esc(o.why)}${o.n ? ' · ' + esc(o.n) : ''}</small></div><button type="button" class="btn sm pri" data-pa="baSug" data-j="${j}">＋</button></div>`; }).join('')}${SG.length > 1 ? '<button type="button" class="btn sm" data-pa="baSugAll">＋ أضف كل المقترحات</button>' : ''}</div>` : '';
+  return `${sug}${L.map((x, i) => `<div class="pf-ba${pfBAok(x) ? '' : ' inc'}"><div class="pf-bah"><span class="pf-bak">${x.k === 'num' ? '📈 بالأرقام' : '🖼️ بالصور'}</span><input class="in" data-pk="ba.${i}.t" value="${esc(x.t || '')}" placeholder="العنوان: مثال — تحسين المكتبة المدرسية"><select class="in sm pf-bad" data-pk="ba.${i}.dom">${doms.replace(`value="${x.dom}"`, `value="${x.dom}" selected`)}</select><button type="button" class="pmv" data-pa="baDel" data-i="${i}" title="حذف">✕</button></div>
+    ${x.k === 'num' ? `<div class="pf-bag"><div><small>قبل</small><input class="in pf-ban" data-pk="ba.${i}.bv" value="${esc(x.bv ?? '')}" placeholder="القيمة" inputmode="decimal"><input class="in sm" data-pk="ba.${i}.bl" value="${esc(x.bl || '')}" placeholder="الوصف: عام 1444هـ"></div><div><small>بعد</small><input class="in pf-ban" data-pk="ba.${i}.av" value="${esc(x.av ?? '')}" placeholder="القيمة" inputmode="decimal"><input class="in sm" data-pk="ba.${i}.al" value="${esc(x.al || '')}" placeholder="الوصف: عام 1446هـ"></div></div>`
+      : `<div class="pf-bag"><div><small>قبل</small>${pick(i, 'b')}</div><div><small>بعد</small>${pick(i, 'a')}</div></div>`}
+    <input class="in" data-pk="ba.${i}.n" value="${esc(x.n || '')}" placeholder="ما الذي تغيّر؟ (اختياري) — مثال: قاعة مجهزة بالتقنية بدل قاعة تقليدية">${pfBAok(x) ? '' : '<small class="pf-bainc">⚠️ أكمل الطرفين ليظهر في الملف</small>'}</div>`).join('')}
+    <div class="acts wrap"><button type="button" class="btn pri" data-pa="baAdd">＋ مقارنة بالصور</button><button type="button" class="btn" data-pa="baAddN">＋ مقارنة بالأرقام</button></div>${im.length ? '' : '<p class="hint">لمقارنة بالصور ارفع صور «قبل» و«بعد» ضمن الشواهد (تسميتها «قبل…» و«بعد…» تجعل النظام يقترحها تلقائياً).</p>'}`;
 }
-
+/* منتقي صور مرئي مصنّف بالمجالات بدل قائمة الأسماء */
+function pfBAPick(i, k) { const P = PO(), im = pfImgList(); let ov = document.getElementById('pfBAp'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfBAp'; document.body.appendChild(ov); } ov.hidden = false;
+  const tile = f => { const u = pfAnyImg(f.id); return `<button type="button" class="pfg-it" data-bp="${f.id}"><span class="pfg-th"${u ? ` style="background-image:url(${u})"` : ''}>${u ? '' : PF_IC(f.type || f.name)}</span><span class="pfg-nm">${esc(String(f.name).replace(/\.[^.]+$/, ''))}</span></button>`; };
+  const G = P.doms.map(d => [d, im.filter(f => f.dom === d.id)]).filter(x => x[1].length);
+  ov.innerHTML = `<div class="pmv-box"><div class="pmv-hd"><div class="pmv-tt"><b>🖼️ اختر صورة «${k === 'b' ? 'قبل' : 'بعد'}»</b><small>من شواهدك مصنّفةً بالمجالات</small></div><button type="button" class="pfr-x" data-bp="x">✕</button></div><div class="pmv-b">${G.map(([d, L]) => `<div class="pmv-sec"><b style="color:${d.c}">${d.ic} ${esc(d.t)}</b><div class="pfg-g pf-bapg">${L.map(tile).join('')}</div></div>`).join('') || '<p class="hint">لا توجد صور بعد</p>'}</div></div>`;
+  ov.onclick = e => { const b = e.target.closest('[data-bp]'); if (!b && e.target !== ov) return; ov.hidden = true; if (!b || b.dataset.bp === 'x') return; const x = P.ba[i]; x[k] = b.dataset.bp; const f = P.files.find(z => z.id === b.dataset.bp); if (f && !x.dom) x.dom = f.dom;
+    if (!(x.t || '').trim() && f) { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; if (pr) x.t = pr.t; } if (!(x.n || '').trim() && x.b && x.a && f) { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; if (pr) x.n = portImp(d, pr, 1); } save(); render(); }; }
 /* ---------- ٣) صوت المستفيدين ---------- */
 function portVoiceSlides() {
   const L = (PO().voices || []).map((v, i) => ({ v, i })).filter(o => (o.v.q || '').trim()), out = [];
@@ -106,7 +140,7 @@ async function portWebExtra() {
   const P = PO(), on = k => portSecOn(k), fo = async (id, mx) => { const f = P.files.find(z => z.id === id); return { im: await pfSmall(pfAnyImg(id), mx || 420, .68), id: f && f.up ? id : '' }; }, o = { ord: portOrder() };
   if (on('team')) { o.team = P.team.filter(x => (x.n || '').trim()).map(x => ({ n: x.n, w: x.w || '' })); o.teamNote = P.teamNote || ''; }
   if (on('story')) { const S0 = portStoryData(); o.story = [['أين كنا', 'نقطة الانطلاق', S0.a, S0.ta, '#64748b'], ['ماذا صنعنا', 'العمل والإنجاز', S0.b, S0.tb, ''], ['أين وصلنا', 'الأثر والنتائج', S0.c, S0.tc, '']].map(([t, s0, L, x, c]) => ({ t, s: s0, x, c, L: L.map(r => [r[1], r[2]]) })); }
-  if (on('ba')) { o.ba = []; for (const x of (P.ba || []).filter(x => x.b && x.a).slice(0, 8)) { const d = P.doms.find(z => z.id === x.dom); o.ba.push({ t: x.t || 'قبل وبعد', n: x.n || '', c: d ? d.c : '', b: await fo(x.b), a: await fo(x.a) }); } }
+  if (on('ba')) { o.ba = []; for (const x of (P.ba || []).filter(pfBAok).slice(0, 8)) { const d = P.doms.find(z => z.id === x.dom); if (x.k === 'num') { o.ba.push({ k: 'num', t: x.t || 'قبل وبعد', n: x.n || '', c: d ? d.c : '', bv: String(x.bv), bl: x.bl || '', av: String(x.av), al: x.al || '' }); continue; } o.ba.push({ t: x.t || 'قبل وبعد', n: x.n || '', c: d ? d.c : '', b: await fo(x.b), a: await fo(x.a) }); } }
   if (on('voices')) o.voices = (P.voices || []).filter(v => (v.q || '').trim()).map(v => { const K = PF_VK[v.k] || PF_VK['طالب']; return { q: v.q, n: v.n || '', k: v.k || '', i: K[0], c: K[1] }; });
   if (on('gmap')) o.gmap = portGmapLinks().filter(x => x.L.length).map((x, i) => ({ t: x.g.t, d: x.g.d || '', c: PF_GC[i % PF_GC.length], L: x.L.map(y => ({ t: y.p.t, d: y.d.t, c: y.d.c, n: P.files.filter(f => f.dom === y.d.id && f.prog === y.pi).length })) }));
   if (on('exec')) { const E = portExecData(), best = []; for (const f of E.best) best.push(Object.assign({ t: E.pl(f) }, await fo(f.id, 480))); o.exec = { K: E.K.map(([v, l, , c]) => [typeof v === 'number' ? pfNum(v) : String(v), l, c]), best, str: E.str }; }
@@ -135,7 +169,14 @@ function portPptx8(X) {
         T0(s, t, x, y + .45, w, { h: .55, fontSize: 24, bold: true, color: c, align: 'center' }); T0(s, sub, x, y + .98, w, { h: .32, fontSize: 11, color: '94A3B8', align: 'center' });
         let yy = y + 1.4; if (txt) { T0(s, txt, x + .2, yy, w - .4, { h: .7, fontSize: 12, color: '334155', align: 'center' }); yy += .78; }
         L.forEach(([ic, v, sb]) => { s.addShape(R, { x: x + .2, y: yy, w: w - .4, h: .74, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: .75 }, rectRadius: .1 }); T0(s, [{ text: v + '\n', options: { fontSize: 15, bold: true, color: '0F172A' } }, { text: sb, options: { fontSize: 10.5, color: '64748B' } }], x + .3, yy, w - .6, { h: .74 }); yy += .84; }); }); },
-    ba: async () => { if (!portSecOn('ba')) return; for (const [i, x] of (P.ba || []).filter(x => x.b && x.a).entries()) { const s = base(x.t || 'قبل وبعد'), d = P.doms.find(z => z.id === x.dom), dc = hx(d ? d.c : '#0f766e'), bw = 5.6, bh = x.n ? 4.3 : 4.8, y = 1.45;
+    ba: async () => { if (!portSecOn('ba')) return; for (const [i, x] of (P.ba || []).filter(pfBAok).entries()) { const s = base(x.t || 'قبل وبعد'), d = P.doms.find(z => z.id === x.dom), dc = hx(d ? d.c : '#0f766e'),
+      _n = x.k === 'num' && (() => { const bv = pfNumF(x.bv), av = pfNumF(x.av), df = bv != null && av != null ? +(av - bv).toFixed(2) : null, cw = 4.2, ch = 3.6, y = 1.6;
+        [[x.bv, x.bl, 'قبل', '64748B', W - .9 - cw], [x.av, x.al, 'بعد', dc, .9]].forEach(([v, l, lab, col, xx]) => { s.addShape(R, { x: xx, y, w: cw, h: ch, fill: { color: 'FFFFFF' }, line: { color: col, width: 2.5 }, rectRadius: .18 });
+          T0(s, lab, xx, y + .2, cw, { h: .45, fontSize: 18, bold: true, color: col, align: 'center' }); T0(s, String(v), xx, y + .8, cw, { h: 1.5, fontSize: 66, bold: true, color: col, align: 'center' }); T0(s, l || '', xx, y + 2.5, cw, { h: .5, fontSize: 15, color: '475569', align: 'center' }); });
+        s.addShape(px.ShapeType.ellipse, { x: W / 2 - .6, y: y + ch / 2 - .6, w: 1.2, h: 1.2, fill: { color: dc } }); T0(s, '←', W / 2 - .6, y + ch / 2 - .6, 1.2, { h: 1.2, fontSize: 32, bold: true, color: 'FFFFFF', align: 'center' });
+        if (df != null) T0(s, (df > 0 ? '▲ +' : df < 0 ? '▼ ' : '') + df, W / 2 - 1.2, y + ch / 2 + .75, 2.4, { h: .5, fontSize: 18, bold: true, color: df > 0 ? '16A34A' : df < 0 ? 'DC2626' : '64748B', align: 'center' });
+        if (x.n) T0(s, '✨ ' + x.n, 1, y + ch + .3, W - 2, { h: .6, fontSize: 15, bold: true, color: '1E293B', align: 'center', fill: { color: 'FFFFFF' }, line: { color: dc, width: 1 }, shape: R, rectRadius: .15 }); return true; })();
+      if (_n) continue; const bw = 5.6, bh = x.n ? 4.3 : 4.8, y = 1.45;
       for (const [id, lab, col, xx] of [[x.b, 'قبل', '64748B', W - .8 - bw], [x.a, 'بعد', dc, .8]]) { s.addShape(R, { x: xx, y, w: bw, h: bh, fill: { color: 'FFFFFF' }, line: { color: col, width: 2.5 }, rectRadius: .12 }); await pfPptImg(s, pfAnyImg(id), xx + .12, y + .12, bw - .24, bh - .7);
         T0(s, lab, xx + bw / 2 - .9, y + bh - .52, 1.8, { h: .42, fontSize: 15, bold: true, color: 'FFFFFF', align: 'center', fill: { color: col }, shape: R, rectRadius: .2 }); }
       s.addShape(px.ShapeType.ellipse, { x: W / 2 - .45, y: y + bh / 2 - .45, w: .9, h: .9, fill: { color: dc }, line: { color: 'FFFFFF', width: 3 } }); T0(s, '←', W / 2 - .45, y + bh / 2 - .45, .9, { h: .9, fontSize: 26, bold: true, color: 'FFFFFF', align: 'center' });
@@ -176,7 +217,10 @@ function portPptx8(X) {
 
 /* ---------- الأحداث ---------- */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa]'); if (!b || TAB !== 'port' || b.tagName === 'SELECT') return; const a = b.dataset.pa, P = PO();
-  if (a === 'baAdd') { (P.ba = P.ba || []).push({ t: '', b: '', a: '', n: '' }); save(); render(); }
+  if (a === 'baAdd') { (P.ba = P.ba || []).push({ k: 'img', t: '', b: '', a: '', n: '' }); save(); render(); }
+  if (a === 'baAddN') { (P.ba = P.ba || []).push({ k: 'num', t: '', bv: '', bl: '', av: '', al: '', n: '' }); save(); render(); }
+  if (a === 'baPick') pfBAPick(+b.dataset.i, b.dataset.k);
+  if (a === 'baSug' || a === 'baSugAll') { const SG = portBASug(), L = a === 'baSug' ? [SG[+b.dataset.j]] : SG; L.filter(Boolean).forEach(o => { const x = Object.assign({}, o); delete x.why; delete x.up; (P.ba = P.ba || []).push(x); }); save(); render(); toast(`🔄 أُضيفت ${L.length === 1 ? 'المقارنة' : L.length + ' مقارنات'} — عدّل أي شيء كما تشاء`); }
   if (a === 'baDel') { const i = +b.dataset.i, v = P.ba.splice(i, 1)[0]; save(); render(); pfToastU('حُذفت المقارنة', () => { P.ba.splice(i, 0, v); save(); render(); }); }
   if (a === 'voAdd') { (P.voices = P.voices || []).push({ q: '', n: '', k: 'طالب' }); save(); render(); }
   if (a === 'voDel') { const i = +b.dataset.i, v = P.voices.splice(i, 1)[0]; save(); render(); pfToastU('حُذف الاقتباس', () => { P.voices.splice(i, 0, v); save(); render(); }); }
