@@ -2809,17 +2809,25 @@ function agreePage(se) {
 }
 function envBox(rows) { return T(rows.map(r => r.map((c, i) => i % 2 === 0 ? L(c, { w: '22%' }) : { v: `<b>${c}</b>` }))); }
 function qEnvPages(o) {
+  /* ظرف لكل صفحة: يُطبع على ورقة A4 كاملة تُلصق على الظرف — رقم اللجنة وعدد الطلاب بارزان، ثم البيانات، ثم خانة الاستلام */
   const out = []; const cs = comOpt(o);
   sesOpt(o).forEach(se => sessionSubjects(se).forEach(x => cs.forEach(c => {
     const cn = comN(c, x.g, se); if (!(cn > 0)) return;
-    out.push(`<div class="env">` + title('ظرف أسئلة الطلاب') + envBox([
-      ['العام الدراسي', esc(S.s.yearTxt), 'الفصل الدراسي', esc(S.s.sem)], ['الدور', esc(S.s.round), 'المادة', esc(x.sub)],
-      ['الصف', GNAME[x.g], 'الشعبة', 'جميع الشعب'], ['اليوم', dayName(se.day), 'التاريخ', dateTxt(se.day)],
-      ['الفترة', esc(se.per.n) + ' ' + esc(se.per.t), 'رقم اللجنة', `<span style="font-size:20pt">${c.no}</span>`], ['المقر', esc(comPlace(c)), 'عدد طلاب اللجنة', `<span style="font-size:20pt">${cn}</span>`]
-    ]) + `</div>`);
+    const kv = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    out.push(`<div class="env env1">` + title('ظرف أسئلة الطلاب') +
+      `<div class="envsub">${esc(x.sub)} <span>— ${GNAME[x.g]}</span></div>` +
+      `<div class="envhero"><div><div class="enk">رقم اللجنة</div><div class="env-n">${c.no}</div></div><div><div class="enk">عدد طلاب اللجنة</div><div class="env-n">${cn}</div></div></div>` +
+      `<table class="envkv" dir="rtl">` +
+        kv('اليوم والتاريخ', `${dayName(se.day)} <span class="ed">${dateTxt(se.day, ' — ')}</span>`) +
+        kv('الفترة', esc(se.per.n) + (se.per.t ? ` <span class="et">${esc(se.per.t)}</span>` : '')) +
+        kv('مقر اللجنة', esc(comPlace(c))) +
+        kv('الشعبة', 'جميع الشعب') +
+        kv('العام الدراسي', `${esc(S.s.yearTxt)} <span class="ed">الفصل ${esc(S.s.sem)} — الدور ${esc(S.s.round)}</span>`) +
+      `</table>` +
+      `<table class="envrc" dir="rtl"><tr><th colspan="3">استلام الظرف وإعادته</th></tr><tr><td>المراقب</td><td>التوقيع</td><td>وقت الاستلام</td></tr><tr><td></td><td></td><td></td></tr></table>` +
+      `<p class="envft">يُسلَّم الظرف مغلقاً، ولا يُفتح إلا داخل اللجنة في موعد الاختبار.</p></div>`);
   })));
-  const pages = []; for (let i = 0; i < out.length; i += 2) pages.push(out[i] + (out[i + 1] ? `<p class="cut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>` + out[i + 1] : ''));
-  return pages;
+  return out;
 }
 function aEnvPages(o) {
   const out = [];
