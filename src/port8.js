@@ -160,13 +160,24 @@ function portVoicesCard() { const L = PO().voices || [];
 
 /* ---------- ٤) خريطة الأثر ---------- */
 /* توسيع دلالي لنص الهدف: «بيئة آمنة» تعني الأمن والسلامة والإخلاء والصيانة، و«شراكة» تعني الأسرة والمجتمع... */
-const PF_GEXP = [[/امن|سلام/, 'الامن السلامه الاخلاء الطوارئ'], [/بيي/, 'البيئه المدرسيه المرافق الصيانه النظافه الفصول المعامل الصحه'], [/شراك|مجتمع|اسر/, 'الشراكه المجتمعيه الاسره اولياء الامور التواصل'], [/انضباط|قيم|سلوك/, 'الانضباط السلوك المواظبه القيم الوقائيه'], [/نواتج|تحصيل/, 'نتائج الاختبارات العلاجيه الاثرائيه القدرات التحصيلي'], [/مسار/, 'الارشاد الجامعي المسارات التخصصات والجامعات'], [/(التطوير|النمو|التنميه) المهني/, 'الدورات مجتمعات التعلم المهنيه الزيارات المتبادله الدروس التطبيقيه'], [/تدريس|ممارس/, 'استراتيجيات التدريس التعلم النشط التقويم البنايي التخطيط']];
+const PF_GEXP = [[/امن|سلام/, 'الامن السلامه الاخلاء الطوارئ'], [/بيي/, 'البيئه المدرسيه المرافق الصيانه النظافه الفصول المعامل الصحه'], [/شراك|مجتمعي|المحلي|الاسر|اسره|اولياء/, 'الشراكه المجتمعيه المجتمع المحلي الاسره'], [/انضباط|قيم|سلوك/, 'الانضباط السلوك المواظبه القيم الوقائيه'], [/نواتج|تحصيل/, 'نتائج الاختبارات العلاجيه الاثرائيه القدرات التحصيلي'], [/مسار/, 'الارشاد الجامعي المسارات التخصصات والجامعات'], [/(التطوير|النمو|التنميه) المهني/, 'الدورات مجتمعات التعلم المهنيه الزيارات المتبادله الدروس التطبيقيه'], [/تدريس|ممارس/, 'استراتيجيات التدريس التعلم النشط التقويم البنايي التخطيط']];
+/* مطابقة الأهداف بالبرامج: جذور مباشرة فقط (دون المقلوبة الخاصة بنصوص PDF) ودون الكلمات العامة، فلا تتولد روابط عشوائية */
+const PF_GSTOP = new Set(['مدرس', 'طالب', 'طلاب', 'تحسين', 'تطوير', 'تعزيز', 'تفعيل', 'برنامج', 'برامج', 'بناء', 'نقل', 'عل', 'في', 'من', 'مع', 'مناسب', 'يساعد', 'اختيا', 'نظام', 'مستدا']);
+const pfGT = t => { const L = new Set(); normName(String(t || '').replace(/[^\p{L}\s]+/gu, ' ')).split(' ').filter(w => w.length > 1).forEach(w => { const st = pfStem(w); if (st.length > 1 && !PF_GSTOP.has(st)) L.add(st); }); return L; };
+const pfGS = (A, txt) => { let n = 0; pfGT(txt).forEach(w => { if (A.has(w)) n += w.length > 3 ? 2 : 1; }); return n; };
 function pfGoalExp(t) { const n = normName(t || ''); return PF_GEXP.filter(([r]) => r.test(n)).map(x => x[1]).join(' '); }
 function portGmapLinks() {
   const P = PO(), D = portDoms(), G2 = P.goals.map((g, i) => ({ g, i })).filter(o => (o.g.t || '').trim()).slice(0, 8), PR = [];
   D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim()) PR.push({ k: d.id + '|' + pi, d, p, pi, toks: pfToks(p.t + ' ' + d.t + ' ' + (PF_DKW[d.id] || '')) }); }));
   return G2.map(({ g, i }) => { const man = P.gmap && P.gmap[i]; if (man) return { g, i, L: man.map(k => PR.find(x => x.k === k)).filter(Boolean) };
-    const T = pfToks(g.t + ' ' + (g.d || '') + ' ' + pfGoalExp(g.t + ' ' + (g.d || ''))), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    const T = pfGT(g.t + ' ' + (g.d || '') + ' ' + pfGoalExp(g.t + ' ' + (g.d || ''))), sc = PR.map(x => ({ x, s: (2 * pfGS(T, x.p.t) + .5 * pfGS(T, x.d.t + ' ' + (PF_DKW[x.d.id] || ''))) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    /* الهدف المركّب من فكرتين مختلفتين («بيئة آمنة» و«شراكة فاعلة»): لكل فكرة برنامجها الأقوى، فلا تُهمل إحداهما */
+    const parts = String(g.t || '').split(/\s+و(?=[^\s])/).map(x => x.trim()).filter(x => x.length > 2);
+    if (parts.length >= 2) { const ex = parts.map(pfGoalExp); if (ex.every(Boolean) && new Set(ex).size === ex.length) {
+      const per = parts.map((pt, k) => { const Tk = pfGT(pt + ' ' + ex[k]); return PR.map(x => ({ x, s: (2 * pfGS(Tk, x.p.t) + .5 * pfGS(Tk, x.d.t + ' ' + (PF_DKW[x.d.id] || ''))) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s); });
+      const pick = [], quota = parts.length === 2 ? [2, 1] : parts.map(() => 1);
+      per.forEach((L, k) => L.filter(o => !pick.some(z => z.x.k === o.x.k)).slice(0, quota[k] || 1).forEach(o => pick.push(o)));
+      if (pick.length) { sc.filter(o => !pick.some(z => z.x.k === o.x.k)).forEach(o => { if (pick.length < 3) pick.push(o); }); return { g, i, L: pick.slice(0, 3).map(o => o.x) }; } } }
     return { g, i, L: sc.slice(0, 3).map(o => o.x) }; });
 }
 function portGmapSlide() {

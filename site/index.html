@@ -2056,7 +2056,7 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 .pim-k.t b{font-size:15pt;line-height:1.35;white-space:normal}.pim-k.t{align-items:center;flex-direction:column;gap:1mm;text-align:center}
 .pf-benh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e5e7eb);width:100%}.pf-benh b{flex:1 1 100%;font-size:.9rem}.pf-benh .in{flex:1;min-width:140px}.pf-benh small{color:var(--muted,#64748b)}.pf-benh input[data-pk="benH.txt"]{flex:1 1 100%}
 .pim{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6mm}.pim-l{display:flex;flex-direction:column;gap:4mm}.pim-k{background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;border-radius:6mm;padding:4mm 6mm;display:flex;align-items:baseline;gap:4mm;box-shadow:0 4mm 10mm -6mm rgba(15,118,110,.8)}.pim-k b{font-size:30pt}.pim-k small{font-size:12pt;font-weight:700}.pim-k.s{background:#fff;color:#0f172a;border:.6mm solid #e2e8f0}.pim-k.s b{color:#7c3aed;font-size:22pt}
-.pim-bars{background:#fff;border-radius:6mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:2.6mm;box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35)}.pim-b{display:grid;grid-template-columns:42mm minmax(0,1fr) 16mm;align-items:center;gap:2.5mm;font-size:10.5pt;font-weight:700}.pim-b i{height:5mm;background:#f1f5f9;border-radius:99px;overflow:hidden}.pim-b em{display:block;height:100%;background:linear-gradient(90deg,var(--c),#0f172a);border-radius:99px}.pim-b>b{color:var(--c);text-align:left}
+.pim-bt{font-size:10pt;font-weight:800;color:#475569}.pim-bars{background:#fff;border-radius:6mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:2.6mm;box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35)}.pim-b{display:grid;grid-template-columns:42mm minmax(0,1fr) 16mm;align-items:center;gap:2.5mm;font-size:10.5pt;font-weight:700}.pim-b i{height:5mm;background:#f1f5f9;border-radius:99px;overflow:hidden}.pim-b em{display:block;height:100%;background:linear-gradient(90deg,var(--c),#0f172a);border-radius:99px}.pim-b>b{color:var(--c);text-align:left}
 .pim-r{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;align-content:start}.pim-c{background:#fff;border-radius:5mm;padding:3.5mm 4mm;border-top:1.6mm solid var(--c);box-shadow:0 3mm 8mm -5mm rgba(15,23,42,.35)}.pim-ch{display:flex;align-items:flex-start;gap:2mm}.pim-ch b{flex:1;font-size:12pt;line-height:1.4}.pim-ch span{background:var(--c);color:#fff;border-radius:99px;padding:.6mm 3mm;font-size:9.5pt;font-weight:800;white-space:nowrap}.pim-c small{display:block;color:#64748b;font-size:9pt;margin-top:1mm}.pim-c p{margin:1.5mm 0 0;font-size:10pt;line-height:1.6;color:#334155}
 /* بيانات البرنامج في صفحة الشواهد */
 .pev-hw{display:flex;align-items:flex-start;gap:4mm;flex-wrap:wrap;margin-bottom:3mm}.pev-hw .pev-h{margin:0}.pev-m{flex:1;display:flex;flex-wrap:wrap;gap:2mm;align-items:center;padding-top:1.5mm}.pev-m span{background:#fff;border:.4mm solid var(--t3);border-radius:99px;padding:.8mm 3.5mm;font-size:9.5pt;font-weight:700;color:#334155}.pev-m span.b{background:var(--c);color:#fff;border-color:var(--c)}.pev-m em{width:100%;font-style:normal;font-size:10pt;color:#334155;font-weight:600}
@@ -8983,7 +8983,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1796892720';
+var BUILD_ID = '1796894442';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -11438,7 +11438,7 @@ const PF_LEX = [
   [/مسابقه|مسابقات|جايزه|المركز الاول|سباق|بطوله|اقرا/, 'act', /مسابقات/, 7],
   [/تطوع|التطوعي|العمل التطوعي|ساعات تطوعيه/, 'act', /تطوع/, 9],
   [/رحله|الرحلات|زياره ميدانيه|جوله ميدانيه/, 'act', /رحلات|زيارات/, 7],
-  [/اخلاء|الاخلاء|خطه الطوارئ|حالات الطوارئ|الامن والسلامه|السلامه المدرسيه|منسق (الامن و)?السلامه|طفاي(ه|ات)|الدفاع المدني|فرضيه|نقاط? التجمع|نقطه التجمع|مخارج الطوارئ|مسار(ات)? الاخلاء|مخطط الاخلاء|فريق الاخلاء|الحريق|انذار (ال)?حريق|الاسعافات الاوليه/, 'env', /سلامه|اخلاء/, 10],
+  [/احتماء|الاحتماء|الشظايا|شظايا|فرضيه الاحتماء|انذار (ال)?خطر|صافره الانذار|الملاجي|مكان امن|اماكن امنه|فريق (الامن و)?السلامه|الزلازل|الحرايق|اخلاء|الاخلاء|خطه الطوارئ|حالات الطوارئ|الامن والسلامه|السلامه المدرسيه|منسق (الامن و)?السلامه|طفاي(ه|ات)|الدفاع المدني|فرضيه|نقاط? التجمع|نقطه التجمع|مخارج الطوارئ|مسار(ات)? الاخلاء|مخطط الاخلاء|فريق الاخلاء|الحريق|انذار (ال)?حريق|الاسعافات الاوليه/, 'env', /سلامه|اخلاء/, 10],
   [/نظافه|صيانه|اصلاح|بلاغ عطل/, 'env', /نظافه|صيانه/, 7],
   [/معمل|المختبر|مختبرات|تجهيز (الفصول|فصل)|تهييه (الفصول|القاعات)|مصادر التعلم/, 'env', /فصول|معامل/, 6],
   [/الصحه المدرسيه|الوحده الصحيه|الاسعافات|تطعيم|الفحص الطبي|الموجه الصحي/, 'env', /صحه/, 8],
@@ -11680,7 +11680,8 @@ function portImpactSlide() {
   const I = portImpact(); if (!I.rows.length) return '';
   const mx = Math.max(1, ...I.byD.map(x => x.b)), top = I.rows.slice().sort((a, b) => b.b - a.b).slice(0, 6);
   return `<h2 class="ps-h">أثر البرامج المنفذة</h2><div class="pim"><div class="pim-l">${(B => `<div class="pim-k${B.txt ? ' t' : ''}"><b${B.pe ? ` data-pe="${B.pe}"` : ''}>${esc(B.v)}</b><small>${B.s}</small></div>`)(pfBenHead(I.tot))}<div class="pim-k s"><b>${I.rows.length}</b><small>${I.rows.length === 1 ? 'برنامج منفذ ذو أثر' : I.rows.length === 2 ? 'برنامجان منفذان ذوا أثر' : I.rows.length % 100 >= 3 && I.rows.length % 100 <= 10 ? 'برامج منفذة ذات أثر' : 'برنامجاً منفذاً ذا أثر'}</small></div>
-    ${I.byD.length ? '' : '<!--nobars-->'}<div class="pim-bars"${I.byD.length ? '' : ' hidden'}>${I.byD.sort((a, b) => b.b - a.b).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.b / mx * 100)}%"></em></i><b>${x.b.toLocaleString('en')}</b></div>`).join('')}</div></div>
+    ${(() => { const B = I.byD.length ? I.byD.map(x => ({ d: x.d, v: x.b })) : portDoms().map(d => ({ d, v: I.rows.filter(r => r.d === d).length })).filter(x => x.v), mx2 = Math.max(1, ...B.map(x => x.v));
+      return B.length ? `<div class="pim-bars"><small class="pim-bt">${I.byD.length ? 'المستفيدون حسب المجال' : 'البرامج المنفذة ذات الأثر حسب المجال'}</small>${B.sort((a, b) => b.v - a.v).map(x => `<div class="pim-b" style="--c:${x.d.c}"><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(6, x.v / mx2 * 100)}%"></em></i><b>${x.v.toLocaleString('en')}</b></div>`).join('')}</div>` : ''; })()}</div>
     <div class="pim-r">${top.map(x => `<div class="pim-c" style="--c:${x.d.c}"><div class="pim-ch"><b>${esc(x.p.t)}</b>${x.b ? `<span>👥 <i style="font-style:normal" data-pe="doms.${PO().doms.indexOf(x.d)}.pr.${x.d.pr.indexOf(x.p)}.ben">${x.b.toLocaleString('en')}</i></span>` : ''}</div>${x.p.date || x.p.tgt ? `<small>${x.p.date ? '📅 ' + esc(x.p.date) : ''}${x.p.date && x.p.tgt ? ' · ' : ''}${x.p.tgt ? '🎯 ' + esc(x.p.tgt) : ''}</small>` : ''}${x.im ? `<p>✨ ${portImpHtml(x.d, x.p)}</p>` : ''}</div>`).join('')}</div></div>`;
 }
 
@@ -12307,13 +12308,24 @@ function portVoicesCard() { const L = PO().voices || [];
 
 /* ---------- ٤) خريطة الأثر ---------- */
 /* توسيع دلالي لنص الهدف: «بيئة آمنة» تعني الأمن والسلامة والإخلاء والصيانة، و«شراكة» تعني الأسرة والمجتمع... */
-const PF_GEXP = [[/امن|سلام/, 'الامن السلامه الاخلاء الطوارئ'], [/بيي/, 'البيئه المدرسيه المرافق الصيانه النظافه الفصول المعامل الصحه'], [/شراك|مجتمع|اسر/, 'الشراكه المجتمعيه الاسره اولياء الامور التواصل'], [/انضباط|قيم|سلوك/, 'الانضباط السلوك المواظبه القيم الوقائيه'], [/نواتج|تحصيل/, 'نتائج الاختبارات العلاجيه الاثرائيه القدرات التحصيلي'], [/مسار/, 'الارشاد الجامعي المسارات التخصصات والجامعات'], [/(التطوير|النمو|التنميه) المهني/, 'الدورات مجتمعات التعلم المهنيه الزيارات المتبادله الدروس التطبيقيه'], [/تدريس|ممارس/, 'استراتيجيات التدريس التعلم النشط التقويم البنايي التخطيط']];
+const PF_GEXP = [[/امن|سلام/, 'الامن السلامه الاخلاء الطوارئ'], [/بيي/, 'البيئه المدرسيه المرافق الصيانه النظافه الفصول المعامل الصحه'], [/شراك|مجتمعي|المحلي|الاسر|اسره|اولياء/, 'الشراكه المجتمعيه المجتمع المحلي الاسره'], [/انضباط|قيم|سلوك/, 'الانضباط السلوك المواظبه القيم الوقائيه'], [/نواتج|تحصيل/, 'نتائج الاختبارات العلاجيه الاثرائيه القدرات التحصيلي'], [/مسار/, 'الارشاد الجامعي المسارات التخصصات والجامعات'], [/(التطوير|النمو|التنميه) المهني/, 'الدورات مجتمعات التعلم المهنيه الزيارات المتبادله الدروس التطبيقيه'], [/تدريس|ممارس/, 'استراتيجيات التدريس التعلم النشط التقويم البنايي التخطيط']];
+/* مطابقة الأهداف بالبرامج: جذور مباشرة فقط (دون المقلوبة الخاصة بنصوص PDF) ودون الكلمات العامة، فلا تتولد روابط عشوائية */
+const PF_GSTOP = new Set(['مدرس', 'طالب', 'طلاب', 'تحسين', 'تطوير', 'تعزيز', 'تفعيل', 'برنامج', 'برامج', 'بناء', 'نقل', 'عل', 'في', 'من', 'مع', 'مناسب', 'يساعد', 'اختيا', 'نظام', 'مستدا']);
+const pfGT = t => { const L = new Set(); normName(String(t || '').replace(/[^\p{L}\s]+/gu, ' ')).split(' ').filter(w => w.length > 1).forEach(w => { const st = pfStem(w); if (st.length > 1 && !PF_GSTOP.has(st)) L.add(st); }); return L; };
+const pfGS = (A, txt) => { let n = 0; pfGT(txt).forEach(w => { if (A.has(w)) n += w.length > 3 ? 2 : 1; }); return n; };
 function pfGoalExp(t) { const n = normName(t || ''); return PF_GEXP.filter(([r]) => r.test(n)).map(x => x[1]).join(' '); }
 function portGmapLinks() {
   const P = PO(), D = portDoms(), G2 = P.goals.map((g, i) => ({ g, i })).filter(o => (o.g.t || '').trim()).slice(0, 8), PR = [];
   D.forEach(d => d.pr.forEach((p, pi) => { if ((p.t || '').trim()) PR.push({ k: d.id + '|' + pi, d, p, pi, toks: pfToks(p.t + ' ' + d.t + ' ' + (PF_DKW[d.id] || '')) }); }));
   return G2.map(({ g, i }) => { const man = P.gmap && P.gmap[i]; if (man) return { g, i, L: man.map(k => PR.find(x => x.k === k)).filter(Boolean) };
-    const T = pfToks(g.t + ' ' + (g.d || '') + ' ' + pfGoalExp(g.t + ' ' + (g.d || ''))), sc = PR.map(x => ({ x, s: pfScore(T, x.p.t + ' ' + x.d.t + ' ' + (PF_DKW[x.d.id] || '')) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    const T = pfGT(g.t + ' ' + (g.d || '') + ' ' + pfGoalExp(g.t + ' ' + (g.d || ''))), sc = PR.map(x => ({ x, s: (2 * pfGS(T, x.p.t) + .5 * pfGS(T, x.d.t + ' ' + (PF_DKW[x.d.id] || ''))) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s);
+    /* الهدف المركّب من فكرتين مختلفتين («بيئة آمنة» و«شراكة فاعلة»): لكل فكرة برنامجها الأقوى، فلا تُهمل إحداهما */
+    const parts = String(g.t || '').split(/\s+و(?=[^\s])/).map(x => x.trim()).filter(x => x.length > 2);
+    if (parts.length >= 2) { const ex = parts.map(pfGoalExp); if (ex.every(Boolean) && new Set(ex).size === ex.length) {
+      const per = parts.map((pt, k) => { const Tk = pfGT(pt + ' ' + ex[k]); return PR.map(x => ({ x, s: (2 * pfGS(Tk, x.p.t) + .5 * pfGS(Tk, x.d.t + ' ' + (PF_DKW[x.d.id] || ''))) + (P.files.some(f => f.dom === x.d.id && f.prog === x.pi) ? .5 : 0) })).filter(o => o.s >= 1.5).sort((a, b) => b.s - a.s); });
+      const pick = [], quota = parts.length === 2 ? [2, 1] : parts.map(() => 1);
+      per.forEach((L, k) => L.filter(o => !pick.some(z => z.x.k === o.x.k)).slice(0, quota[k] || 1).forEach(o => pick.push(o)));
+      if (pick.length) { sc.filter(o => !pick.some(z => z.x.k === o.x.k)).forEach(o => { if (pick.length < 3) pick.push(o); }); return { g, i, L: pick.slice(0, 3).map(o => o.x) }; } } }
     return { g, i, L: sc.slice(0, 3).map(o => o.x) }; });
 }
 function portGmapSlide() {

@@ -3975,7 +3975,7 @@ $("#pvDl").onclick=()=>{ hide("#ovPv"); openExport(); };
 $("#ovExport").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;const x=b.dataset.x;
   const all=savedKeys(); if((x==="wordAll"||x==="pdfAll")&&!all.length) return toast("لا توجد أسابيع محفوظة بعد");
   hide("#ovExport");
-  if(x==="word") exportWord([key()]); if(x==="pdf") exportPdf([key()],false); if(x==="print") exportPdf([key()],true);
+  if(x==="word") exportWord([key()]); if(x==="pdf") exportPdf([key()],false); if(x==="print") printNative([key()]);
   if(x==="wordAll") exportWord(all); if(x==="pdfAll") exportPdf(all,false);
 });
 function pagesFor(keys){ if(repairRows(ROWS)){ renderRows(); save(); } return keys.map(k=>{const[t,w]=k.split("-").map(Number),x=weekOf(t,w),src=(k===key())?{rows:ROWS,rec:REC}:DB[k]; const rows=JSON.parse(JSON.stringify(visRows(src.rows))); repairRows(rows); return {k,x,t,w,title:title(x),rows,rec:(src.rec&&src.rec.trim()&&!/المبادرات \([\d،, ]+\)/.test(src.rec))?src.rec:suggestRec(rows,x)};}); }
@@ -3998,6 +3998,14 @@ async function exportWord(keys){
     await saveFile(keys.length===1?`استمارة المدرسة 2 - الفصل ${tName(pages[0].t)} - الأسبوع ${pages[0].w}.docx`:`استمارات المدرسة 2 - ${keys.length} أسابيع.docx`,blob);
   }catch(e){ busy(null); toast("تعذر تجهيز ملف Word — تحقق من الاتصال وأعد المحاولة",3500); }
 }
+/* طباعة أصلية بمحرك المتصفح نفسه (لا صور): النص العربي يُرسم بخطوط الجهاز فيخرج سليماً تماماً على الآيفون والكمبيوتر،
+   ومن نافذة الطباعة يمكن الحفظ PDF («مشاركة ← حفظ في الملفات» على الآيفون) */
+function printNative(keys){ try{ const pages=pagesFor(keys); const fr=document.createElement("iframe"); fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(fr); const d=fr.contentDocument; const css=[...document.querySelectorAll("style")].map(x=>x.outerHTML).join("");
+  d.open(); d.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(pages.length===1?pages[0].title:"استمارات المدرسة")}</title>${css}<style>@page{size:A4 landscape;margin:6mm}html,body{background:#fff!important;margin:0}body>*:not(.pp){display:none!important}.pp{display:block!important}.pp .sheet{box-shadow:none!important;transform:none!important;margin:0 auto!important;zoom:.98;break-after:page;page-break-after:always}.pp .sheet:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}</style></head><body><div class="pp">${pages.map(p=>`<div class="sheet">${sheetHTML(p.x,p.rows,p.rec)}</div>`).join("")}</div></body></html>`); d.close();
+  const go=()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast("تعذرت الطباعة المباشرة — استخدم «تنزيل PDF»"); } setTimeout(()=>fr.remove(),60000); };
+  const im=[...d.images]; Promise.all(im.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>setTimeout(go,250));
+ }catch(e){ exportPdf(keys,true); } }
 async function exportPdf(keys,print){
   busy(print?"جارٍ تجهيز الطباعة…":"جارٍ تجهيز ملف PDF…");
   try{
@@ -4827,7 +4835,7 @@ if(window.visualViewport) visualViewport.addEventListener("resize",()=>{ if(AC.e
     /* المعاينة والتصدير */
     if(has(q,/عاين|معاينه|شكل الاستماره|وريني الاستماره/)) return {t:"معاينة الاستمارة كما ستُطبع.",ok:1,go:()=>openPv()};
     if(has(q,/وورد|word|ورد/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; return {t:"ملف Word"+sc+" جارٍ تنزيله.",ok:1,go:()=>exportWord(ks)}; }
-    if(has(q,/اطبع|طباعه/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); return ios?{t:"الاستمارة"+sc+" جاهزة — المس الزر للطباعة (الآيفون يشترط لمستك).",ok:1,acts:[{l:"🖨️ اطبع الآن",p:1,close:1,f:()=>exportPdf(ks,true)}]}:{t:"تُجهَّز الاستمارة"+sc+" للطباعة.",ok:1,go:()=>exportPdf(ks,true)}; }
+    if(has(q,/اطبع|طباعه/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); return ios?{t:"الاستمارة"+sc+" جاهزة — المس الزر للطباعة (الآيفون يشترط لمستك).",ok:1,acts:[{l:"🖨️ اطبع الآن",p:1,close:1,f:()=>(typeof printNative==="function"?printNative(ks):exportPdf(ks,true))}]}:{t:"تُجهَّز الاستمارة"+sc+" للطباعة.",ok:1,go:()=>(typeof printNative==="function"?printNative(ks):exportPdf(ks,true))}; }
     if(has(q,/pdf|بي دي اف|نزل|تنزيل|حمل|صدر/)){ const ks=has(q,/كل الاسابيع|الفصل كامل|الفصل كله|جميع الاسابيع/)?savedKeys().filter(k=>has(q,/كل|جميع/)||k.split("-")[0]===String(T)):[key()], sc=ks.length>1?` (${ks.length} أسابيع)`:""; return {t:"ملف PDF"+sc+" جارٍ تجهيزه.",ok:1,go:()=>exportPdf(ks),acts:[{l:"خيارات أكثر",close:1,f:()=>openExport()}]}; }
     /* المناسبات */
     if(has(q,/مناسب|اليوم العالمي|الايام العالميه|يوم عالمي/)){ if(has(q,/كل|جميع|القايمه/)) return {t:"قائمة المناسبات الوطنية والعالمية.",ok:1,go:()=>openOccAll()};
