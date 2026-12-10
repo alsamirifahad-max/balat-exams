@@ -43,14 +43,79 @@ function portBASug() {
   [['t', 'التحصيلي (علمي)'], ['q', 'القدرات (علمي)']].forEach(([k, nm]) => { const S0 = portOutStats(k); if (!S0 || S0.ys.length < 2 || have.has('num:' + k)) return; const d = S0.dAll;
     out.push({ k: 'num', src: k, t: `نتائج ${nm}: من ${S0.ys[0]} إلى ${S0.ys[S0.ys.length - 1]}هـ`, bv: S0.v[0], bl: `عام ${S0.ys[0]}هـ`, av: S0.last, al: `عام ${S0.ys[S0.ys.length - 1]}هـ`, n: d > 0 ? `تحسّن بمقدار ${d} نقطة خلال ${S0.ys.length - 1 === 1 ? 'سنة واحدة' : S0.ys.length - 1 === 2 ? 'سنتين' : (S0.ys.length - 1) + ' سنوات'}` : d < 0 ? `انخفاض ${Math.abs(d)} نقطة — مؤشر لخطة التحسين` : 'ثبات في الأداء', dom: 'out', up: d > 0 }); });
   const im = P.files.filter(f => pfIsImgRec(f) || /pdf/i.test((f.type || '') + f.name)), cue = (f, re) => re.test(normName((f.name || '') + ' ' + (f.txt || '').slice(0, 300)));
-  const B = im.filter(f => cue(f, /(^|[\s_\-(])قبل($|[\s_\-)0-9.])|before/i)), A = im.filter(f => cue(f, /(^|[\s_\-(])بعد($|[\s_\-)0-9.])|after/i)), used = new Set();
-  B.forEach(b => { const st = normName(b.name).replace(/قبل|before|\.[a-z]+$/gi, '').trim(); const a = A.filter(x => !used.has(x.id) && x.id !== b.id).sort((x, y) => (x.dom === b.dom && x.prog === b.prog ? -1 : 0) - (y.dom === b.dom && y.prog === b.prog ? -1 : 0) || pfScore(pfToks(st), y.name) - pfScore(pfToks(st), x.name))[0]; if (!a || have.has('img:' + b.id + '|' + a.id)) return; used.add(a.id);
+  const B = im.filter(f => cue(f, /(^|[\s_\-(])قبل($|[\s_\-)0-9.])|before/i)), A = im.filter(f => cue(f, /(^|[\s_\-(])بعد($|[\s_\-)0-9.])|after/i)), used = new Set((P.ba || []).flatMap(y => y.k === 'num' ? [] : [y.b, y.a]).filter(Boolean));
+  B.filter(b => !used.has(b.id)).forEach(b => { const st = normName(b.name).replace(/قبل|before|\.[a-z]+$/gi, '').trim(); const a = A.filter(x => !used.has(x.id) && x.id !== b.id).sort((x, y) => (x.dom === b.dom && x.prog === b.prog ? -1 : 0) - (y.dom === b.dom && y.prog === b.prog ? -1 : 0) || pfScore(pfToks(st), y.name) - pfScore(pfToks(st), x.name))[0]; if (!a || have.has('img:' + b.id + '|' + a.id)) return; used.add(a.id);
     const d = P.doms.find(z => z.id === a.dom), pr = d && d.pr[a.prog]; out.push({ k: 'img', b: b.id, a: a.id, t: pr ? pr.t : String(b.name).replace(/\.[^.]+$/, '').replace(/قبل/g, '').trim(), n: d && pr ? portImp(d, pr, 1) : '', dom: a.dom, why: 'اسم الصورة يحدد «قبل» و«بعد»' }); });
   P.doms.forEach(d => d.pr.forEach((p, pi) => { if (!/تحسين|تهيئ|صيان|تجهيز|مرافق|نظاف|تطوير|ترميم|تشجير/.test(normName(p.t || '')) && d.id !== 'env') return;
-    const L = im.filter(f => f.dom === d.id && f.prog === pi && pfIsImgRec(f) && !used.has(f.id)).sort((x, y) => (x.ts || 0) - (y.ts || 0)); if (L.length < 2) return; const b = L[0], a = L[L.length - 1]; if (have.has('img:' + b.id + '|' + a.id)) return;
+    const L = im.filter(f => f.dom === d.id && f.prog === pi && pfIsImgRec(f) && !used.has(f.id)).sort((x, y) => pfWhen(x) - pfWhen(y)); if (L.length < 2) return; const b = L[0], a = L[L.length - 1]; if (have.has('img:' + b.id + '|' + a.id)) return;
     out.push({ k: 'img', b: b.id, a: a.id, t: p.t, n: portImp(d, p, 1), dom: d.id, why: 'أقدم صورة وأحدث صورة في البرنامج' }); }));
   return out.slice(0, 6);
 }
+
+/* ===== 🔗 الربط الذاتي لقبل/بعد =====
+   ١) المطابقة الدلالية: عنوان المقارنة ↔ اسم الصورة ونصها واسم برنامجها ومجالها
+   ٢) الزمن الحقيقي: تاريخ التصوير من بيانات الصورة (EXIF) ثم تاريخ الملف ثم تاريخ الرفع — الأقدم «قبل» والأحدث «بعد»
+   ٣) الإشارات الصريحة: «قبل/بعد» في الاسم أو النص تتقدّم على الزمن
+   ٤) التطابق البصري: «بعد» تُختار لأنها تصوّر المكان نفسه (بنية الحواف وتكوين اللقطة) لا مجرد صورة من البرنامج
+   اختيارك اليدوي لا يُمَس أبداً؛ الربط يملأ الفارغ فقط أو يُعاد بزر «🪄 ربط تلقائي». */
+async function pfExifDate(file) { try { if (!/jpe?g/i.test((file.type || '') + (file.name || ''))) return 0; const b = new DataView(await file.slice(0, 196608).arrayBuffer()); if (b.getUint16(0) !== 0xFFD8) return 0; let o = 2;
+  while (o < b.byteLength - 10) { const m = b.getUint16(o), L = b.getUint16(o + 2);
+    if (m === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) { const t = o + 10, le = b.getUint16(t) === 0x4949, g16 = p => b.getUint16(p, le), g32 = p => b.getUint32(p, le);
+      const rd = ifd => { const n = g16(t + ifd), out = {}; for (let i = 0; i < n && i < 400; i++) { const e = t + ifd + 2 + i * 12; out[g16(e)] = e; } return out; };
+      const I0 = rd(g32(t + 4)); let de = null; if (I0[0x8769]) { const ex = rd(g32(I0[0x8769] + 8)); de = ex[0x9003] || ex[0x9004]; } if (!de) de = I0[0x0132]; if (!de) return 0;
+      const off = g32(de + 8); let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(b.getUint8(t + off + i));
+      const q = s.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/); return q && +q[1] > 1990 ? new Date(+q[1], +q[2] - 1, +q[3], +q[4], +q[5], +q[6]).getTime() : 0; }
+    if ((m & 0xFF00) !== 0xFF00) break; o += 2 + L; } } catch (e) { } return 0; }
+let PF_DTQ = null;
+function pfBADates() { if (PF_DTQ) return PF_DTQ; const P = PO(), L = P.files.filter(f => pfIsImgRec(f) && f.dt == null);
+  if (!L.length) return Promise.resolve(); PF_DTQ = (async () => { for (const f of L.slice(0, 120)) { try { const bl = await pfGet(f.id); f.dt = bl ? await pfExifDate(bl) : 0; if (!f.lm && bl && bl.lastModified) f.lm = bl.lastModified; } catch (e) { f.dt = 0; } } save(); PF_DTQ = null; })(); return PF_DTQ; }
+const pfWhen = f => f.dt || f.lm || f.ts || 0;
+const PF_SIG = {};
+async function pfSig(id) { if (PF_SIG[id] !== undefined) return PF_SIG[id]; const u = pfAnyImg(id); if (!u) return (PF_SIG[id] = null);
+  const im = new Image(); await new Promise(r => { im.onload = im.onerror = r; im.src = u; }); if (!im.naturalWidth) return (PF_SIG[id] = null);
+  const N = 28, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(im, 0, 0, N, N); const d = x.getImageData(0, 0, N, N).data, g = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) g[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
+  const M = N - 2, v = new Float32Array(M * M * 2); let k = 0; /* بنية الحواف واتجاهها فقط — تتجاهل الإضاءة والألوان التي تتغير بعد التحسين */
+  for (let yy = 1; yy < N - 1; yy++) for (let xx = 1; xx < N - 1; xx++) { const p = yy * N + xx, gx = g[p + 1] - g[p - 1], gy = g[p + N] - g[p - N]; const mg = Math.hypot(gx, gy) || 1e-6; v[k++] = gx * Math.abs(gx) / mg; v[k++] = gy * Math.abs(gy) / mg; }
+  let mu = 0; v.forEach(z => mu += z); mu /= v.length; let sd = 0; v.forEach(z => sd += (z - mu) ** 2); sd = Math.sqrt(sd / v.length) || 1; for (let i = 0; i < v.length; i++) v[i] = (v[i] - mu) / sd; return (PF_SIG[id] = v); }
+/* التشابه بعد تمويه بسيط للتسامح مع اختلاف زاوية التصوير قليلاً */
+const pfSimV = (a, b) => { if (!a || !b) return 0; let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s / a.length; };
+const pfCueB = f => /(^|[\s_\-(])قبل($|[\s_\-)0-9.])|before/i.test(normName((f.name || '') + ' ' + (f.txt || '').slice(0, 300))), pfCueA = f => /(^|[\s_\-(])بعد($|[\s_\-)0-9.])|after/i.test(normName((f.name || '') + ' ' + (f.txt || '').slice(0, 300)));
+async function pfBAMatch(x, i) {
+  const P = PO(), used = new Set((P.ba || []).flatMap((y, j) => j === i || y.k === 'num' ? [] : [y.b, y.a]).filter(Boolean));
+  let C = P.files.filter(f => pfIsImgRec(f) && !used.has(f.id)); if (C.length < 2 && !(x.b || x.a)) return null;
+  const anc = x.mb && x.b ? P.files.find(f => f.id === x.b) : x.ma && x.a ? P.files.find(f => f.id === x.a) : null;
+  const STP = new Set(pfToks('المدرسة المدرسية مدرسي مدرسية تحسين تطوير برنامج برامج الطلاب الطالب المعلمين تفعيل تنفيذ مشروع قبل بعد العام الدراسي خلال')), T = new Set([...pfToks(x.t || '')].filter(w => !STP.has(w))), lbl = f => { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; return (f.name || '') + ' ' + (f.txt || '').slice(0, 400) + ' ' + (pr ? pr.t + ' ' + pr.t : '') + ' ' + (d ? d.t : ''); };
+  const sc = f => (T.size ? pfScore(T, lbl(f)) : 0) + (x.dom && f.dom === x.dom ? 1.5 : 0);
+  const G = {}; C.forEach(f => { const k = f.dom + '|' + f.prog; (G[k] = G[k] || []).push(f); });
+  let key; if (anc) key = anc.dom + '|' + anc.prog;
+  else { const R = Object.entries(G).filter(([, L]) => L.length >= 2).map(([k, L]) => [k, Math.max(...L.map(sc)) + L.reduce((a, f) => a + sc(f), 0) / L.length / 3]).sort((a, b) => b[1] - a[1]);
+    if (R.length && R[0][1] >= 2) key = R[0][0];
+    else { const L = C.map(f => [f, sc(f)]).filter(z => z[1] >= 2).sort((a, b) => b[1] - a[1]).map(z => z[0]);
+      if (L.length >= 2) { G.__ = L.slice(0, 8); key = '__'; }
+      else { /* لا تطابق نصي: أقرب برنامج تحسين مادي له صورتان فأكثر، وإلا أي برنامج — ويُنبَّه للتأكد */
+        const imp = k => { const [di, pi] = k.split('|'), d = P.doms.find(z => z.id === di), pr = d && d.pr[+pi]; return (/تحسين|تهيي|صيان|تجهيز|مرافق|نظاف|تطوير|ترميم|تشجير|بيي/.test(normName(pr ? pr.t : '')) ? 2 : 0) + (di === 'env' ? 1 : 0); };
+        const K = Object.keys(G).filter(k => G[k].length >= 2).sort((p, q) => imp(q) - imp(p) || G[q].length - G[p].length); if (!K.length) return null; key = K[0]; x.__guess = 1; } } }
+  let L = (G[key] || []).slice(); if (anc && !L.some(f => f.id === anc.id)) L.push(anc); if (L.length < 2) return null;
+  L.sort((p, q) => pfWhen(p) - pfWhen(q));
+  let b, a, why;
+  if (anc && x.mb) { b = anc; } else if (anc && x.ma) { a = anc; }
+  if (!b) { const cb = L.filter(f => f !== a && pfCueB(f)); b = cb[0] || (a ? L.filter(f => f !== a && pfWhen(f) <= pfWhen(a))[0] : null) || L.find(f => f !== a); }
+  if (!a) { const ca = L.filter(f => f !== b && pfCueA(f)); if (ca.length) { a = ca[ca.length - 1]; why = 'اسم الصورة يحدد «بعد»'; }
+    else { const sb = await pfSig(b.id), rest = L.filter(f => f !== b && pfWhen(f) >= pfWhen(b)), pool = rest.length ? rest : L.filter(f => f !== b); let best = null, bs = -9;
+      for (const f of pool) { const sv = pfSimV(sb, await pfSig(f.id)), s = sv + (pfWhen(f) > pfWhen(b) ? .15 : 0) + (pfWhen(f) === pfWhen(pool[pool.length - 1]) ? .05 : 0); if (s > bs) { bs = s; best = f; } } a = best; why = bs > .25 ? 'اللقطة نفسها للمكان قبل التحسين وبعده' : 'أقدم صورة وأحدث صورة'; } }
+  if (!b || !a || b === a) return null;
+  if (!pfCueB(b) && !pfCueA(a) && pfWhen(b) > pfWhen(a)) [b, a] = [a, b];
+  const d = P.doms.find(z => z.id === b.dom), pr = d && d.pr[b.prog];
+  const g = x.__guess; delete x.__guess;
+  return { g, b: b.id, a: a.id, dom: b.dom, t: pr && !g ? pr.t : '', n: d && pr && !g ? portImp(d, pr, 1) : '', why: (why || (pfCueB(b) ? 'اسم الصورة يحدد «قبل»' : 'الترتيب الزمني للتصوير')) + (g ? ' — أقرب صورتين متاحتين، تأكد منهما' : '') };
+}
+async function pfBAAuto(i, force, quiet) { const P = PO(), x = (P.ba || [])[i]; if (!x || x.k === 'num') return false; await pfBADates();
+  const keep = { b: x.mb ? x.b : force ? '' : x.b, a: x.ma ? x.a : force ? '' : x.a }; const y = Object.assign({}, x, keep); if (keep.b && keep.a) return false;
+  const m = await pfBAMatch(y, i); if (!m) { if (!quiet) toast('لم أجد صورتين مترابطتين لهذا العنوان — اختر يدوياً أو غيّر العنوان', true); return false; }
+  if (!keep.b) x.b = m.b; if (!keep.a) x.a = m.a; if (!x.dom && !m.g) x.dom = m.dom; if (!(x.t || '').trim() && m.t) x.t = m.t; if (!(x.n || '').trim() && m.n) x.n = m.n; x.why = m.why;
+  for (const id of [x.b, x.a]) if (id && !PF_MED[id]) { try { const u = await pfImgData(id, 1400); if (u) PF_MED[id] = u; } catch (e) { } }
+  save(); render(); if (!quiet) toast(`🔗 رُبطت «قبل» و«بعد» تلقائياً — ${m.why}`); return true; }
 function portBASlides() {
   const P = PO(); return (P.ba || []).map((x, i) => ({ x, i })).filter(o => pfBAok(o.x)).map(({ x, i }) => { const d = P.doms.find(z => z.id === x.dom), c = d ? d.c : '#0f766e';
     if (x.k === 'num') { const bv = pfNumF(x.bv), av = pfNumF(x.av), mx = Math.max(bv || 0, av || 0) || 1, lo = Math.min(bv || 0, av || 0) * .9, hb = v => mx - lo > 0 ? 30 + 55 * ((v || 0) - lo) / (mx - lo) : 60, df = bv != null && av != null ? +(av - bv).toFixed(2) : null, up = df > 0;
@@ -68,10 +133,10 @@ function portBACard() {
   const doms = `<option value="">المجال (للون)</option>${P.doms.map(d => `<option value="${d.id}">${esc(d.ic + ' ' + d.t)}</option>`).join('')}`;
   const sug = SG.length ? `<div class="pf-bas"><b>🪄 مقارنات جاهزة من بياناتك — المس «＋» لإضافتها</b>${SG.map((o, j) => { const ub = o.k === 'img' && pfAnyImg(o.b), ua = o.k === 'img' && pfAnyImg(o.a);
       return `<div class="pf-basi"><div class="pf-basv">${o.k === 'num' ? `<span class="n">${o.bv}</span><i>←</i><span class="n ${o.up ? 'up' : 'dn'}">${o.av}</span>` : `<span class="t"${ub ? ` style="background-image:url(${ub})"` : ''}></span><i>←</i><span class="t"${ua ? ` style="background-image:url(${ua})"` : ''}></span>`}</div><div class="pf-bast"><b>${esc(o.t)}</b><small>${o.k === 'num' ? '📈 من نتائج «ترتيب» الحقيقية' : '🖼️ ' + esc(o.why)}${o.n ? ' · ' + esc(o.n) : ''}</small></div><button type="button" class="btn sm pri" data-pa="baSug" data-j="${j}">＋</button></div>`; }).join('')}${SG.length > 1 ? '<button type="button" class="btn sm" data-pa="baSugAll">＋ أضف كل المقترحات</button>' : ''}</div>` : '';
-  return `${sug}${L.map((x, i) => `<div class="pf-ba${pfBAok(x) ? '' : ' inc'}"><div class="pf-bah"><span class="pf-bak">${x.k === 'num' ? '📈 بالأرقام' : '🖼️ بالصور'}</span><input class="in" data-pk="ba.${i}.t" value="${esc(x.t || '')}" placeholder="العنوان: مثال — تحسين المكتبة المدرسية"><select class="in sm pf-bad" data-pk="ba.${i}.dom">${doms.replace(`value="${x.dom}"`, `value="${x.dom}" selected`)}</select><button type="button" class="pmv" data-pa="baDel" data-i="${i}" title="حذف">✕</button></div>
+  return `${sug}${L.map((x, i) => `<div class="pf-ba${pfBAok(x) ? '' : ' inc'}"><div class="pf-bah"><span class="pf-bak">${x.k === 'num' ? '📈 بالأرقام' : '🖼️ بالصور'}</span><input class="in" data-pk="ba.${i}.t" value="${esc(x.t || '')}" placeholder="العنوان: مثال — تحسين المكتبة المدرسية"><select class="in sm pf-bad" data-pk="ba.${i}.dom">${doms.replace(`value="${x.dom}"`, `value="${x.dom}" selected`)}</select>${x.k !== 'num' ? `<button type="button" class="pmv" data-pa="baAuto" data-i="${i}" title="ربط تلقائي">🪄</button>${x.b && x.a ? `<button type="button" class="pmv" data-pa="baSwap" data-i="${i}" title="تبديل قبل وبعد">⇄</button>` : ''}` : ''}<button type="button" class="pmv" data-pa="baDel" data-i="${i}" title="حذف">✕</button></div>
     ${x.k === 'num' ? `<div class="pf-bag"><div><small>قبل</small><input class="in pf-ban" data-pk="ba.${i}.bv" value="${esc(x.bv ?? '')}" placeholder="القيمة" inputmode="decimal"><input class="in sm" data-pk="ba.${i}.bl" value="${esc(x.bl || '')}" placeholder="الوصف: عام 1444هـ"></div><div><small>بعد</small><input class="in pf-ban" data-pk="ba.${i}.av" value="${esc(x.av ?? '')}" placeholder="القيمة" inputmode="decimal"><input class="in sm" data-pk="ba.${i}.al" value="${esc(x.al || '')}" placeholder="الوصف: عام 1446هـ"></div></div>`
       : `<div class="pf-bag"><div><small>قبل</small>${pick(i, 'b')}</div><div><small>بعد</small>${pick(i, 'a')}</div></div>`}
-    <input class="in" data-pk="ba.${i}.n" value="${esc(x.n || '')}" placeholder="ما الذي تغيّر؟ (اختياري) — مثال: قاعة مجهزة بالتقنية بدل قاعة تقليدية">${pfBAok(x) ? '' : '<small class="pf-bainc">⚠️ أكمل الطرفين ليظهر في الملف</small>'}</div>`).join('')}
+    ${x.k !== 'num' && x.why && x.b && x.a ? `<small class="pf-bawhy">🔗 ربط تلقائي: ${esc(x.why)}${x.mb || x.ma ? ' · مع اختيارك اليدوي' : ''}</small>` : ''}<input class="in" data-pk="ba.${i}.n" value="${esc(x.n || '')}" placeholder="ما الذي تغيّر؟ (اختياري) — مثال: قاعة مجهزة بالتقنية بدل قاعة تقليدية">${pfBAok(x) ? '' : `<small class="pf-bainc">${x.k !== 'num' ? '✍️ اكتب العنوان وسأربط «قبل» و«بعد» تلقائياً، أو المس 🪄 — أو اختر الصورتين يدوياً' : '⚠️ أكمل الطرفين ليظهر في الملف'}</small>`}</div>`).join('')}
     <div class="acts wrap"><button type="button" class="btn pri" data-pa="baAdd">＋ مقارنة بالصور</button><button type="button" class="btn" data-pa="baAddN">＋ مقارنة بالأرقام</button></div>${im.length ? '' : '<p class="hint">لمقارنة بالصور ارفع صور «قبل» و«بعد» ضمن الشواهد (تسميتها «قبل…» و«بعد…» تجعل النظام يقترحها تلقائياً).</p>'}`;
 }
 /* منتقي صور مرئي مصنّف بالمجالات بدل قائمة الأسماء */
@@ -79,8 +144,8 @@ function pfBAPick(i, k) { const P = PO(), im = pfImgList(); let ov = document.ge
   const tile = f => { const u = pfAnyImg(f.id); return `<button type="button" class="pfg-it" data-bp="${f.id}"><span class="pfg-th"${u ? ` style="background-image:url(${u})"` : ''}>${u ? '' : PF_IC(f.type || f.name)}</span><span class="pfg-nm">${esc(String(f.name).replace(/\.[^.]+$/, ''))}</span></button>`; };
   const G = P.doms.map(d => [d, im.filter(f => f.dom === d.id)]).filter(x => x[1].length);
   ov.innerHTML = `<div class="pmv-box"><div class="pmv-hd"><div class="pmv-tt"><b>🖼️ اختر صورة «${k === 'b' ? 'قبل' : 'بعد'}»</b><small>من شواهدك مصنّفةً بالمجالات</small></div><button type="button" class="pfr-x" data-bp="x">✕</button></div><div class="pmv-b">${G.map(([d, L]) => `<div class="pmv-sec"><b style="color:${d.c}">${d.ic} ${esc(d.t)}</b><div class="pfg-g pf-bapg">${L.map(tile).join('')}</div></div>`).join('') || '<p class="hint">لا توجد صور بعد</p>'}</div></div>`;
-  ov.onclick = e => { const b = e.target.closest('[data-bp]'); if (!b && e.target !== ov) return; ov.hidden = true; if (!b || b.dataset.bp === 'x') return; const x = P.ba[i]; x[k] = b.dataset.bp; const f = P.files.find(z => z.id === b.dataset.bp); if (f && !x.dom) x.dom = f.dom;
-    if (!(x.t || '').trim() && f) { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; if (pr) x.t = pr.t; } if (!(x.n || '').trim() && x.b && x.a && f) { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; if (pr) x.n = portImp(d, pr, 1); } save(); render(); }; }
+  ov.onclick = e => { const b = e.target.closest('[data-bp]'); if (!b && e.target !== ov) return; ov.hidden = true; if (!b || b.dataset.bp === 'x') return; const x = P.ba[i]; x[k] = b.dataset.bp; x['m' + k] = 1; const f = P.files.find(z => z.id === b.dataset.bp); if (f && !x.dom) x.dom = f.dom;
+    if (!(x.t || '').trim() && f) { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; if (pr) x.t = pr.t; } if (!(x.n || '').trim() && x.b && x.a && f) { const d = P.doms.find(z => z.id === f.dom), pr = d && d.pr[f.prog]; if (pr) x.n = portImp(d, pr, 1); } save(); render(); if (!(x.b && x.a)) pfBAAuto(i, false, true).then(ok => { if (ok) toast('🔗 أكملتُ الطرف الآخر تلقائياً من الصور نفسها للمكان — غيّره إن شئت'); }); }; }
 /* ---------- ٣) صوت المستفيدين ---------- */
 function portVoiceSlides() {
   const L = (PO().voices || []).map((v, i) => ({ v, i })).filter(o => (o.v.q || '').trim()), out = [];
@@ -217,15 +282,19 @@ function portPptx8(X) {
 
 /* ---------- الأحداث ---------- */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa]'); if (!b || TAB !== 'port' || b.tagName === 'SELECT') return; const a = b.dataset.pa, P = PO();
-  if (a === 'baAdd') { (P.ba = P.ba || []).push({ k: 'img', t: '', b: '', a: '', n: '' }); save(); render(); }
+  if (a === 'baAdd') { (P.ba = P.ba || []).push({ k: 'img', t: '', b: '', a: '', n: '' }); const i = P.ba.length - 1, sg = portBASug().find(o => o.k === 'img');
+    save(); render(); pfBAAuto(i, false, true).then(ok => { if (ok) toast(`🔗 أُنشئت المقارنة ورُبطت تلقائياً${P.ba[i].t ? ': «' + P.ba[i].t + '»' : ''} — عدّلها كما تشاء`); else if (sg) toast('اكتب عنوان المقارنة وسأربط صورتيها تلقائياً'); }); }
+  if (a === 'baAuto') { const i = +b.dataset.i, x = P.ba[i]; if (x) { if (!x.mb) x.b = ''; if (!x.ma) x.a = ''; pfBAAuto(i, true); } }
+  if (a === 'baSwap') { const x = P.ba[+b.dataset.i]; if (x) { [x.b, x.a] = [x.a, x.b]; [x.mb, x.ma] = [x.ma, x.mb]; x.why = 'بدّلتَ الترتيب يدوياً'; save(); render(); } }
   if (a === 'baAddN') { (P.ba = P.ba || []).push({ k: 'num', t: '', bv: '', bl: '', av: '', al: '', n: '' }); save(); render(); }
   if (a === 'baPick') pfBAPick(+b.dataset.i, b.dataset.k);
-  if (a === 'baSug' || a === 'baSugAll') { const SG = portBASug(), L = a === 'baSug' ? [SG[+b.dataset.j]] : SG; L.filter(Boolean).forEach(o => { const x = Object.assign({}, o); delete x.why; delete x.up; (P.ba = P.ba || []).push(x); }); save(); render(); toast(`🔄 أُضيفت ${L.length === 1 ? 'المقارنة' : L.length + ' مقارنات'} — عدّل أي شيء كما تشاء`); }
+  if (a === 'baSug' || a === 'baSugAll') { const SG = portBASug(), L = a === 'baSug' ? [SG[+b.dataset.j]] : SG; L.filter(Boolean).forEach(o => { const x = Object.assign({}, o); delete x.up; (P.ba = P.ba || []).push(x); }); save(); render(); toast(`🔄 أُضيفت ${L.length === 1 ? 'المقارنة' : L.length + ' مقارنات'} — عدّل أي شيء كما تشاء`); }
   if (a === 'baDel') { const i = +b.dataset.i, v = P.ba.splice(i, 1)[0]; save(); render(); pfToastU('حُذفت المقارنة', () => { P.ba.splice(i, 0, v); save(); render(); }); }
   if (a === 'voAdd') { (P.voices = P.voices || []).push({ q: '', n: '', k: 'طالب' }); save(); render(); }
   if (a === 'voDel') { const i = +b.dataset.i, v = P.voices.splice(i, 1)[0]; save(); render(); pfToastU('حُذف الاقتباس', () => { P.voices.splice(i, 0, v); save(); render(); }); }
   if (a === 'gmDel') { const gi = +b.dataset.g, cur = portGmapLinks().find(o => o.i === gi); P.gmap = P.gmap || {}; P.gmap[gi] = (cur ? cur.L.map(x => x.k) : []).filter(k => k !== b.dataset.k); save(); render(); }
   if (a === 'gmAuto') { if (P.gmap) delete P.gmap[+b.dataset.g]; save(); render(); } });
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset) return; const P = PO();
+  { const m = /^ba\.(\d+)\.(t|dom)$/.exec(el.dataset.pk || ''); if (m) { const i = +m[1], x = (P.ba || [])[i]; if (x && x.k !== 'num' && !(x.b && x.a)) { portSetPath(el.dataset.pk, el.value); setTimeout(() => pfBAAuto(i, false, !(x.t || '').trim()), 60); } } }
   if (el.dataset.pa === 'gmAdd' && el.value) { const gi = +el.dataset.g, cur = portGmapLinks().find(o => o.i === gi); P.gmap = P.gmap || {}; const L = cur ? cur.L.map(x => x.k) : []; if (!L.includes(el.value)) L.push(el.value); P.gmap[gi] = L; save(); render(); }
   if (/^ba\.\d+\.[ab]$/.test(el.dataset.pk || '')) { setTimeout(async () => { const id = el.value; if (id && !PF_MED[id] && pfIsImgRec(PO().files.find(f => f.id === id) || {})) { const u = await pfImgData(id, 1400); if (u) PF_MED[id] = u; } render(); }, 50); } });
