@@ -2803,7 +2803,7 @@ function deriveSup(line){
 }
 const cleanLines=s=>(s||"").split(/\n+|(?:^|\s)[❑▪●◆✓✔•]\s*/).map(x=>x.replace(/^[\s\-–*•❑▪●◆✓✔\d.)]+|[\s*]+$/g,"").trim()).filter(x=>x.length>3);
 /* لجان المدرسة: «رائد النشاط» بدل «فريق النشاط»، و«لجنة الأمن والسلامة» بدل «فريق البيئة المدرسية»، مع حذف المكرر */
-function commFix(t){ t=String(t||"").replace(/فريق\s+النشاط(?:\s+الطلابي)?/g,"رائد النشاط").replace(/فريق\s+البيئة\s+المدرسية/g,"لجنة الأمن والسلامة");
+function commFix(t){ t=String(t||"").replace(/فريق\s+النشاط(?:\s+الطلابي)?/g,"رائد النشاط").replace(/(?:فريق|لجنة)\s+البيئة\s+المدرسية/g,"لجنة الأمن والسلامة");
   return t.split("\n").map(l=>{ const a=[]; l.split("/").map(x=>x.replace(/\s+/g," ").trim()).forEach(x=>{ if(x&&!a.includes(x)) a.push(x); }); return a.join(" / "); }).filter(Boolean).join("\n"); }
 function commOf(s){
   return [...new Set(commFix(s||"").split(/[+\/،,\n:؛]|\s-\s/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&x.length<45&&!/مشرف|مقدم خدمات/.test(x)))];
@@ -3142,7 +3142,7 @@ function autoPerfect(){ try{
   let best={s:q0,rows:JSON.stringify(ROWS)};
   const keep=()=>{ const s=runQ().score; if(s>best.s) best={s,rows:JSON.stringify(ROWS)}; return s; };
   const dedupe=()=>{ const seen=new Set(); ROWS.forEach(r=>{ const ls=(r.proc||"").split("\n").filter(Boolean), k2=[]; ls.forEach(l=>{ const k=norm(l); if(k.length>11&&seen.has(k)) return; seen.add(k); k2.push(l); }); if(k2.length) r.proc=k2.join("\n"); }); };
-  { const q=runQ(); if(q.items.some(o=>o.row===undefined&&/بلا عنصر هذا الأسبوع/.test(o.msg))&&window.__smart0){ const _t=window.toast; try{ window.toast=()=>{}; window.__smart0(); }finally{ window.toast=_t; } }
+  if(!window.__pasteLock){ const q=runQ(); if(q.items.some(o=>o.row===undefined&&/بلا عنصر هذا الأسبوع/.test(o.msg))&&window.__smart0){ const _t=window.toast; try{ window.toast=()=>{}; window.__smart0(); }finally{ window.toast=_t; } }
     if(q.items.some(o=>o.row===undefined)){ try{ addOccasions(); weekNeeds(); }catch(e){} } }
   polishRows(ROWS); cleanRows(ROWS,true); repairRows(ROWS); dedupe(); let sc=keep();
   for(let pass=0;pass<6&&sc<100;pass++){
@@ -3490,16 +3490,72 @@ $("#bClip").onclick=async()=>{ let t=""; try{ t=await navigator.clipboard.readTe
   if(!t||!t.trim()){ toast("لم أتمكن من قراءة الحافظة — الصق القائمة في الخانة بالضغط المطوّل ثم «لصق»",4500); return $("#pasteTx").focus(); }
   $("#pasteTx").value=t; analyzePaste(false); if(!PASTE.length) return toast("لم أجد عناصر في النص المنسوخ",3000); applyPaste("replace"); };
 $("#bPaste").onclick=openPaste; $("#mPaste").onclick=openPaste;
+/* ===== صياغة مقننة للعناصر الملصوقة: إجراء دقيق لكل عنصر بعينه، ولجان مسؤولة عنه فقط — دون إضافة ما لم يُلصق ===== */
+const AR_FIX=[[/(^|\s)(ب|ل|و|ف)?الارشاد/g,"$1$2الإرشاد"],[/(^|\s)ارشاد/g,"$1إرشاد"],[/(^|\s)(ب|ل|و|ف)?الانشط[ةه]/g,"$1$2الأنشطة"],[/(^|\s)(ب|ل|و|ف)?لاعاق[ةه]/g,"$1$2لإعاقة"],[/(^|\s)(ب|ل|و|ف)?الاعاق[ةه]/g,"$1$2الإعاقة"],[/(^|\s)اذاع[ةه]/g,"$1إذاعة"],[/(^|\s)(ب|ل|و|ف)?الاسر[ةه]/g,"$1$2الأسرة"],[/اولياء الامور/g,"أولياء الأمور"],[/(^|\s)(ب|ل|و|ف)?الاداء/g,"$1$2الأداء"],[/(^|\s)(ب|ل|و|ف)?الامن/g,"$1$2الأمن"],[/(^|\s)(ب|ل|و|ف)?الاول(ى)?(?=\s|$)/g,"$1$2الأول$3"],[/\sو\s+/g," و"],[/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)],[/\s+/g," "]];
+const arFix=t=>AR_FIX.reduce((a,[r,v])=>a.replace(r,v),String(t||"")).trim();
+const tCore=(l,rx)=>arFix(String(l).replace(rx,"")).replace(/^(?:عن|حول|في)\s+/,"").replace(/[.،\s]+$/,"");
+const PASTE_TPL=[
+  [/(ورش|لقاء|برنامج).*(عمليات|العمليه|العمليات) التدريس|تحسين التدريس.*(هييه|تقويم)/, l=>{ const y=(arFix(l).match(/\b(20\d\d|14\d\d)\b/)||[])[1]; return {p:`تنفيذ ورشة عمل للمعلمين عن تحسين العمليات التدريسية في ضوء توصيات تقرير هيئة تقويم التعليم والتدريب${y?" "+y:""}، وتحديد ممارسات صفية قابلة للتطبيق ومتابعة أثرها.`,c:"لجنة التميز / وكيل الشؤون التعليمية / المعلمين"}; }],
+  [/بناء (ال)?خط[ةه]|خط[ةه] التحسين/, ()=>({p:"تنفيذ ورشة لبناء الخطة المدرسية وخطة التحسين في ضوء نتائج التقويم الذاتي والتقويم الخارجي، وتوزيع المبادرات والمؤشرات على اللجان المختصة.",c:"مدير المدرسة / لجنة التميز"}) ],
+  [/ارشاد المهني|الارشاد المهني|التوجيه المهني|الميول المهني/, ()=>({p:"تنفيذ ورشة في الإرشاد المهني للطلاب للتعريف بالمسارات والتخصصات الجامعية ومتطلبات سوق العمل، وتطبيق مقياس الميول المهنية وتحليل نتائجه.",c:"الموجه الطلابي / لجنة التوجيه الطلابي"}) ],
+  [/وعي (ال)?فكري|الوعي الفكري|التوعيه الفكريه|الامن الفكري/, ()=>({p:"تنفيذ ورشة في تعزيز الوعي الفكري لدى الطلاب، وتحصينهم من الأفكار المنحرفة، وترسيخ قيم الوسطية والانتماء الوطني.",c:"الموجه الطلابي / لجنة التوجيه الطلابي"}) ],
+  [/انضباط/, ()=>({p:"تفعيل برنامج الانضباط المدرسي ومتابعة الحضور والتأخر والسلوك وفق قواعد السلوك والمواظبة، ومعالجة الحالات بالتنسيق مع أولياء الأمور.",c:"وكيل شؤون الطلاب / الموجه الطلابي / لجنة التوجيه الطلابي"}) ],
+  [/تبادل (ال)?زيارات|الزيارات التبادليه|زيارات تبادليه/, ()=>({p:"إعداد جدول للزيارات التبادلية بين المعلمين وفق التخصص، وتنفيذها لتبادل الخبرات ونقل الممارسات المتميزة.",c:"وكيل الشؤون التعليمية / المعلمين"}) ],
+  [/مجتمع(ات)? (التعلم )?المهني|مجتمعات مهنيه|مجتمع مهني/, l=>{ const t=tCore(l,/^.*?مجتمع(?:ات)?\s+(?:التعلم\s+)?(?:ال)?مهني(?:ة|ه)?\s*/); return {p:`تنفيذ لقاءات مجتمعات التعلم المهنية${t?" عن "+t:""}، وتطبيق ما يُتفق عليه داخل الفصول ومتابعة أثره.`,c:"فريق المجتمعات المهنية / لجنة التميز / المعلمين"}; }],
+  [/تحليل نواتج|تحليل (ال)?نتايج|نواتج التعلم/, l=>{ const t=tCore(l,/^.*?نواتج\s+التعلم\s*/); return {p:`تحليل نواتج التعلم${t?" "+t:""} واستخراج المؤشرات وتحديد المهارات غير المتقنة، وبناء الخطط العلاجية والإثرائية.`,c:"لجنة التحصيل الدراسي / وكيل الشؤون التعليمية / المعلمين"}; }],
+  [/^ ?استمراري[ةه]/, (l,d)=>({p:`متابعة ${arFix(l).replace(/[.،\s]+$/,"")} وفق الخطة المعتمدة، ورصد مؤشرات الإنجاز وقياس الأثر على الطلاب.`,c:d==="النشاط الطلابي"?"رائد النشاط / لجنة النشاط الطلابي":d==="التوجيه الطلابي"?"الموجه الطلابي / لجنة التوجيه الطلابي":DOMAIN_DEFAULT_COMM[d]}) ],
+  [/اليوم العالمي|يوم عالمي|اليوم الوطني|يوم التاسيس|يوم المعلم/, (l,d)=>{ const parts=arFix(l).split(/\s*\+\s*/).map(x=>x.replace(/[.،\s]+$/,"")).filter(Boolean); const head=parts.shift().replace(/^تفعيل\s+/,""); const how=parts.map(x=>/^إذاعة$/.test(x)?"إذاعة مدرسية":x);
+    const dis=/اعاق/.test(norm(l)); return {p:`تفعيل ${head}${how.length?" من خلال "+how.join(" و"):""}${dis?"، وتعزيز ثقافة الدمج وتقبّل الآخر":""}.`,c:dis?"رائد النشاط / الموجه الطلابي / معلمو العوق البصري":"رائد النشاط / لجنة النشاط الطلابي"}; }],
+  [/دوره تدريبيه|برنامج تدريبي|^ ?تدريب/, (l,d)=>{ const t=tCore(l,/^.*?(?:دور(?:ة|ه)\s+تدريبي(?:ة|ه)|برنامج\s+تدريبي|تدريب)\s*/); return {p:`تنفيذ دورة تدريبية للمعلمين${t?" "+(/^(?:في|عن|حول)\s/.test(t)?t:"في "+t):""}، وقياس أثر التدريب من خلال الزيارات الصفية ومتابعة التطبيق.`,c:"لجنة التميز / المدرب المعتمد / المعلمين"}; }],
+  [/^ ?مسابق[ةه]/, l=>({p:`تنظيم ${arFix(l).replace(/[.،\s]+$/,"")} بين الطلاب وفق ضوابط معلنة، وتكريم الفائزين.`,c:"رائد النشاط / لجنة النشاط الطلابي"}) ],
+  [/^ ?ورش[ةه]?\s/, (l,d)=>{ const t=tCore(l,/^\s*ورش(?:ة|ه)?\s*(?:عمل\s*)?/); return {p:`تنفيذ ورشة عمل عن ${t} وفق برنامج محدد الأهداف والمسؤوليات، وقياس أثرها.`,c:DOMAIN_DEFAULT_COMM[d]}; }],
+  [/^ ?تفعيل\s/, (l,d)=>({p:`${arFix(l).replace(/[.،\s]+$/,"")} وفق خطة تنفيذية معلنة، وتوثيق الشواهد وقياس الأثر.`,c:DOMAIN_DEFAULT_COMM[d]}) ]
+];
+function pasteTpl(line,d){ const t=" "+norm(line)+" "; for(const [rx,f] of PASTE_TPL) if(rx.test(t)) return f(line,d); return null; }
+function pasteRefine(rows){
+  rows.forEach(r=>{ const lines=splitLines(r.el); if(!lines.length) return; const P=[], C=[], Sp=[];
+    const addC=c=>String(c||"").split("/").map(x=>x.trim()).forEach(x=>{ if(x&&!C.includes(x)) C.push(x); });
+    lines.forEach(line=>{ const t=pasteTpl(line,r.d); let g=null; try{ g=generate(r.d,line,r.seed||0); }catch(e){}
+      const rel=g?(g.proc||"").split("\n").map(x=>x.trim()).filter(x=>x&&!/^الشواهد/.test(x)&&covers(line,x)):[];
+      if(t){ P.push(t.p); addC(t.c); }
+      else if(rel.length){ rel.slice(0,lines.length===1?2:1).forEach(x=>{ if(!P.includes(x)) P.push(x); }); addC(String(g.comm||"").split("/").slice(0,3).join("/")); }
+      else { P.push(`تنفيذ «${arFix(line).replace(/[.،\s]+$/,"")}» وفق خطة تنفيذية محددة المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`); addC(g&&g.comm||DOMAIN_DEFAULT_COMM[r.d]); }
+      if(g) (g.sup||"").split("\n").map(x=>x.trim()).filter(x=>x&&covers(line,x)).slice(0,1).forEach(x=>{ if(!Sp.includes(x)) Sp.push(x); });
+    });
+    r.proc=[...new Set(P.map(tidyLine))].join("\n"); r.comm=commFix(C.join(" / "));
+    if(Sp.length) r.sup=Sp.join("\n");
+  });
+}
+/* تصنيف تربوي دقيق لسطر ملصوق إلى أحد المجالات الخمسة — يُقدَّم «موضوع التحسين» على «شكل الفعالية»:
+   ① نواتج التعلم ② صيغ التطوير المهني الصريحة (مجتمعات مهنية، تبادل زيارات، تدريب) ③ مناسبات وإذاعة ومسابقات (نشاط)
+   ④ إرشاد وسلوك وانضباط ووعي (توجيه) ⑤ أنشطة عامة (نشاط) ⑥ ممارسات التدريس ⑦ ورش ولقاءات وخطط عامة (تطوير مهني) */
+const PASTE_RULES=[
+  ["التوجيه الطلابي",/تكريم|التهييه (?:النفسيه )?للاختبار|القلق|المذاكره/,"تحفيز وتهيئة الطلاب"],
+  ["نواتج التعلم",/نواتج|تحصيل|نتايج (?:الطلاب|الاختبار)|الاختبارات|اختبارات|خطط? علاجي|علاجيه|اثرائي|الفاقد|نافس|المتعثرين|المتفوقين|القراءه والكتابه|الاتقان/,"نواتج وتحصيل"],
+  ["التطوير المهني",/مجتمع(?:ات)? (?:التعلم )?المهني|مجتمعات مهنيه|مجتمع مهني|تبادل (?:ال)?زيارات|زيارات تبادليه|الزيارات التبادليه|تدريب|دوره تدريبيه|برنامج تدريبي|النمو المهني|التطوير المهني|بحث الدرس|الدرس التطبيقي|الاحتياجات التدريبيه/,"صيغة تطوير مهني للمعلمين"],
+  ["النشاط الطلابي",/اذاع|اليوم العالمي|يوم عالمي|الايام العالميه|اليوم الوطني|يوم التاسيس|يوم المعلم|احتفاء|احتفال|مسابق|رحل[ةه]|معرض|كشاف|اندي[ةه]|موهوب|موهب|تطوع|مهرجان|النشاط الطلابي|رائد النشاط/,"مناسبة أو نشاط طلابي"],
+  ["التوجيه الطلابي",/ارشاد|توجيه|انضباط|سلوك|مواظب|غياب|تاخر|وعي (?:ال)?فكري|الفكري|توعي[ةه] فكري|قيم|تنمر|الصحه النفسيه|اولياء الامور|ولي الامر|الاسره|ذوي الاعاقه|الاعاقه|الدمج|التهيئه|المستجدين|الحالات|دراسه حاله|المسار|المسارات|الجامعات|المهني للطلاب/,"إرشاد وتوجيه وسلوك"],
+  ["النشاط الطلابي",/نشاط|انشطه|لا صفي|اللاصفيه/,"نشاط طلابي"],
+  ["التدريس",/تدريس|استراتيجي|التعلم النشط|داخل الصف|الصفي[ةه]?|الحصص|الدروس|مهارات التفكير|التفكير الناقد|التعلم الالكتروني|منصه مدرستي|التقنيه في التعليم|ادار[ةه] الصف|الوسايل التعليميه|ربط التعلم/,"ممارسات التدريس"],
+  ["التطوير المهني",/ورش[ةه]?|لقاء|خطه|الخط[ةه]|التقويم الذاتي|هييه تقويم|تقويم التعليم|قيادة|اجتماع/,"ورشة أو لقاء للمعلمين"]
+];
+function pasteRule(l){ const t=" "+norm(l)+" "; for(const r of PASTE_RULES) if(r[1].test(t)) return r; return null; }
+function pasteDomain(l){ const r=pasteRule(l); return r?r[0]:null; }
+function pasteWhy(l){ const r=pasteRule(l); return r?"🎓 "+r[2]:null; }
 function analyzePaste(manual){
   const lines=$("#pasteTx").value.split(/\n/).map(cleanEl).filter(x=>x.length>1);
   if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
-  PASTE=lines.map(l=>{ const si=schoolItemFor(l,null); if(si) return {l:schoolElLine(si),d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")}; if(SCH.cfg.strict&&SCHOOL.items.length){ const c=classify(l); return {l,d:c.d,t:"⛔ خارج خطة المدرسة"}; } const ue=userEntryFor(l,null); if(ue&&DOMAINS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src}; const c=classify(l); return {l,d:c.d,t:c.t}; });
+  /* اللصق مُقنَّن: كل سطر يبقى بنصه كما لُصق تماماً (لا يُستبدل بصياغة الخطة ولا يُضاف غيره)، ويُوزَّع على أحد المجالات الخمسة الأساسية */
+  PASTE=lines.map(l=>{ const rd=pasteDomain(l); if(rd) return {l,d:rd,t:pasteWhy(l)};
+    const si=schoolItemFor(l,null); if(si&&CORE_DOMS.includes(rowDomain(si))) return {l,d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")};
+    const ue=userEntryFor(l,null); if(ue&&CORE_DOMS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src};
+    const c=classify(l); return {l,d:CORE_DOMS.includes(c.d)?c.d:"التوجيه الطلابي",t:c.t||null}; });
   drawPaste();
   $("#pasteRes").classList.remove("hide");
   $(".pastedlg").classList.add("has");
 }
 function drawPaste(){
-  $("#pasteList").innerHTML=PASTE.map((p,i)=>`<div class="li"><select class="pl-sel" data-i="${i}">${[...new Set([...(SCH.cfg.strict?domsOfPlan():[]),...DOMAINS,p.d])].map(d=>`<option${d===p.d?" selected":""}>${d}</option>`).join("")}</select><div class="grow">${esc(p.l)}<div class="t">${p.t?"↳ "+esc(p.t):"↳ صياغة عامة"}</div></div><button class="x" data-rm="${i}" title="استبعاد هذا السطر" aria-label="استبعاد">✕</button></div>`).join("");
+  $("#pasteList").innerHTML=PASTE.map((p,i)=>`<div class="li"><select class="pl-sel" data-i="${i}">${[...new Set([...CORE_DOMS,p.d])].map(d=>`<option${d===p.d?" selected":""}>${d}</option>`).join("")}</select><div class="grow">${esc(p.l)}<div class="t">${p.t?"↳ "+esc(p.t):"↳ صياغة عامة"}</div></div><button class="x" data-rm="${i}" title="استبعاد هذا السطر" aria-label="استبعاد">✕</button></div>`).join("");
   const by={}; PASTE.forEach(p=>by[p.d]=(by[p.d]||0)+1);
   { const n=PASTE.length, m=Object.keys(by).length, E=n===1?"عنصر واحد":n===2?"عنصران":n<=10?n+" عناصر":n+" عنصراً", D=m===1?"مجال واحد":m===2?"مجالين":m+" مجالات"; $("#pasteCt").textContent=`✓ ${E} — ستوزَّع على ${D}`; }
   let el=$("#pdoms"); if(!el){ el=document.createElement("div"); el.id="pdoms"; el.className="pdoms"; $("#pasteList").before(el); }
@@ -3521,11 +3577,16 @@ function applyPaste(mode){ try{IPF_TEL.ev("paste_apply");}catch(e){} learnPicks(
     if(!r){ r=newRow(d); const idx=ROWS.findIndex(x=>DOMAINS.indexOf(x.d)>DOMAINS.indexOf(d)); idx<0?ROWS.push(r):ROWS.splice(idx,0,r); }
     const ex=r.el.split("\n").map(s=>s.trim()).filter(Boolean); by[d].forEach(l=>{ if(!ex.includes(l)) ex.push(l); }); r.el=ex.join("\n"); r.man={};
   });
+  /* القفل: العناصر في كل مجال هي الملصوقة بالضبط — لا يُضاف مجال أو عنصر ولا يُحذف */
+  const LOCK={}; ROWS.forEach(r=>{ LOCK[r.d]=r.el; });
+  const relock=()=>{ ROWS=ROWS.filter(r=>LOCK[r.d]!==undefined&&LOCK[r.d].trim()); ROWS.forEach((r,i)=>{ if(r.el!==LOCK[r.d]){ r.el=LOCK[r.d]; regenRow(i,false); r.el=LOCK[r.d]; } }); };
   ROWS.forEach((r,i)=>regenRow(i,mode==="replace"));
-  try{ polishRows(ROWS); finishFill(); }catch(e){}
+  try{ polishRows(ROWS); if(+ST.brev||+ST.maxProc) ROWS.forEach(r=>{ if(r.el&&r.el.trim()&&!(r.man&&(r.man.proc||r.man.sup))) applyBrev(r,+ST.brev||0,"noEl"); }); }catch(e){}
+  relock();
   REC=suggestRec(ROWS,wk()); renderRows(); $("#rec").value=REC; renderPrev(); save(); hide("#ovPaste");
   const d0=new Set(ROWS.filter(r=>r.el.trim()).map(r=>r.d));
-  try{ autoPerfect(); renderRows(); renderPrev(); save(); updQ(); }catch(e){}
+  try{ window.__pasteLock=true; autoPerfect(); }catch(e){} finally{ window.__pasteLock=false; }
+  relock(); try{ pasteRefine(ROWS.filter(r=>by[r.d])); }catch(e){ console.error(e); } REC=suggestRec(ROWS,wk()); $("#rec").value=REC; try{ renderRows(); renderPrev(); save(); updQ(); }catch(e){}
   const added=ROWS.filter(r=>r.el.trim()&&!d0.has(r.d)).map(r=>r.d);
   const n=PASTE.length, m=Object.keys(by).length;
   undoToast(()=>{ const o=JSON.parse(before); ROWS=o.rows; REC=o.rec; renderRows(); $("#rec").value=REC; renderPrev(); save(); try{updQ();}catch(e){} },`✓ ${mode==="add"?"أُضيف":"اعتُمد"} ${n===1?"عنصر واحد":n===2?"عنصران":n<=10?n+" عناصر":n+" عنصراً"}${added.length?` · وأُكمل ${added.length===1?"مجال واحد":added.length===2?"مجالان":added.length+" مجالات"}`:""}`);
