@@ -964,9 +964,9 @@ function applyDoms(){ let s={}; try{ s=ST||{}; }catch(e){} DOMAINS.length=0; COR
 const DOMAIN_DEFAULT_COMM = {
   "التدريس":"لجنة التميز / المعلمين",
   "نواتج التعلم":"لجنة التحصيل الدراسي / المعلمين",
-  "التوجيه الطلابي":"لجنة التوجيه الطلابي / الموجه الطلابي",
-  "النشاط الطلابي":"رائد النشاط / لجنة النشاط الطلابي",
-  "التطوير المهني":"فريق المجتمعات المهنية / لجنة التميز"
+  "التوجيه الطلابي":"الموجه الطلابي",
+  "النشاط الطلابي":"رائد النشاط",
+  "التطوير المهني":"لجنة التميز / فرق مجتمعات التعلم المهنية"
 };
 
 /* ====== قاعدة المعرفة التربوية ======
@@ -2165,7 +2165,7 @@ function generate(domain, element, seed){
     units.slice().reverse().forEach(u=>{ if(P.filter(l=>!/^الشواهد/.test(l)).length>=units.length) return; const kb=u.e?rankBy(u.e.p,u.line).map(s=>tidyLine(fill(s,audience(u.line),occasionOf(u.line)))).find(s=>!P.some(x=>nearDup(x,s,0.8))):null; const c=kb||`تنفيذ «${se(u.line)}» وفق برنامج محدد المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`; if(!P.includes(c)) P.splice(Math.max(0,P.length-(/^الشواهد/.test(P[P.length-1]||"")?1:0)),0,c); }); }
   /* قابلية القياس: إن خلت الإجراءات من مؤشر قياس أو توثيق أُضيف إلى آخر إجراء */
   if(P.length&&!/\d|نسب|عدد|قياس|اثر|أثر|توثيق|شواهد|تحليل|رصد/.test(P.join(" "))){ const i=P.length-1; P[i]=P[i].replace(/[.،\s]+$/,"")+"، ورصد أثره وتوثيق شواهده."; }
-  return {proc:P.join("\n"), comm:commFix(comm.slice(0,cap).join(" / ")), sup:S.join("\n"), matched};
+  return {proc:P.join("\n"), comm:commFix(comm.slice(0,cap).join(" / "),domain), sup:S.join("\n"), matched};
 }
 
 /* تصنيف عنصر إلى مجاله */
@@ -2802,9 +2802,28 @@ function deriveSup(line){
   return "متابعة "+l+" وتقديم التغذية الراجعة.";
 }
 const cleanLines=s=>(s||"").split(/\n+|(?:^|\s)[❑▪●◆✓✔•]\s*/).map(x=>x.replace(/^[\s\-–*•❑▪●◆✓✔\d.)]+|[\s*]+$/g,"").trim()).filter(x=>x.length>3);
-/* لجان المدرسة: «رائد النشاط» بدل «فريق النشاط»، و«لجنة الأمن والسلامة» بدل «فريق البيئة المدرسية»، مع حذف المكرر */
-function commFix(t){ t=String(t||"").replace(/فريق\s+النشاط(?:\s+الطلابي)?/g,"رائد النشاط").replace(/(?:فريق|لجنة)\s+البيئة\s+المدرسية/g,"لجنة الأمن والسلامة");
-  return t.split("\n").map(l=>{ const a=[]; l.split("/").map(x=>x.replace(/\s+/g," ").trim()).forEach(x=>{ if(x&&!a.includes(x)) a.push(x); }); return a.join(" / "); }).filter(Boolean).join("\n"); }
+/* المسؤولون المعتمدون فقط (قابلة للتعديل من الإعدادات): كل مسمى غير معتمد يُحوَّل إلى مقابله المعتمد، وما لا مقابل له يُحذف من الصياغة الآلية.
+   ما يكتبه المستخدم بيده يُحترم (يُوحَّد مسماه فقط إن كان له مقابل). */
+const RESP_DEF=["الموجه الطلابي","رائد النشاط","لجنة التميز","فرق مجتمعات التعلم المهنية","المعلمين","المدرب المعتمد","لجنة الأمن والسلامة","منسق موهبة","الموجه الصحي","لجنة التحصيل الدراسي"];
+const RESP_ALIAS=[
+  [/^(?:ال)?نشاط(?:\s+الطلابي)?$|^(?:لجن[ةه]|فريق|فرق)\s+(?:ال)?نشاط(?:\s+الطلابي)?$|^رائد\s+النشاط(?:\s+الطلابي)?$|^منسق\s+التطوع$|^مشرف\s+النشاط$/,"رائد النشاط"],
+  [/^(?:فريق|فرق|لجن[ةه])\s+(?:ال)?موهب[ةه]$|^منسق(?:ي)?\s+(?:ال)?موهوبين$|^منسق\s+(?:ال)?موهب[ةه]$|^معلم(?:و)?\s+(?:ال)?موهوبين$|^رعاي[ةه]\s+(?:ال)?موهوبين$/,"منسق موهبة"],
+  [/^(?:لجن[ةه]\s+)?(?:ال)?توجيه(?:\s+(?:الطلابي|والإرشاد|والارشاد))?$|^المرشد\s+الطلابي$|^الموجه\s+الطلابي$|^لجن[ةه]\s+(?:ال)?توجيه\s+(?:ال)?طلابي$/,"الموجه الطلابي"],
+  [/^(?:فريق|فرق)\s+(?:ال)?مجتمعات\s+(?:ال)?مهني[ةه]$|^(?:فريق|فرق)?\s*مجتمعات\s+التعلم\s+(?:ال)?مهني[ةه]$|^مجتمعات\s+(?:ال)?مهني[ةه]$/,"فرق مجتمعات التعلم المهنية"],
+  [/^(?:فريق|لجن[ةه])\s+(?:ال)?بيئ[ةه]\s+(?:ال)?مدرسي[ةه]$|^(?:فريق|لجن[ةه])\s+(?:ال)?صيان[ةه]$|^مشرف\s+(?:ال)?صيان[ةه]$|^لجن[ةه]\s+(?:ال)?أمن\s+و\s?(?:ال)?سلام[ةه]$|^لجن[ةه]\s+الامن\s+والسلام[ةه]$/,"لجنة الأمن والسلامة"],
+  [/^(?:ال)?مرشد\s+(?:ال)?صحي$|^(?:ال)?موجه\s+(?:ال)?صحي$|^مسؤول\s+(?:ال)?صح[ةه]\s+(?:ال)?مدرسي[ةه]$/,"الموجه الصحي"],
+  [/^لجن[ةه]\s+(?:ال)?تحصيل(?:\s+(?:ال)?دراسي)?$/,"لجنة التحصيل الدراسي"],
+  [/^لجن[ةه]\s+(?:ال)?تميز(?:\s+والجود[ةه])?$/,"لجنة التميز"],
+  [/^(?:ال)?مدرب(?:\s+(?:ال)?معتمد)?$/,"المدرب المعتمد"],
+  [/^(?:ال)?معلم(?:ون|ين|و)?(?:\s+.+)?$|^فرق\s+(?:ال)?مواد$|^معلمو\s+.+$/,"المعلمين"]
+];
+function respList(){ const r=(typeof window!=="undefined"&&window.RESP_OK)||RESP_DEF; return r.length?r:RESP_DEF; }
+function respMap(x){ x=String(x||"").replace(/\s+/g," ").trim(); if(!x) return ""; const L=respList(); if(L.includes(x)) return x; for(const [rx,v] of RESP_ALIAS) if(rx.test(x)) return v; return x; }
+const RESP_DOM={"التدريس":["لجنة التميز","المعلمين"],"نواتج التعلم":["لجنة التحصيل الدراسي","المعلمين"],"التوجيه الطلابي":["الموجه الطلابي"],"النشاط الطلابي":["رائد النشاط"],"التطوير المهني":["لجنة التميز","فرق مجتمعات التعلم المهنية"]};
+function commFix(t,d,manual){ const L=respList(); t=String(t||"");
+  return t.split("\n").map(l=>{ const a=[]; l.split(/\s*[\/،,+]\s*/).map(respMap).forEach(x=>{ if(!x||a.includes(x)) return; if(!manual&&!L.includes(x)) return; a.push(x); });
+    if(!a.length&&!manual&&t.trim()) (RESP_DOM[d]||["لجنة التميز","المعلمين"]).filter(x=>L.includes(x)||RESP_DEF.includes(x)).forEach(x=>a.push(x));
+    return a.join(" / "); }).filter(Boolean).join("\n"); }
 function commOf(s){
   return [...new Set(commFix(s||"").split(/[+\/،,\n:؛]|\s-\s/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&x.length<45&&!/مشرف|مقدم خدمات/.test(x)))];
 }
@@ -3061,9 +3080,10 @@ const show=s=>$(s).classList.add("on"), hide=s=>$(s).classList.remove("on");
 /* ================= الحالة ================= */
 const SET_FIELDS=[["school","اسم المدرسة"],["stage","المرحلة"],["gender","جنس المدرسة"],["ministry","الرقم الوزاري"],["btype","نوع المبنى"],["bind","استقلالية المبنى"],["shift","الفترة"],["aind","استقلالية الإدارة"],["shared","اسم المدرسة المشتركة في الإدارة"],["principal","مدير المدرسة"],["supervisor","مشرف الدعم (المشرف التربوي)"]];
 const SET_OPTS={stage:["الابتدائية","المتوسطة","الثانوية"],gender:["بنين","بنات"],btype:["حكومي","مستأجر"],bind:["مستقل","مشترك"],shift:["صباحي","مسائي"],aind:["مستقلة","مشتركة"]};
-const DEF_SET={school:"بلاط الشهداء",stage:"الثانوية",gender:"بنين",ministry:"3933169",btype:"حكومي",bind:"مستقل",shift:"صباحي",aind:"مستقلة",shared:"--",principal:"عبدالله بن تركي العسبلي",supervisor:"عبدالعزيز بن مدين الشراري",useLib:true,showEvid:false,showMeth:true};
+const DEF_SET={school:"بلاط الشهداء",stage:"الثانوية",gender:"بنين",ministry:"3933169",btype:"حكومي",bind:"مستقل",shift:"صباحي",aind:"مستقلة",shared:"--",principal:"عبدالله بن تركي العسبلي",supervisor:"عبدالعزيز بن مدين الشراري",resp:RESP_DEF.join("\n"),useLib:true,showEvid:false,showMeth:true};
 try{ const P=JSON.parse(localStorage.getItem("balat-exams-v1")||"null"); const pr=P&&P.s&&P.s.principal; if(pr) DEF_SET.principal=String(pr).trim(); }catch(e){}
 let ST=Object.assign({},DEF_SET,LS.get("ipf2.settings",{}));
+const respSync=()=>{ window.RESP_OK=String(ST.resp||"").split(/\n|\s*[\/،]\s*/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean); }; respSync();
 let LOGO=LS.get("ipf2.logo",null);
 let DB=LS.get("ipf2.weeks",{});
 let LIB=LS.get("ipf2.lib",[]);
@@ -3495,19 +3515,19 @@ const AR_FIX=[[/(^|\s)(ب|ل|و|ف)?الارشاد/g,"$1$2الإرشاد"],[/(^|
 const arFix=t=>AR_FIX.reduce((a,[r,v])=>a.replace(r,v),String(t||"")).trim();
 const tCore=(l,rx)=>arFix(String(l).replace(rx,"")).replace(/^(?:عن|حول|في)\s+/,"").replace(/[.،\s]+$/,"");
 const PASTE_TPL=[
-  [/(ورش|لقاء|برنامج).*(عمليات|العمليه|العمليات) التدريس|تحسين التدريس.*(هييه|تقويم)/, l=>{ const y=(arFix(l).match(/\b(20\d\d|14\d\d)\b/)||[])[1]; return {p:`تنفيذ ورشة عمل للمعلمين عن تحسين العمليات التدريسية في ضوء توصيات تقرير هيئة تقويم التعليم والتدريب${y?" "+y:""}، وتحديد ممارسات صفية قابلة للتطبيق ومتابعة أثرها.`,c:"لجنة التميز / وكيل الشؤون التعليمية / المعلمين"}; }],
-  [/بناء (ال)?خط[ةه]|خط[ةه] التحسين/, ()=>({p:"تنفيذ ورشة لبناء الخطة المدرسية وخطة التحسين في ضوء نتائج التقويم الذاتي والتقويم الخارجي، وتوزيع المبادرات والمؤشرات على اللجان المختصة.",c:"مدير المدرسة / لجنة التميز"}) ],
-  [/ارشاد المهني|الارشاد المهني|التوجيه المهني|الميول المهني/, ()=>({p:"تنفيذ ورشة في الإرشاد المهني للطلاب للتعريف بالمسارات والتخصصات الجامعية ومتطلبات سوق العمل، وتطبيق مقياس الميول المهنية وتحليل نتائجه.",c:"الموجه الطلابي / لجنة التوجيه الطلابي"}) ],
-  [/وعي (ال)?فكري|الوعي الفكري|التوعيه الفكريه|الامن الفكري/, ()=>({p:"تنفيذ ورشة في تعزيز الوعي الفكري لدى الطلاب، وتحصينهم من الأفكار المنحرفة، وترسيخ قيم الوسطية والانتماء الوطني.",c:"الموجه الطلابي / لجنة التوجيه الطلابي"}) ],
-  [/انضباط/, ()=>({p:"تفعيل برنامج الانضباط المدرسي ومتابعة الحضور والتأخر والسلوك وفق قواعد السلوك والمواظبة، ومعالجة الحالات بالتنسيق مع أولياء الأمور.",c:"وكيل شؤون الطلاب / الموجه الطلابي / لجنة التوجيه الطلابي"}) ],
-  [/تبادل (ال)?زيارات|الزيارات التبادليه|زيارات تبادليه/, ()=>({p:"إعداد جدول للزيارات التبادلية بين المعلمين وفق التخصص، وتنفيذها لتبادل الخبرات ونقل الممارسات المتميزة.",c:"وكيل الشؤون التعليمية / المعلمين"}) ],
-  [/مجتمع(ات)? (التعلم )?المهني|مجتمعات مهنيه|مجتمع مهني/, l=>{ const t=tCore(l,/^.*?مجتمع(?:ات)?\s+(?:التعلم\s+)?(?:ال)?مهني(?:ة|ه)?\s*/); return {p:`تنفيذ لقاءات مجتمعات التعلم المهنية${t?" عن "+t:""}، وتطبيق ما يُتفق عليه داخل الفصول ومتابعة أثره.`,c:"فريق المجتمعات المهنية / لجنة التميز / المعلمين"}; }],
-  [/تحليل نواتج|تحليل (ال)?نتايج|نواتج التعلم/, l=>{ const t=tCore(l,/^.*?نواتج\s+التعلم\s*/); return {p:`تحليل نواتج التعلم${t?" "+t:""} واستخراج المؤشرات وتحديد المهارات غير المتقنة، وبناء الخطط العلاجية والإثرائية.`,c:"لجنة التحصيل الدراسي / وكيل الشؤون التعليمية / المعلمين"}; }],
-  [/^ ?استمراري[ةه]/, (l,d)=>({p:`متابعة ${arFix(l).replace(/[.،\s]+$/,"")} وفق الخطة المعتمدة، ورصد مؤشرات الإنجاز وقياس الأثر على الطلاب.`,c:d==="النشاط الطلابي"?"رائد النشاط / لجنة النشاط الطلابي":d==="التوجيه الطلابي"?"الموجه الطلابي / لجنة التوجيه الطلابي":DOMAIN_DEFAULT_COMM[d]}) ],
+  [/(ورش|لقاء|برنامج).*(عمليات|العمليه|العمليات) التدريس|تحسين التدريس.*(هييه|تقويم)/, l=>{ const y=(arFix(l).match(/\b(20\d\d|14\d\d)\b/)||[])[1]; return {p:`تنفيذ ورشة عمل للمعلمين عن تحسين العمليات التدريسية في ضوء توصيات تقرير هيئة تقويم التعليم والتدريب${y?" "+y:""}، وتحديد ممارسات صفية قابلة للتطبيق ومتابعة أثرها.`,c:"لجنة التميز / المعلمين"}; }],
+  [/بناء (ال)?خط[ةه]|خط[ةه] التحسين/, ()=>({p:"تنفيذ ورشة لبناء الخطة المدرسية وخطة التحسين في ضوء نتائج التقويم الذاتي والتقويم الخارجي، وتوزيع المبادرات والمؤشرات على اللجان المختصة.",c:"لجنة التميز"}) ],
+  [/ارشاد المهني|الارشاد المهني|التوجيه المهني|الميول المهني/, ()=>({p:"تنفيذ ورشة في الإرشاد المهني للطلاب للتعريف بالمسارات والتخصصات الجامعية ومتطلبات سوق العمل، وتطبيق مقياس الميول المهنية وتحليل نتائجه.",c:"الموجه الطلابي"}) ],
+  [/وعي (ال)?فكري|الوعي الفكري|التوعيه الفكريه|الامن الفكري/, ()=>({p:"تنفيذ ورشة في تعزيز الوعي الفكري لدى الطلاب، وتحصينهم من الأفكار المنحرفة، وترسيخ قيم الوسطية والانتماء الوطني.",c:"الموجه الطلابي"}) ],
+  [/انضباط/, ()=>({p:"تفعيل برنامج الانضباط المدرسي ومتابعة الحضور والتأخر والسلوك وفق قواعد السلوك والمواظبة، ومعالجة الحالات بالتنسيق مع أولياء الأمور.",c:"الموجه الطلابي"}) ],
+  [/تبادل (ال)?زيارات|الزيارات التبادليه|زيارات تبادليه/, ()=>({p:"إعداد جدول للزيارات التبادلية بين المعلمين وفق التخصص، وتنفيذها لتبادل الخبرات ونقل الممارسات المتميزة.",c:"المعلمين"}) ],
+  [/مجتمع(ات)? (التعلم )?المهني|مجتمعات مهنيه|مجتمع مهني/, l=>{ const t=tCore(l,/^.*?مجتمع(?:ات)?\s+(?:التعلم\s+)?(?:ال)?مهني(?:ة|ه)?\s*/); return {p:`تنفيذ لقاءات مجتمعات التعلم المهنية${t?" عن "+t:""}، وتطبيق ما يُتفق عليه داخل الفصول ومتابعة أثره.`,c:"فرق مجتمعات التعلم المهنية / لجنة التميز / المعلمين"}; }],
+  [/تحليل نواتج|تحليل (ال)?نتايج|نواتج التعلم/, l=>{ const t=tCore(l,/^.*?نواتج\s+التعلم\s*/); return {p:`تحليل نواتج التعلم${t?" "+t:""} واستخراج المؤشرات وتحديد المهارات غير المتقنة، وبناء الخطط العلاجية والإثرائية.`,c:"لجنة التحصيل الدراسي / المعلمين"}; }],
+  [/^ ?استمراري[ةه]/, (l,d)=>({p:`متابعة ${arFix(l).replace(/[.،\s]+$/,"")} وفق الخطة المعتمدة، ورصد مؤشرات الإنجاز وقياس الأثر على الطلاب.`,c:d==="النشاط الطلابي"?"رائد النشاط":d==="التوجيه الطلابي"?"الموجه الطلابي":DOMAIN_DEFAULT_COMM[d]}) ],
   [/اليوم العالمي|يوم عالمي|اليوم الوطني|يوم التاسيس|يوم المعلم/, (l,d)=>{ const parts=arFix(l).split(/\s*\+\s*/).map(x=>x.replace(/[.،\s]+$/,"")).filter(Boolean); const head=parts.shift().replace(/^تفعيل\s+/,""); const how=parts.map(x=>/^إذاعة$/.test(x)?"إذاعة مدرسية":x);
-    const dis=/اعاق/.test(norm(l)); return {p:`تفعيل ${head}${how.length?" من خلال "+how.join(" و"):""}${dis?"، وتعزيز ثقافة الدمج وتقبّل الآخر":""}.`,c:dis?"رائد النشاط / الموجه الطلابي / معلمو العوق البصري":"رائد النشاط / لجنة النشاط الطلابي"}; }],
+    const dis=/اعاق/.test(norm(l)); return {p:`تفعيل ${head}${how.length?" من خلال "+how.join(" و"):""}${dis?"، وتعزيز ثقافة الدمج وتقبّل الآخر":""}.`,c:dis?"رائد النشاط / الموجه الطلابي":"رائد النشاط"}; }],
   [/دوره تدريبيه|برنامج تدريبي|^ ?تدريب/, (l,d)=>{ const t=tCore(l,/^.*?(?:دور(?:ة|ه)\s+تدريبي(?:ة|ه)|برنامج\s+تدريبي|تدريب)\s*/); return {p:`تنفيذ دورة تدريبية للمعلمين${t?" "+(/^(?:في|عن|حول)\s/.test(t)?t:"في "+t):""}، وقياس أثر التدريب من خلال الزيارات الصفية ومتابعة التطبيق.`,c:"لجنة التميز / المدرب المعتمد / المعلمين"}; }],
-  [/^ ?مسابق[ةه]/, l=>({p:`تنظيم ${arFix(l).replace(/[.،\s]+$/,"")} بين الطلاب وفق ضوابط معلنة، وتكريم الفائزين.`,c:"رائد النشاط / لجنة النشاط الطلابي"}) ],
+  [/^ ?مسابق[ةه]/, l=>({p:`تنظيم ${arFix(l).replace(/[.،\s]+$/,"")} بين الطلاب وفق ضوابط معلنة، وتكريم الفائزين.`,c:"رائد النشاط"}) ],
   [/^ ?ورش[ةه]?\s/, (l,d)=>{ const t=tCore(l,/^\s*ورش(?:ة|ه)?\s*(?:عمل\s*)?/); return {p:`تنفيذ ورشة عمل عن ${t} وفق برنامج محدد الأهداف والمسؤوليات، وقياس أثرها.`,c:DOMAIN_DEFAULT_COMM[d]}; }],
   [/^ ?تفعيل\s/, (l,d)=>({p:`${arFix(l).replace(/[.،\s]+$/,"")} وفق خطة تنفيذية معلنة، وتوثيق الشواهد وقياس الأثر.`,c:DOMAIN_DEFAULT_COMM[d]}) ]
 ];
@@ -3522,7 +3542,7 @@ function pasteRefine(rows){
       else { P.push(`تنفيذ «${arFix(line).replace(/[.،\s]+$/,"")}» وفق خطة تنفيذية محددة المسؤوليات، ورصد مؤشرات الإنجاز وتوثيق الشواهد.`); addC(g&&g.comm||DOMAIN_DEFAULT_COMM[r.d]); }
       if(g) (g.sup||"").split("\n").map(x=>x.trim()).filter(x=>x&&covers(line,x)).slice(0,1).forEach(x=>{ if(!Sp.includes(x)) Sp.push(x); });
     });
-    r.proc=[...new Set(P.map(tidyLine))].join("\n"); r.comm=commFix(C.join(" / "));
+    r.proc=[...new Set(P.map(tidyLine))].join("\n"); r.comm=commFix(C.join(" / "),r.d);
     if(Sp.length) r.sup=Sp.join("\n");
   });
 }
@@ -3820,7 +3840,7 @@ function outProc(p){
   if(ST.showMeth===false) L=L.map(l=>l.replace(/ بأساليب: [^\n]*?\.\s*$/,"."));
   return {t:L.filter(l=>l.trim()).join("\n"),has};
 }
-const visRows=rows=>(rows||ROWS).filter(r=>r.el.trim()&&!(ST.hideAct&&r.d==="النشاط الطلابي")).map(r=>Object.assign({},r,{comm:commFix(r.comm),el:stripNo(r.el),proc:outProc(r.proc).t}));
+const visRows=rows=>(rows||ROWS).filter(r=>r.el.trim()&&!(ST.hideAct&&r.d==="النشاط الطلابي")).map(r=>Object.assign({},r,{comm:commFix(r.comm,r.d,!!(r.man&&r.man.comm)),el:stripNo(r.el),proc:outProc(r.proc).t}));
 function drawOutOpts(){
   const any={evid:false,meth:false}; ROWS.forEach(r=>{ const h=outProc(r.proc).has; any.evid=any.evid||h.evid; any.meth=any.meth||h.meth; });
   $$("[data-oo]").forEach(box=>{
@@ -3847,6 +3867,7 @@ let setT;
 function saveSet(){ LS.set("ipf2.settings",ST); clearTimeout(setT); setT=setTimeout(()=>cloudPut("app/settings",ST),600); }
 function drawSettings(){
   $("#setGrid").innerHTML=SET_FIELDS.map(([k,l])=>`<label>${l}${SET_OPTS[k]?`<select class="f" data-s="${k}">${SET_OPTS[k].map(o=>`<option${o===ST[k]?" selected":""}>${o}</option>`).join("")}</select>`:`<input class="f" data-s="${k}" value="${esc(ST[k])}">`}</label>`).join("");
+  $("#setGrid").insertAdjacentHTML("beforeend",`<label class="respf" style="grid-column:1/-1">المسؤولون المعتمدون في خانة «لجان المدرسة» <small style="font-weight:400;color:#667">— واحد في كل سطر. لا يُكتب في الصياغة الآلية غيرهم، ويُحوَّل المسمى غير المعتمد إلى مقابله (مثل: لجنة النشاط ← رائد النشاط). ما تكتبه بيدك في الاستمارة يبقى كما كتبته.</small><textarea class="f" data-s="resp" rows="6" style="min-height:140px">${esc(ST.resp||"")}</textarea><button type="button" class="btn sm" id="respReset" style="margin-top:6px;justify-self:start">استعادة القائمة المعتمدة</button></label>`);
   $("#logoImg").classList.toggle("hide",!LOGO); $("#logoDel").classList.toggle("hide",!LOGO); if(LOGO) $("#logoImg").src=LOGO.url;
 }
 function drawBrev(){ [["#sBrev","brev"],["#sMaxEl","maxEl"],["#sMaxProc","maxProc"]].forEach(([s,k])=>$$(s+" button").forEach(b=>b.classList.toggle("on",String(+ST[k]||0)===b.dataset.v))); }
@@ -3856,7 +3877,8 @@ $("#bBrevWeek").onclick=()=>{ const before=JSON.stringify({rows:ROWS,rec:REC}); 
 $("#bSettings").onclick=()=>{drawSettings();drawBrev();show("#ovSet")};
 $("#mMore").onclick=()=>{drawSettings();drawBrev();show("#ovSet")};
 $("#goArchive").onclick=()=>{hide("#ovSet");drawArc();ARCH.ui();show("#ovArc")};
-$("#setGrid").addEventListener("input",e=>{const k=e.target.dataset.s;if(!k)return;ST[k]=e.target.value;saveSet();renderPrev();});
+$("#setGrid").addEventListener("input",e=>{const k=e.target.dataset.s;if(!k)return;ST[k]=e.target.value;if(k==="resp") respSync();saveSet();renderPrev();});
+$("#setGrid").addEventListener("click",e=>{ if(e.target.id!=="respReset") return; ST.resp=RESP_DEF.join("\n"); respSync(); saveSet(); drawSettings(); renderPrev(); toast("✓ استُعيدت قائمة المسؤولين المعتمدين"); });
 $("#setGrid").addEventListener("change",e=>{if(e.target.dataset.s==="stage"){PROF=null;renderRows();renderCompass();}});
 $("#logoFile").onchange=e=>{
   const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
@@ -4137,7 +4159,7 @@ ${schCtx}${ctx&&!SCH.cfg.strict?"\nمقتطفات من ملفات المدرسة
   try{
     const o=await AI.json(prompt);
     r.proc=(Array.isArray(o.proc)?o.proc:[o.proc]).filter(Boolean).join("\n");
-    r.comm=commFix(String(o.comm||r.comm)); r.sup=(Array.isArray(o.sup)?o.sup:[o.sup]).filter(Boolean).join("\n");
+    r.comm=commFix(String(o.comm||r.comm),r.d); r.sup=(Array.isArray(o.sup)?o.sup:[o.sup]).filter(Boolean).join("\n");
     r.man={proc:true,comm:true,sup:true}; renderRows(); renderPrev(); save(); toast("تمت الصياغة بالذكاء الاصطناعي ✓");
   }catch(e){ toast(e&&e.code==="rate_limited"?"طلبات كثيرة — حاول بعد قليل":"تعذرت الصياغة الآن"); btn.innerHTML=old; btn.disabled=false; }
 }
@@ -4423,7 +4445,7 @@ function bRows(){ // تحويل الاختيارات إلى صفوف الاست�
   const DO=[...DOMAINS,"الإدارة المدرسية","البيئة المدرسية"]; const rank=d=>{ const i=DO.indexOf(d); if(i>=0) return i; const c=DOMAINS.indexOf(canonDom(d)); return c>=0?c+0.5:99; };
   const allPlan=Object.values(BLD.sel).every(s=>s.dom==="plan");
   if(!allPlan) groups.sort((a,b)=>rank(a.d)-rank(b.d));
-  return groups.map(g=>({d:g.d, el:g.els.join("\n"), proc:g.proc.join("\n"), comm:commFix(g.comm.join(" / ")), sup:g.sup.join("\n"), seed:0, man:{proc:true,comm:true,sup:true}, src:BLD.src}));
+  return groups.map(g=>({d:g.d, el:g.els.join("\n"), proc:g.proc.join("\n"), comm:commFix(g.comm.join(" / "),g.d), sup:g.sup.join("\n"), seed:0, man:{proc:true,comm:true,sup:true}, src:BLD.src}));
 }
 function bIssues(rows){
   const out=[]; rows.forEach(r=>{ if(!r.proc.trim()) out.push(`«${r.d}»: لم تختر أي إجراء`); if(!r.comm.trim()) out.push(`«${r.d}»: لم تختر لجان المدرسة`); if(!r.sup.trim()) out.push(`«${r.d}»: دور المشرف غير محدد`); });
