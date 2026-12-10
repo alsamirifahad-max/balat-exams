@@ -97,10 +97,10 @@ function pfStd() {
     const sc = pfStdNum(C.sc[x.id]);
     return Object.assign({}, x, { PR, E, auto: new Set(auto), lv, best, ks, sc, gap: sc != null && sc < 90 ? +(90 - sc).toFixed(2) : 0 });
   });
-  const byD = pfStdList().map(z => { const Li = L.filter(x => x.D === z.D), sc = Li.filter(x => x.sc != null); return { D: z.D, L: Li, cov: Li.filter(x => x.lv).length, avg: sc.length ? Math.round(sc.reduce((a, x) => a + x.sc, 0) / sc.length * 100) / 100 : null }; });
+  const byD = pfStdList().map(z => { const Li = L.filter(x => x.D === z.D), sc = Li.filter(x => x.sc != null); return { D: z.D, L: Li, cov: Li.filter(x => x.E.length).length, avg: sc.length ? Math.round(sc.reduce((a, x) => a + x.sc, 0) / sc.length * 100) / 100 : null }; });
   /* أولويات داخلية: الفجوة عن «التميز» أولاً، ثم المؤشر بلا شاهد، ثم الضعيف التوثيق */
   const pri = L.map(x => ({ x, w: x.gap * 3 + (x.lv === 0 ? 30 : x.lv === 1 ? 12 : 0) + (x.sc != null && x.sc < 75 ? 20 : 0) })).filter(z => z.w > 0).sort((a, b) => b.w - a.w);
-  PF_STDC = { L, byD, progs, pri, cov: L.filter(x => x.lv).length, tot: L.length, nsc: L.filter(x => x.sc != null).length }; PF_STDK = key; return PF_STDC;
+  PF_STDC = { L, byD, progs, pri, cov: L.filter(x => x.E.length).length, tot: L.length, nsc: L.filter(x => x.sc != null).length }; PF_STDK = key; return PF_STDC;
 }
 const pfStdCut = (t, n) => { t = String(t || ''); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
 
@@ -121,7 +121,8 @@ function portStdCard() {
   const list = X.byD.map((z, di) => `<details class="pst-d"${di === 0 || z.L.some(x => x.id === PF_STD_OPEN) ? ' open' : ''}><summary style="--c:${z.D.c}">${z.D.ic} ${z.D.d} <small>${z.cov} من ${z.L.length} مغطّى</small></summary>
     ${pfStdList().find(q => q.D === z.D).S.map(S => `<h5>${esc(S.s)}</h5>${S.I.map(i => { const x = z.L.find(y => y.id === i.id); return `<div class="pst-r${PF_STD_OPEN === x.id ? ' op' : ''}">${st(x)}<b>${esc(x.t)}</b><input class="in pst-sc" data-pa="stdSc" data-id="${x.id}" inputmode="decimal" placeholder="%" value="${x.sc == null ? '' : x.sc}" aria-label="درجة المؤشر"${x.sc != null ? ` style="border-color:${PF_STD_LV(x.sc)[1]};color:${PF_STD_LV(x.sc)[1]}"` : ''}><button type="button" class="pst-lb" data-pa="stdLk" data-id="${x.id}" aria-label="ربط البرامج">🔗</button></div>${lk(x)}`; }).join('')}`).join('')}</details>`).join('');
   const imp = `<details class="pst-im"${X.nsc ? '' : ' open'}><summary>📥 استيراد درجات المؤشرات</summary><p class="hint">ارفع ملف <b>خطة التحسين</b> أو تقرير التقويم (PDF من منصة تميز) — يقرأه النظام ويتعرّف على كل مؤشر ونسبته تلقائياً. أو الصق نصه في الخانة. الدرجات تُحفظ في بيانات مدرستك فقط.</p><label class="btn pri pst-up">📄 ارفع ملف PDF<input type="file" accept="application/pdf,.pdf" data-pa="stdPdf" hidden></label><textarea class="in" id="pfStdPaste" rows="3" placeholder="مثال: تدعم المدرسة منسوبيها للحصول على الرخصة المهنية … حقق المؤشر نسبة 75.25%"></textarea><div class="acts"><button type="button" class="btn sm" data-pa="stdImp">📥 استيراد النص الملصق</button>${X.nsc ? `<button type="button" class="btn sm ghost" data-pa="stdClr">مسح الدرجات (${X.nsc})</button>` : ''}</div></details>`;
-  return `<div class="pin pst">${hd}${pri}<div class="pin-sec"><h4>📋 المؤشرات وشواهدها <small>★ قوي · ✓ موثّق · — بلا شاهد</small></h4>${list}</div>${imp}</div>`;
+  const rp = `<div class="pst-rp"><button type="button" class="btn pri" data-pa="stdRep" data-g="1">🖨️ تقرير المؤشرات التي تحتاج شواهد</button><button type="button" class="btn" data-pa="stdRep" data-g="0">📑 التقرير التفصيلي الكامل</button><small>معاينة ثم PDF أو Word أو طباعة أو إرسال — للاستخدام الداخلي</small></div>`;
+  return `<div class="pin pst">${hd}${rp}${pri}<div class="pin-sec"><h4>📋 المؤشرات وشواهدها <small>★ قوي · ✓ موثّق · — بلا شاهد</small></h4>${list}</div>${imp}</div>`;
 }
 
 /* ---------- استيراد الدرجات من نص منسوخ (يتحمّل أخطاء النسخ من PDF) ---------- */
@@ -272,3 +273,37 @@ document.addEventListener('change', async e => { const el = e.target; if (TAB !=
   try { toast('⏳ جارٍ قراءة الملف…'); const t = await pfStdPdfText(await f.arrayBuffer()), R = pfStdParse(t), n = Object.keys(R).length;
     if (!n) return toast(t.replace(/\s/g, '').length < 200 ? 'الملف صور بلا نص قابل للقراءة — أدخل درجات المؤشرات يدوياً في خاناتها' : 'لم يُتعرَّف على مؤشرات بنسبها في هذا الملف', true);
     Object.assign(pfStdCfg().sc, R); PF_STDC = null; save(); render(); toast(`📥 استُوردت درجات ${n} ${pfW(n, 'مؤشر')} من «${f.name}»`); } catch (x) { toast('تعذّرت قراءة الملف: ' + (x.message || x), true); } });
+
+/* ---------- 🖨️ تقرير فجوات الشواهد حسب معايير التقويم (داخلي — PDF / Word / طباعة) ---------- */
+const PF_STD_ST = [['بلا شواهد', '#fee2e2', '#b91c1c'], ['يحتاج زيادة', '#fef3c7', '#92400e'], ['موثّق', '#e0f2fe', '#075985'], ['قوي', '#dcfce7', '#166534']];
+function portStdReport(gapsOnly) {
+  const X = pfStd(), P = PO(), I = pfIntel(), now = new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+  const stOf = x => x.lv === 0 || !x.E.length ? 0 : x.lv === 1 ? 1 : x.lv, ST = (k, x) => ({ v: PF_STD_ST[k][0], bg: PF_STD_ST[k][1], color: PF_STD_ST[k][2], b: true, al: 'center' });
+  const need = x => stOf(x) <= 1 || (x.sc != null && x.sc < 90);
+  const fnm = f => esc(String(f.name || '').replace(/\.[^.]+$/, '').slice(0, 42)), kinds = f => ((I.S[f.id] || {}).K || []).map(k => (PF_EVKM[k] || {}).t).filter(Boolean)[0] || '';
+  const sub = `${esc(S.s.school || '')} — ${esc(P.year || S.s.yearTxt || '')} — أُعدّ بتاريخ ${now}`;
+  /* الصفحة ١: الملخص والأولويات */
+  const cnt = z => [0, 1, 2, 3].map(k => z.L.filter(x => stOf(x) === k).length);
+  const sumRows = [[H('المجال'), H('عدد المؤشرات'), { v: 'قوي', bg: PF_STD_ST[3][1], b: true }, { v: 'موثّق', bg: PF_STD_ST[2][1], b: true }, { v: 'يحتاج زيادة', bg: PF_STD_ST[1][1], b: true }, { v: 'بلا شواهد', bg: PF_STD_ST[0][1], b: true }, H('نسبة التغطية'), H('متوسط الدرجة')]];
+  X.byD.forEach(z => { const c = cnt(z); sumRows.push([{ v: `${z.D.ic} ${z.D.d}`, b: true, al: 'right' }, z.L.length, c[3], c[2], c[1], { v: c[0], b: !!c[0], color: c[0] ? '#b91c1c' : '' }, { v: Math.round((c[2] + c[3]) / Math.max(1, z.L.length) * 100) + '%', b: true }, z.avg != null ? z.avg + '%' : '—']); });
+  const T0 = X.byD.reduce((a, z) => { const c = cnt(z); return a.map((v, i) => v + c[i]); }, [0, 0, 0, 0]);
+  sumRows.push([H('المجموع'), H(String(X.tot)), H(String(T0[3])), H(String(T0[2])), H(String(T0[1])), H(String(T0[0])), H(Math.round((T0[2] + T0[3]) / Math.max(1, X.tot) * 100) + '%'), H('')]);
+  const pr = X.pri.slice(0, 10).map((z, i) => { const x = z.x; return [i + 1, { v: esc(x.t), b: true, al: 'right' }, { v: `${esc(x.D.d)}<br><small>${esc(x.s)}</small>`, al: 'right' }, x.sc != null ? x.sc + '%' : '—', x.gap ? { v: x.gap, b: true, color: '#b91c1c' } : '—', ST(stOf(x)), { v: esc(x.e), al: 'right', fs: '9pt' }]; });
+  const legend = `<p class="ds" style="text-align:right;font-size:9pt">تصنيف الحالة: <b style="color:${PF_STD_ST[3][2]}">قوي</b> = ثلاثة شواهد فأكثر بينها قياس أثر أو شاهد عالي القوة · <b style="color:${PF_STD_ST[2][2]}">موثّق</b> = شاهدان فأكثر أو شاهد جيد · <b style="color:${PF_STD_ST[1][2]}">يحتاج زيادة</b> = شاهد واحد ضعيف أو برنامج بلا شواهد · <b style="color:${PF_STD_ST[0][2]}">بلا شواهد</b> = لا يوجد شاهد مرتبط. الفجوة = المسافة عن مستوى «التميز» (90%).</p>`;
+  const pages = [title(gapsOnly ? 'تقرير المؤشرات التي تحتاج شواهد' : 'التقرير التفصيلي لشواهد معايير التقويم المدرسي', sub) + sp(4) + `<p class="ds" style="text-align:right"><b>أولاً: ملخص تغطية المؤشرات بالشواهد</b></p>` + T(sumRows) + sp(6) + legend
+    + (pr.length ? sp(6) + `<p class="ds" style="text-align:right"><b>ثانياً: أولويات العمل (مرتبة حسب الأهمية)</b></p>` + T([[H('م', { w: '4%' }), H('المؤشر', { w: '24%' }), H('المجال / المعيار', { w: '17%' }), H('الدرجة', { w: '8%' }), H('الفجوة', { w: '7%' }), H('الحالة', { w: '10%' }), H('الشواهد المقترحة', { w: '30%' })], ...pr], { st: 'table-layout:fixed' }) : '')];
+  /* الصفحات التفصيلية: لكل مجال، مؤشراته مصنّفة بمعاييرها وشواهدها الموجودة */
+  const hdr = [H('م', { w: '4%' }), H('المؤشر', { w: '22%' }), H('الحالة', { w: '9%' }), H('الدرجة', { w: '7%' }), H('عدد الشواهد', { w: '7%' }), H('البرامج المرتبطة', { w: '17%' }), H('الشواهد الموجودة', { w: '18%' }), H('المطلوب لتقويته', { w: '16%' })];
+  let sec = gapsOnly ? 'ثالثاً' : 'ثالثاً';
+  X.byD.forEach(z => { const S0 = pfStdList().find(q => q.D === z.D); let rows = [], n = 0, wgt = 0, pc = 0; const flush = () => { if (rows.length) pages.push(title(`${sec}: ${z.D.d}${pc++ ? ' (تابع)' : ''}`, sub) + T([hdr, ...rows], { st: 'table-layout:fixed' })); rows = []; wgt = 0; };
+    S0.S.forEach(S1 => { const L = S1.I.map(i => z.L.find(y => y.id === i.id)).filter(x => !gapsOnly || need(x)); if (!L.length) return;
+      if (wgt > 13) flush(); rows.push([{ v: `المعيار: ${esc(S1.s)}`, cs: 8, b: true, bg: '#eef2ff', al: 'right' }]); wgt += 1;
+      L.forEach(x => { n++; const ev = x.E.slice(0, 4).map(f => `• ${fnm(f)}${kinds(f) ? ` <small>(${kinds(f)})</small>` : ''}`).join('<br>') + (x.E.length > 4 ? `<br><small>و${x.E.length - 4} أخرى</small>` : '');
+        rows.push([n, { v: esc(x.t), b: true, al: 'right' }, ST(stOf(x)), x.sc != null ? { v: x.sc + '%', color: PF_STD_LV(x.sc)[1], b: true } : '—', { v: x.E.length, b: true }, { v: x.PR.slice(0, 4).map(o => '• ' + esc(o.p.t)).join('<br>') || '—', al: 'right', fs: '9pt' }, { v: ev || '<span style="color:#b91c1c">لا يوجد</span>', al: 'right', fs: '9pt' }, { v: stOf(x) >= 3 && !x.gap ? 'مكتمل — حافظ عليه بالتحديث' : esc(x.e), al: 'right', fs: '9pt' }]);
+        wgt += 1 + Math.max(x.E.slice(0, 4).length, x.PR.slice(0, 4).length, 1) * .45; if (wgt > 13) flush(); }); });
+    flush(); });
+  if (pages.length === 1 && gapsOnly) pages.push(title('ثالثاً: التفاصيل', sub) + '<p class="ds">✅ جميع المؤشرات موثّقة بالشواهد ولا فجوات في الدرجات المدخلة.</p>');
+  return [{ land: true, pages, t: 'تقرير شواهد المعايير' }];
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pa="stdRep"]'); if (!b || TAB !== 'port') return; const g = !!+b.dataset.g;
+  openPreview(portStdReport(g), fname(g ? 'تقرير المؤشرات التي تحتاج شواهد' : 'التقرير التفصيلي لشواهد المعايير')); });
