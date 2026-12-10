@@ -171,7 +171,7 @@ function portFilesHtml() {
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
   const nRev = P.files.filter(f => f.auto).length;
   const gen = pfGenFiles();
-  return upl + (gen.length ? `<div class="pf-revb pf-genb"><span>📁 <b>${gen.length}</b> ${gen.length > 2 && gen.length < 11 ? 'شواهد' : 'شاهداً'} بلا مجال — ${gen.length === 1 ? 'لن يظهر' : 'لن تظهر'} في الملف حتى تضعها في مكانها</span><button type="button" class="btn sm pri" data-pa="genFix">🎯 ضعها في أماكنها</button></div>` : '') + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${f.up ? '☁️ منشور' : '⏳ على هذا الجهاز'}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span><button type="button" class="btn sm pf-plc" data-pa="mvSheet" data-id="${f.id}" title="المس لنقل الشاهد — اقتراحات ذكية وبحث">🎯 ${esc(pfPlName(f.dom, f.prog))}</button><button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
+  return upl + (gen.length ? `<div class="pf-revb pf-genb"><span>📁 <b>${gen.length}</b> ${gen.length > 2 && gen.length < 11 ? 'شواهد' : 'شاهداً'} بلا مجال — ${gen.length === 1 ? 'لن يظهر' : 'لن تظهر'} في الملف حتى تضعها في مكانها</span><button type="button" class="btn sm pri" data-pa="genFix">🎯 ضعها في أماكنها</button></div>` : '') + (nRev ? `<div class="pf-revb"><span>🔎 <b>${nRev}</b> ${nRev > 2 && nRev < 11 ? 'ملفات وُزّعت' : 'ملفاً وُزّع'} تلقائياً ولم تُعتمد بعد</span><button type="button" class="btn sm pri" data-pa="revOpen">مراجعة التوزيع واعتماده</button></div>` : '') + groups.map(g => { const d = P.doms.find(x => x.id === g); return `<div class="pf-fg" style="--dc:${d ? d.c : '#64748b'}"><b>${d ? d.ic + ' ' + esc(d.t) : '📁 ملفات عامة'} <small>(${P.files.filter(f => f.dom === g).length})</small></b>${P.files.filter(f => f.dom === g).map(f => `<div class="pf-f${f.auto ? ' auto' : ''}"><span class="pf-fi">${PF_IC(f.type)}</span><span class="pf-ft"><b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(f.size > 1048576 ? 1 : 2)} م.ب · ${pfStat(f)}${f.auto ? ((f.conf ?? 0) >= 2 ? ' · 🪄 صُنِّف تلقائياً' : ' · ⚠️ يحتاج تأكيدك') : ''}</small></span>${pfIsRemote(f) ? `<button type="button" class="btn sm pf-reup" data-pa="fReup" data-id="${f.id}" title="الملف الأصلي ليس على هذا الجهاز ولم يُنشر — ارفع نسخة منه هنا ليبقى في مكانه نفسه">📤 ارفع نسخة منه</button>` : ''}<button type="button" class="btn sm pf-plc" data-pa="mvSheet" data-id="${f.id}" title="المس لنقل الشاهد — اقتراحات ذكية وبحث">🎯 ${esc(pfPlName(f.dom, f.prog))}</button><button type="button" class="btn sm" data-pa="fOpen" data-id="${f.id}">فتح</button><button type="button" class="btn sm ghost" data-pa="fDel" data-id="${f.id}">✕</button></div>`).join('')}</div>`; }).join('') +
     `<div class="acts wrap"><button type="button" class="btn sm pri" data-pa="galOpen" data-dom="all">🖼️ عرض كل الشواهد كصور</button>${P.files.length ? `<button type="button" class="btn sm" data-pa="smartRe" title="يقرأ كل شاهد من جديد ويضعه في برنامجه الأدق — لا يلمس ما صحّحته بيدك">🧠 إعادة القراءة والتوزيع الذكي</button>` : ''}${(P.trash || []).length ? `<button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button>` : ''}${P.files.some(f => !f.up) ? '<button type="button" class="btn sm" data-pa="fSync">☁️ نشر الملفات المعلّقة</button>' : ''}</div>`;
 }
 
@@ -222,20 +222,38 @@ const pfGet = id => pfTx('readonly', st => st.get(id)).catch(() => null), pfPut 
 const pfCode = () => (typeof SYNC_CODE !== 'undefined' && SYNC_CODE) || '';
 let PF_UNDO = null;
 function pfToastU(msg, fn) { PF_UNDO = fn; const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="tundo" data-pa="undo">↶ تراجع</button>`; t.className = 'toast show tu'; clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 9000); }
+/* ===== ☁️ النشر الموثوق: معرفة مكان كل ملف بدقة، ورفع بأجزاء صغيرة مع إعادة المحاولة، وتقرير صادق بالسبب الحقيقي لأي تعذّر ===== */
+let PF_LOCAL = null;
+async function pfLocalScan() { try { const keys = await pfTx('readonly', st => st.getAllKeys()); const S2 = new Set((keys || []).filter(k => typeof k === 'string' && !k.startsWith('__') && !/^hi\d:/.test(k))); const ch = !PF_LOCAL || S2.size !== PF_LOCAL.size || [...S2].some(k => !PF_LOCAL.has(k)); PF_LOCAL = S2; if (ch && typeof TAB !== 'undefined' && TAB === 'port') render(); } catch (e) { } }
+/* حالة الملف كما هي فعلاً: منشور، أو على هذا الجهاز فقط، أو على جهاز آخر لم يُنشر منه */
+function pfStat(f) { if (f.up) return '☁️ منشور'; if (!PF_LOCAL) return '⏳ لم يُنشر بعد'; return PF_LOCAL.has(f.id) ? '📱 على هذا الجهاز — سيُنشر تلقائياً' : '⚠️ على جهاز آخر — لم يُنشر منه بعد'; }
+const pfIsRemote = f => !f.up && PF_LOCAL && !PF_LOCAL.has(f.id);
 async function pfUpload(f) {
-  const b = await pfGet(f.id), c = pfCode(); if (!b || !c || !navigator.onLine) return false; const CH = 4 * 1024 * 1024, n = Math.max(1, Math.ceil(b.size / CH));
-  try { for (let i = 0; i < n; i++) { const r = await fetch(`/api/sync?pfput=${f.id}&part=${i}&of=${n}`, { method: 'PUT', headers: { 'x-code': c, 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name) }, body: b.slice(i * CH, (i + 1) * CH) }); if (!r.ok) return false; } f.up = 1; return true; } catch (e) { return false; }
+  const b = await pfGet(f.id), c = pfCode(); if (!b) return 'nolocal'; if (!c) return 'nocode'; if (!navigator.onLine) return 'offline';
+  const CH = 2 * 1024 * 1024, n = Math.max(1, Math.ceil(b.size / CH));
+  for (let i = 0; i < n; i++) { let ok = false, why = 'net';
+    for (let t = 0; t < 3 && !ok; t++) { try { const r = await fetch(`/api/sync?pfput=${f.id}&part=${i}&of=${n}`, { method: 'PUT', headers: { 'x-code': c, 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name) }, body: b.slice(i * CH, (i + 1) * CH) }); if (r.ok) ok = true; else { why = r.status === 401 || r.status === 403 ? 'auth' : r.status === 413 ? 'size' : r.status === 429 ? 'busy' : 'net'; if (why === 'auth' || why === 'size') return why; } } catch (e) { why = 'net'; } if (!ok) await new Promise(r => setTimeout(r, 800 * (t + 1))); }
+    if (!ok) return why; }
+  f.up = 1; return 'ok';
 }
-async function pfPublish() {
-  const P = PO(), c = pfCode(); if (!c || !navigator.onLine) return; let ch = false;
-  for (const f of [...P.files, ...(P.media || [])]) if (!f.up && await pfUpload(f)) ch = true;
+let PF_PUBR = null, PF_PUBING = null;
+async function pfPublish() { if (PF_PUBING) return PF_PUBING; PF_PUBING = pfPublish0().finally(() => { PF_PUBING = null; }); return PF_PUBING; }
+async function pfPublish0() {
+  const P = PO(), c = pfCode(), R = { ok: 0, nolocal: [], fail: [], why: '' }; PF_PUBR = R; if (!c) { R.why = 'nocode'; return R; } if (!navigator.onLine) { R.why = 'offline'; return R; } let ch = false;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+  for (const f of [...P.files, ...(P.media || [])]) { if (f.up) continue; const r = await pfUpload(f); if (r === 'ok') { R.ok++; ch = true; } else if (r === 'nolocal') R.nolocal.push(f); else { R.fail.push(f); R.why = r; } }
   (P.snaps || []).forEach(v => { const m = (P.media || []).find(x => x.id === v.id); if (m && m.up && !v.up) { v.up = 1; ch = true; } });
   for (const d of P.doms) { const fs = P.files.filter(f => f.dom === d.id && f.up); if (!fs.length && !d.pub) continue; if (!d.pub) { d.pub = pid(); ch = true; }
     const idx = { t: 'شواهد ' + d.t, sub: P.title + ' · ' + P.year, school: S.s.school || '', c: d.c, foot: 'تُعرض هذه الصفحة عبر الباركود المطبوع في ملف الإنجاز', items: fs.map(f => ({ id: f.id, name: f.name, type: f.type, p: f.prog >= 0 && d.pr[f.prog] ? d.pr[f.prog].t : '' })) };
     try { await fetch(`/api/sync?pfidx=${d.pub}`, { method: 'PUT', headers: { 'x-code': c, 'content-type': 'application/json' }, body: JSON.stringify(idx) }); } catch (e) { } }
   if (ch) { save(); if (TAB === 'port') render(); }
   if (P.webId) { clearTimeout(window.PF_WT); window.PF_WT = setTimeout(() => portWebPublish(true), 1500); }
+  return R;
 }
+/* نشر تلقائي: عند فتح الموقع، وعند عودة الاتصال، وعند الرجوع للصفحة — فالجهاز الذي يحمل الملفات ينشرها دون أن تتذكر */
+function pfAutoPub() { const P = S.port; if (!P || !pfCode() || !navigator.onLine) return; pfLocalScan().then(() => { if ((P.files || []).some(f => !f.up && PF_LOCAL && PF_LOCAL.has(f.id)) || (P.media || []).some(m => !m.up)) pfPublish(); }); }
+setTimeout(pfAutoPub, 4000); addEventListener('online', pfAutoPub); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(pfAutoPub, 1500); });
+setTimeout(pfLocalScan, 500);
 /* ===== 🪄 التصنيف الذكي: من اسم الملف ومحتواه (PDF/Word/Excel) إلى المجال والبرنامج ===== */
 const PF_SYN = { 'تقويم المدرسي': 'تقويم ذاتي خارجي تميز مدرسي', 'منصه': 'منصه مدرستي يدخلوا دخول المنصه', 'حسبه': 'اسناد نشاط 10 حصص', 'الخطه التشغيليه': 'تشغيليه خطه متابعه', 'شراكه': 'شراكه مجتمعيه اسره', 'اجتماع': 'اجتماعات لقاءات لقاء محضر', 'صفي': 'صفيه فنيه فني اشرافيه', 'متبادل': 'تبادل متبادله تبادليه', 'تطبيقي': 'تطبيقيه نموذجي نموذجيه', 'دوره': 'دورات تدريب تدريبيه ورشه متدرب متدربين ساعات تدريبيه حضور', 'مجتمع': 'مجتمعات plc مهنيه', 'تحليل': 'نتايج تحليل', 'علاجي': 'علاجيه اثرايي اثراييه', 'قدرات': 'قدرات تحصيلي نافس', 'موهوب': 'موهبه موهوبين', 'تكريم': 'متفوقين تكريم', 'وقايي': 'وقاييه توعيه', 'حاله': 'حالات دراسه', 'مهني': 'مهني جامعي مسارات', 'سلوك': 'سلوك انضباط مواظبه', 'اوليا': 'اولياء امور اسره', 'ناد': 'اندي اندیه نادي', 'مناسب': 'مناسبات يوم وطني عالمي', 'مسابق': 'مسابقه مسابقات', 'تطوع': 'تطوعي تطوعيه', 'رحل': 'رحله رحلات زيارات ميدانيه', 'سلام': 'سلامه اخلاء امن', 'نظاف': 'نظافه صيانه', 'معامل': 'معمل مختبر فصول', 'صحه': 'صحيه صحه', 'تعاوني': 'تعاوني مجموعات', 'خراي': 'خرايط ذهنيه', 'مشروع': 'مشروعات مشاريع', 'عصف': 'عصف ذهني', 'لعب': 'لعب محاكاه', 'مقلوب': 'مقلوب', 'تخطيط': 'تحضير تخطيط', 'تقنيه': 'تقنيه منصه مدرستي', 'تقويم': 'تقويم اختبارات قصيره' };
 const PF_DKW = { adm: 'اداره اداري اجتماع زياره زيارات', tch: 'تدريس درس دروس تحضير منهج', out: 'نتايج نواتج تحليل اختبار نافس قدرات تحصيلي', gui: 'توجيه ارشاد مرشد سلوك حاله', pd: 'تطوير مهني دوره تدريب مجتمعات متدرب متدربين تدريبيه ساعات', act: 'نشاط مسابقه نادي تطوع رحله مناسبه', env: 'بيئه سلامه اخلاء صيانه نظافه', al: 'تعلم نشط استراتيجيه تعاوني' };
@@ -309,7 +327,21 @@ async function pfAdd(files, dom, prog) {
   if (big.length) toast('ملفات كبيرة جداً لم تُرفق: ' + big.join('، '), true);
   pfPublish();
 }
-async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return; const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('الملف محفوظ على جهاز آخر ولم يُنشر بعد', true); }
+/* تقرير النشر بلغة واضحة وسبب حقيقي */
+function pfPubReport(R, loud) { if (!R) return; const nm = L => L.slice(0, 2).map(f => '«' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 28) + '»').join('، ') + (L.length > 2 ? ` و${L.length - 2} غيرها` : '');
+  if (R.why === 'nocode') return toast('للنشر فعّل المزامنة برمز المدرسة أولاً (من «النسخ الاحتياطي والمزامنة»)', true);
+  if (R.why === 'offline') return toast('لا يوجد اتصال بالإنترنت — سيُنشر تلقائياً حين يعود الاتصال', true);
+  const msg = []; if (R.ok) msg.push(R.ok === 1 ? '☁️ نُشر ملف واحد' : R.ok === 2 ? '☁️ نُشر ملفان' : `☁️ نُشرت ${R.ok} ${R.ok < 11 ? 'ملفات' : 'ملفاً'}`);
+  if (R.nolocal.length) msg.push(`⚠️ ${R.nolocal.length === 1 ? 'ملف واحد أصله' : R.nolocal.length === 2 ? 'ملفان أصلهما' : R.nolocal.length + (R.nolocal.length < 11 ? ' ملفات أصلها' : ' ملفاً أصله')} على جهاز آخر (${nm(R.nolocal)}) — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا`);
+  if (R.fail.length) msg.push(R.why === 'auth' ? '⛔ رمز المزامنة غير مقبول — تحقق منه' : R.why === 'size' ? `⛔ ${nm(R.fail)} أكبر من المسموح` : `⏳ تعذّر رفع ${nm(R.fail)} بسبب ضعف الاتصال — سأعيد المحاولة تلقائياً`);
+  if (!msg.length) msg.push('☁️ كل الملفات منشورة'); if (loud || R.nolocal.length || R.fail.length) toast(msg.join(' · '), !!(R.nolocal.length || R.fail.length)); }
+async function pfOpen(id) { const f = PO().files.find(x => x.id === id); if (!f) return; const b = await pfGet(id); if (b) { const u = URL.createObjectURL(b); window.open(u, '_blank') || download(b, f.name); return; } if (f.up) window.open('/api/sync?pf=' + id, '_blank'); else toast('📱 أصل هذا الملف على جهاز آخر (غالباً جوالك) ولم يُنشر منه بعد — افتح الموقع على ذلك الجهاز فيُنشر تلقائياً، أو اضغط «📤 ارفع نسخة منه» هنا', true); }
+/* رفع نسخة لملف أصله على جهاز آخر: يبقى في مكانه وتصنيفه نفسه، ثم يُنشر فوراً */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pa="fReup"]'); if (!b || TAB !== 'port') return; e.preventDefault(); const f = PO().files.find(x => x.id === b.dataset.id); if (!f) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = f.type || ''; inp.onchange = async () => { const file = inp.files && inp.files[0]; if (!file) return; toast('📤 أرفع النسخة…');
+    try { await pfPut(f.id, file); f.size = file.size; if (file.type) f.type = file.type; f.up = 0; try { pfDel('hi3:' + f.id); delete PF_HI[f.id]; } catch (x) { }
+      try { const t = await pfThumb(f.id, file); if (t && t.length) PO().thumbs[f.id] = t; } catch (x) { } save(); await pfLocalScan(); render(); const R = await pfPublish(); pfPubReport(R, true); } catch (x) { toast('تعذّر حفظ النسخة على هذا الجهاز', true); } };
+  inp.click(); });
 
 /* ===================== 🖼️ مصغّرات الشواهد: أول صفحتين من كل PDF أو الصورة نفسها (JPEG صغيرة تُحفظ مع الملف وتُزامن) ===================== */
 async function pfThumb(id, blob) {
@@ -370,7 +402,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'fOpen') pfOpen(b.dataset.id);
   if (a === 'revOpen') pfRevOpen();
   if (a === 'fDel') pfTrash([b.dataset.id]);
-  if (a === 'fSync') { toast('جارٍ النشر…'); pfPublish().then(() => toast(PO().files.some(f => !f.up) ? 'تعذر نشر بعض الملفات — تحقق من الاتصال ورمز المزامنة' : '☁️ نُشرت جميع الملفات', PO().files.some(f => !f.up))); }
+  if (a === 'fSync') { toast('☁️ جارٍ النشر…'); pfPublish().then(R => pfPubReport(R, true)); }
   if (a === 'out') portOut(b.dataset.op);
   if (a === 'undo' && PF_UNDO) { const f = PF_UNDO; PF_UNDO = null; f(); $('#toast').className = 'toast'; }
 });
