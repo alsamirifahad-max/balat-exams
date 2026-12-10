@@ -224,6 +224,8 @@ async function portWebExtra() {
   if (on('voices')) o.voices = (P.voices || []).filter(v => (v.q || '').trim()).map(v => { const K = PF_VK[v.k] || PF_VK['طالب']; return { q: v.q, n: v.n || '', k: v.k || '', i: K[0], c: K[1] }; });
   if (on('gmap')) o.gmap = portGmapLinks().filter(x => x.L.length).map((x, i) => ({ t: x.g.t, d: x.g.d || '', c: PF_GC[i % PF_GC.length], L: x.L.map(y => ({ t: y.p.t, d: y.d.t, c: y.d.c, n: P.files.filter(f => f.dom === y.d.id && f.prog === y.pi).length })) }));
   if (on('intel')) { try { const X = await portIntelWeb(); if (X) o.intel = X; } catch (e) { } }
+  if (on('std')) { try { const X = portStdWeb(); if (X) o.std = X; } catch (e) { } }
+  if (on('rep')) { try { const R = portDoms().filter(d => portPrN(d) && pfRep(d)).map(d => ({ t: d.t, ic: d.ic, c: d.c, x: pfRep(d) })); if (R.length) o.rep = R; } catch (e) { } }
   if (on('exec')) { const E = portExecData(), best = []; for (const f of E.best) best.push(Object.assign({ t: E.pl(f) }, await fo(f.id, 480))); o.exec = { K: E.K.map(([v, l, , c]) => [typeof v === 'number' ? pfNum(v) : String(v), l, c]), best, str: E.str }; }
   return o;
 }

@@ -9,9 +9,9 @@
 const PF_STG = [
   { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
   { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out', 'story'] },
-  { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap'] },
-  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'ba'] },
-  { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'vers'] }
+  { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap', 'rep'] },
+  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'std', 'ba'] },
+  { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'vers', 'trend'] }
 ];
 function portStage() { let k = ''; try { k = localStorage.getItem('pf-stage') || ''; } catch (e) { } return PF_STG.some(s => s.k === k) ? k : 'id'; }
 function portSetStage(k) { try { localStorage.setItem('pf-stage', k); } catch (e) { } }
@@ -27,8 +27,8 @@ function portStaged(hero, body, card) {
   const P = PO(), st = portStage(), map = {};
   body.split(/(?=<section class="card pf-c" data-pf=")/).forEach(h => { const m = /data-pf="([^"]+)"/.exec(h); if (m) map[m[1]] = h; });
   if (st === 'num') map.story = card('story', '📖 قصة العام', portStoryCard(), 'صفحة تروي رحلة المدرسة: أين كنا ← ماذا صنعنا ← أين وصلنا');
-  if (st === 'dom') map.gmap = card('gmap', '🗺️ خريطة الأثر', portGmapCard(), 'كل هدف ← البرامج التي خدمته ← شواهدها');
-  if (st === 'ev') { map.intel = card('intel', '🧠 التحليل الذكي للشواهد والأثر', portIntelCard(), 'يقرأ كل شاهد ويقيس قوته وأثره تلقائياً، ويُبرز أقواها ويقترح ما يرفع تقييم المدرسة'); map.ba = card('ba', '🔁 قبل وبعد', portBACard(), 'صورتان متقابلتان لكل تحسين ملموس'); map.voices = card('voices', '💬 صوت المستفيدين', portVoicesCard(), 'اقتباسات الطلاب والمعلمين وأولياء الأمور'); }
+  if (st === 'dom') { map.gmap = card('gmap', '🗺️ خريطة الأثر', portGmapCard(), 'كل هدف ← البرامج التي خدمته ← شواهدها'); map.rep = card('rep', '📝 التقرير الوصفي للمجالات', portRepCard(), 'فقرة لكل مجال تُكتب تلقائياً من شواهدك الفعلية — قابلة للتحرير'); }
+  if (st === 'ev') { map.intel = card('intel', '🧠 التحليل الذكي للشواهد والأثر', portIntelCard(), 'يقرأ كل شاهد ويقيس قوته وأثره تلقائياً، ويُبرز أقواها ويقترح ما يرفع تقييم المدرسة'); map.std = card('std', '🏅 معايير التقويم المدرسي', portStdCard(), 'كل برنامج وشاهد مربوط بمؤشره في المعايير · التغطية والفجوات وأولويات رفع التقييم'); map.ba = card('ba', '🔁 قبل وبعد', portBACard(), 'صورتان متقابلتان لكل تحسين ملموس'); map.voices = card('voices', '💬 صوت المستفيدين', portVoicesCard(), 'اقتباسات الطلاب والمعلمين وأولياء الأمور'); }
   if (st === 'id') map.cover = card('cover', '🎆 صفحة الغلاف', portCoverCard(), 'العنوان والتاريخ وبيانات المدرسة — بمعاينة حيّة');
   if (st === 'out') {
     map.ready = portReadyCard().replace('<section', '<section data-pf="ready"');
@@ -36,6 +36,7 @@ function portStaged(hero, body, card) {
     map.covers = card('covers', '🖼️ صور الأغلفة', portCoversCard(), 'صورة حقيقية لغلاف الملف ولغلاف كل مجال — من شواهدك أو ترفعها');
     map.share = card('share', '📱 الملف التفاعلي والتصدير', portShareCard(), 'نسخة ويب للملف كاملاً يفتحها المشرف بالباركود · وتصدير بوربوينت قابل للتعديل');
     map.vers = card('vers', '🗃️ نسخ الفصول الدراسية', portVersCard(), 'احفظ نسخة لكل فصل وقارن بينها أو استرجعها');
+    map.trend = card('trend', '📈 تتبّع الأثر عبر الفصول', portTrendCard(), 'منحنيات تطوّر المدرسة من نسخة فصل إلى آخر');
   }
   const S0 = PF_STG.find(s => s.k === st), i0 = PF_STG.indexOf(S0);
   const bar = `<nav class="pf-stg" aria-label="مراحل ملف الإنجاز">${PF_STG.map((s, i) => { const p = portStagePct(s.k); return `<button type="button" class="pf-st${s.k === st ? ' on' : ''}${p >= 100 ? ' done' : ''}" data-pa="stage" data-k="${s.k}" style="--p:${p}"><span class="pf-sr"><i>${p >= 100 ? '✓' : s.ic}</i></span><b>${i + 1}. ${s.t}</b><small>${p}%</small></button>`; }).join('')}</nav>`;
@@ -230,6 +231,7 @@ async function portPptx() {
   if (portSecOn('end')) { const s = px.addSlide(); s.background = { color: c2 }; T0(s, P.closing || 'شكراً لكم', 0, 2.8, W, { h: 1.3, fontSize: 54, bold: true, color: 'FFFFFF', align: 'center' }); T0(s, S.s.school || '', 0, 4.1, W, { h: .6, fontSize: 20, color: h(TH.c[2]), align: 'center' }); }
   };
   Object.assign(SEC, portPptx8({ px, T0, base, qrPng, W, Hh, c1, c2, ac, h, FAM }));
+  Object.assign(SEC, portPptx11({ px, T0, base, W, Hh, h }));
   for (const k of portOrder()) if (SEC[k]) { try { await SEC[k](); } catch (e) { console.warn('pptx', k, e); } }
   const blob = await px.write({ outputType: 'blob' }); download(blob, fname(P.title) + '.pptx'); toast('📊 جُهّز ملف PowerPoint — كل عناصره قابلة للتعديل');
 }
@@ -268,7 +270,7 @@ async function portSnapRestore(id) {
 }
 
 /* ---------- ٨) التعديل المباشر على المعاينة + ترتيب الأقسام ---------- */
-const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['intel', 'الأثر وقوة الشواهد'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
+const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['intel', 'الأثر وقوة الشواهد'], ['std', 'المعايير وشواهدها'], ['rep', 'التقرير الوصفي للمجالات'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
 function portOrder() { const P = PO(), def = PF_ORD.map(x => x[0]), o = (P.order || []).filter(k => def.includes(k)); def.forEach(k => { if (!o.includes(k)) o.splice(def.indexOf(k), 0, k); }); return o; }
 function portOrderHtml() { const o = portOrder(); return `<div class="pf-ord"><small>ترتيب أقسام الملف — حرّك أي قسم بالأسهم:</small>${o.map((k, i) => `<div class="pf-or"><span>${i + 1}</span><b>${(PF_ORD.find(x => x[0] === k) || [])[1]}</b><button type="button" data-pa="ordMv" data-k="${k}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="ordMv" data-k="${k}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'}>▼</button></div>`).join('')}<button type="button" class="btn sm ghost" data-pa="ordReset">↺ الترتيب الافتراضي</button></div>`; }
 let PF_PVED = false;

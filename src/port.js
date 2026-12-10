@@ -320,7 +320,7 @@ async function pfAdd(files, dom, prog) {
     const id = pid(); await pfPut(id, file); const dt = pfIsImg(file) ? await pfExifDate(file) : 0; P.files.push({ id, name: file.name, type: file.type || '', size: file.size, dom: D, prog: pr, ts: Date.now(), lm: file.lastModified || 0, dt, lock: !auto && (fixed.has(file) || (dom !== 'auto' && prog !== -2)) ? 1 : 0, up: 0, auto, conf, txt: txt.slice(0, 1500), why }); n++; if (auto) rev.push(id);
     { const dd = P.doms.find(x => x.id === D); if (dd && !dd.pub) dd.pub = pid(); } pfThumb(id, file).then(t => { if (t.length) { (P.thumbs = P.thumbs || {})[id] = t; save(); pfRevDraw(); } });
     const d = P.doms.find(x => x.id === D), lbl = d ? d.t + (pr >= 0 && d.pr[pr] ? ' ← ' + d.pr[pr].t : '') : 'ملفات عامة'; placed[lbl] = (placed[lbl] || 0) + 1; }
-  save(); render(); pfIntelWatch();
+  save(); render(); pfIntelWatch(); setTimeout(pfVisRun, 2500);
   if (n) { const L = Object.entries(placed); toast(L.length === 1 ? `📎 ${n === 1 ? 'وُضع الملف' : n + ' ملفات وُضعت'} في: ${L[0][0]}` : `🪄 وُزّعت ${n} ملفات على ${L.length} مواضع`, false); }
   if (nSure) setTimeout(() => toast(`✅ ${nSure === 1 ? 'شاهد واحد وُضع' : nSure === 2 ? 'شاهدان وُضعا' : nSure + ' ' + pfW(nSure, 'شاهد') + (nSure > 2 && nSure < 11 ? ' وُضعت' : ' وُضع')} بثقة عالية واعتُمد${nSure === 2 ? 'ا' : nSure > 2 && nSure < 11 ? 'ت' : ''} تلقائياً${rev.length ? ` · ${rev.length} فقط تحتاج نظرتك` : ''}`), 1800);
   if (rev.length) pfRevOpen(rev);
@@ -379,7 +379,7 @@ async function portImport(file) {
 
 /* ===================== الأحداث ===================== */
 /* تمييز العدد بصيغة عربية صحيحة: ١ مفرد، ٢ مثنى، ٣–١٠ جمع، ١١+ مفرد منصوب */
-const PF_NW = { 'شاهد': ['شاهد', 'شاهدان', 'شواهد', 'شاهداً'], 'برنامج': ['برنامج', 'برنامجان', 'برامج', 'برنامجاً'], 'تنفيذ': ['تنفيذ', 'تنفيذان', 'تنفيذات', 'تنفيذاً'], 'طالب': ['طالب', 'طالبان', 'طلاب', 'طالباً'], 'معلم': ['معلم', 'معلمان', 'معلمين', 'معلماً'], 'إداري': ['إداري', 'إداريان', 'إداريين', 'إدارياً'], 'فصل': ['فصل', 'فصلان', 'فصول', 'فصلاً'], 'مجال': ['مجال', 'مجالان', 'مجالات', 'مجالاً'] };
+const PF_NW = { 'شاهد': ['شاهد', 'شاهدان', 'شواهد', 'شاهداً'], 'برنامج': ['برنامج', 'برنامجان', 'برامج', 'برنامجاً'], 'تنفيذ': ['تنفيذ', 'تنفيذان', 'تنفيذات', 'تنفيذاً'], 'طالب': ['طالب', 'طالبان', 'طلاب', 'طالباً'], 'معلم': ['معلم', 'معلمان', 'معلمين', 'معلماً'], 'إداري': ['إداري', 'إداريان', 'إداريين', 'إدارياً'], 'فصل': ['فصل', 'فصلان', 'فصول', 'فصلاً'], 'مجال': ['مجال', 'مجالان', 'مجالات', 'مجالاً'], 'مؤشر': ['مؤشر', 'مؤشران', 'مؤشرات', 'مؤشراً'], 'نسخة': ['نسخة', 'نسختان', 'نسخ', 'نسخة'] };
 function pfW(n, k) { const F = PF_NW[k] || [k, k, k, k]; n = Math.abs(+n || 0); const r = n % 100; return n === 1 ? F[0] : n === 2 ? F[1] : r >= 3 && r <= 10 ? F[2] : F[3]; }
 function portSetPath(path, v) { const P = PO(), ks = path.split('.'); let o = P; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i]; if (o[k] == null) o[k] = /^\d+$/.test(ks[i + 1]) && k !== 'counts' && k !== 'cls' ? [] : {}; o = o[k]; } o[ks[ks.length - 1]] = v; }
 let PF_T = null;
@@ -504,6 +504,8 @@ function portSlides() {
   SK = 'voices'; if (portSecOn('voices')) portVoiceSlides().forEach((b, i) => add('صوت المستفيدين', b, 'ps-vo', !i));
   SK = 'gmap'; if (portSecOn('gmap')) { const gm = portGmapSlide(); if (gm) add('خريطة الأثر', gm, 'ps-gm', true); }
   SK = 'intel'; if (portSecOn('intel')) { const h = portIntelSlide(); if (h) add('الأثر وقوة الشواهد', h, 'ps-in', true); }
+  SK = 'std'; if (portSecOn('std')) portStdSlides().forEach((h, i) => add('المعايير وشواهدها', h, 'ps-std', !i));
+  SK = 'rep'; if (portSecOn('rep')) portRepSlides().forEach((h, i) => add('التقرير الوصفي للمجالات', h, 'ps-rep', !i));
   SK = 'exec'; if (portSecOn('exec')) add('ملخص المشرف', portExecSlide(), 'ps-ex', true);
   SK = 'end'; if (portSecOn('end')) add(P.closing || 'شكراً لكم', `<div class="pz"><div class="pz-ill">${['cap', 'trophy', 'books'].map(k => ILL(k, 110)).join('')}</div><h1 data-pe="closing">${esc(P.closing || 'شكراً لكم')}</h1><p>${esc(S.s.school || '')}</p><div class="pz-d">${D.map(d => `<i style="background:${d.c}"></i>`).join('')}</div></div>`, 'ps-end');
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }

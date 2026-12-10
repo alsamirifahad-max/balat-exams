@@ -56,10 +56,11 @@ function pfEvScore(f, ctx) {
 /* التحليل الشامل (مُخزَّن مؤقتاً حتى يتغير شيء) */
 let PF_INTEL = null, PF_INTEL_K = '';
 function pfIntel() {
-  const P = PO(), D = portDoms(), key = P.files.map(f => f.id.slice(0, 6) + f.dom + f.prog + (f.star ? 's' : '') + (f.txt ? String(f.txt).length : 0) + (f.dt ? 'd' : '')).join(',') + '|' + D.map(d => d.id + d.pr.map(p => (p.t || '').length + ':' + (p.n || '')).join('.')).join(',');
+  const P = PO(), D = portDoms(), key = P.files.map(f => f.id.slice(0, 6) + f.dom + f.prog + (f.star ? 's' : '') + (f.txt ? String(f.txt).length : 0) + (f.dt ? 'd' : '') + (f.vh ? 'v' + f.vd : '')).join(',') + '|' + D.map(d => d.id + d.pr.map(p => (p.t || '').length + ':' + (p.n || '')).join('.')).join(',');
   if (PF_INTEL && PF_INTEL_K === key) return PF_INTEL;
   /* المكرر: الاسم نفسه أو الحجم نفسه داخل البرنامج نفسه */
   const dup = new Set(), seen = {}; P.files.forEach(f => { const k1 = f.dom + '|' + f.prog + '|' + normName(String(f.name).replace(/\.[^.]+$/, '').replace(/\s*\(\d+\)$/, '')), k2 = f.dom + '|' + f.prog + '|' + f.size; if (seen[k1] || (f.size && seen[k2])) dup.add(f.id); seen[k1] = seen[k2] = 1; });
+  try { pfVisDup().forEach(id => dup.add(id)); } catch (e) { }
   const S = {}; P.files.forEach(f => { S[f.id] = pfEvScore(f, { dup }); });
   const progs = [], doms = [];
   D.forEach(d => { const L = [];
@@ -85,6 +86,7 @@ function pfIntel() {
   progs.filter(o => !o.F.length).sort((a, b) => (+b.p.n || 0) - (+a.p.n || 0)).slice(0, 3).forEach(o => pri.push({ w: 8, t: `برنامج بلا شاهد: «${o.p.t}»`, s: `${o.d.t} — ارفع صورة تنفيذ أو تقرير واحد على الأقل`, d: o.d.id, pi: o.pi }));
   progs.filter(o => o.F.length && !o.cyc[2]).slice(0, 2).forEach(o => pri.push({ w: 4, t: `أكمل دورة «${o.p.t}» بشاهد تخطيط أو توثيق رسمي`, s: 'خطة البرنامج أو خطاب/شهادة/محضر يثبت التنفيذ رسمياً', d: o.d.id, pi: o.pi }));
   const weak = live.filter(f => S[f.id].s < 25 && !dup.has(f.id)); if (weak.length >= 3) pri.push({ w: 3, t: `${weak.length} ${pfW(weak.length, 'شاهد')} ضعيفة التوثيق`, s: 'أضف لها تاريخاً أو اسماً واضحاً، أو استبدلها بصور أوضح' });
+  try { const V = pfVisStats(); V.onlyDoc.slice(0, 2).forEach(o => pri.push({ w: 5, t: `«${o.p.t}»: كل صوره مستندات مصوّرة`, s: 'أضف صورة تنفيذ ميدانية واحدة على الأقل (الطلاب أثناء البرنامج) — الصورة الميدانية تُثبت التنفيذ الفعلي', d: o.d.id, pi: o.pi })); } catch (e) { }
   if (dup.size) pri.push({ w: 2, t: `${dup.size} ${pfW(dup.size, 'شاهد')} مكررة`, s: 'التكرار يُضعف الملف — احذف النسخ الزائدة من «كل الشواهد»' });
   if (!metrics.length && live.length >= 5) pri.push({ w: 7, t: 'لا يوجد أثر مقاس بالأرقام بعد', s: 'شاهد واحد فيه نسبة قبل/بعد (مثل: الحضور من 85% إلى 94%) يرفع قوة الملف كثيراً' });
   pri.sort((a, b) => b.w - a.w);
@@ -99,14 +101,15 @@ const pfPlace = f => { const d = PO().doms.find(z => z.id === f.dom); return d ?
 /* بطاقة «التحليل الذكي» داخل التطبيق (حيّة) */
 function portIntelCard() {
   const I = pfIntel(), lv = pfIntelLv(I.idx), r = 34, Lc = 2 * Math.PI * r, TH = PO().thumbs || {};
-  if (!I.n) return '<p class="pf-hint">ارفع شواهدك وسيحلّلها النظام تلقائياً: نوعها وقوتها وأثرها، ويُبرز أقواها.</p>';
+  setTimeout(pfVisRun, 900); if (!I.n) return '<p class="pf-hint">ارفع شواهدك وسيحلّلها النظام تلقائياً: نوعها وقوتها وأثرها، ويُبرز أقواها.</p>';
   const ring = `<div class="pin-ring"><svg viewBox="0 0 84 84" width="104" height="104"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${lv[1]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${Lc * I.idx / 100} ${Lc}" transform="rotate(-90 42 42)"/></svg><b>${I.idx}</b><small style="color:${lv[1]}">${lv[0]}</small></div>`;
   const cyc = `<div class="pin-cyc">${[['🎬 تنفيذ', I.cycAll[0], '#7c3aed'], ['📈 قياس أثر', I.cycAll[1], '#16a34a'], ['🗓️ تخطيط/توثيق', I.cycAll[2], '#2563eb']].map(([t, v, c]) => `<div><span>${t}</span><i><em style="width:${Math.max(3, v)}%;background:${c}"></em></i><b>${v}%</b></div>`).join('')}<small>نسبة البرامج التي يغطيها كل نوع من الشواهد</small></div>`;
   const top = I.top.map(f => { const sc = I.S[f.id], t = pfAnyImg(f.id) || (TH[f.id] || [])[0]; return `<button type="button" class="pin-ev" data-pa="intelOpen" data-id="${f.id}"><span class="pin-th"${t ? ` style="background-image:url(${t})"` : ''}>${t ? '' : PF_IC(f.type || f.name)}</span><em style="background:${pfIntelLv(sc.s)[1]}">${sc.s}</em><b>${esc(pfPlace(f))}</b><small>${esc(sc.why.slice(0, 3).join(' · '))}</small></button>`; }).join('');
   const met = I.metrics.length ? `<div class="pin-sec"><h4>📈 أثر مقاس استُخرج من شواهدك</h4>${I.metrics.slice(0, 5).map(m => `<p><b>${esc(m.o.p.t)}</b> — ${esc(pfMetricTx(m))} <small>من «${esc(String(m.f.name).replace(/\.[^.]+$/, '').slice(0, 30))}»</small></p>`).join('')}</div>` : '';
   const pri = I.pri.length ? `<div class="pin-sec pin-pri"><h4>🎯 أولويات ترفع تقييم المدرسة <small>(تظهر لك فقط)</small></h4>${I.pri.slice(0, 5).map((x, i) => `<div><i>${i + 1}</i><p><b>${esc(x.t)}</b><small>${esc(x.s)}</small></p>${x.d ? `<button type="button" class="btn sm ghost" data-pa="intelGo" data-d="${x.d}" data-pi="${x.pi == null ? -1 : x.pi}">اذهب ←</button>` : ''}</div>`).join('')}</div>` : '<div class="pin-sec"><h4>✅ لا أولويات عاجلة — التوثيق مكتمل الدورة</h4></div>';
   const dm = `<div class="pin-sec"><h4>🧩 جودة التوثيق في كل مجال</h4><div class="pin-dm">${I.doms.filter(x => x.L.length).sort((a, b) => b.sc - a.sc).map(x => `<div><span>${x.d.ic} ${esc(x.d.t)}</span><i><em style="width:${Math.max(3, x.sc)}%;background:${x.d.c}"></em></i><b>${x.sc}</b></div>`).join('')}</div></div>`;
-  return `<div class="pin"><div class="pin-hd">${ring}<div><b>مؤشر جودة التوثيق والأثر</b><p>يُحسب تلقائياً من ${pfNum(I.n)} ${pfW(I.n, 'شاهد')}: قوة كل شاهد، واكتمال دورة كل برنامج (تخطيط ← تنفيذ ← قياس أثر)، والأثر المقاس.</p>${cyc}</div></div>
+  const V = pfVisStats(), vis = V.n ? `<div class="pin-vis">👁️ فحص الصور بصرياً: <b>${pfNum(V.ph)}</b> ميدانية · <b>${pfNum(V.doc)}</b> مستندات مصوّرة${I.dup.size ? ` · <b>${I.dup.size}</b> مكررة (حتى لو اختلف اسمها أو حجمها)` : ' · لا تكرار'}</div>` : '';
+  return `<div class="pin">${vis}<div class="pin-hd">${ring}<div><b>مؤشر جودة التوثيق والأثر</b><p>يُحسب تلقائياً من ${pfNum(I.n)} ${pfW(I.n, 'شاهد')}: قوة كل شاهد، واكتمال دورة كل برنامج (تخطيط ← تنفيذ ← قياس أثر)، والأثر المقاس.</p>${cyc}</div></div>
     <div class="pin-sec"><h4>⭐ أقوى الشواهد الآن <small>— تتجدد تلقائياً مع كل شاهد جديد</small></h4><div class="pin-top">${top}</div></div>${met}${pri}${dm}</div>`;
 }
 
