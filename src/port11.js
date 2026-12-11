@@ -133,9 +133,10 @@ function portStdCard() {
   const list = X.byD.map((z, di) => `<details class="pst-d"${di === 0 || z.L.some(x => x.id === PF_STD_OPEN) ? ' open' : ''}><summary style="--c:${z.D.c}">${z.D.ic} ${z.D.d} <small>${z.cov} من ${z.L.length} مغطّى</small></summary>
     ${pfStdList().find(q => q.D === z.D).S.map(S => `<h5>${esc(S.s)}</h5>${S.I.map(i => { const x = z.L.find(y => y.id === i.id); return `<div class="pst-r${PF_STD_OPEN === x.id ? ' op' : ''}">${st(x)}<b>${esc(x.t)}</b><input class="in pst-sc" data-pa="stdSc" data-id="${x.id}" inputmode="decimal" placeholder="%" value="${x.sc == null ? '' : x.sc}" aria-label="درجة المؤشر"${x.sc != null ? ` style="border-color:${PF_STD_LV(x.sc)[1]};color:${PF_STD_LV(x.sc)[1]}"` : ''}><button type="button" class="pst-lb" data-pa="stdLk" data-id="${x.id}" aria-label="ربط البرامج">🔗</button></div>${lk(x)}`; }).join('')}`).join('')}</details>`).join('');
   const imp = `<details class="pst-im"${X.nsc ? '' : ' open'}><summary>📥 استيراد درجات المؤشرات</summary><p class="hint">ارفع ملف <b>خطة التحسين</b> أو تقرير التقويم (PDF من منصة تميز) — يقرأه النظام ويتعرّف على كل مؤشر ونسبته تلقائياً. أو الصق نصه في الخانة. الدرجات تُحفظ في بيانات مدرستك فقط.</p><label class="btn pri pst-up">📄 ارفع ملف PDF<input type="file" accept="application/pdf,.pdf" data-pa="stdPdf" hidden></label><textarea class="in" id="pfStdPaste" rows="3" placeholder="مثال: تدعم المدرسة منسوبيها للحصول على الرخصة المهنية … حقق المؤشر نسبة 75.25%"></textarea><div class="acts"><button type="button" class="btn sm" data-pa="stdImp">📥 استيراد النص الملصق</button>${X.nsc ? `<button type="button" class="btn sm ghost" data-pa="stdClr">مسح الدرجات (${X.nsc})</button>` : ''}</div></details>`;
+  const au = `<label class="pst-au"><input type="checkbox" data-pa="stdAuto"${pfAutoOn() ? ' checked' : ''}><span><b>🤖 التشغيل الذاتي</b> — يصحّح مواضع الشواهد، ويستورد درجات المؤشرات من أي خطة تحسين أو تقرير تقويم ترفعه، ويحفظ لقطة كل فصل لمنحنيات التطور — تلقائياً بعد كل تغيير، مع زر تراجع</span></label>`;
   const rp = `<div class="pst-rp">${[['1', '🖨️ تقرير المؤشرات التي تحتاج شواهد'], ['0', '📑 التقرير التفصيلي الكامل']].map(([g, t]) => `<div class="pst-rb"><b>${t}</b><div><button type="button" class="btn sm pri" data-pa="stdRep" data-g="${g}" data-o="pdf">📄 PDF</button><button type="button" class="btn sm pri" data-pa="stdRep" data-g="${g}" data-o="word">📝 Word</button><button type="button" class="btn sm" data-pa="stdRep" data-g="${g}" data-o="pv">👁 معاينة وطباعة</button></div></div>`).join('')}<small>للاستخدام الداخلي — يُرسل بالواتساب أو البريد بعد التحميل</small></div>`;
   const mi = X.mis.length ? `<details class="pin-sec pst-mi"><summary><b>⚠️ ${X.mis.length} ${pfW(X.mis.length, 'شاهد')} في غير موضعها</b> <small>— لا تُحسب لمؤشرات برنامجها حتى تُنقل</small></summary><div class="pst-fx"><button type="button" class="btn pri sm" data-pa="stdFix">🪄 صحّح المواضع تلقائياً</button><small>يُنقل كل شاهد إلى البرنامج الأنسب لمؤشره، أو إلى شواهد المجال العامة إن لم يوجد برنامج مناسب — مع إمكانية التراجع</small></div>${X.mis.slice(0, 30).map(m => `<div><button type="button" class="pst-f" data-pa="intelOpen" data-id="${m.f.id}">${esc(pfStdCut(pfStdClean(String(m.f.name || '').replace(/\.[^.]+$/, '')), 40))}</button><small>في «${esc(m.o.p.t)}»${m.bp ? ` ← الأنسب: «${esc(m.bp.p.t)}»` : m.sug ? ` ← يخص مؤشر «${esc(m.sug.t)}»` : ''}</small></div>`).join('')}</details>` : '';
-  return `<div class="pin pst">${hd}${rp}${mi}${pri}<div class="pin-sec"><h4>📋 المؤشرات وشواهدها <small>★ قوي · ✓ موثّق · — بلا شاهد</small></h4>${list}</div>${imp}</div>`;
+  return `<div class="pin pst">${hd}${au}${rp}${mi}${pri}<div class="pin-sec"><h4>📋 المؤشرات وشواهدها <small>★ قوي · ✓ موثّق · — بلا شاهد</small></h4>${list}</div>${imp}</div>`;
 }
 
 /* ---------- استيراد الدرجات من نص منسوخ (يتحمّل أخطاء النسخ من PDF) ---------- */
@@ -334,3 +335,41 @@ function portStdReport(gapsOnly) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-pa="stdRep"]'); if (!b || TAB !== 'port') return; const g = !!+b.dataset.g;
   const G = portStdReport(g), nm = fname(g ? 'تقرير المؤشرات التي تحتاج شواهد' : 'التقرير التفصيلي لشواهد المعايير'), o = b.dataset.o || 'pv';
   if (o === 'word') return wordDoc(G, nm); if (o === 'pdf') { toast('⏳ يُجهَّز ملف PDF…'); return downloadPdf(G, nm); } openPreview(G, nm); });
+
+/* ===================== 🤖 التشغيل الذاتي الكامل — بلا تدخل منك =====================
+   يعمل تلقائياً بعد كل تغيير في ملف الإنجاز:
+   ١ ينقل كل شاهد في غير موضعه إلى موضعه الصحيح (ويحترم أي نقل يدوي منك أو تراجع)
+   ٢ يقرأ أي «خطة تحسين» أو «تقرير تقويم» ترفعه ضمن الشواهد ويستورد درجات المؤشرات منه
+   ٣ يحفظ لقطة لكل فصل دراسي ويحدّثها أسبوعياً لتُبنى منحنيات التطور وحدها */
+let PF_AUTO_T = 0, PF_AUTO_RUN = false;
+const pfAutoOn = () => { const C = pfStdCfg(); return C.auto !== 0; };
+function pfAutoSched() { if (TAB !== 'port' || !pfAutoOn()) return; clearTimeout(PF_AUTO_T); PF_AUTO_T = setTimeout(pfAutoRun, 1800); }
+async function pfAutoRun() {
+  if (PF_AUTO_RUN || TAB !== 'port' || !pfAutoOn()) return; PF_AUTO_RUN = true; const msgs = []; let undo = null, ch = false;
+  try { const P = PO(), C = pfStdCfg();
+    /* احترام قرارك: شاهد نقلتَه بيدك بعد تصحيح آلي لا يُنقل مرة أخرى */
+    P.files.forEach(f => { if (f.stdTo && f.stdTo !== f.dom + '|' + f.prog) { f.stdKeep = 1; delete f.stdTo; ch = true; } });
+    /* ١ تصحيح المواضع */
+    PF_STDC = null; const X = pfStd(), M = X.mis.filter(m => !m.f.stdKeep), snap = pfSnapPlace(), moved = [];
+    M.forEach(m => { const t = pfStdDest(m, X); if (!t) return; m.f.dom = t.dom; m.f.prog = t.prog; m.f.lock = 1; m.f.stdFix = 1; m.f.stdTo = t.dom + '|' + t.prog; moved.push(m.f.id); });
+    if (moved.length) { ch = true; msgs.push(moved.length === 1 ? '🪄 نُقل شاهد إلى موضعه الصحيح تلقائياً' : `🪄 نُقل ${moved.length === 2 ? 'شاهدان' : moved.length + ' ' + pfW(moved.length, 'شاهد')} إلى مواضعها الصحيحة تلقائياً`);
+      undo = () => { pfRestorePlace(snap); const Q = PO(); moved.forEach(id => { const f = Q.files.find(x => x.id === id); if (f) { f.stdKeep = 1; delete f.stdTo; delete f.stdFix; } }); PF_STDC = null; PF_INTEL = null; save(); render(); }; }
+    /* ٢ استيراد الدرجات من خطة التحسين أو تقرير التقويم المرفوع ضمن الشواهد */
+    C.scf = C.scf || []; C.scA = C.scA || {};
+    const cand = P.files.filter(f => /pdf/i.test(f.type || f.name) && !C.scf.includes(f.id) && /خطه ?تحسين|خطط ?التحسين|تقرير ?التقويم|التقويم ?المدرسي|تقويم ?ذاتي|تقويم ?خارجي/.test(normName(String(f.name || '')) + ' ' + normName(String(f.txt || '')).replace(/\s/g, ' ')) || (/pdf/i.test(f.type || f.name) && !C.scf.includes(f.id) && /خطهتحسين|تقريرالتقويم/.test(normName(String(f.txt || '')).replace(/[^ء-ي]/g, ''))));
+    for (const f of cand.slice(0, 3)) { C.scf.push(f.id); ch = true; try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) continue;
+      const R = pfStdParse(await pfStdPdfText(await b.arrayBuffer())), ks = Object.keys(R).filter(k => C.sc[k] == null || C.scA[k]); if (Object.keys(R).length < 3 || !ks.length) continue;
+      ks.forEach(k => { C.sc[k] = R[k]; C.scA[k] = 1; }); msgs.push(`📥 استُوردت درجات ${ks.length} ${pfW(ks.length, 'مؤشر')} من «${pfStdCut(String(f.name).replace(/\.[^.]+$/, ''), 30)}»`); } catch (e) { } }
+    /* ٣ لقطة الفصل الدراسي (تُحدَّث أسبوعياً) */
+    try { const lbl = `الفصل ${S.s.sem || ''} ${S.s.yearTxt || ''}`.replace(/\s+/g, ' ').trim(); P.snaps = P.snaps || [];
+      if (P.files.length >= 3) { const v = P.snaps.find(s => s.auto && s.term === lbl);
+        if (!v) { const id = pid(), data = JSON.parse(JSON.stringify(P)); delete data.thumbs; delete data.pthumbs; delete data.learn; delete data.snaps; await pfPut(id, new Blob([JSON.stringify(data)], { type: 'application/json' }));
+          P.snaps.push({ id, name: lbl + ' (تلقائية)', ts: Date.now(), sum: portSum0(), up: 0, auto: 1, term: lbl }); ch = true; }
+        else if (Date.now() - v.ts > 7 * 864e5) { v.sum = portSum0(); v.ts = Date.now(); ch = true; } } } catch (e) { }
+    if (ch) { PF_STDC = null; try { PF_INTEL = null; } catch (e) { } save(); const y = scrollY; render(); scrollTo(0, y); try { pfPublish(); } catch (e) { } }
+    if (msgs.length) { const m = msgs.join(' · '); if (undo && typeof pfToastU === 'function') pfToastU(m, undo); else toast(m); }
+  } catch (e) { }
+  PF_AUTO_RUN = false;
+}
+if (typeof render === 'function') { const _rd = render; render = function () { const r = _rd.apply(this, arguments); try { if (!PF_AUTO_RUN) pfAutoSched(); } catch (e) { } return r; }; }
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || el.dataset.pa !== 'stdAuto') return; const C = pfStdCfg(); C.auto = el.checked ? 1 : 0; save(); toast(el.checked ? '🤖 التشغيل الذاتي مفعّل' : 'أُوقف التشغيل الذاتي — التصحيح يدوي بالزر'); render(); });
