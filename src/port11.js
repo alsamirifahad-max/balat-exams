@@ -39,7 +39,7 @@ const PF_STD = [
       { id: 'b11', t: 'فرص تعلم متكافئة لذوي الإعاقة والموهوبين', f: 'تقدم المدرسة فرص تعلم متكافئة للمتعلمين ومنهم ذوو الإعاقة والموهوبون', rx: /ذوي الاعاقه|ذوو الاعاقه|ذوي الاحتياجات|انماط التعلم|نمط التعلم|انماط المتعلمين|انماط تعلم|صعوبات التعلم|الفروق الفرديه|التعليم المتمايز|بطء التعلم|المتعثرين|الدمج/, e: 'خطط التعليم المتمايز، وبرامج صعوبات التعلم والموهوبين' },
       { id: 'b12', t: 'تنفيذ المناهج وفق الخطط الدراسية', f: 'تنفذ المدرسة المناهج وفق الخطط الدراسية المعتمدة', rx: /المنهج|المناهج|توزيع المنهج|الخطه الفصليه|تحضير الدروس|تخطيط الدروس|خطه الماده|نظام المسارات|المسارات/, e: 'توزيع المناهج، ومتابعة تنفيذها، وخطط الدروس' },
       { id: 'b13', t: 'تنوع استراتيجيات التدريس', f: 'تنوع المدرسة استراتيجيات التدريس بما يلبي احتياجات المتعلمين', rx: /استراتيجيات التدريس|استراتيجيه تدريس|استراتيجيات التعلم|استراتيجيات تدريس|التعلم النشط|التعلم التعاوني|زياره صفيه|زيارات صفيه|دروس تطبيقيه|درس تطبيقي|درس نموذجي|الصف المقلوب|التدريس الفعال/, e: 'الدروس التطبيقية، والزيارات الصفية، وتنوع الاستراتيجيات' },
-      { id: 'b14', t: 'توظيف التعلم الإلكتروني', f: 'توظف المدرسة التعلم الإلكتروني في عمليات التعليم والتعلم', rx: /منصه مدرستي|مدرستي|التعلم الالكتروني|التعليم الالكتروني|الفصول الافتراضيه|منصات تعليميه|منصه عين|التعليم الرقمي|السبوره الذكيه/, e: 'تقارير منصة مدرستي، ونماذج المحتوى الرقمي وتفاعل الطلاب' },
+      { id: 'b14', t: 'توظيف التعلم الإلكتروني', f: 'توظف المدرسة التعلم الإلكتروني في عمليات التعليم والتعلم', rx: /منصه مدرستي|مدرستي|اثراءات|الاثراءات|بادليت|padlet|برنامج تقني|برامج تقنيه|ادوات رقميه|الادوات الرقميه|كهوت|kahoot|نيربود|قوقل كلاس|google classroom|تيمز|teams|الواقع المعزز|التعلم الالكتروني|التعليم الالكتروني|الفصول الافتراضيه|منصات تعليميه|منصه عين|التعليم الرقمي|السبوره الذكيه/, e: 'تقارير منصة مدرستي، ونماذج المحتوى الرقمي وتفاعل الطلاب' },
       { id: 'b15', t: 'أنشطة تطبيقية مرتبطة بالحياة', f: 'تنفذ المدرسة أنشطة تطبيقية تربط التعلم بالحياة', rx: /مرتبطه بالحياه|بالحياه|التعلم بالمشروع|مشاريع|المشاريع|تجارب عمليه|التجارب العمليه|ستيم|steam|stem|تطبيقات حياتيه|المعرض العلمي/, e: 'المشاريع والتجارب العملية والمعارض المرتبطة بالحياة' },
       { id: 'b16', t: 'تنمية المهارات القرائية والعددية', f: 'تنمي المدرسة المهارات القرائية والكتابية والعددية', rx: /القراءه|قراءه|القراييه|الكتابه|الاملاء|العدديه|الحساب|نافس|الطلاقه/, e: 'برامج القراءة والكتابة والمهارات العددية ونتائجها' },
       { id: 'b17', t: 'تنمية مهارات التفكير العليا', f: 'تنمي المدرسة مهارات التفكير العليا لدى المتعلمين', rx: /التفكير|الناقد|حل المشكلات|الابداعي|البحث العلمي|العصف الذهني|مهارات عليا/, e: 'أنشطة التفكير الناقد وحل المشكلات والبحث العلمي' },
@@ -93,7 +93,8 @@ function pfStd() {
     coh[f.id] = pfGS(T, nm) >= 2 || pfGS(T, tx.slice(0, 600)) >= 3 || ix.some(x => x.rx.test(nm) || pfStdHits(x.rx, tx) >= 1) || ALL.some(y => rel.has(y.id) && y.rx.test(nm));
     if (!coh[f.id]) { const sug = ALL.map(x => [x, (x.rx.test(nm) ? 3 : 0) + pfStdHits(x.rx, tx)]).filter(z => z[1] >= 2).sort((a, b) => b[1] - a[1])[0];
       const bp = progs.filter(q => q !== o && pfGS(pfGT(q.p.t), nm) >= 2).map(q => [q, pfGS(pfGT(q.p.t), nm) * 2 + pfGS(pfGT(q.p.t), tx.slice(0, 600))]).sort((a, b) => b[1] - a[1])[0];
-      const sg = sug ? sug[0] : null, lp = sg ? progs.find(q => q !== o && sg.rx.test(q.tx)) : null; mis.push({ f, o, sug: sg, bp: lp || (!sg && bp && bp[1] >= 4 ? bp[0] : null) }); } }); });
+      const sg = sug ? sug[0] : null, lp = sg ? progs.find(q => q !== o && sg.rx.test(q.tx)) : null, b2 = lp || (!sg && bp && bp[1] >= 4 ? bp[0] : null);
+      if (sg && ix.some(x => x.id === sg.id || (PF_STD_REL[x.id] || []).includes(sg.id))) coh[f.id] = true; else if (sg || b2) mis.push({ f, o, sug: sg, bp: b2 }); else coh[f.id] = true; } }); });
   const L = pfStdAll().map(x => {
     const on = new Set(C.on[x.id] || []), off = new Set(C.off[x.id] || []);
     const auto = progs.filter(o => x.rx.test(o.tx)).map(o => o.k);
@@ -152,7 +153,7 @@ function pfStdParse(txt) {
     if (B.size >= 8) FB.forEach(([x, f, t]) => { const s = Math.max(pfDice(B, f), pfDice(B, t) * .96, pfDice(B2, f), pfDice(B2, t) * .96); if (s > bs) { bs = s; best = x; } });
     if (best && bs >= .6) cur = best;
     const m = ln.match(/(?:نسب[ةه]|نسبه|المؤشر|درج[ةه])?[^%\d]{0,25}?%\s*(\d{1,3}(?:\.\d+)?)|(\d{1,3}(?:\.\d+)?)\s*%/);
-    if (m && cur) { const v = pfStdNum(m[1] || m[2]); if (v != null && out[cur.id] == null) { out[cur.id] = v; cur = null; } }
+    if (m && cur && /نسب|حقق|درج|مستوي|المؤشر|المؤرش/.test(normName(ln))) { const v = pfStdNum(m[1] || m[2]); if (v != null && out[cur.id] == null) { out[cur.id] = v; cur = null; } }
   });
   return out;
 }
@@ -356,6 +357,8 @@ async function pfAutoRun() {
       undo = () => { pfRestorePlace(snap); const Q = PO(); moved.forEach(id => { const f = Q.files.find(x => x.id === id); if (f) { f.stdKeep = 1; delete f.stdTo; delete f.stdFix; } }); PF_STDC = null; PF_INTEL = null; save(); render(); }; }
     /* ٢ استيراد الدرجات من خطة التحسين أو تقرير التقويم المرفوع ضمن الشواهد */
     C.scf = C.scf || []; C.scA = C.scA || {};
+    /* ترقية: إعادة الاستيراد بالمحلّل الأدق، وحذف أي درجة غير منطقية (< 5%) نتجت عن قراءة أرقام صفحات */
+    if (C.scv !== 2) { Object.keys(C.scA).forEach(k => delete C.sc[k]); Object.keys(C.sc).forEach(k => { if (pfStdNum(C.sc[k]) == null || +C.sc[k] < 5) delete C.sc[k]; }); C.scA = {}; C.scf = []; C.scv = 2; ch = true; }
     const cand = P.files.filter(f => /pdf/i.test(f.type || f.name) && !C.scf.includes(f.id) && /خطه ?تحسين|خطط ?التحسين|تقرير ?التقويم|التقويم ?المدرسي|تقويم ?ذاتي|تقويم ?خارجي/.test(normName(String(f.name || '')) + ' ' + normName(String(f.txt || '')).replace(/\s/g, ' ')) || (/pdf/i.test(f.type || f.name) && !C.scf.includes(f.id) && /خطهتحسين|تقريرالتقويم/.test(normName(String(f.txt || '')).replace(/[^ء-ي]/g, ''))));
     for (const f of cand.slice(0, 3)) { C.scf.push(f.id); ch = true; try { let b = await pfGet(f.id); if (!b && f.up) { const r = await fetch('/api/sync?pf=' + f.id); if (r.ok) b = await r.blob(); } if (!b) continue;
       const R = pfStdParse(await pfStdPdfText(await b.arrayBuffer())), ks = Object.keys(R).filter(k => C.sc[k] == null || C.scA[k]); if (Object.keys(R).length < 3 || !ks.length) continue;
