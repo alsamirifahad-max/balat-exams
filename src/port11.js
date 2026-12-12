@@ -377,6 +377,7 @@ async function pfAutoRun() {
       undo = () => { pfRestorePlace(snap); const Q = PO(); moved.forEach(id => { const f = Q.files.find(x => x.id === id); if (f) { f.stdKeep = 1; delete f.stdTo; delete f.stdFix; } }); PF_STDC = null; PF_INTEL = null; save(); render(); }; }
     /* ٢ استيراد الدرجات من خطة التحسين أو تقرير التقويم المرفوع ضمن الشواهد */
     C.scf = C.scf || []; C.scA = C.scA || {};
+    if (C.recv !== 3 && typeof pfRecCanon === 'function') { const OL = C.olv || {}; C.rec = {}; Object.keys(OL).forEach(k => { const r = pfRecCanon(k, OL[k].lv, false); if (r) C.rec[k] = r; }); C.recv = 3; ch = true; }
     /* ترقية: إعادة الاستيراد بالمحلّل الأدق، وحذف أي درجة غير منطقية (< 5%) نتجت عن قراءة أرقام صفحات */
     if (C.scv !== 2) { Object.keys(C.scA).forEach(k => delete C.sc[k]); Object.keys(C.sc).forEach(k => { if (pfStdNum(C.sc[k]) == null || +C.sc[k] < 5) delete C.sc[k]; }); C.scA = {}; C.scf = []; C.scv = 2; ch = true; }
     const cand = P.files.filter(f => /pdf/i.test(f.type || f.name) && !C.scf.includes(f.id) && /خطه ?تحسين|خطط ?التحسين|تقرير ?التقويم|التقويم ?المدرسي|تقويم ?ذاتي|تقويم ?خارجي/.test(normName(String(f.name || '')) + ' ' + normName(String(f.txt || '')).replace(/\s/g, ' ')) || (/pdf/i.test(f.type || f.name) && !C.scf.includes(f.id) && /خطهتحسين|تقريرالتقويم/.test(normName(String(f.txt || '')).replace(/[^ء-ي]/g, ''))));
