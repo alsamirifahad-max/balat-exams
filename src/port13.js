@@ -23,7 +23,7 @@ const pfRecClean = t => { const S0 = String(t || '').replace(/\s(?:[*©»]|(?:ا
     if (PF_RECHD.test(z) || (new RegExp('^' + hd).test(z) && z.split(/\s+/).length <= 7) || pfJunk(z)) break;
     const pm = /[^،؛]+$/.exec(z); if (pm && ST.some(B => pfDice(pfBig(pm[0]), B) > .62)) { const k = y.lastIndexOf(pm[0]); y = y.slice(0, k).replace(/[\s،؛]+$/, ''); if (y) out.push(y + '.'); break; }
     out.push(y); }
-  let r = out.join(' ').replace(/[\s،؛:]+$/, ''); if (!r) return ''; if (!/[.؛]$/.test(r)) r += '.'; return r.length > 600 ? r.slice(0, 600).replace(/\s+\S*$/, '') + '…' : r; };
+  let r = out.join(' ').replace(/\s*\.(\s*\.)+/g, '.').replace(/\s+([.،؛])/g, '$1').replace(/[\s،؛:]+$/, ''); if (!r) return ''; if (!/[.؛]$/.test(r)) r += '.'; return r.length > 600 ? r.slice(0, 600).replace(/\s+\S*$/, '') + '…' : r; };
 function pfStdParseReport(txt) {
   /* كل مؤشر في التقرير = سطر عبارته (غالباً برمزه 1-1-1-1) ثم فقرة «تشير النتائج…». نقسم عند كل «تشير النتائج»:
      ذيل الجزء السابق = عبارة المؤشر، والجزء نفسه = المستوى والتوصية */

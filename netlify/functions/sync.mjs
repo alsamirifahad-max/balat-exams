@@ -200,6 +200,14 @@ export async function handle(req, ip, store, env) {
 }
 
 /* 📱 النسخة التفاعلية لملف الإنجاز كاملاً (عامة للقراءة عبر الباركود) */
+
+/* ضبط «رقم + معدود» وفق قواعد العربية في صفحة ملف الإنجاز المنشورة */
+const PF_GRAM = [['شاهد', 'شاهدان', 'شواهد', 'شاهداً'], ['برنامج', 'برنامجان', 'برامج', 'برنامجاً'], ['تنفيذ', 'تنفيذان', 'تنفيذات', 'تنفيذاً'], ['مؤشر', 'مؤشران', 'مؤشرات', 'مؤشراً'], ['مستفيد', 'مستفيدان', 'مستفيدين', 'مستفيداً'], ['طالب', 'طالبان', 'طلاب', 'طالباً'], ['معلم', 'معلمان', 'معلمين', 'معلماً'], ['إداري', 'إداريان', 'إداريين', 'إدارياً'], ['فصل', 'فصلان', 'فصول', 'فصلاً'], ['مجال', 'مجالان', 'مجالات', 'مجالاً'], ['ملف', 'ملفان', 'ملفات', 'ملفاً'], ['صورة', 'صورتان', 'صور', 'صورة']];
+const PF_GW = (() => { const M = {}; PF_GRAM.forEach(F => F.forEach(w => { if (!M[w]) M[w] = F; })); return M; })();
+const pfGForm = (n, F) => { n = Math.abs(n); const r = n % 100; return n === 0 ? F[2] : n === 1 ? F[0] : n === 2 ? F[1] : r >= 3 && r <= 10 ? F[2] : r >= 11 ? F[3] : F[0]; };
+const PF_GRX = new RegExp('(^|[^\\d.,٫\\-/])(\\d{1,3}(?:,\\d{3})*|\\d+)(\\s+)(' + Object.keys(PF_GW).sort((a, b) => b.length - a.length).join('|') + ')(?=$|[\\s.,،؛:)»<!؟?—–-])', 'g');
+const pfGramS = h => String(h).replace(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]*>)|([^<]+)/g, (m, keep, txt) => keep ? keep : txt.replace(PF_GRX, (q, a, n, sp, w) => { const v = +n.replace(/,/g, ''); return isFinite(v) ? a + n + sp + pfGForm(v, PF_GW[w]) : q; }));
+
 export function portPage(d, e, ic) {
   const col = v => /^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? v : '#0f766e', c = col(d.c), c2 = col(d.c2 || '#0b3b5c'), acc = col(d.acc || '#fbbf24');
   const SB = (d.intel && d.intel.best) || {}, sbc = v => v >= 85 ? '#16a34a' : v >= 70 ? '#0ea5e9' : v >= 50 ? '#f59e0b' : '#94a3b8', sbg = f => SB[f.id] >= 70 ? `<em class="sb" style="background:${sbc(SB[f.id])}" title="قوة الشاهد">${SB[f.id] >= 85 ? '⭐ ' : ''}${+SB[f.id]}</em>` : '';
@@ -246,7 +254,7 @@ export function portPage(d, e, ic) {
     <button type="button" id="top" aria-label="إلى الأعلى" hidden>↑</button>
     <div id="lb" hidden role="dialog" aria-label="عرض الشاهد"><button type="button" class="lx" aria-label="إغلاق">✕</button><button type="button" class="lp" aria-label="السابق">‹</button><button type="button" class="ln" aria-label="التالي">›</button><figure><img alt=""><figcaption><span class="lc"></span><b class="lt"></b><a class="lo" target="_blank" rel="noopener">فتح الأصل ↗</a></figcaption></figure></div>
     <div id="qrb" hidden><div><button type="button" class="lx">✕</button><h4>امسح الرمز لفتح ملف الإنجاز</h4><div id="qrc"></div><small>${e(d.t)}</small></div></div><div id="tst" hidden></div>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="${c2}"><title>${e(d.t)}</title><style>
+  return pfGramS(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="${c2}"><title>${e(d.t)}</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.6}
 header{background:radial-gradient(120% 120% at 100% 0%,${c} 0%,${c2} 80%);color:#fff;padding:30px 18px 40px;border-radius:0 0 30px 30px;text-align:center}header small{opacity:.85;font-weight:700}header h1{margin:6px 0;font-size:1.7rem}header p{margin:0;opacity:.9}
 .k{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}.k span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:6px 12px;font-size:.8rem}.k b{display:block;font-size:1.3rem;color:${acc}}
@@ -336,7 +344,7 @@ D.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape'
 var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){if(dx<0)$('.ln',lb).click();else $('.lp',lb).click()}},{passive:true});
 addEventListener('beforeprint',function(){$$('details').forEach(function(d){d.open=true});$$('.rv').forEach(function(x){x.classList.add('in')})});
 })();
-</script></body></html>`;
+</script></body></html>`);
 }
 
 export default async (req, context) => {
