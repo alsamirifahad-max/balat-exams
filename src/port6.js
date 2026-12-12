@@ -10,8 +10,8 @@ const PF_STG = [
   { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
   { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out', 'story'] },
   { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap', 'rep'] },
-  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'std', 'ba'] },
-  { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'vers', 'trend'] }
+  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'std', 'sim', 'gplan', 'visit', 'heat', 'ba'] },
+  { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'show', 'film', 'vers', 'trend', 'tch'] }
 ];
 function portStage() { let k = ''; try { k = localStorage.getItem('pf-stage') || ''; } catch (e) { } return PF_STG.some(s => s.k === k) ? k : 'id'; }
 function portSetStage(k) { try { localStorage.setItem('pf-stage', k); } catch (e) { } }
@@ -38,6 +38,7 @@ function portStaged(hero, body, card) {
     map.vers = card('vers', '🗃️ نسخ الفصول الدراسية', portVersCard(), 'احفظ نسخة لكل فصل وقارن بينها أو استرجعها');
     map.trend = card('trend', '📈 تتبّع الأثر عبر الفصول', portTrendCard(), 'منحنيات تطوّر المدرسة من نسخة فصل إلى آخر');
   }
+  if (typeof portCards12 === 'function') portCards12(st, map, card);
   const S0 = PF_STG.find(s => s.k === st), i0 = PF_STG.indexOf(S0);
   const bar = `<nav class="pf-stg" aria-label="مراحل ملف الإنجاز">${PF_STG.map((s, i) => { const p = portStagePct(s.k); return `<button type="button" class="pf-st${s.k === st ? ' on' : ''}${p >= 100 ? ' done' : ''}" data-pa="stage" data-k="${s.k}" style="--p:${p}"><span class="pf-sr"><i>${p >= 100 ? '✓' : s.ic}</i></span><b>${i + 1}. ${s.t}</b><small>${p}%</small></button>`; }).join('')}</nav>`;
   const nav = `<div class="pf-snav">${i0 > 0 ? `<button type="button" class="btn" data-pa="stage" data-k="${PF_STG[i0 - 1].k}">→ ${PF_STG[i0 - 1].t}</button>` : '<span></span>'}${i0 < PF_STG.length - 1 ? `<button type="button" class="btn pri" data-pa="stage" data-k="${PF_STG[i0 + 1].k}">${PF_STG[i0 + 1].t} ←</button>` : `<button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة الملف وطباعته</button>`}</div>`;
@@ -270,7 +271,7 @@ async function portSnapRestore(id) {
 }
 
 /* ---------- ٨) التعديل المباشر على المعاينة + ترتيب الأقسام ---------- */
-const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['intel', 'الأثر وقوة الشواهد'], ['std', 'المعايير وشواهدها'], ['rep', 'التقرير الوصفي للمجالات'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
+const PF_ORD = [['team', 'فريق الإعداد'], ['intro', 'المقدمة'], ['story', 'قصة العام'], ['vm', 'الرؤية والرسالة'], ['goals', 'الأهداف'], ['admin', 'نبذة والفريق الإداري'], ['counts', 'أعداد الطلاب'], ['hist', 'مقارنة السنوات'], ['out', 'نواتج التعلم'], ['impact', 'أثر البرامج'], ['ba', 'قبل وبعد'], ['doms', 'المحاور الشاملة'], ['gmap', 'خريطة الأثر'], ['domains', 'المجالات وشواهدها'], ['gal', 'معرض الشواهد'], ['intel', 'الأثر وقوة الشواهد'], ['std', 'المعايير وشواهدها'], ['rep', 'التقرير الوصفي للمجالات'], ['istory', 'قصص الأثر'], ['tcmp', 'التحسّن المستمر عبر الفصول'], ['exec', 'ملخص المشرف'], ['end', 'الختام']];
 function portOrder() { const P = PO(), def = PF_ORD.map(x => x[0]), o = (P.order || []).filter(k => def.includes(k)); def.forEach(k => { if (!o.includes(k)) o.splice(def.indexOf(k), 0, k); }); return o; }
 function portOrderHtml() { const o = portOrder(); return `<div class="pf-ord"><small>ترتيب أقسام الملف — حرّك أي قسم بالأسهم:</small>${o.map((k, i) => `<div class="pf-or"><span>${i + 1}</span><b>${(PF_ORD.find(x => x[0] === k) || [])[1]}</b><button type="button" data-pa="ordMv" data-k="${k}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button type="button" data-pa="ordMv" data-k="${k}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'}>▼</button></div>`).join('')}<button type="button" class="btn sm ghost" data-pa="ordReset">↺ الترتيب الافتراضي</button></div>`; }
 let PF_PVED = false;

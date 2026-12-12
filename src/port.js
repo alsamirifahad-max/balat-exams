@@ -506,6 +506,8 @@ function portSlides() {
   SK = 'intel'; if (portSecOn('intel')) { const h = portIntelSlide(); if (h) add('الأثر وقوة الشواهد', h, 'ps-in', true); }
   SK = 'std'; if (portSecOn('std')) portStdSlides().forEach((h, i) => add('المعايير وشواهدها', h, 'ps-std', !i));
   SK = 'rep'; if (portSecOn('rep')) portRepSlides().forEach((h, i) => add('التقرير الوصفي للمجالات', h, 'ps-rep', !i));
+  SK = 'istory'; if (portSecOn('istory')) portStorySlides().forEach((h, i) => add('قصص الأثر', h, 'ps-istory', !i));
+  SK = 'tcmp'; if (portSecOn('tcmp')) portTcmpSlides().forEach((h, i) => add('التحسّن المستمر', h, 'ps-tcmp', !i));
   SK = 'exec'; if (portSecOn('exec')) add('ملخص المشرف', portExecSlide(), 'ps-ex', true);
   SK = 'end'; if (portSecOn('end')) add(P.closing || 'شكراً لكم', `<div class="pz"><div class="pz-ill">${['cap', 'trophy', 'books'].map(k => ILL(k, 110)).join('')}</div><h1 data-pe="closing">${esc(P.closing || 'شكراً لكم')}</h1><p>${esc(S.s.school || '')}</p><div class="pz-d">${D.map(d => `<i style="background:${d.c}"></i>`).join('')}</div></div>`, 'ps-end');
   { const O = portOrder(), idx = pages.map((h, i) => i).sort((a, b) => (O.indexOf(pk[a]) - O.indexOf(pk[b])) || a - b), re = idx.map(i => pages[i]); pages.length = 0; _push(...re); }
