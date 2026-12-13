@@ -73,6 +73,32 @@ export async function handle(req, ip, store, env) {
     return new Response(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(d && d.t || 'شواهد التنفيذ')}</title><style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a}header{background:linear-gradient(135deg,var(--c),#0b3b5c);color:#fff;padding:28px 18px 34px;border-radius:0 0 26px 26px}header small{opacity:.85}header h1{margin:6px 0 4px;font-size:1.5rem}header p{margin:0;opacity:.9}main{max-width:720px;margin:-18px auto 0;padding:0 14px 30px;display:grid;gap:10px}.it{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px;text-decoration:none;color:inherit;box-shadow:0 6px 18px -10px rgba(15,23,42,.35)}.ic{font-size:28px}.tx{flex:1;display:flex;flex-direction:column}.tx small{color:#64748b;margin-top:2px}.go{color:#0f766e;font-weight:700;white-space:nowrap}.emp{background:#fff;border-radius:16px;padding:24px;text-align:center;color:#64748b}footer{text-align:center;color:#94a3b8;font-size:.8rem;padding-bottom:24px}</style></head><body>${html}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-robots-tag': 'noindex' } });
   }
 
+
+  /* 🧾 مصفوفة الشواهد: صفحة مهام سرية لكل مسؤول (لا ترى إلا شواهده) ورفع مباشر إلى صندوق انتظار يستلمه النظام */
+  const evTok = v => { const t = String(v || '').replace(/[^\w-]/g, ''); return /^[\w-]{24,48}$/.test(t) ? t : ''; };
+  const evH = (b, st = 200) => new Response(b, { status: st, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  if (req.method === 'GET' && url.searchParams.has('evp')) {
+    const t = evTok(url.searchParams.get('evp')), d = t ? await store.get('evt/' + t, { type: 'json' }) : null;
+    if (!d) return evH(evGone(), 404); return evH(evPage(d, t));
+  }
+  if (req.method === 'POST' && url.searchParams.has('evu')) {
+    const t = evTok(url.searchParams.get('evu')), d = t ? await store.get('evt/' + t, { type: 'json' }) : null; if (!d) return json({ error: 'gone' }, 404);
+    const k = String(url.searchParams.get('k') || '').replace(/[^\w]/g, '').slice(0, 24); if (!(d.items || []).some(x => x.k === k)) return json({ error: 'item' }, 404);
+    const q = String(url.searchParams.get('q') || '').replace(/[^a-z0-9]/g, '').slice(0, 24); if (q.length < 8) return json({ error: 'q' }, 400);
+    const of = Math.max(1, Math.min(9, +url.searchParams.get('of') || 1)), part = Math.max(0, Math.min(of - 1, +url.searchParams.get('part') || 0));
+    const type = (req.headers.get('content-type') || '').toLowerCase().slice(0, 120);
+    if (!/^(image\/|video\/(mp4|quicktime)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.|vnd\.ms-))/.test(type)) return json({ error: 'type' }, 415);
+    const now = Date.now(), rk = 'evrl/' + String(ip || 'x').replace(/[^0-9a-zA-Z.:]/g, '_'), rl = (await store.get(rk, { type: 'json' })) || { n: 0, t: now };
+    if (now - rl.t > 36e5) { rl.n = 0; rl.t = now; } if (rl.n >= 400) return json({ error: 'rate' }, 429); rl.n++; await store.setJSON(rk, rl);
+    if (part === 0) { const { blobs } = await store.list({ prefix: 'evm/' + t + '/' }); if (blobs.length >= 150) return json({ error: 'full' }, 429); }
+    const b = await req.arrayBuffer(); if (!b.byteLength) return json({ error: 'empty' }, 400); if (b.byteLength > 3.3 * 1024 * 1024) return json({ error: 'size' }, 413);
+    await store.set('evc/' + t + '/' + q + '/' + part, b);
+    const name = decodeURIComponent(req.headers.get('x-name') || 'شاهد').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 160);
+    if (part === 0) await store.setJSON('evm/' + t + '/' + q, { k, name, type, n: of, at: now, done: of === 1 ? 1 : 0 });
+    else if (part === of - 1) { const m = await store.get('evm/' + t + '/' + q, { type: 'json' }); const { blobs } = await store.list({ prefix: 'evc/' + t + '/' + q + '/' }); if (m && blobs.length >= of) { m.done = 1; await store.setJSON('evm/' + t + '/' + q, m); } }
+    return json({ ok: true });
+  }
+
   // تحديد المحاولات الخاطئة لكل عنوان IP وعلى مستوى الموقع
   const rk = 'rl/' + String(ip || 'x').replace(/[^0-9a-zA-Z.:]/g, '_');
   const now = Date.now();
@@ -95,6 +121,29 @@ export async function handle(req, ip, store, env) {
   const by = (req.headers.get('x-by') || '').replace(/[^A-Za-z0-9%._-]/g, '').slice(0, 220);
   const enc = req.headers.get('x-enc') === 'json' ? 'json' : 'gzip';
   if (req.method === 'POST' && url.searchParams.has('check')) return json({ ok: true });
+  /* 🧾 إدارة روابط المسؤولين وصندوق الشواهد الواردة (بالرمز فقط) */
+  const evDrop = async (t, q) => { const { blobs } = await store.list({ prefix: 'evc/' + t + '/' + q + '/' }); for (const x of blobs) await store.delete(x.key); await store.delete('evm/' + t + '/' + q); };
+  if (url.searchParams.has('evt')) {
+    const t = evTok(url.searchParams.get('evt')); if (!t) return json({ error: 'id' }, 400);
+    if (req.method === 'PUT') { const raw = await req.text(); if (raw.length > 400000) return json({ error: 'size' }, 413); let d; try { d = JSON.parse(raw); } catch (e) { return json({ error: 'body' }, 400); } if (!d || !Array.isArray(d.items) || d.items.length > 400) return json({ error: 'body' }, 400); await store.setJSON('evt/' + t, d); return json({ ok: true }); }
+    if (req.method === 'DELETE') { await store.delete('evt/' + t); const { blobs } = await store.list({ prefix: 'evm/' + t + '/' }); for (const x of blobs) await evDrop(t, x.key.split('/').pop()); return json({ ok: true }); }
+  }
+  if (req.method === 'GET' && url.searchParams.has('evq')) {
+    const out = [], now = Date.now();
+    for (const t of String(url.searchParams.get('evq') || '').split(',').map(evTok).filter(Boolean).slice(0, 60)) {
+      const { blobs } = await store.list({ prefix: 'evm/' + t + '/' });
+      for (const x of blobs) { const q = x.key.split('/').pop(), m = await store.get(x.key, { type: 'json' }); if (!m) continue; if (m.done) out.push({ tok: t, q, k: m.k, name: m.name, type: m.type, n: m.n, at: m.at }); else if (now - (m.at || 0) > 864e5) await evDrop(t, q); }
+    }
+    return json({ items: out });
+  }
+  if (req.method === 'GET' && url.searchParams.has('evg')) {
+    const t = evTok(url.searchParams.get('evg')), q = String(url.searchParams.get('q') || '').replace(/[^a-z0-9]/g, ''), m = t && q ? await store.get('evm/' + t + '/' + q, { type: 'json' }) : null; if (!m) return json({ error: 'none' }, 404);
+    const parts = []; for (let i = 0; i < m.n; i++) { const b = await store.get('evc/' + t + '/' + q + '/' + i, { type: 'arrayBuffer' }); if (!b) return json({ error: 'incomplete' }, 410); parts.push(new Uint8Array(b)); }
+    const L = parts.reduce((a, b) => a + b.byteLength, 0), o = new Uint8Array(L); let p = 0; parts.forEach(b => { o.set(b, p); p += b.byteLength; });
+    return new Response(o, { headers: { 'content-type': m.type || 'application/octet-stream', 'cache-control': 'no-store' } });
+  }
+  if (req.method === 'DELETE' && url.searchParams.has('evx')) { const t = evTok(url.searchParams.get('evx')), q = String(url.searchParams.get('q') || '').replace(/[^a-z0-9]/g, ''); if (t && q) await evDrop(t, q); return json({ ok: true }); }
+
   if (req.method === 'GET' && url.searchParams.has('meta') && url.searchParams.get('secs')) {
     try { await ensureSeed(store, env); } catch (e) { }
     const out = {}; for (const s of url.searchParams.get('secs').split(',')) if (EXTRA_SECS.includes(s)) out[s] = (await store.get('meta/' + s, { type: 'json' })) || null;
@@ -345,6 +394,23 @@ var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{
 addEventListener('beforeprint',function(){$$('details').forEach(function(d){d.open=true});$$('.rv').forEach(function(x){x.classList.add('in')})});
 })();
 </script></body></html>`);
+}
+
+/* صفحة المسؤول: شواهده فقط، مع رفع مباشر لكل بند (تُضغط الصور تلقائياً وتُرسل على أجزاء) */
+const evE = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EV_CSS = `*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.7}header{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:22px 18px 18px;text-align:center}header small{opacity:.85}header h1{margin:4px 0 2px;font-size:1.35rem}header p{margin:0;font-weight:700}.pr{height:9px;background:rgba(255,255,255,.25);border-radius:99px;margin:12px auto 4px;max-width:420px;overflow:hidden}.pr i{display:block;height:100%;background:#a7f3d0;border-radius:99px}.st{font-size:.85rem;opacity:.95}main{max-width:720px;margin:0 auto;padding:14px 12px 30px}.intro{background:#fff;border-radius:14px;padding:10px 14px;font-size:.88rem;color:#334155;border:1px solid #e2e8f0}.it{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 3px rgba(15,23,42,.05)}.it.ok{border-color:#86efac;background:#f0fdf4}.it.sent{border-color:#5eead4}.h{display:flex;gap:10px;align-items:flex-start}.s{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#fef3c7;color:#92400e;font-size:.8rem}.ok .s{background:#dcfce7;color:#166534}.h b{display:block;font-size:.98rem}.h small{color:#64748b;font-size:.78rem}ul{margin:8px 0 4px;padding-inline-start:22px;font-size:.84rem;color:#334155}.doc{font-size:.76rem;color:#0f766e;margin:2px 0}.up{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:11px;border-radius:12px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer}.up input{display:none}.nt{width:100%;margin-top:8px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:.86rem}.msg{font-size:.84rem;margin-top:6px;color:#92400e}.msg.ok{color:#166534;font-weight:700}footer{text-align:center;font-size:.75rem;color:#64748b;padding:0 16px 26px}.emp{text-align:center;color:#64748b;padding:40px 10px}`;
+function evGone() { return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>الرابط غير متاح</title><style>${EV_CSS}</style></head><body><header><h1>الرابط غير متاح</h1><p>انتهت صلاحية هذا الرابط أو أُلغي — تواصل مع إدارة المدرسة لطلب رابط جديد.</p></header></body></html>`; }
+function evPage(d, t) {
+  const I = Array.isArray(d.items) ? d.items : [], ok = I.filter(x => x.ok).length, pct = I.length ? Math.round(ok / I.length * 100) : 0;
+  const it = x => `<section class="it${x.ok ? ' ok' : ''}"><div class="h"><span class="s">${x.ok ? '✓' : '○'}</span><div><b>${evE(x.t)}</b><small>${evE(x.ind)}${x.due ? ' · الموعد: ' + evE(x.due) : ''}${x.ok ? ' · متوفر لدى المدرسة' : ''}</small></div></div>${(x.ex || []).length ? `<ul>${x.ex.map(z => `<li>${evE(z)}</li>`).join('')}</ul>` : ''}${x.doc ? `<p class="doc">📁 السجل المرجعي: ${evE(x.doc)}</p>` : ''}<input class="nt" data-n="${evE(x.k)}" placeholder="وصف مختصر للشاهد (اختياري) — مثال: اليوم الوطني ٩٥"><label class="up"><input type="file" multiple accept="image/*,video/mp4,video/quicktime,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" data-k="${evE(x.k)}" data-t="${evE(x.t)}">⬆️ رفع شاهد لهذا البند</label><div class="msg" data-m="${evE(x.k)}"></div></section>`;
+  const js = `(function(){var T=${JSON.stringify(t)},CH=3*1024*1024;function id(){return(Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,20)}
+function shrink(f){return new Promise(function(res){if(!/^image\\/(jpeg|png|webp|heic|heif)/i.test(f.type)||f.size<1500000)return res(f);var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var m=2400,w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);res(b&&b.size<f.size?new File([b],'x.jpg',{type:'image/jpeg'}):f)},'image/jpeg',.85)};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function send(f,k,nm){var q=id(),n=Math.max(1,Math.ceil(f.size/CH));if(n>9)throw new Error('413');for(var i=0;i<n;i++){var ok=false;for(var a=0;a<3&&!ok;a++){var r=null;try{r=await fetch('?evu='+T+'&k='+encodeURIComponent(k)+'&q='+q+'&part='+i+'&of='+n,{method:'POST',headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(nm)},body:f.slice(i*CH,(i+1)*CH)})}catch(e){}if(r&&r.ok)ok=true;else if(r&&r.status>=400&&r.status<500)throw new Error(String(r.status));else await wait(1500)}if(!ok)throw new Error('net')}}
+document.addEventListener('change',async function(ev){var el=ev.target;if(!el.matches||!el.matches('input[type=file][data-k]'))return;var k=el.getAttribute('data-k'),t=el.getAttribute('data-t'),M=document.querySelector('[data-m="'+k+'"]'),N=document.querySelector('[data-n="'+k+'"]'),nt=N?N.value.trim():'',fs=[].slice.call(el.files),done=0,err='';if(!fs.length)return;el.disabled=true;M.className='msg';
+for(var i=0;i<fs.length;i++){M.textContent='⏳ جارٍ رفع '+(i+1)+' من '+fs.length+'…';try{var f=await shrink(fs[i]),ext=f.type==='image/jpeg'&&f.name==='x.jpg'?'jpg':((fs[i].name.split('.').pop()||'bin').toLowerCase()),nm=(t+(nt?' - '+nt:'')+(fs.length>1?' '+(i+1):'')).replace(/[\\\\/:*?"<>|]/g,' ').slice(0,120)+'.'+ext;await send(f,k,nm);done++}catch(e){err=e.message}}
+el.disabled=false;el.value='';if(done){M.textContent='✅ وصل '+(done===1?'شاهد واحد':done===2?'شاهدان':done+' شواهد')+' إلى المدرسة — شكراً لكم'+(err?' (تعذّر بعضها)':'');M.className='msg ok';el.closest('.it').classList.add('sent');if(N)N.value=''}else M.textContent=err==='413'?'⛔ الملف أكبر من المسموح (25 ميجابايت)':err==='415'?'⛔ نوع الملف غير مقبول — ارفع صورة أو PDF أو ملف أوفيس':err==='429'?'⛔ وصلت حد الرفع المؤقت — أعد المحاولة لاحقاً':err==='404'?'⛔ أُلغي هذا الرابط — تواصل مع إدارة المدرسة':'⚠️ تعذّر الرفع — تحقق من الاتصال وأعد المحاولة'})})();`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>الشواهد المطلوبة — ${evE(d.who)}</title><style>${EV_CSS}</style></head><body><header><small>${evE(d.school || '')}</small><h1>الشواهد المطلوبة منكم</h1><p>${evE(d.who || '')}</p><div class="pr"><i style="width:${pct}%"></i></div><div class="st">المتوفر ${ok} من ${I.length}</div></header><main><p class="intro">تحت كل شاهد أمثلة لما يُقبل. اضغط «رفع شاهد لهذا البند» واختر الصور أو الملفات، فتصل مباشرة إلى ملف إنجاز المدرسة. الصور الكبيرة تُضغط تلقائياً.</p>${I.length ? I.map(it).join('') : '<p class="emp">لا توجد شواهد مطلوبة منكم حالياً — شكراً لكم.</p>'}</main><footer>هذا الرابط خاص بكم — يُرجى عدم مشاركته.</footer><script>${js}</script></body></html>`;
 }
 
 export default async (req, context) => {
