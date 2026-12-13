@@ -68,13 +68,34 @@ function portGapCard() {
     <p class="hint">تُنشأ مهمة لكل فجوة تلقائياً بمسؤول وموعد، وتُغلق وحدها حين يُرفع شاهد جديد مطابق للمؤشر. عدّل المسؤول أو الموعد بلمسة.</p>
     ${T.map((t, i) => `${i === 8 ? `<details class="pgp-more"><summary>عرض بقية المهام (${T.length - 8})</summary>` : ''}<div class="pgp-r${t.done ? ' dn' : t.late ? ' lt' : ''}"><span class="pgp-c">${t.done ? '✓' : t.late ? '!' : '○'}</span><div class="pgp-t"><b>${esc(t.x.t)}</b><small>${t.done ? `أُنجزت${t.nw.length ? ' برفع «' + esc(pfStdCut(String(t.nw[0].name).replace(/\.[^.]+$/, ''), 30)) + '»' : ''}` : (t.x.nd.rec ? '📝 توصية المقيّم: ' + esc(pfStdCut(t.x.nd.rec, 150)) : 'المطلوب: ' + esc(t.x.nd.need[0] || t.x.e))}</small>
       <div class="pgp-e"><input class="in" data-pa="gpWho" data-id="${t.x.id}" value="${esc(t.g.who)}" aria-label="المسؤول"><input class="in" type="date" data-pa="gpDue" data-id="${t.x.id}" value="${pfDateIn(t.g.due)}" aria-label="الموعد"><small class="pgp-h">${pfHij(t.g.due)}</small></div></div></div>`).join('')}${T.length > 8 ? '</details>' : ''}
+    ${(() => { const O = pfGapOpt(), W = pfGapWhoAll(T); return `<div class="pgp-o"><label>ترتيب الطباعة: <select class="in" data-pa="gpBy"><option value="ind"${O.by === 'ind' ? ' selected' : ''}>حسب المؤشر</option><option value="who"${O.by === 'who' ? ' selected' : ''}>حسب المسؤول (متتالية لكل مسؤول)</option></select></label>${O.by === 'who' ? `<label>المسؤول: <select class="in" data-pa="gpWhoSel"><option value="">الكل (${W.length})</option>${W.map(w => `<option value="${esc(w)}"${O.who === w ? ' selected' : ''}>${esc(w)} (${T.filter(t => pfWhoList(t.g.who).includes(w)).length})</option>`).join('')}</select></label><label class="pgp-pp"><input type="checkbox" data-pa="gpPP"${O.pp ? ' checked' : ''}> كل مسؤول في صفحة مستقلة</label>` : ''}</div>`; })()}
     <div class="pst-rb"><b>🖨️ خطة إغلاق الفجوات</b><div><button type="button" class="btn sm pri" data-pa="gpRep" data-o="pdf">📄 PDF</button><button type="button" class="btn sm pri" data-pa="gpRep" data-o="word">📝 Word</button><button type="button" class="btn sm" data-pa="gpRep" data-o="pv">👁 معاينة</button></div></div></div>`;
 }
+/* المسؤولون: «مدير المدرسة – لجنة التميز» = مسؤولان، والمهمة تظهر لكل منهما */
+const pfWhoList = w => String(w || '').split(/\s*[–—]\s*|\s+-\s+|[،,؛/]/).map(x => x.trim()).filter(Boolean);
+function pfGapOpt() { const P = PO(); P.gpOpt = P.gpOpt || {}; const O = P.gpOpt; if (!O.by) O.by = 'ind'; if (O.pp == null) O.pp = 1; return O; }
+function pfGapWhoAll(TL) { const M = new Map(); TL.forEach(t => pfWhoList(t.g.who).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); }
 function portGapReport() {
-  const TL = pfGapPlan(), sub = `${esc(S.s.school || '')} — أُعدّت بتاريخ ${pfHij(Date.now())}`;
-  const R = TL.map((t, i) => [i + 1, { v: esc(t.x.t), b: true, al: 'right' }, { v: esc(t.x.D.d), al: 'right' }, { v: esc(t.g.who), al: 'right' }, pfHij(t.g.due), { v: esc(t.x.nd.need.join(' + ') || t.x.e) + (t.x.nd.rec ? `<br><b>توصية المقيّم:</b> ${esc(pfStdCut(t.x.nd.rec, 220))}` : ''), al: 'right', fs: '9pt' }, t.done ? { v: 'منجزة', bg: '#dcfce7', color: '#166534', b: true } : t.late ? { v: 'متأخرة', bg: '#fee2e2', color: '#b91c1c', b: true } : { v: 'قيد التنفيذ', bg: '#fef3c7', color: '#92400e', b: true }]);
-  const H0 = [H('م', { w: '4%' }), H('المؤشر', { w: '24%' }), H('المجال', { w: '12%' }), H('المسؤول', { w: '17%' }), H('الموعد', { w: '10%' }), H('الشاهد المطلوب', { w: '23%' }), H('الحالة', { w: '10%' })], pages = [];
-  for (let k = 0; k < R.length; k += 13) pages.push(title('خطة إغلاق فجوات معايير التقويم' + (k ? ' (تابع)' : ''), sub) + T([H0, ...R.slice(k, k + 13)], { st: 'table-layout:fixed' }));
+  const TL = pfGapPlan(), O = pfGapOpt(), sub = `${esc(S.s.school || '')} — أُعدّت بتاريخ ${pfHij(Date.now())}`;
+  const need = t => ({ v: esc(t.x.nd.need.join(' + ') || t.x.e) + (t.x.nd.rec ? `<br><b>توصية المقيّم:</b> ${esc(pfStdCut(t.x.nd.rec, 220))}` : ''), al: 'right', fs: '9pt' });
+  const st = t => t.done ? { v: 'منجزة', bg: '#dcfce7', color: '#166534', b: true } : t.late ? { v: 'متأخرة', bg: '#fee2e2', color: '#b91c1c', b: true } : { v: 'قيد التنفيذ', bg: '#fef3c7', color: '#92400e', b: true };
+  const pages = [];
+  if (O.by === 'who') {
+    /* مجمّعة حسب المسؤول: لكل مسؤول مؤشراته ومجالاتها والشاهد المطلوب منه متتالية */
+    const W = (O.who ? [O.who] : pfGapWhoAll(TL)).filter(w => TL.some(t => pfWhoList(t.g.who).includes(w)));
+    const H1 = [H('م', { w: '4%' }), H('المؤشر', { w: '27%' }), H('المجال', { w: '13%' }), H('الموعد', { w: '13%' }), H('الشاهد المطلوب', { w: '31%' }), H('الحالة', { w: '12%' })];
+    let cur = '', n = 0; const flush = () => { if (cur) pages.push(cur); cur = ''; n = 0; };
+    W.forEach((w, wi) => { const L = TL.filter(t => pfWhoList(t.g.who).includes(w)), dn = L.filter(t => t.done).length;
+      if (O.pp || n + 3 > 12) flush();
+      for (let k = 0; k < L.length; k += 11) { if (k) flush(); const head = [{ v: `المسؤول: ${esc(w)}${k ? ' (تابع)' : ''} — ${pfNum(L.length)} ${pfW(L.length, 'مهمة')}، المنجز منها ${pfNum(dn)}`, cs: 6, b: true, bg: '#0f766e', color: '#ffffff', al: 'right', fs: '11pt' }];
+        if (!cur) cur = title(O.who ? `خطة إغلاق الفجوات — ${esc(w)}` : 'خطة إغلاق الفجوات حسب المسؤول', sub);
+        const part = L.slice(k, k + 11); cur += T([head, H1, ...part.map((t, i) => [k + i + 1, { v: esc(t.x.t), b: true, al: 'right' }, { v: esc(t.x.D.d), al: 'right' }, pfHij(t.g.due), need(t), st(t)])]) + sp(4); n += part.length + 2; } });
+    flush();
+  } else {
+    const R = TL.map((t, i) => [i + 1, { v: esc(t.x.t), b: true, al: 'right' }, { v: esc(t.x.D.d), al: 'right' }, { v: esc(t.g.who), al: 'right' }, pfHij(t.g.due), need(t), st(t)]);
+    const H0 = [H('م', { w: '4%' }), H('المؤشر', { w: '24%' }), H('المجال', { w: '12%' }), H('المسؤول', { w: '17%' }), H('الموعد', { w: '10%' }), H('الشاهد المطلوب', { w: '23%' }), H('الحالة', { w: '10%' })];
+    for (let k = 0; k < R.length; k += 13) pages.push(title('خطة إغلاق فجوات معايير التقويم' + (k ? ' (تابع)' : ''), sub) + T([H0, ...R.slice(k, k + 13)], { st: 'table-layout:fixed' }));
+  }
   return [{ land: true, pages: pages.length ? pages : [title('خطة إغلاق الفجوات', sub) + '<p class="ds">لا فجوات.</p>'] }];
 }
 
@@ -284,8 +305,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pa]'
   if (TAB !== 'port') return;
   if (a === 'swOpen0') return pfShowOpen(); if (a === 'filmGo') { if (PF_FILM) return; PF_FILM = { p: 0 }; render(); pfFilm().catch(x => { PF_FILM = null; render(); toast('تعذّر صنع الفيلم: ' + (x.message || x), true); }); return; }
   if (a === 'goCard') return portGoCard(b.dataset.k);
-  if (a === 'gpRep') return pfOut(portGapReport(), fname('خطة إغلاق الفجوات'), b.dataset.o); if (a === 'qbRep') return pfOut(portQbReport(), fname('بنك الأسئلة المتوقعة'), b.dataset.o);
+  if (a === 'gpRep') { const O = pfGapOpt(); return pfOut(portGapReport(), fname('خطة إغلاق الفجوات' + (O.by === 'who' && O.who ? ' - ' + O.who : O.by === 'who' ? ' حسب المسؤول' : '')), b.dataset.o); } if (a === 'qbRep') return pfOut(portQbReport(), fname('بنك الأسئلة المتوقعة'), b.dataset.o);
   if (a === 'tmRep') return pfOut(portTermReport(), fname('مقارنة الفصول الدراسية'), b.dataset.o); if (a === 'tchRep') return pfOut(portTchReport(), fname('ملفات المعلمين المصغرة'), b.dataset.o); });
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || !/^gp(By|WhoSel|PP)$/.test(el.dataset.pa || '')) return; const O = pfGapOpt(), y = scrollY;
+  if (el.dataset.pa === 'gpBy') { O.by = el.value === 'who' ? 'who' : 'ind'; if (O.by === 'ind') O.who = ''; } if (el.dataset.pa === 'gpWhoSel') O.who = el.value; if (el.dataset.pa === 'gpPP') O.pp = el.checked ? 1 : 0; save(); render(); scrollTo(0, y); });
 document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || !/^gp(Who|Due)$/.test(el.dataset.pa || '')) return; const P = PO(), g = (P.gp || {})[el.dataset.id]; if (!g) return;
   if (el.dataset.pa === 'gpWho') g.who = el.value.trim() || g.who; else { const t = new Date(el.value).getTime(); if (t) g.due = t; } save(); const y = scrollY; render(); scrollTo(0, y); });
 /* ربط: تحسين الصور في الإخراج عالي الدقة، وQR على كل شاهد مطبوع، والملخص الأسبوعي */
