@@ -10,7 +10,7 @@ const PF_STG = [
   { k: 'id', t: 'الهوية والفريق', ic: '🎨', cards: ['cover', 'id', 'team', 'vm', 'goals', 'admin'] },
   { k: 'num', t: 'الأعداد والنواتج', ic: '📊', cards: ['counts', 'hist', 'out', 'story'] },
   { k: 'dom', t: 'المجالات والبرامج', ic: '🧩', cards: ['occ', 'doms', 'gmap', 'rep'] },
-  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'std', 'sim', 'gplan', 'visit', 'heat', 'ba'] },
+  { k: 'ev', t: 'الشواهد', ic: '🗂️', cards: ['files', 'intel', 'std', 'sim', 'gplan', 'evm', 'visit', 'heat', 'ba'] },
   { k: 'out', t: 'التصميم والإخراج', ic: '✨', cards: ['ready', 'design', 'covers', 'secs', 'share', 'show', 'film', 'vers', 'trend', 'tch'] }
 ];
 function portStage() { let k = ''; try { k = localStorage.getItem('pf-stage') || ''; } catch (e) { } return PF_STG.some(s => s.k === k) ? k : 'id'; }
