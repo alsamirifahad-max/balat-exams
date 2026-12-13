@@ -2259,6 +2259,7 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 .pem-ok{color:#166534;font-weight:800}.pem-nt{margin:4px 0}.pem-nt>summary{cursor:pointer;font-size:.78rem;font-weight:800;color:#0f766e}.pem-nt textarea{width:100%;box-sizing:border-box;font-size:.8rem;margin-top:4px}.pem-pv{background:#f0fdfa;border:1px dashed #5eead4;border-radius:10px;padding:8px;margin-top:6px;font-size:.78rem}.pem-pv p{white-space:pre-line;margin:4px 0 0;line-height:1.8}
 .pem-sd{color:#166534}
 .pem-wt{color:#b45309;font-weight:800}.pem-in{border:2px solid #0f766e;border-radius:12px;padding:6px 10px;margin:8px 0;background:#f0fdfa}.pem-in>summary{cursor:pointer;font-weight:800;padding:4px 0}.pem-in summary small{font-weight:500;color:var(--muted,#64748b)}.pem-inb{background:#dc2626;color:#fff;border-radius:99px;padding:0 8px;font-size:.8rem;margin-inline-start:4px}.pem-iq{display:grid;grid-template-columns:64px 1fr;gap:6px 10px;background:#fff;border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px;margin:8px 0}.pem-ith{width:64px;height:64px;border-radius:8px;background:#f1f5f9;overflow:hidden;display:grid;place-items:center}.pem-ith img{width:100%;height:100%;object-fit:cover}.pem-ifi{font-size:1.6rem}.pem-itx b{display:block;font-size:.82rem;line-height:1.5}.pem-itx small{display:block;font-size:.72rem;color:var(--muted,#64748b)}.pem-itx a{font-size:.74rem;color:#0f766e;font-weight:700}.pem-iac{grid-column:1/-1;display:flex;gap:6px}.pem-iac .btn{flex:1}.pem-rf{grid-column:1/-1;display:grid;gap:6px;background:#fef2f2;border-radius:10px;padding:8px}.pem-rf select,.pem-rf input{width:100%;box-sizing:border-box;font-size:.8rem}.pem-els{margin-top:5px;border:1px solid var(--line,#e2e8f0);border-radius:10px;overflow:hidden;background:#fff}.pem-el{display:flex;align-items:center;gap:7px;padding:5px 8px;border-top:1px solid var(--line,#f1f5f9);font-size:.76rem}.pem-el:first-child{border-top:0}.pem-el.dn{background:#f0fdf4}.pem-em{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:.66rem;font-weight:900;background:#e2e8f0;color:#334155}.dn .pem-em{background:#16a34a;color:#fff}.pem-et{flex:1;line-height:1.5}.pem-eu{flex:none;cursor:pointer;font-size:.9rem;padding:2px 6px;border-radius:7px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff)}
+.pem-why{color:#b45309!important;font-weight:700}.pem-log{margin-top:8px}.pem-log>summary{cursor:pointer;font-size:.8rem;font-weight:800;color:#0f766e}.pem-lg{font-size:.76rem;padding:5px 0;border-top:1px solid var(--line,#e2e8f0)}.pem-lg small{display:block;color:var(--muted,#64748b)}.pem-lg.auto b{color:#166534}.pem-lg.ret b{color:#b91c1c}.pem-lg.held b{color:#b45309}
 .pem-add{border:1px dashed var(--line,#cbd5e1);border-radius:12px;padding:8px 12px;margin:8px 0}.pem-add summary{cursor:pointer;font-weight:800;font-size:.86rem}.pem-af{display:grid;gap:6px;margin-top:6px}
 .pgp-more summary{cursor:pointer;font-weight:800;font-size:.84rem;padding:8px 0;color:#0f766e}.pgp-e .in{padding:4px 8px;font-size:.78rem}
 .pvs-h{display:flex;align-items:baseline;gap:8px}.pvs-h b{font-size:2rem}.pvs-h span{font-weight:700;font-size:.86rem}.pvs-r{display:grid;grid-template-columns:24px 1fr 16px;gap:8px;align-items:center;width:100%;text-align:right;font:inherit;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer}.pvs-r b{display:block;font-size:.84rem}.pvs-r small{color:var(--muted,#64748b);font-size:.74rem}.pvs-r em{font-style:normal;color:#94a3b8}.pvs-ok{color:#166534;font-weight:700}
@@ -9050,7 +9051,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797183988';
+var BUILD_ID = '1797190646';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -14175,7 +14176,7 @@ const PF_EVM_DOC = [
   'سجل الصيانة'];
 const PF_EVM_ROLES = ['مدير المدرسة', 'وكيل الشؤون التعليمية', 'وكيل شؤون الطلاب', 'وكيل الشؤون المدرسية', 'الموجه الطلابي', 'رائد النشاط', 'لجنة التميز', 'فرق مجتمعات التعلم المهنية', 'المعلمين', 'المدرب المعتمد', 'لجنة الأمن والسلامة', 'منسق موهبة', 'الموجه الصحي', 'لجنة التحصيل الدراسي', 'فريق التقويم الذاتي'];
 const PF_EVM_SRCN = { p: '📋 خطة التحسين', g: '📘 الدليل الاسترشادي', m: '📗 أدلة إشرافية', x: '💡 مقترح تربوي', u: '✍️ أضفته أنت' };
-function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off', 'ex', 'tt', 'link', 'tok', 'ph', 'dueK', 'dueW', 'ack', 'asgW'].forEach(k => { if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; if (!C.dueM) C.dueM = 'gap'; if (C.lnkP == null) C.lnkP = 1; if (C.asgOn == null) C.asgOn = 1; if (C.rev == null) C.rev = 1; C.cols = Object.assign({ ex: 1, ind: 1, dom: 1, due: 1, st: 1, doc: 0 }, C.cols || {}); return C; }
+function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off', 'ex', 'tt', 'link', 'tok', 'ph', 'dueK', 'dueW', 'ack', 'asgW'].forEach(k => { if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; if (!C.dueM) C.dueM = 'gap'; if (C.lnkP == null) C.lnkP = 1; if (C.asgOn == null) C.asgOn = 1; if (C.rev == null || C.rev === 1 && !C.revSet) C.rev = 2; if (C.autoRet == null) C.autoRet = 1; C.cols = Object.assign({ ex: 1, ind: 1, dom: 1, due: 1, st: 1, doc: 0 }, C.cols || {}); return C; }
 /* كل الشواهد المطلوبة مع حالتها: متوفر إن رُبط به ملف، أو وُجد شاهد مرتبط بالمؤشر يطابق وصفه، أو أي شاهد يطابقه باسمه */
 function pfEvmItems() {
   const C = pfEvmCfg(), X = pfStd(), P = PO(), DS = new Set(portDoms().map(d => d.id)), live = P.files.filter(f => DS.has(f.dom)), nm = f => normName(String(f.name || '').replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ')), tx = f => nm(f) + ' ' + normName(String(f.txt || '').slice(0, 1500));
@@ -14291,17 +14292,54 @@ async function pfEvmAddLinked(files, k) { const P = PO(), C = pfEvmCfg(), before
 /* ---------- الوارد من روابط المسؤولين: يبقى على الخادم حتى تعتمده أو تعيده بملاحظة ---------- */
 let EVM_IN = [], EVM_SIG = '', EVM_URL = {}, EVM_RET = '';
 const pfEvmWho = t => { const C = pfEvmCfg(); return Object.keys(C.tok).find(z => C.tok[z] === t) || ''; };
-async function pfEvmApprove(q, quiet) { const C = pfEvmCfg(), c = pfCode(); if (!c) return false;
-  try { const g = await fetch(`/api/sync?evg=${q.tok}&q=${q.q}`, { headers: { 'x-code': c }, cache: 'no-store' }); if (!g.ok) { if (g.status === 404 || g.status === 410) EVM_IN = EVM_IN.filter(z => z.q !== q.q); return false; }
-    const b = await g.blob(), f = new File([b], q.name || 'شاهد', { type: q.type || b.type || '' }); await pfEvmAddLinked([f], q.k);
+async function pfEvmFetch(q) { const g = await fetch(`/api/sync?evg=${q.tok}&q=${q.q}`, { headers: { 'x-code': pfCode() }, cache: 'no-store' }); if (!g.ok) { if (g.status === 404 || g.status === 410) EVM_IN = EVM_IN.filter(z => z.q !== q.q); return null; } const b = await g.blob(); return new File([b], q.name || 'شاهد', { type: q.type || b.type || '' }); }
+async function pfEvmApprove(q, quiet, f0) { const C = pfEvmCfg(), c = pfCode(); if (!c) return false;
+  try { const f = f0 || await pfEvmFetch(q); if (!f) return false; await pfEvmAddLinked([f], q.k); if (q.h) { C.hh = C.hh || {}; C.hh[q.h] = Date.now(); }
     if (q.s >= 0) { C.sub = C.sub || {}; (C.sub[q.k] = C.sub[q.k] || {})[q.s] = 1; }
     await fetch(`/api/sync?evx=${q.tok}&q=${q.q}&ok=1`, { method: 'DELETE', headers: { 'x-code': c } }); EVM_IN = EVM_IN.filter(z => z.q !== q.q); save(); if (!quiet) { render(); toast('✅ اعتُمد الشاهد ورُبط ببنده'); } return true;
   } catch (e) { if (!quiet) toast('تعذّر الاعتماد — تحقق من الاتصال', true); return false; } }
-async function pfEvmReturn(q, note) { const c = pfCode(); if (!c) return;
-  try { const r = await fetch(`/api/sync?evr=${q.tok}&q=${q.q}&note=${encodeURIComponent(note || '')}`, { method: 'POST', headers: { 'x-code': c } }); if (!r.ok && r.status !== 404) throw 0; EVM_IN = EVM_IN.filter(z => z.q !== q.q); EVM_RET = ''; render(); toast('↩️ أُعيد الشاهد — تظهر ملاحظتك للمسؤول في صفحته'); } catch (e) { toast('تعذّرت الإعادة — تحقق من الاتصال', true); } }
+async function pfEvmReturn(q, note, quiet) { const c = pfCode(); if (!c) return;
+  try { const r = await fetch(`/api/sync?evr=${q.tok}&q=${q.q}&note=${encodeURIComponent(note || '')}`, { method: 'POST', headers: { 'x-code': c } }); if (!r.ok && r.status !== 404) throw 0; EVM_IN = EVM_IN.filter(z => z.q !== q.q); EVM_RET = ''; if (quiet) return; render(); toast('↩️ أُعيد الشاهد — تظهر ملاحظتك للمسؤول في صفحته'); } catch (e) { toast('تعذّرت الإعادة — تحقق من الاتصال', true); } }
+/* ---------- 🤖 الاعتماد الآلي الذكي: فحص دقيق لكل وارد، ولا يُعتمد إلا ما اجتاز كل الفحوص ---------- */
+const EVM_CHK = {};
+async function pfEvmHash(f) { try { const d = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 40); } catch (e) { return ''; } }
+async function pfEvmImgQA(f) { let bm; try { bm = await createImageBitmap(f); } catch (e) { return { bad: 'الصورة تالفة أو لا تُفتح' }; }
+  const w = bm.width, h = bm.height, sc = Math.min(1, 400 / Math.max(w, h)), cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc)), c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d'); x.drawImage(bm, 0, 0, cw, ch); try { bm.close(); } catch (e) { }
+  const D = x.getImageData(0, 0, cw, ch).data, n = cw * ch, g = new Float32Array(n); let sum = 0, sq = 0; for (let i = 0; i < n; i++) { const v = .299 * D[i * 4] + .587 * D[i * 4 + 1] + .114 * D[i * 4 + 2]; g[i] = v; sum += v; sq += v * v; }
+  const mean = sum / n, sd = Math.sqrt(Math.max(0, sq / n - mean * mean)); let ls = 0, l2 = 0, m = 0; for (let yy = 1; yy < ch - 1; yy++) for (let xx = 1; xx < cw - 1; xx++) { const k = yy * cw + xx, lp = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - cw] - g[k + cw]; ls += lp; l2 += lp * lp; m++; }
+  const lv = m ? l2 / m - (ls / m) ** 2 : 999, W = [];
+  if (sd < 6) return { bad: 'الصورة فارغة أو بلون واحد' };
+  if (Math.min(w, h) < 480) W.push('الصورة صغيرة الأبعاد'); if (mean < 45) W.push('الصورة مظلمة'); if (sd < 14) W.push('الصورة باهتة'); else if (lv < 30) W.push('الصورة غير واضحة أو مهزوزة');
+  return { warn: W }; }
+async function pfEvmCheck(q, f) {
+  const C = pfEvmCfg(), why = [], it = pfEvmItems().find(z => z.k === q.k); let bad = '';
+  if (!f || !f.size) return { bad: 'الملف فارغ' };
+  /* ١) سلامة الملف: توقيعه الداخلي يطابق نوعه */
+  const hd = new Uint8Array(await f.slice(0, 8).arrayBuffer()), sig = [...hd].map(x => x.toString(16).padStart(2, '0')).join(''), ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (/pdf/.test(f.type) || ext === 'pdf') { if (!sig.startsWith('25504446')) bad = 'ملف PDF تالف'; }
+  else if (/^(docx|xlsx|pptx)$/.test(ext)) { if (!sig.startsWith('504b')) bad = 'ملف أوفيس تالف'; }
+  else if (/^(doc|xls|ppt)$/.test(ext)) { if (!sig.startsWith('d0cf11e0')) bad = 'ملف أوفيس تالف'; }
+  if (bad) return { bad };
+  /* ٢) التكرار: نفس المحتوى سبق اعتماده */
+  const h = await pfEvmHash(f); q.h = h; if (h && (C.hh || {})[h]) return { bad: 'مكرر — سبق اعتماد الملف نفسه', dup: 1 };
+  /* ٣) جودة الصورة */
+  if (/^image\//.test(f.type)) { const Q = await pfEvmImgQA(f); if (Q.bad) return { bad: Q.bad }; why.push(...Q.warn); }
+  /* ٤) القراءة الضوئية: البيانات الشخصية، ومطابقة المحتوى للبند */
+  let tx = ''; try { tx = await pfReadText(f); } catch (e) { }
+  const pii = pfPersonal({ name: '', txt: tx }); if (pii) why.push('قد يحتوي ' + pii);
+  const nt = normName(tx); if (it && nt.replace(/\s/g, '').length > 120 && it.rx && !it.rx.test(nt)) { const ot = PF_EVM.map((r0, i) => ({ k: 'e' + i, t: r0[2], rx: r0[3] })).filter(o => o.k !== q.k && pfStdHits(o.rx, nt) >= 2); if (ot.length) why.push('محتواه أقرب إلى: «' + ot[0].t + '»'); }
+  if (!it) why.push('البند لم يعد ضمن الشواهد المطلوبة');
+  return { why, tx }; }
+async function pfEvmSmart(Q) { const C = pfEvmCfg(), mode = C.rev; let a = 0, rt = 0, hd = 0; const log = (q, act, why) => { C.alog = [{ at: Date.now(), w: q.w, k: q.k, s: q.s, name: q.name, act, why: why || '' }, ...(C.alog || [])].slice(0, 120); };
+  for (const q of Q.slice(0, 8)) { if (EVM_CHK[q.q] && EVM_CHK[q.q].held) continue; const f = await pfEvmFetch(q); if (!f) continue; const R = await pfEvmCheck(q, f);
+    if (R.bad) { if (C.autoRet) { await pfEvmReturn(q, R.bad + ' — يُرجى رفع بديل مناسب', true); log(q, 'ret', R.bad); rt++; } else { EVM_CHK[q.q] = { held: 1, why: [R.bad] }; log(q, 'held', R.bad); hd++; } continue; }
+    if (R.why.length) { EVM_CHK[q.q] = { held: 1, why: R.why }; log(q, 'held', R.why.join('، ')); hd++; continue; }
+    if (await pfEvmApprove(q, true, f)) { log(q, 'auto'); a++; } }
+  if (a || rt || hd) { save(); render(); toast(`🤖 الاعتماد الذكي: ${a ? `اعتُمد ${a} آلياً` : ''}${rt ? `${a ? ' · ' : ''}أُعيد ${rt} معيب` : ''}${hd ? `${a || rt ? ' · ' : ''}${hd} بانتظار مراجعتك` : ''}`); } }
 async function pfEvmPull(force) { const C = pfEvmCfg(), c = pfCode(), toks = Object.values(C.tok); if (!c || !toks.length || EVM_BUSY || !navigator.onLine || typeof TAB === 'undefined' || TAB !== 'port') return; if (!force && Date.now() - EVM_PULL < 60e3) return; EVM_PULL = Date.now(); EVM_BUSY = true;
   try { const r = await fetch('/api/sync?evq=' + toks.join(','), { headers: { 'x-code': c }, cache: 'no-store' }); if (!r.ok) return; const J = await r.json(), Q = (J.items || []).map(q => Object.assign(q, { w: pfEvmWho(q.tok) })).sort((a, b) => a.at - b.at);
     { let ch = false; Object.entries(J.acks || {}).forEach(([t, at]) => { const w = pfEvmWho(t); if (w && C.ack[w] !== at) { C.ack[w] = at; ch = true; toast('✅ ' + w + ' اطّلع على التكليف'); } }); if (ch) save(); }
+    if (C.rev === 2) { EVM_IN = Q; await pfEvmSmart(Q); EVM_IN = EVM_IN.filter(z => Q.some(q => q.q === z.q)); const sig = EVM_IN.map(q => q.q).join(','); if (sig !== EVM_SIG) { EVM_SIG = sig; render(); } return; }
     if (!C.rev) { const got = {}; for (const q of Q.slice(0, 30)) if (await pfEvmApprove(q, true)) got[q.w] = (got[q.w] || 0) + 1; const G = Object.entries(got); if (G.length) { render(); toast('📥 وصلت شواهد جديدة من: ' + G.map(([w, n]) => `${w} (${n})`).join('، ') + ' — اعتُمدت ورُبطت ببنودها تلقائياً'); } EVM_IN = []; return; }
     const sig = Q.map(q => q.q).join(','), nw = Q.filter(q => !EVM_IN.some(z => z.q === q.q)).length; EVM_IN = Q;
     if (sig !== EVM_SIG) { EVM_SIG = sig; render(); if (nw) toast(`📥 ${nw === 1 ? 'شاهد جديد' : nw === 2 ? 'شاهدان جديدان' : nw + ' شواهد جديدة'} بانتظار مراجعتك في «الشواهد المطلوبة والتكليفات»`); }
@@ -14314,13 +14352,13 @@ function pfEvmInbox(L) { const C = pfEvmCfg(); if (!Object.keys(C.tok).length) r
   const lab = q => { const it = L.find(i => i.k === q.k) || PF_EVM.map((r, i) => ({ k: 'e' + i, t: r[2] })).find(i => i.k === q.k); const el = it && q.s >= 0 ? pfEvmExL(it.ex || PF_EVM_EX[+q.k.slice(1)] || '')[q.s] : ''; return [it ? it.t : 'شاهد', el]; };
   const RS = ['الصورة غير واضحة — يُرجى إعادة التصوير', 'لا يخص هذا العنصر — يُرجى رفعه في عنصره الصحيح', 'الشاهد ناقص — يُرجى استكماله', 'يحتوي بيانات شخصية — يُرجى إخفاؤها ثم الرفع', 'مكرر — سبق رفعه'];
   const row = q => { const [t, el] = lab(q), img = /^image\//.test(q.type || ''), u = EVM_URL[q.q];
-    return `<div class="pem-iq"><div class="pem-ith">${img ? `<img data-evq="${q.q}" alt=""${u ? ` src="${u}"` : ' hidden'}>` : `<span class="pem-ifi">${/pdf/.test(q.type || '') ? '📄' : /video/.test(q.type || '') ? '🎬' : '📎'}</span>`}</div><div class="pem-itx"><b>${esc(t)}</b>${el ? `<small>العنصر: ${esc(el)}</small>` : ''}<small>من: ${esc(q.w || '—')} · ${pfHij(q.at)}</small><a data-evq="${q.q}" target="_blank" rel="noopener"${u ? ` href="${u}"` : ' hidden'}>👁 عرض بالحجم الكامل</a></div>
+    return `<div class="pem-iq"><div class="pem-ith">${img ? `<img data-evq="${q.q}" alt=""${u ? ` src="${u}"` : ' hidden'}>` : `<span class="pem-ifi">${/pdf/.test(q.type || '') ? '📄' : /video/.test(q.type || '') ? '🎬' : '📎'}</span>`}</div><div class="pem-itx"><b>${esc(t)}</b>${el ? `<small>العنصر: ${esc(el)}</small>` : ''}<small>من: ${esc(q.w || '—')} · ${pfHij(q.at)}</small>${EVM_CHK[q.q] ? `<small class="pem-why">⚠️ أُوقف للمراجعة: ${esc(EVM_CHK[q.q].why.join('، '))}</small>` : ''}<a data-evq="${q.q}" target="_blank" rel="noopener"${u ? ` href="${u}"` : ' hidden'}>👁 عرض بالحجم الكامل</a></div>
       <div class="pem-iac"><button type="button" class="btn sm pri" data-pa="emAp" data-q="${q.q}">✅ اعتماد</button><button type="button" class="btn sm ghost" data-pa="emRt" data-q="${q.q}">↩️ إعادة</button></div>
       ${EVM_RET === q.q ? `<div class="pem-rf"><select class="in" data-pa="emRtS" data-q="${q.q}"><option value="">اختر سبب الإعادة…</option>${RS.map(z => `<option>${esc(z)}</option>`).join('')}</select><input class="in" id="emRtN" placeholder="أو اكتب ملاحظتك للمسؤول"><button type="button" class="btn sm pri" data-pa="emRtGo" data-q="${q.q}">إرسال الإعادة</button></div>` : ''}</div>`; };
   setTimeout(pfEvmThumbs, 0);
   return `<details class="pem-in"${EVM_IN.length ? ' open' : ''}><summary>📥 الوارد من المسؤولين للمراجعة ${EVM_IN.length ? `<b class="pem-inb">${EVM_IN.length}</b>` : '<small>لا جديد</small>'}</summary>
-    <label class="pgp-pp"><input type="checkbox" data-pa="emRev"${C.rev ? ' checked' : ''}> مراجعة الشواهد الواردة قبل اعتمادها <small>(إلغاؤها يعني الاعتماد التلقائي)</small></label>
-    ${EVM_IN.length ? `<p class="hint">اعتمد السليم ليدخل ملف الإنجاز ويُربط ببنده، وأعِد غير المناسب بملاحظة تظهر للمسؤول بالأحمر في صفحته.</p>${EVM_IN.length > 1 ? `<button type="button" class="btn sm" data-pa="emApAll">✅ اعتماد الكل (${EVM_IN.length})</button>` : ''}${EVM_IN.map(row).join('')}` : `<p class="hint">ستظهر هنا الشواهد التي يرفعها المسؤولون من روابطهم.${C.rev ? '' : ' (الاعتماد التلقائي مفعّل)'}</p>`}<button type="button" class="btn sm ghost" data-pa="emPull">🔄 تحديث الآن</button></details>`; }
+    <div class="pem-dd pem-dg"><b>طريقة الاعتماد:</b><select class="in" data-pa="emRevM"><option value="2"${C.rev === 2 ? ' selected' : ''}>🤖 آلي ذكي بعد الفحص (موصى به)</option><option value="1"${C.rev === 1 ? ' selected' : ''}>👤 يدوي: أراجع كل وارد بنفسي</option><option value="0"${!C.rev ? ' selected' : ''}>⚡ آلي دون فحص</option></select>${C.rev === 2 ? `<label class="pgp-pp"><input type="checkbox" data-pa="emAutoRet"${C.autoRet ? ' checked' : ''}> إعادة المعيب قطعاً للمسؤول آلياً (تالف، فارغ، مكرر) مع ملاحظة</label><small>يُعتمد آلياً ما اجتاز كل الفحوص: سلامة الملف، وعدم التكرار، ووضوح الصورة وإضاءتها، وخلوه من البيانات الشخصية، ومطابقة محتواه المقروء لبنده. وما فيه شك يبقى هنا لمراجعتك مع سببه.</small>` : ''}</div>
+    ${EVM_IN.length ? `<p class="hint">اعتمد السليم ليدخل ملف الإنجاز ويُربط ببنده، وأعِد غير المناسب بملاحظة تظهر للمسؤول بالأحمر في صفحته.</p>${EVM_IN.length > 1 ? `<button type="button" class="btn sm" data-pa="emApAll">✅ اعتماد الكل (${EVM_IN.length})</button>` : ''}${EVM_IN.map(row).join('')}` : `<p class="hint">ستظهر هنا الشواهد التي يرفعها المسؤولون من روابطهم.${C.rev ? '' : ' (الاعتماد التلقائي مفعّل)'}</p>`}<button type="button" class="btn sm ghost" data-pa="emPull">🔄 تحديث الآن</button>${(C.alog || []).length ? `<details class="pem-log"><summary>🧾 سجل الاعتماد الآلي (${C.alog.length})</summary>${C.alog.slice(0, 40).map(z => `<div class="pem-lg ${z.act}"><b>${z.act === 'auto' ? '✅ اعتُمد آلياً' : z.act === 'ret' ? '↩️ أُعيد آلياً' : '⏸ أُوقف للمراجعة'}</b> · ${esc(String(z.name || '').replace(/\.[^.]+$/, ''))}<small>${esc(z.w || '')} · ${pfHij(z.at)}${z.why ? ' · ' + esc(z.why) : ''}</small></div>`).join('')}</details>` : ''}</details>`; }
 /* تذكير ذكي: العناصر الناقصة فقط */
 function pfEvmRemind(w) { const C = pfEvmCfg(), R = pfEvmOf(pfEvmItems(), w), tok = C.tok[w], L = [];
   R.forEach(it => { const E = pfEvmExL(it.ex), sub = (C.sub || {})[it.k] || {}, miss = E.filter((z, i) => !sub[i]); if (it.ok && !(Object.keys(sub).length && miss.length)) return; L.push(`▫️ ${it.t}${it.due ? ` (الموعد: ${pfHij(it.due)})` : ''}${miss.length ? miss.map(z => `\n    • ${z}`).join('') : ''}`); });
@@ -14331,11 +14369,13 @@ function pfEvmEnsure(w) { const C = pfEvmCfg(); if (!pfCode()) return ''; if (!C
 let EVM_SHOW = '';
 /* الملخص الأسبوعي يذكّر بما بقي على كل مسؤول */
 if (typeof pfWeeklyHtml === 'function') { const _wk = pfWeeklyHtml; pfWeeklyHtml = function () { const h = _wk(); try { const L = pfEvmItems(), o = L.filter(i => i.ok).length, lt = pfEvmWhos(L).map(w => [w, pfEvmOf(L, w).filter(i => i.late).length]).filter(z => z[1]); return h.replace('</ul>', `<li>📋 الشواهد المطلوبة: المتوفر <b>${o}</b> من <b>${L.length}</b>${EVM_IN.length ? ` · 📥 بانتظار مراجعتك: <b>${EVM_IN.length}</b>` : ''}${lt.length ? ` · <em>متأخر لدى: ${lt.map(z => `${esc(z[0])} (${z[1]})`).join('، ')}</em>` : ''}</li></ul>`); } catch (e) { return h; } }; }
-document.addEventListener('change', async e => { const el = e.target; if (TAB !== 'port' || !el.dataset || !/^em(Who|By|Sel|Src|Miss|Pri|PP|LnkP|Done|Col|Ex|Tt|Ls|Up|Dm|Da|DwM|Dw|DkM|Dk|AsgOn|AsgT|AsgW|UpS|Rev|RtS)$/.test(el.dataset.pa || '')) return; const C = pfEvmCfg(), a = el.dataset.pa, k = el.dataset.k, y = scrollY;
+document.addEventListener('change', async e => { const el = e.target; if (TAB !== 'port' || !el.dataset || !/^em(Who|By|Sel|Src|Miss|Pri|PP|LnkP|Done|Col|Ex|Tt|Ls|Up|Dm|Da|DwM|Dw|DkM|Dk|AsgOn|AsgT|AsgW|UpS|Rev|RtS|RevM|AutoRet)$/.test(el.dataset.pa || '')) return; const C = pfEvmCfg(), a = el.dataset.pa, k = el.dataset.k, y = scrollY;
   if (a === 'emUpS') { const fs = [...el.files], si = +el.dataset.s, it = pfEvmItems().find(z => z.k === k), en = it ? pfEvmExL(it.ex)[si] : ''; el.value = ''; if (!fs.length) return; toast('⏳ يُرفع الشاهد ويُربط بالعنصر…');
     const nf = fs.map((f, j) => { const ext = (f.name.split('.').pop() || 'bin').toLowerCase(); return new File([f], `${(it ? it.t : 'شاهد')} - ${en}${fs.length > 1 ? ' ' + (j + 1) : ''}`.replace(/[\/:*?"<>|]/g, ' ').slice(0, 120) + '.' + ext, { type: f.type }); });
     const n = await pfEvmAddLinked(nf, k); if (n) { C.sub = C.sub || {}; (C.sub[k] = C.sub[k] || {})[si] = 1; save(); render(); scrollTo(0, y); toast('✓ رُفع الشاهد ورُبط بالعنصر'); } return; }
   if (a === 'emRev') { C.rev = el.checked ? 1 : 0; save(); render(); scrollTo(0, y); if (!C.rev) pfEvmPull(true); return; }
+  if (a === 'emRevM') { C.rev = +el.value; C.revSet = 1; save(); render(); scrollTo(0, y); pfEvmPull(true); return; }
+  if (a === 'emAutoRet') { C.autoRet = el.checked ? 1 : 0; save(); return; }
   if (a === 'emRtS') { const n = document.getElementById('emRtN'); if (n && el.value) n.value = el.value; return; }
   if (a === 'emUp') { const fs = [...el.files]; el.value = ''; if (!fs.length) return; toast('⏳ يُرفع الشاهد ويُربط بالبند…'); await pfEvmAddLinked(fs, k); scrollTo(0, y); return toast('🔗 رُفع الشاهد ورُبط بالبند'); }
   if (a === 'emWho') { const it = PF_EVM[+String(k).slice(1)], ad = C.add.find(z => z.k === k); if (ad) ad.w = el.value; else if (it && el.value === it[1]) delete C.who[k]; else C.who[k] = el.value; }
@@ -14372,7 +14412,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   if (a === 'emCopy') pfEvmCopy(pfEvmUrl(C.tok[w]), w);
   if (a === 'emShare') { const u = pfEvmUrl(C.tok[w]); if (navigator.share) navigator.share({ title: 'الشواهد المطلوبة — ' + w, text: 'رابط رفع الشواهد الخاص بكم:', url: u }).catch(() => { }); else pfEvmCopy(u, w); }
   if (a === 'emAllLnk') { const W = pfEvmWhos(pfEvmItems()).filter(z => !C.tok[z]); W.forEach(z => pfEvmEnsure(z)); toast(`🔗 أُنشئت روابط رفع لـ ${W.length} من المسؤولين — تجدها تحت كل اسم`); re(); }
-  if (a === 'emAp') { const q = EVM_IN.find(z => z.q === b.dataset.q); if (q) { b.disabled = true; await pfEvmApprove(q); } }
+  if (a === 'emAp') { const q = EVM_IN.find(z => z.q === b.dataset.q); if (q) { b.disabled = true; if (await pfEvmApprove(q)) { delete EVM_CHK[q.q]; C.alog = [{ at: Date.now(), w: q.w, k: q.k, s: q.s, name: q.name, act: 'auto', why: 'اعتمدته يدوياً' }, ...(C.alog || [])].slice(0, 120); save(); } } }
   if (a === 'emApAll') { b.disabled = true; let n = 0; for (const q of [...EVM_IN]) if (await pfEvmApprove(q, true)) n++; render(); scrollTo(0, y); toast(`✅ اعتُمد ${n === 1 ? 'شاهد واحد' : n === 2 ? 'شاهدان' : n + (n <= 10 ? ' شواهد' : ' شاهداً')} ورُبط كل منها ببنده`); }
   if (a === 'emRt') { EVM_RET = EVM_RET === b.dataset.q ? '' : b.dataset.q; render(); scrollTo(0, y); }
   if (a === 'emRtGo') { const q = EVM_IN.find(z => z.q === b.dataset.q), n = (document.getElementById('emRtN') || {}).value || ''; if (!n.trim()) return toast('اختر سبب الإعادة أو اكتب ملاحظة', true); if (q) { b.disabled = true; await pfEvmReturn(q, n.trim()); scrollTo(0, y); } }
