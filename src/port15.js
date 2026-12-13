@@ -428,7 +428,7 @@ function portEvmCard() {
     return `<select class="in pem-ls" data-pa="emLs" data-k="${it.k}"><option value="">اختر الملف الذي يثبت هذا الشاهد…</option>${cand.map(f => `<option value="${f.id}">${E.has(f.id) ? '★ ' : ''}${fnm(f)}</option>`).join('')}</select>`; };
   const row = it => `<div class="pem-r${it.ok ? ' ok' : ''}"><span class="pem-s">${it.ok ? '✓' : '○'}</span><div class="pem-t"><b>${esc(it.t)}</b><small>${esc(it.x.t)} · ${esc(it.x.D.d)}${it.due && !it.ok ? ` · <span class="${it.late ? 'pem-late' : ''}">الموعد ${pfHij(it.due)}${it.late ? ' (متأخر)' : ''}</span>` : ''}</small>
     <div class="pem-src">${it.pri && !it.ok ? '<span class="pem-b pem-bpr" title="مؤشره ضمن خطة إغلاق الفجوات — يظهر لك فقط">🎯 أولوية تحسين</span>' : ''}${[...it.src].map(c => `<span class="pem-b pem-b${c}">${PF_EVM_SRCN[c] || ''}</span>`).join('')}${it.doc ? `<span class="pem-doc">📁 ${esc(it.doc)}</span>` : ''}</div>
-    ${it.ex ? `<div class="pem-ex"><span>💡 أمثلة:</span> ${pfEvmExL(it.ex).map(esc).join('<i>·</i>')}</div>` : ''}
+    ${it.ex ? `<div class="pem-ex"><span>💡 العناصر:</span> ${pfEvmExL(it.ex).map((z, i) => ((C.sub || {})[it.k] || {})[i] ? `<b class="pem-sd">✓ ${esc(z)}</b>` : esc(z)).join('<i>·</i>')}</div>` : ''}
     ${it.Lk.length ? `<div class="pem-lk">${it.Lk.map(f => `<span>🔗 ${fnm(f)}<button type="button" data-pa="emUnl" data-k="${it.k}" data-f="${f.id}" aria-label="فك الربط">✕</button></span>`).join('')}</div>` : ''}
     ${it.F.length > it.Lk.length ? `<small class="pem-f">📎 ${it.F.filter(f => !it.Lk.includes(f)).slice(0, 2).map(fnm).join('، ')}${it.F.length - it.Lk.length > 2 ? ' +' + (it.F.length - it.Lk.length - 2) : ''}</small>` : ''}
     ${EVM_LNK === it.k ? lnkSel(it) : ''}
@@ -478,7 +478,7 @@ function portEvmReport() {
 function portEvmLetter(w) {
   const C = pfEvmCfg(), A = pfEvmOf(pfEvmItems(), w), R0 = A.filter(it => !it.ok), R = R0.length ? R0 : A, tok = C.tok[w], url = tok ? pfEvmUrl(tok) : '', pages = [], per = 6, sch = esc(S.s.school || 'المدرسة');
   const sub = `${sch} — ${pfHij(Date.now())}`, P = 'font-size:12.5pt;line-height:1.9;margin:3px 0';
-  const intro = `<p style="${P}"><b>المكرم / ${esc(w)}</b>&nbsp;&nbsp;&nbsp;&nbsp;وفقه الله</p><p style="${P}">السلام عليكم ورحمة الله وبركاته، وبعد:</p><p style="${P};text-align:justify">إسهاماً في استعداد المدرسة للتقويم المدرسي وتحقيق مؤشرات الأداء، نأمل منكم التكرم بتوفير الشواهد الموضحة أدناه ${R.some(it => it.due) ? 'في مواعيدها المحددة' : 'في أقرب وقت ممكن'}${url ? '، ويمكنكم رفعها مباشرة عبر الباركود أو الرابط المرفق دون الحاجة إلى تسليمها ورقياً' : ''}. شاكرين لكم تعاونكم وحرصكم على تميز المدرسة.</p>`;
+  const intro = `<p style="${P}"><b>المكرم / ${esc(w)}</b>&nbsp;&nbsp;&nbsp;&nbsp;وفقه الله</p><p style="${P}">السلام عليكم ورحمة الله وبركاته، وبعد:</p><p style="${P};text-align:justify">إسهاماً في استعداد المدرسة للتقويم المدرسي وتحقيق مؤشرات الأداء، نأمل منكم التكرم بتوفير الشواهد الموضحة أدناه بجميع عناصرها ${R.some(it => it.due) ? 'في مواعيدها المحددة' : 'في أقرب وقت ممكن'}${url ? '، ويمكنكم رفعها مباشرة عبر الباركود أو الرابط المرفق دون الحاجة إلى تسليمها ورقياً' : ''}. شاكرين لكم تعاونكم وحرصكم على تميز المدرسة.</p>`;
   const hasD = R.some(it => it.due), H1 = [H('م', { w: '4%' }), H('الشاهد المطلوب', { w: hasD ? '28%' : '31%' }), H('أمثلة الشواهد', { w: hasD ? '38%' : '43%' }), H('المؤشر', { w: hasD ? '18%' : '22%' }), hasD && H('الموعد', { w: '12%' })].filter(Boolean);
   const tail = (url ? pfEvmLinkBox(url) : '')
     + sp(6) + `<p style="${P}">اسم المستلم: ......................................&nbsp;&nbsp;&nbsp;&nbsp;تاريخ الاستلام: ....../....../..........هـ</p>` + sigs([['المستلم', ''], ['مدير المدرسة', S.s.principal || '']]);
@@ -488,7 +488,7 @@ function portEvmLetter(w) {
     if (k + per >= R.length) pg += tail; pages.push(pg); }
   return [{ land: false, pages }];
 }
-const PF_EVM_ASG = 'المكرم/ {المسؤول} — وفقه الله\nالسلام عليكم ورحمة الله وبركاته، وبعد:\nإسهاماً في استعداد المدرسة للتقويم المدرسي، نأمل منكم التكرم بتوفير الشواهد الموضحة أدناه وعددها ({العدد}) {الموعد}، ورفعها مباشرة من هذه الصفحة. شاكرين لكم تعاونكم وحرصكم.\nمدير المدرسة: {المدير}';
+const PF_EVM_ASG = 'المكرم/ {المسؤول} — وفقه الله\nالسلام عليكم ورحمة الله وبركاته، وبعد:\nإسهاماً في استعداد المدرسة للتقويم المدرسي، نأمل منكم التكرم بتوفير الشواهد الموضحة أدناه بجميع عناصرها {الموعد}، ورفعها مباشرة من هذه الصفحة؛ فاكتمال عناصر كل شاهد هو ما يجعله قوياً عند التقويم. شاكرين لكم تعاونكم وحرصكم.\nمدير المدرسة: {المدير}';
 function pfEvmAsgText(w) { const C = pfEvmCfg(), A = pfEvmOf(pfEvmItems(), w), R = A.filter(it => !it.ok), D = R.map(it => it.due).filter(Boolean), mx = D.length ? Math.max(...D) : 0, same = D.length && D.every(x => pfHij(x) === pfHij(D[0]));
   const due = !D.length ? 'في أقرب وقت ممكن' : same && D.length === R.length ? 'قبل ' + pfHij(D[0]) : 'في المواعيد الموضحة لكل شاهد (وآخرها ' + pfHij(mx) + ')';
   let t = (C.asgT || PF_EVM_ASG).replace(/\{المسؤول\}/g, w).replace(/\{العدد\}/g, String(A.length)).replace(/\{الموعد\}/g, due).replace(/\{المدرسة\}/g, S.s.school || 'المدرسة').replace(/\{المدير\}/g, S.s.principal || '');
@@ -496,8 +496,8 @@ function pfEvmAsgText(w) { const C = pfEvmCfg(), A = pfEvmOf(pfEvmItems(), w), R
 const pfEvmLinkBox = url => { const qr = portQR(url, 96); return `<table dir="rtl" width="100%" cellpadding="4" style="border:1px solid #99f6e4;background:#f0fdfa;margin:6px 0"><tr>${qr ? `<td width="110" style="text-align:center">${qr}</td>` : ''}<td style="font-size:11pt"><b>رابط رفع الشواهد الخاص بكم:</b><br><span dir="ltr" style="font-size:9pt;word-break:break-all">${esc(url)}</span><br><small>امسح الباركود بالجوال، ثم ارفع شواهد كل بند من زره، فتصل مباشرة إلى ملف إنجاز المدرسة.</small></td></tr></table>`; };
 function pfEvmWaText(w) {
   const C = pfEvmCfg(), A = pfEvmOf(pfEvmItems(), w), R0 = A.filter(it => !it.ok), R = R0.length ? R0 : A, tok = C.tok[w];
-  const L = R.map((it, i) => `${i + 1}) ${it.t}${it.due ? ` — الموعد: ${pfHij(it.due)}` : ''}${it.ex ? `\n    مثل: ${pfEvmExL(it.ex).slice(0, 3).join('، ')}` : ''}`);
-  return ['السلام عليكم ورحمة الله وبركاته', `المكرم/ ${w} — وفقه الله`, '', 'نأمل التكرم بتوفير شواهد التقويم المدرسي التالية:', ...L, ...(tok ? ['', '📎 لرفع الشواهد مباشرة (رابط خاص بكم):', pfEvmUrl(tok)] : []), '', `شاكرين تعاونكم — إدارة ${S.s.school || 'المدرسة'}`].join('\n');
+  const L = R.map((it, i) => `${i + 1}) ${it.t}${it.due ? ` — الموعد: ${pfHij(it.due)}` : ''}${it.ex ? pfEvmExL(it.ex).map(z => `\n    • ${z}`).join('') : ''}`);
+  return ['السلام عليكم ورحمة الله وبركاته', `المكرم/ ${w} — وفقه الله`, '', 'نأمل التكرم بتوفير شواهد التقويم المدرسي التالية بجميع عناصرها:', ...L, ...(tok ? ['', '📎 لرفع الشواهد مباشرة (رابط خاص بكم):', pfEvmUrl(tok)] : []), '', `شاكرين تعاونكم — إدارة ${S.s.school || 'المدرسة'}`].join('\n');
 }
 /* ---------- رابط المسؤول: نشر قائمته، واستلام ما يرفعه ---------- */
 function pfEvmPayload(w) { const L = pfEvmOf(pfEvmItems(), w); return { v: 1, school: S.s.school || '', who: w, at: Date.now(), asg: pfEvmCfg().asgOn ? pfEvmAsgText(w) : '', items: L.map(it => ({ k: it.k, t: it.t, ex: pfEvmExL(it.ex), ind: it.x.t, due: it.due ? pfHij(it.due) : '', ok: it.ok ? 1 : 0, doc: it.doc || '' })) }; }
@@ -514,7 +514,7 @@ async function pfEvmAddLinked(files, k) { const P = PO(), C = pfEvmCfg(), before
 async function pfEvmPull(force) { const C = pfEvmCfg(), c = pfCode(), toks = Object.values(C.tok); if (!c || !toks.length || EVM_BUSY || !navigator.onLine || typeof TAB === 'undefined' || TAB !== 'port') return; if (!force && Date.now() - EVM_PULL < 90e3) return; EVM_PULL = Date.now(); EVM_BUSY = true;
   try { const r = await fetch('/api/sync?evq=' + toks.join(','), { headers: { 'x-code': c }, cache: 'no-store' }); if (!r.ok) return; const J = await r.json(), Q = J.items || [], got = {}; { let ch = false; Object.entries(J.acks || {}).forEach(([t, at]) => { const w = Object.keys(C.tok).find(z => C.tok[z] === t); if (w && C.ack[w] !== at) { C.ack[w] = at; ch = true; toast('✅ ' + w + ' اطّلع على التكليف'); } }); if (ch) { save(); render(); } }
     for (const q of Q.slice(0, 30)) { const w = Object.keys(C.tok).find(z => C.tok[z] === q.tok) || ''; const g = await fetch(`/api/sync?evg=${q.tok}&q=${q.q}`, { headers: { 'x-code': c }, cache: 'no-store' }); if (!g.ok) continue;
-      const b = await g.blob(), f = new File([b], q.name || 'شاهد', { type: q.type || b.type || '' }); if (await pfEvmAddLinked([f], q.k) >= 0) { await fetch(`/api/sync?evx=${q.tok}&q=${q.q}`, { method: 'DELETE', headers: { 'x-code': c } }); got[w] = (got[w] || 0) + 1; } }
+      const b = await g.blob(), f = new File([b], q.name || 'شاهد', { type: q.type || b.type || '' }); if (await pfEvmAddLinked([f], q.k) >= 0) { if (q.s >= 0) { C.sub = C.sub || {}; (C.sub[q.k] = C.sub[q.k] || {})[q.s] = 1; save(); } await fetch(`/api/sync?evx=${q.tok}&q=${q.q}`, { method: 'DELETE', headers: { 'x-code': c } }); got[w] = (got[w] || 0) + 1; } }
     const G = Object.entries(got); if (G.length) toast('📥 وصلت شواهد جديدة من: ' + G.map(([w, n]) => `${w} (${n})`).join('، ') + ' — رُبطت ببنودها تلقائياً');
   } catch (e) { } finally { EVM_BUSY = false; } }
 setInterval(() => pfEvmPull(), 60e3); setTimeout(() => pfEvmPull(true), 7000);
