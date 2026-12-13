@@ -105,24 +105,127 @@ const PF_EVM = [
   ['d21', 'لجنة الأمن والسلامة', 'التوعية بالمخاطر وتدريب فريق السلامة', /فريق السلامه|احتماء|الاحتماء|التوعيه بالمخاطر/],
   ['d22', 'وكيل الشؤون المدرسية', 'سجل الصيانة الدورية وصور قبل/بعد', /صيانه|الصيانه|ترميم/],
   ['d23', 'وكيل الشؤون المدرسية', 'جداول النظافة ومتابعتها وصور المرافق', /النظافه|نظافه/]];
+const PF_EVM_EX = [
+  'نسخة الخطة التشغيلية المعتمدة والموقعة؛ مصفوفة الأهداف والمؤشرات والمستهدفات؛ الجدول الزمني للبرامج والمسؤولين؛ ما يثبت ربط الخطة بنتائج التقويم ونواتج التعلم',
+  'محضر ورشة بناء الخطة مع كشف حضور المنسوبين؛ صور الورشة؛ قرار توزيع المهام وفق الوصف الوظيفي؛ نماذج آراء المعلمين والطلاب وأولياء الأمور في الخطة',
+  'محضر اجتماع اعتماد الخطة؛ تعميم داخلي بالخطة مع توقيع المنسوبين بالاطلاع؛ لقطة نشرها في قناة المدرسة أو لوحة الإعلانات؛ عرض تقديمي للخطة',
+  'محاضر الاجتماعات الشهرية للجنة التميز موقعة؛ جدول مواعيد الاجتماعات؛ متابعة تنفيذ توصيات الاجتماع السابق',
+  'تقرير إنجاز فصلي بنسب تنفيذ البرامج؛ مؤشرات الأداء المحدثة؛ رسوم بيانية توضح التقدم',
+  'نماذج التغذية الراجعة المقدمة للمكلفين؛ محضر تعديل الخطة وأسبابه؛ نسخة الخطة بعد التحديث',
+  'خطة البرامج القيمية والوطنية السنوية؛ توزيع البرامج على الأسابيع والمسؤولين',
+  'تقرير مصوّر لفعاليات اليوم الوطني ويوم التأسيس ويوم العلم؛ جدول الإذاعة المدرسية ونماذج منها؛ المسابقات الثقافية ونتائجها؛ تكريم الطلاب المتميزين',
+  'استبانة قبلية وبعدية للطلاب عن القيم والانتماء؛ تحليل نتائجها برسم بياني؛ رصد سلوكيات دالة على تمثل القيم',
+  'محضر لقاء التعريف بميثاق أخلاقيات مهنة التعليم؛ كشف توقيع المنسوبين بالاطلاع؛ صورة الميثاق المعلن في المدرسة',
+  'نشرات إلكترونية عن الالتزام المهني؛ سجل المتابعة الإدارية للدوام والحصص؛ تقارير الانضباط الوظيفي',
+  'شهادات شكر للمنسوبين المتميزين؛ صور حفل التكريم؛ معايير اختيار المكرَّمين',
+  'قواعد السلوك والمواظبة المعلنة؛ كشف توقيع الطلاب وأولياء الأمور بالاطلاع؛ صور اللوحات التي تعرضها',
+  'تقارير الغياب والتأخر الشهرية من نظام نور؛ مقارنة النسب بين الفترات؛ نماذج إشعارات أولياء الأمور',
+  'صور لوحة الفصل المنضبط؛ شهادات تكريم الطلاب المنضبطين؛ آلية اختيار الفصل المنضبط',
+  'مقارنة نسب الحضور قبل البرامج وبعدها؛ ربطها بنتائج التحصيل الدراسي',
+  'حصر المشكلات السلوكية وتصنيفها حسب الدرجة؛ إحصائية المخالفات برسم بياني',
+  'خطة برنامج السلوك المتميز؛ تقارير مصوّرة للبرامج الوقائية والعلاجية؛ إحصائية المستفيدين',
+  'نماذج دراسات حالة دون بيانات شخصية؛ الخطط الفردية؛ متابعة التحسن وأثره',
+  'شهادات تكريم السلوك الإيجابي؛ صور التكريم؛ لوحة المتميزين سلوكياً',
+  'كشف المرشحين لمقياس موهبة؛ نتائج المقياس؛ إحصائية الطلاب المكتشفين؛ خطاب الترشيح',
+  'جدول حصر مشاركات المدرسة في المسابقات ونتائجها؛ شهادات المشاركة والفوز (أولمبياد إبداع، الأولمبياد الوطني، مسابقات الإدارة)؛ خطابات الترشيح؛ صور التكريم',
+  'خطة الأندية والبرامج الإثرائية؛ تقارير مصوّرة للبرامج؛ إحصائية المشاركين',
+  'شهادات وجوائز الطلاب المتميزين؛ صور حفل التكريم؛ لوحة الشرف',
+  'صور اللقاءات الاجتماعية للمنسوبين؛ قرارات تشكيل فرق العمل ومحاضرها',
+  'استبانة المناخ المدرسي؛ تحليل نتائجها؛ الإجراءات المتخذة بناءً عليها',
+  'وصف المبادرات التحفيزية للمنسوبين؛ صورها؛ شهادات الشكر',
+  'خطة التواصل مع الأسرة؛ محاضر مجلس أولياء الأمور؛ إحصائية الحضور',
+  'نماذج رسائل التواصل مع الأسر؛ صور الورش المقدمة للأسر؛ إحصائية المستفيدين',
+  'استبانة رضا أولياء الأمور؛ تحليل نتائجها برسم بياني',
+  'حصر الجهات المجتمعية الداعمة؛ اتفاقيات أو خطابات الشراكة الموقعة',
+  'تقارير مصوّرة للزيارات الميدانية؛ خطابات التنسيق مع الجهات',
+  'تقارير مصوّرة للفعاليات المقدمة للمجتمع المحلي؛ خطابات الشكر من الجهات',
+  'جدول حصر الحاصلين على الرخصة المهنية والرتب؛ مواعيد اختبارات غير الحاصلين',
+  'جدول لقاءات التهيئة للرخصة؛ بنك الأسئلة؛ نتائج الاختبارات التجريبية',
+  'شهادات تكريم الحاصلين على الرخصة والرتب المتقدمة؛ صور التكريم',
+  'خطة التطوير المهني؛ حصر الاحتياجات التدريبية؛ ربطها بنتائج تقويم الأداء الوظيفي',
+  'محاضر مجتمعات التعلم المهنية؛ صور الورش الداخلية؛ كشوف الحضور',
+  'جدول الزيارات التبادلية ونماذجها؛ أدوات قياس انتقال أثر التدريب ونتائجها',
+  'قرار تشكيل فريق التقويم الذاتي؛ توزيع المهام على أعضائه',
+  'محاضر اجتماعات فريق التقويم الذاتي؛ ملف الشواهد منظم حسب المعايير',
+  'عرض نتائج التقويم الذاتي على المنسوبين؛ محضر اللقاء',
+  'تقرير تحليل نتائج التقويم الذاتي والخارجي؛ قائمة أولويات التحسين',
+  'خطة التحسين المعتمدة؛ مصفوفة توزيع المسؤوليات',
+  'تقارير فصلية لمتابعة خطة التحسين ونسب إنجازها',
+  'صور لقاءات التوعية بحقوق المتعلمين وواجباتهم؛ العرض التقديمي؛ إحصائية الحضور',
+  'صور اللوحات الإرشادية؛ ملصق أرقام جهات الحماية وخط مساندة الطفل',
+  'نموذج سجل رصد الحالات دون بيانات شخصية؛ إجراءات المعالجة والإحالة',
+  'خطة برنامج الوقاية من التنمر؛ صور الفعاليات؛ نماذج الإذاعة والمطويات',
+  'الخطط العلاجية؛ دراسات حالة دون بيانات شخصية؛ متابعة النتائج',
+  'محاضر لجنة التوجيه الطلابي؛ سجل التواصل مع الأسر',
+  'نماذج خطط دروس تراعي الفروق الفردية؛ أوراق عمل متدرجة المستوى؛ صور تطبيقها',
+  'حصر ذوي الإعاقة والموهوبين وذوي صعوبات التعلم؛ الخطط الفردية لهم',
+  'نماذج الزيارات الصفية ومحاور تكافؤ الفرص فيها؛ تقارير المتابعة',
+  'توزيع المناهج؛ تقارير متابعة نسب تنفيذها',
+  'نماذج تحضير الدروس؛ الأنشطة الداعمة للمنهج',
+  'جدول الدروس التطبيقية؛ صورها؛ نماذج تقييمها',
+  'تقارير الزيارات الصفية المتعلقة بإستراتيجيات التدريس',
+  'محاضر لقاءات تبادل الخبرات بين المعلمين',
+  'تقارير منصة مدرستي؛ لقطات من إثراءات المعلمين',
+  'إحصائيات التفاعل على المنصة؛ تقرير المتابعة',
+  'صور المشاريع والتجارب العملية؛ نماذج من أعمال الطلاب',
+  'صور المعرض أو اليوم العلمي؛ التقرير الختامي',
+  'برامج تحسين القراءة والكتابة والمهارات العددية؛ نتائج قبلية وبعدية',
+  'نتائج الاختبارات التشخيصية؛ تحليلها والخطط المبنية عليها',
+  'أوراق عمل التفكير الناقد وحل المشكلات؛ نماذج أعمال الطلاب',
+  'البحوث والمشاريع الإبداعية للطلاب؛ مشاركاتهم في المسابقات',
+  'تقارير برامج المهارات الحياتية؛ صورها',
+  'توثيق أنشطة مجلس الطلاب والحوار والعمل الجماعي',
+  'أنشطة البرمجة والذكاء الاصطناعي؛ نماذج من أعمال الطلاب',
+  'شهادات المشاركة والفوز في مسابقات البرمجة والهاكاثون',
+  'برامج التحفيز؛ صور لوحات الشرف',
+  'شهادات تكريم المتفوقين؛ صور حفل التكريم',
+  'نماذج اختبارات تشخيصية وتكوينية وختامية؛ سلالم تقدير؛ ملفات إنجاز الطلاب',
+  'تقارير متابعة تنويع أساليب التقويم',
+  'تقارير تحليل النتائج حسب المادة والمهارة؛ رسوم بيانية للفجوات',
+  'الخطط العلاجية والإثرائية؛ كشوف المستفيدين؛ النتائج البعدية',
+  'نماذج تغذية راجعة مكتوبة على أعمال الطلاب',
+  'إشعارات الأداء لأولياء الأمور؛ التقارير الدورية',
+  'نتائج الاختبار التحصيلي لثلاثة أعوام؛ مقارنتها بمتوسط الإدارة والمملكة',
+  'جدول برامج الاستعداد للتحصيلي؛ الاختبارات المحاكية ونتائجها',
+  'نتائج اختبار القدرات لثلاثة أعوام؛ مقارنتها بالمتوسطات',
+  'دورات وبرامج التهيئة للقدرات؛ كشوف الحضور',
+  'صور مشاركات الطلاب في المناسبات الوطنية؛ إحصائية المشاركين',
+  'استبانات الهوية والانتماء؛ تحليل نتائجها',
+  'برامج تقدير الذات والثقة بالنفس؛ أداة قياس أثرها ونتائجها',
+  'برامج التوعية الصحية والتغذية السليمة؛ صور؛ مطويات',
+  'صور البطولات والأنشطة الرياضية؛ نتائج اختبارات اللياقة',
+  'سجل ساعات التطوع من منصة العمل التطوعي؛ صور المبادرات؛ شهادات المتطوعين',
+  'نسب الحضور الشهرية؛ مقارنتها بين الفصول الدراسية',
+  'تقارير برامج تعزيز الالتزام بالسلوك',
+  'مشاريع البحث والتعلم الذاتي؛ ملفات إنجاز الطلاب',
+  'سجلات الاستعارة من مصادر التعلم؛ برامج القراءة؛ صور',
+  'برامج التسامح والحوار؛ صورها؛ نماذج الإذاعة',
+  'صور اللوحات الإرشادية؛ مخطط المبنى؛ صور الممرات المنظمة',
+  'صور الفصول والمعامل المجهزة؛ قائمة التجهيزات',
+  'صور المرافق المساندة: المصلى، المقصف، دورات المياه، العيادة',
+  'خطة الإخلاء؛ تقرير مصوّر لتجربة الإخلاء؛ مخطط مسارات الإخلاء',
+  'سجل فحص الطفايات وأجهزة الإنذار؛ صور',
+  'قرار تشكيل فريق السلامة؛ برامج التوعية بالمخاطر والتدريب عليها',
+  'سجل الصيانة الدورية؛ صور قبل وبعد؛ بلاغات الصيانة',
+  'جدول النظافة ومتابعته؛ صور المرافق'];
 const PF_EVM_ROLES = ['مدير المدرسة', 'وكيل الشؤون التعليمية', 'وكيل شؤون الطلاب', 'وكيل الشؤون المدرسية', 'الموجه الطلابي', 'رائد النشاط', 'لجنة التميز', 'فرق مجتمعات التعلم المهنية', 'المعلمين', 'المدرب المعتمد', 'لجنة الأمن والسلامة', 'منسق موهبة', 'الموجه الصحي', 'لجنة التحصيل الدراسي', 'فريق التقويم الذاتي'];
-function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off'].forEach(k => { if (!C[k] || typeof C[k] !== 'object') C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; return C; }
+function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off'].forEach(k => { if (!C[k] || typeof C[k] !== 'object') C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; if (!C.ex || typeof C.ex !== 'object') C.ex = {}; C.cols = Object.assign({ ex: 1, ind: 1, dom: 1, due: 1, st: 1 }, C.cols || {}); return C; }
 /* كل الشواهد المطلوبة مع حالتها: متوفر إن وُجد شاهد مرتبط بالمؤشر يطابق وصفه، أو أي شاهد يطابقه باسمه */
 function pfEvmItems() {
   const C = pfEvmCfg(), X = pfStd(), P = PO(), live = P.files.filter(f => portDoms().some(d => d.id === f.dom)), nm = f => normName(String(f.name || '').replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ')), tx = f => nm(f) + ' ' + normName(String(f.txt || '').slice(0, 1500));
   const T = typeof pfGapPlan === 'function' ? pfGapPlan() : [], due = id => { const t = T.find(z => z.x.id === id); return t ? t.g.due : null; };
-  const base = PF_EVM.map((r, i) => ({ k: 'e' + i, id: r[0], w0: r[1], t: r[2], rx: r[3] })).concat(C.add.map(a => ({ k: a.k, id: a.id, w0: a.w, t: a.t, rx: null, own: 1 })));
+  const base = PF_EVM.map((r, i) => ({ k: 'e' + i, id: r[0], w0: r[1], t: r[2], rx: r[3], ex0: PF_EVM_EX[i] || '' })).concat(C.add.map(a => ({ k: a.k, id: a.id, w0: a.w, t: a.t, rx: null, own: 1, ex0: a.ex || '' })));
   return base.filter(it => !C.off[it.k]).map(it => { const x = X.L.find(z => z.id === it.id); if (!x) return null;
     const F = it.rx ? [...new Set([...x.E.filter(f => it.rx.test(tx(f))), ...live.filter(f => it.rx.test(nm(f)))])] : (C.done || {})[it.k] ? [] : [];
     const ok = F.length > 0 || !!(C.done || {})[it.k];
-    return Object.assign(it, { x, w: C.who[it.k] || it.w0, F, ok, due: due(it.id) }); }).filter(Boolean);
+    return Object.assign(it, { x, ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, ok, due: due(it.id) }); }).filter(Boolean);
 }
 const pfEvmWhos = L => { const M = new Map(); L.forEach(it => pfWhoList(it.w).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); };
 function portEvmCard() {
   const C = pfEvmCfg(), L = pfEvmItems(), W = pfEvmWhos(L), sel = C.sel && W.includes(C.sel) ? C.sel : '', V = L.filter(it => (!sel || pfWhoList(it.w).includes(sel)) && (!C.miss || !it.ok)), ok = L.filter(it => it.ok).length;
   const roles = [...new Set([...PF_EVM_ROLES, ...W, ...[]])];
   const opt = (v) => roles.map(r => `<option${r === v ? ' selected' : ''}>${esc(r)}</option>`).join('') + (roles.includes(v) ? '' : `<option selected>${esc(v)}</option>`);
-  const row = it => `<div class="pem-r${it.ok ? ' ok' : ''}"><span class="pem-s">${it.ok ? '✓' : '○'}</span><div class="pem-t"><b>${esc(it.t)}</b><small>${esc(it.x.t)} · ${esc(it.x.D.d)}${it.due && !it.ok ? ' · الموعد ' + pfHij(it.due) : ''}</small>${it.F.length ? `<small class="pem-f">📎 ${it.F.slice(0, 2).map(f => esc(pfStdCut(pfStdClean(String(f.name).replace(/\.[^.]+$/, '')), 34))).join('، ')}${it.F.length > 2 ? ' +' + (it.F.length - 2) : ''}</small>` : ''}</div>
+  const row = it => `<div class="pem-r${it.ok ? ' ok' : ''}"><span class="pem-s">${it.ok ? '✓' : '○'}</span><div class="pem-t"><b>${esc(it.t)}</b><small>${esc(it.x.t)} · ${esc(it.x.D.d)}${it.due && !it.ok ? ' · الموعد ' + pfHij(it.due) : ''}</small>${it.ex ? `<div class="pem-ex"><span>💡 أمثلة:</span> ${esc(it.ex).replace(/؛\s*/g, '<i>·</i>')}</div>` : ''}<details class="pem-ed"><summary>✏️ تعديل الأمثلة</summary><textarea class="in" rows="3" data-pa="emEx" data-k="${it.k}" placeholder="اكتب أمثلة الشواهد وافصل بينها بـ ؛">${esc(it.ex)}</textarea><small>افصل بين الأمثلة بفاصلة منقوطة «؛» — تُحفظ تلقائياً.${C.ex[it.k] != null && !it.own ? ` <button type="button" class="btn sm ghost" data-pa="emExR" data-k="${it.k}">↺ استعادة الأمثلة المقترحة</button>` : ''}</small></details>${it.F.length ? `<small class="pem-f">📎 ${it.F.slice(0, 2).map(f => esc(pfStdCut(pfStdClean(String(f.name).replace(/\.[^.]+$/, '')), 34))).join('، ')}${it.F.length > 2 ? ' +' + (it.F.length - 2) : ''}</small>` : ''}</div>
     <div class="pem-a"><select class="in" data-pa="emWho" data-k="${it.k}" aria-label="المسؤول">${opt(it.w)}</select>${it.own ? `<button type="button" class="pem-x" data-pa="emDel" data-k="${it.k}" aria-label="حذف">✕</button>` : `<button type="button" class="pem-x" data-pa="emOff" data-k="${it.k}" aria-label="إخفاء" title="إخفاء هذا الشاهد">✕</button>`}${!it.rx ? `<label class="pem-dn"><input type="checkbox" data-pa="emDone" data-k="${it.k}"${it.ok ? ' checked' : ''}> متوفر</label>` : ''}</div></div>`;
   const groups = C.by === 'ind' ? pfStdList().map(z => [z.D.ic + ' ' + z.D.d, V.filter(it => it.x.D === z.D)]) : (sel ? [sel] : W).map(w => ['👤 ' + w, V.filter(it => pfWhoList(it.w).includes(w))]);
   const nOff = Object.keys(C.off).length;
@@ -132,30 +235,35 @@ function portEvmCard() {
       <label>المسؤول: <select class="in" data-pa="emSel"><option value="">الكل (${W.length})</option>${W.map(w => `<option value="${esc(w)}"${sel === w ? ' selected' : ''}>${esc(w)} (${L.filter(it => pfWhoList(it.w).includes(w)).length})</option>`).join('')}</select></label>
       <label class="pgp-pp"><input type="checkbox" data-pa="emMiss"${C.miss ? ' checked' : ''}> غير المتوفر فقط</label>${nOff ? `<button type="button" class="btn sm ghost" data-pa="emRestore">إظهار المخفي (${nOff})</button>` : ''}</div>
     ${groups.filter(g => g[1].length).map((g, gi) => `<details class="pem-g"${gi < 2 || sel ? ' open' : ''}><summary>${esc(g[0])} <small>${g[1].filter(i => i.ok).length}/${g[1].length}</small></summary>${g[1].map(row).join('')}</details>`).join('') || '<p class="pf-hint">لا شواهد مطلوبة بهذا التصفية.</p>'}
-    <details class="pem-add"><summary>➕ إضافة شاهد مطلوب خاص</summary><div class="pem-af"><select class="in" id="emAI">${X_IND_OPTS()}</select><input class="in" id="emAT" placeholder="الشاهد المطلوب (مثال: صور ورشة التخطيط الاستراتيجي)"><select class="in" id="emAW">${PF_EVM_ROLES.map(r => `<option>${esc(r)}</option>`).join('')}</select><button type="button" class="btn sm pri" data-pa="emAdd">إضافة</button></div></details>
+    <details class="pem-add"><summary>➕ إضافة شاهد مطلوب خاص</summary><div class="pem-af"><select class="in" id="emAI">${X_IND_OPTS()}</select><input class="in" id="emAT" placeholder="الشاهد المطلوب (مثال: صور ورشة التخطيط الاستراتيجي)"><input class="in" id="emAX" placeholder="أمثلة الشواهد (اختياري) — افصل بينها بـ ؛"><select class="in" id="emAW">${PF_EVM_ROLES.map(r => `<option>${esc(r)}</option>`).join('')}</select><button type="button" class="btn sm pri" data-pa="emAdd">إضافة</button></div></details>
+    <div class="pgp-o pem-cols"><b>أعمدة الجدول المطبوع:</b>${[['ex', 'أمثلة الشواهد'], ['ind', 'المؤشر'], ['dom', 'المجال'], ['due', 'الموعد'], ['st', 'الحالة']].map(z => `<label class="pgp-pp"><input type="checkbox" data-pa="emCol" data-c="${z[0]}"${C.cols[z[0]] ? ' checked' : ''}> ${z[1]}</label>`).join('')}</div>
     <div class="pgp-o"><label class="pgp-pp"><input type="checkbox" data-pa="emPP"${C.pp ? ' checked' : ''}> عند الطباعة: كل مسؤول في صفحة مستقلة</label></div>
     <div class="pst-rb"><b>🖨️ الشواهد المطلوبة حسب المسؤول</b><div><button type="button" class="btn sm pri" data-pa="emRep" data-o="pdf">📄 PDF</button><button type="button" class="btn sm pri" data-pa="emRep" data-o="word">📝 Word</button><button type="button" class="btn sm" data-pa="emRep" data-o="pv">👁 معاينة</button></div></div></div>`;
 }
 const X_IND_OPTS = () => pfStdList().map(z => `<optgroup label="${esc(z.D.d)}">${z.S.flatMap(S => S.I).map(i => `<option value="${i.id}">${esc(i.t)}</option>`).join('')}</optgroup>`).join('');
 function portEvmReport() {
   const C = pfEvmCfg(), L0 = pfEvmItems(), L = L0.filter(it => !C.miss || !it.ok), W = (C.sel ? [C.sel] : pfEvmWhos(L)).filter(w => L.some(it => pfWhoList(it.w).includes(w))), sub = `${esc(S.s.school || '')} — أُعدّت بتاريخ ${pfHij(Date.now())}`, pages = [];
-  const H1 = [H('م', { w: '4%' }), H('الشاهد المطلوب', { w: '34%' }), H('المؤشر', { w: '25%' }), H('المجال', { w: '12%' }), H('الموعد', { w: '13%' }), H('الحالة', { w: '12%' })];
+  const K = C.cols, CL = [['n', 'م', 4], ['t', 'الشاهد المطلوب', 25], K.ex && ['ex', 'أمثلة الشواهد', 33], K.ind && ['ind', 'المؤشر', 18], K.dom && ['dom', 'المجال', 9], K.due && ['due', 'الموعد', 10], K.st && ['st', 'الحالة', 8]].filter(Boolean), sw = CL.reduce((a, c) => a + c[2], 0), H1 = CL.map(c => H(c[1], { w: Math.round(c[2] / sw * 100) + '%' })), per = K.ex ? 7 : 12;
+  const cellOf = (c, it, i) => c === 'n' ? i : c === 't' ? { v: esc(it.t), b: true, al: 'right' } : c === 'ex' ? { v: it.ex ? it.ex.split(/\s*؛\s*/).filter(Boolean).map(z => '• ' + esc(z)).join('<br>') : '—', al: 'right', fs: '9pt' } : c === 'ind' ? { v: esc(it.x.t), al: 'right', fs: '9.5pt' } : c === 'dom' ? { v: esc(it.x.D.d), al: 'right', fs: '9.5pt' } : c === 'due' ? (it.due ? pfHij(it.due) : '—') : it.ok ? { v: 'متوفر', bg: '#dcfce7', color: '#166534', b: true } : { v: 'مطلوب', bg: '#fef3c7', color: '#92400e', b: true };
   let cur = '', n = 0; const flush = () => { if (cur) pages.push(cur); cur = ''; n = 0; };
-  W.forEach(w => { const R = L.filter(it => pfWhoList(it.w).includes(w)), ok = R.filter(it => it.ok).length; if (C.pp || n + 3 > 13) flush();
-    for (let k = 0; k < R.length; k += 12) { if (k) flush(); if (!cur) cur = title(C.sel ? `الشواهد المطلوبة — ${esc(w)}` : 'الشواهد المطلوبة حسب المسؤول', sub);
-      const part = R.slice(k, k + 12), head = [{ v: `المسؤول: ${esc(w)}${k ? ' (تابع)' : ''} — عدد الشواهد المطلوبة: ${pfNum(R.length)}، المتوفر منها: ${pfNum(ok)}`, cs: 6, b: true, bg: '#0f766e', color: '#ffffff', al: 'right', fs: '11pt' }];
-      cur += T([head, H1, ...part.map((it, i) => [k + i + 1, { v: esc(it.t), b: true, al: 'right' }, { v: esc(it.x.t), al: 'right', fs: '9.5pt' }, { v: esc(it.x.D.d), al: 'right', fs: '9.5pt' }, it.due ? pfHij(it.due) : '—', it.ok ? { v: 'متوفر', bg: '#dcfce7', color: '#166534', b: true } : { v: 'مطلوب', bg: '#fef3c7', color: '#92400e', b: true }])]) + sp(4); n += part.length + 2; } });
+  W.forEach(w => { const R = L.filter(it => pfWhoList(it.w).includes(w)), ok = R.filter(it => it.ok).length; if (C.pp || n + 3 > per + 1) flush();
+    for (let k = 0; k < R.length; k += per) { if (k) flush(); if (!cur) cur = title(C.sel ? `الشواهد المطلوبة — ${esc(w)}` : 'الشواهد المطلوبة حسب المسؤول', sub);
+      const part = R.slice(k, k + per), head = [{ v: `المسؤول: ${esc(w)}${k ? ' (تابع)' : ''} — عدد الشواهد المطلوبة: ${pfNum(R.length)}${K.st ? `، المتوفر منها: ${pfNum(ok)}` : ''}`, cs: CL.length, b: true, bg: '#0f766e', color: '#ffffff', al: 'right', fs: '11pt' }];
+      cur += T([head, H1, ...part.map((it, i) => CL.map(c => cellOf(c[0], it, k + i + 1)))]) + sp(4); n += part.length + 2; } });
   flush();
   return [{ land: true, pages: pages.length ? pages : [title('الشواهد المطلوبة', sub) + '<p class="ds">✅ كل الشواهد المطلوبة متوفرة.</p>'] }];
 }
-document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || !/^em(Who|By|Sel|Miss|PP|Done)$/.test(el.dataset.pa || '')) return; const C = pfEvmCfg(), a = el.dataset.pa, y = scrollY;
+document.addEventListener('change', e => { const el = e.target; if (TAB !== 'port' || !el.dataset || !/^em(Who|By|Sel|Miss|PP|Done|Col|Ex)$/.test(el.dataset.pa || '')) return; const C = pfEvmCfg(), a = el.dataset.pa, y = scrollY;
   if (a === 'emWho') { const it = PF_EVM[+String(el.dataset.k).slice(1)]; if (it && el.value === it[1]) delete C.who[el.dataset.k]; else C.who[el.dataset.k] = el.value; }
   if (a === 'emBy') C.by = el.value === 'ind' ? 'ind' : 'who'; if (a === 'emSel') C.sel = el.value; if (a === 'emMiss') C.miss = el.checked ? 1 : 0; if (a === 'emPP') C.pp = el.checked ? 1 : 0;
+  if (a === 'emCol') C.cols[el.dataset.c] = el.checked ? 1 : 0;
+  if (a === 'emEx') { const k = el.dataset.k, v = el.value.trim(), ad = C.add.find(z => z.k === k); if (ad) ad.ex = v; else { const i = +k.slice(1); if (v === (PF_EVM_EX[i] || '')) delete C.ex[k]; else C.ex[k] = v; } toast('✓ حُفظت الأمثلة'); }
   if (a === 'emDone') { C.done = C.done || {}; if (el.checked) C.done[el.dataset.k] = 1; else delete C.done[el.dataset.k]; }
   save(); render(); scrollTo(0, y); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-pa^="em"]'); if (!b || TAB !== 'port') return; const C = pfEvmCfg(), a = b.dataset.pa, y = scrollY;
   if (a === 'emOff') { C.off[b.dataset.k] = 1; save(); render(); scrollTo(0, y); toast('أُخفي الشاهد — يمكنك إظهاره من «إظهار المخفي»'); }
+  if (a === 'emExR') { delete C.ex[b.dataset.k]; save(); render(); scrollTo(0, y); toast('↺ استُعيدت الأمثلة المقترحة'); }
   if (a === 'emRestore') { C.off = {}; save(); render(); scrollTo(0, y); }
   if (a === 'emDel') { C.add = C.add.filter(z => z.k !== b.dataset.k); save(); render(); scrollTo(0, y); }
-  if (a === 'emAdd') { const t = (document.getElementById('emAT').value || '').trim(); if (!t) return toast('اكتب الشاهد المطلوب أولاً', true); C.add.push({ k: 'u' + Date.now().toString(36), id: document.getElementById('emAI').value, t, w: document.getElementById('emAW').value }); save(); render(); scrollTo(0, y); toast('➕ أُضيف الشاهد'); }
+  if (a === 'emAdd') { const t = (document.getElementById('emAT').value || '').trim(); if (!t) return toast('اكتب الشاهد المطلوب أولاً', true); C.add.push({ k: 'u' + Date.now().toString(36), id: document.getElementById('emAI').value, t, w: document.getElementById('emAW').value, ex: (document.getElementById('emAX').value || '').trim() }); save(); render(); scrollTo(0, y); toast('➕ أُضيف الشاهد'); }
   if (a === 'emRep') { const nm = fname('الشواهد المطلوبة' + (C.sel ? ' - ' + C.sel : ' حسب المسؤول')); pfOut(portEvmReport(), nm, b.dataset.o); } });

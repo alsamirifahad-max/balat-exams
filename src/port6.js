@@ -44,7 +44,7 @@ function portStaged(hero, body, card) {
   const nav = `<div class="pf-snav">${i0 > 0 ? `<button type="button" class="btn" data-pa="stage" data-k="${PF_STG[i0 - 1].k}">→ ${PF_STG[i0 - 1].t}</button>` : '<span></span>'}${i0 < PF_STG.length - 1 ? `<button type="button" class="btn pri" data-pa="stage" data-k="${PF_STG[i0 + 1].k}">${PF_STG[i0 + 1].t} ←</button>` : `<button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة الملف وطباعته</button>`}</div>`;
   return hero + bar + S0.cards.map(k => map[k] || '').join('') + nav;
 }
-function portGoCard(k) { const s = PF_STG.find(x => x.cards.includes(k)); if (s && s.k !== portStage()) { portSetStage(s.k); render(); } setTimeout(() => { const el = document.querySelector(`[data-pf="${k}"]`); if (el) { el.classList.remove('closed'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); }
+function portGoCard(k) { const s = PF_STG.find(x => x.cards.includes(k)); if (s && s.k !== portStage()) { portSetStage(s.k); render(); } setTimeout(() => { const el = document.querySelector(`[data-pf="${k}"]`); if (el) { el.classList.remove('closed'); try { if (el.classList.contains('acc')) ACC[accKey(el)] = true; } catch (e) {} el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); }
 
 /* ---------- ٢) بطاقة البرنامج والأثر ---------- */
 let PORT_PD = {};
