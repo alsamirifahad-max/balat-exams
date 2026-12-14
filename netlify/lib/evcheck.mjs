@@ -71,13 +71,13 @@ export async function evJudge(store, t, q, evDrop, now = Date.now()) {
   return { sv: m.sv, why: m.why };
 }
 
-/* جولة دورية: كل شاهد اكتمل ولم يُحكم عليه بعد (احتياطاً إن تعذّر الفحص لحظة الرفع) */
+/* جولة دورية احتياطية (كل ساعة): تقرأ فقط علامات «لم يُفحص بعد» — فإن لم توجد تنتهي فوراً بأقل استهلاك */
 export async function evSweep(store, evDrop, budgetMs = 20000) {
-  const t0 = Date.now(), { blobs } = await store.list({ prefix: 'evm/' }); let n = 0;
+  const t0 = Date.now(), { blobs } = await store.list({ prefix: 'evpend/' }); let n = 0;
   for (const x of blobs) {
     if (Date.now() - t0 > budgetMs) break;
-    const [, t, q] = x.key.split('/'); if (!t || !q) continue;
-    try { const r = await evJudge(store, t, q, evDrop); if (r) n++; } catch (e) { }
+    const [, t, q] = x.key.split('/'); if (!t || !q) { await store.delete(x.key); continue; }
+    try { const r = await evJudge(store, t, q, evDrop); const m = await store.get('evm/' + t + '/' + q, { type: 'json' }); if (r || !m || m.sv) { await store.delete(x.key); n++; } } catch (e) { }
   }
   return n;
 }
