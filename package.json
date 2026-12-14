@@ -4,6 +4,8 @@
   "type": "module",
   "description": "دوال Netlify للمزامنة — الواجهة في site/ ولا تحتاج بناء",
   "dependencies": {
-    "@netlify/blobs": "11.1.5"
+    "@netlify/blobs": "11.1.5",
+    "jpeg-js": "0.4.4",
+    "pngjs": "7.0.0"
   }
 }

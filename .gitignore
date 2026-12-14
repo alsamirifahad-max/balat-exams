@@ -2,3 +2,4 @@ tooling/node_modules/
 single/
 .netlify/
 *.log
+node_modules/

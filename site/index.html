@@ -9051,7 +9051,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797191829';
+var BUILD_ID = '1797256204';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -10784,7 +10784,7 @@ async function pfAdd(files, dom, prog) {
   let moved = 0; ex.forEach(x => { const dup = P.files.find(f => f.size === x.file.size && normName(f.name) === normName(x.file.name)) || P.files.find(f => f.size === x.file.size && x.m && x.m.was && x.m.was.includes(f.name)); if (dup) { x.dup = 1; dup.name = x.file.name; const fx = fixed.get(x.file); if (fx && (dup.dom !== fx.dom || dup.prog !== fx.prog)) { dup.dom = fx.dom; dup.prog = fx.prog; dup.auto = 0; dup.name = x.file.name; moved++; const dd = P.doms.find(y => y.id === fx.dom); if (dd && !dd.pub) dd.pub = pid(); } } });
   files = ex.filter(x => !x.dup).map(x => x.file); if (moved) toast(`↪️ نُقل ${moved} من الشواهد الموجودة إلى أماكنها الصحيحة`);
   let nSure = 0; const nAuto = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2)).length, nImg = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2) && pfIsImg(f)).length, rev = []; let k = 0;
-  if (nAuto) toast(nImg ? `🔎 أقرأ محتوى ${nAuto} ملفاً (منها ${nImg} صورة تُقرأ نصوصها)…` : '🪄 جارٍ قراءة الملفات وتصنيفها…');
+  if (nAuto) { const nf = nAuto === 1 ? 'ملف واحد' : nAuto === 2 ? 'ملفين' : nAuto <= 10 ? nAuto + ' ملفات' : nAuto + ' ملفاً', ni = nImg === nAuto ? (nAuto === 1 ? 'وهو صورة تُقرأ نصوصها' : 'كلها صور تُقرأ نصوصها') : nImg === 1 ? 'منها صورة واحدة تُقرأ نصوصها' : nImg === 2 ? 'منها صورتان تُقرأ نصوصهما' : 'منها ' + nImg + (nImg <= 10 ? ' صور' : ' صورة') + ' تُقرأ نصوصها'; toast(nImg ? `🔎 أقرأ محتوى ${nf} (${ni})…` : '🪄 جارٍ قراءة الملفات وتصنيفها…'); }
   for (const file of files) { if (file.size > 150 * 1024 * 1024) { big.push(file.name); continue; }
     let D = dom, pr = prog, auto = 0, txt = '', conf = 3, why = '';
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
@@ -14278,11 +14278,11 @@ function pfEvmWaText(w) {
   return ['السلام عليكم ورحمة الله وبركاته', `المكرم/ ${w} — وفقه الله`, '', 'نأمل التكرم بتوفير شواهد التقويم المدرسي التالية بجميع عناصرها:', ...L, ...(tok ? ['', '📎 لرفع الشواهد مباشرة (رابط خاص بكم):', pfEvmUrl(tok)] : []), '', `شاكرين تعاونكم — إدارة ${S.s.school || 'المدرسة'}`].join('\n');
 }
 /* ---------- رابط المسؤول: نشر قائمته، واستلام ما يرفعه ---------- */
-function pfEvmPayload(w) { const L = pfEvmOf(pfEvmItems(), w); return { v: 1, school: S.s.school || '', who: w, at: Date.now(), asg: pfEvmCfg().asgOn ? pfEvmAsgText(w) : '', items: L.map(it => ({ k: it.k, t: it.t, ex: pfEvmExL(it.ex), ind: it.x.t, due: it.due ? pfHij(it.due) : '', ok: it.ok ? 1 : 0, doc: it.doc || '' })) }; }
+function pfEvmPayload(w) { const L = pfEvmOf(pfEvmItems(), w); return { v: 1, school: S.s.school || '', who: w, at: Date.now(), asg: pfEvmCfg().asgOn ? pfEvmAsgText(w) : '', cfg: { rev: pfEvmCfg().rev, autoRet: pfEvmCfg().autoRet ? 1 : 0 }, items: L.map(it => ({ k: it.k, t: it.t, ex: pfEvmExL(it.ex), ind: it.x.t, due: it.due ? pfHij(it.due) : '', ok: it.ok ? 1 : 0, doc: it.doc || '' })) }; }
 function pfEvmCopy(u, w) { try { navigator.clipboard.writeText(u).then(() => toast('🔗 نُسخ رابط ' + w + ' — أرسله له'), () => toast('اضغط «نسخ» أو «مشاركة» تحت اسم المسؤول')); } catch (e) { } }
 let EVM_PT = null, EVM_PULL = 0, EVM_BUSY = false;
 async function pfEvmPush(only) { if (!Object.keys(pfEvmCfg().tok).length) return true; const C = pfEvmCfg(), c = pfCode(); if (!c || !navigator.onLine) return false; let all = true, ch = false;
-  for (const [w, t] of Object.entries(C.tok)) { if (only && w !== only) continue; const d = pfEvmPayload(w), h = JSON.stringify([d.asg, d.items]); if (!only && C.ph[w] === h) continue;
+  for (const [w, t] of Object.entries(C.tok)) { if (only && w !== only) continue; const d = pfEvmPayload(w), h = JSON.stringify([d.asg, d.items, d.cfg]); if (!only && C.ph[w] === h) continue;
     try { const r = await fetch('/api/sync?evt=' + t, { method: 'PUT', headers: { 'x-code': c, 'content-type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw 0; C.ph[w] = h; ch = true; } catch (e) { all = false; } }
   if (ch) save(); return all; }
 const pfEvmPushSoon = () => { if (!Object.keys(pfEvmCfg().tok).length) return; clearTimeout(EVM_PT); EVM_PT = setTimeout(() => pfEvmPush(), 2500); };
@@ -14293,7 +14293,7 @@ async function pfEvmAddLinked(files, k, meta) { const P = PO(), C = pfEvmCfg(), 
 let EVM_IN = [], EVM_SIG = '', EVM_URL = {}, EVM_RET = '';
 const pfEvmWho = t => { const C = pfEvmCfg(); return Object.keys(C.tok).find(z => C.tok[z] === t) || ''; };
 async function pfEvmFetch(q) { const g = await fetch(`/api/sync?evg=${q.tok}&q=${q.q}`, { headers: { 'x-code': pfCode() }, cache: 'no-store' }); if (!g.ok) { if (g.status === 404 || g.status === 410) EVM_IN = EVM_IN.filter(z => z.q !== q.q); return null; } const b = await g.blob(); return new File([b], q.name || 'شاهد', { type: q.type || b.type || '' }); }
-async function pfEvmApprove(q, quiet, f0) { const C = pfEvmCfg(), c = pfCode(); if (!c) return false;
+async function pfEvmApprove(q, quiet, f0) { const C = pfEvmCfg(), c = pfCode(); if (!c) return false; if (!(await pfEvmClaim(q))) { if (!quiet) toast('هذا الشاهد يُعالَج الآن على جهاز آخر', true); return false; }
   try { const f = f0 || await pfEvmFetch(q); if (!f) return false; const P = PO(), before = new Set(P.files.map(z => z.id)); await pfEvmAddLinked([f], q.k, { evq: q.q, evt: q.tok, evs: q.s }); if (q.h) { C.hh = C.hh || {}; C.hh[q.h] = Date.now(); }
     const xr = await fetch(`/api/sync?evx=${q.tok}&q=${q.q}&ok=1`, { method: 'DELETE', headers: { 'x-code': c } }); EVM_IN = EVM_IN.filter(z => z.q !== q.q);
     /* حذفه المسؤول أثناء الاعتماد: يُنقل إلى سلة المحذوفات */ try { if ((await xr.json()).gone) { const ids = P.files.filter(z => !before.has(z.id) && z.evq === q.q).map(z => z.id); if (ids.length) pfTrash(ids, true); return false; } } catch (e) { }
@@ -14303,6 +14303,10 @@ async function pfEvmReturn(q, note, quiet) { const c = pfCode(); if (!c) return;
   try { const r = await fetch(`/api/sync?evr=${q.tok}&q=${q.q}&note=${encodeURIComponent(note || '')}`, { method: 'POST', headers: { 'x-code': c } }); if (!r.ok && r.status !== 404) throw 0; EVM_IN = EVM_IN.filter(z => z.q !== q.q); EVM_RET = ''; if (quiet) return; render(); toast('↩️ أُعيد الشاهد — تظهر ملاحظتك للمسؤول في صفحته'); } catch (e) { toast('تعذّرت الإعادة — تحقق من الاتصال', true); } }
 /* ---------- 🤖 الاعتماد الآلي الذكي: فحص دقيق لكل وارد، ولا يُعتمد إلا ما اجتاز كل الفحوص ---------- */
 const EVM_CHK = {};
+const pfEvmDev = () => { try { let d = localStorage.getItem('evdev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('evdev', d); } return d; } catch (e) { return 'd0'; } };
+/* قفل المعالجة: يُعالَج كل شاهد على جهاز واحد فقط */
+async function pfEvmClaim(q) { try { const r = await fetch(`/api/sync?evclaim=${q.tok}&q=${q.q}&dev=${pfEvmDev()}`, { method: 'POST', headers: { 'x-code': pfCode() } }); return r.ok; } catch (e) { return false; } }
+const pfEvmHold = (q, why) => fetch(`/api/sync?evhold=${q.tok}&q=${q.q}&why=${encodeURIComponent(why || '')}`, { method: 'POST', headers: { 'x-code': pfCode() } }).catch(() => { });
 async function pfEvmHash(f) { try { const d = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 40); } catch (e) { return ''; } }
 async function pfEvmImgQA(f) { let bm; try { bm = await createImageBitmap(f); } catch (e) { return { bad: 'الصورة تالفة أو لا تُفتح' }; }
   const w = bm.width, h = bm.height, sc = Math.min(1, 400 / Math.max(w, h)), cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc)), c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d'); x.drawImage(bm, 0, 0, cw, ch); try { bm.close(); } catch (e) { }
@@ -14325,28 +14329,36 @@ async function pfEvmCheck(q, f) {
   const h = await pfEvmHash(f); q.h = h; if (h && (C.hh || {})[h]) return { bad: 'مكرر — سبق اعتماد الملف نفسه', dup: 1 };
   /* ٣) جودة الصورة */
   if (/^image\//.test(f.type)) { const Q = await pfEvmImgQA(f); if (Q.bad) return { bad: Q.bad }; why.push(...Q.warn); }
-  /* ٤) القراءة الضوئية: البيانات الشخصية، ومطابقة المحتوى للبند */
+  return pfEvmTextCheck(q, f, it, why); }
+/* القراءة الضوئية على الجهاز: البيانات الشخصية، ومطابقة المحتوى لبنده */
+async function pfEvmTextCheck(q, f, it, why = []) {
   let tx = ''; try { tx = await pfReadText(f); } catch (e) { }
   const pii = pfPersonal({ name: '', txt: tx }); if (pii) why.push('قد يحتوي ' + pii);
   const nt = normName(tx); if (it && nt.replace(/\s/g, '').length > 120 && it.rx && !it.rx.test(nt)) { const ot = PF_EVM.map((r0, i) => ({ k: 'e' + i, t: r0[2], rx: r0[3] })).filter(o => o.k !== q.k && pfStdHits(o.rx, nt) >= 2); if (ot.length) why.push('محتواه أقرب إلى: «' + ot[0].t + '»'); }
   if (!it) why.push('البند لم يعد ضمن الشواهد المطلوبة');
   return { why, tx }; }
 async function pfEvmSmart(Q) { const C = pfEvmCfg(), mode = C.rev; let a = 0, rt = 0, hd = 0; const log = (q, act, why) => { C.alog = [{ at: Date.now(), w: q.w, k: q.k, s: q.s, name: q.name, act, why: why || '' }, ...(C.alog || [])].slice(0, 120); };
-  for (const q of Q.slice(0, 8)) { if (EVM_CHK[q.q] && EVM_CHK[q.q].held) continue; const f = await pfEvmFetch(q); if (!f) continue; const R = await pfEvmCheck(q, f);
+  for (const q of Q.slice(0, 8)) { if (EVM_CHK[q.q] && EVM_CHK[q.q].held) continue;
+    if (q.sv === 'hold') { EVM_CHK[q.q] = { held: 1, why: [q.why || 'يحتاج مراجعتك'] }; continue; }
+    if (!(await pfEvmClaim(q))) continue; const f = await pfEvmFetch(q); if (!f) continue;
+    const R = q.sv === 'ok' ? await pfEvmTextCheck(q, f, pfEvmItems().find(z => z.k === q.k), []) : await pfEvmCheck(q, f);
+    if (q.sv === 'ok' && R.why.length) { EVM_CHK[q.q] = { held: 1, why: R.why }; pfEvmHold(q, R.why.join('، ')); log(q, 'held', R.why.join('، ')); hd++; continue; }
     if (R.bad) { if (C.autoRet) { await pfEvmReturn(q, R.bad + ' — يُرجى رفع بديل مناسب', true); log(q, 'ret', R.bad); rt++; } else { EVM_CHK[q.q] = { held: 1, why: [R.bad] }; log(q, 'held', R.bad); hd++; } continue; }
-    if (R.why.length) { EVM_CHK[q.q] = { held: 1, why: R.why }; log(q, 'held', R.why.join('، ')); hd++; continue; }
+    if (R.why.length) { EVM_CHK[q.q] = { held: 1, why: R.why }; pfEvmHold(q, R.why.join('، ')); log(q, 'held', R.why.join('، ')); hd++; continue; }
     if (await pfEvmApprove(q, true, f)) { log(q, 'auto'); a++; } }
   if (a || rt || hd) { save(); render(); toast(`🤖 الاعتماد الذكي: ${a ? `اعتُمد ${a} آلياً` : ''}${rt ? `${a ? ' · ' : ''}أُعيد ${rt} معيب` : ''}${hd ? `${a || rt ? ' · ' : ''}${hd} بانتظار مراجعتك` : ''}`); } }
 async function pfEvmPull(force) { const C = pfEvmCfg(), c = pfCode(), toks = Object.values(C.tok); if (!c || !toks.length || EVM_BUSY || !navigator.onLine || typeof TAB === 'undefined' || TAB !== 'port') return; if (!force && Date.now() - EVM_PULL < 60e3) return; EVM_PULL = Date.now(); EVM_BUSY = true;
   try { const r = await fetch('/api/sync?evq=' + toks.join(','), { headers: { 'x-code': c }, cache: 'no-store' }); if (!r.ok) return; const J = await r.json(), Q = (J.items || []).map(q => Object.assign(q, { w: pfEvmWho(q.tok) })).sort((a, b) => a.at - b.at);
     { let ch = false; Object.entries(J.acks || {}).forEach(([t, at]) => { const w = pfEvmWho(t); if (w && C.ack[w] !== at) { C.ack[w] = at; ch = true; toast('✅ ' + w + ' اطّلع على التكليف'); } }); if (ch) save(); }
+    /* قرارات الخادم (إعادة المعيب آلياً والموقع مغلق) تُضاف إلى السجل */
+    { const L0 = (J.logs || []).filter(z => z.at > (C.lsAt || 0)).sort((a, b) => a.at - b.at); if (L0.length) { L0.forEach(z => { C.alog = [{ at: z.at, w: pfEvmWho(z.tok), k: z.k, s: z.s, name: z.name, act: z.act, why: (z.why || '') + ' (على الخادم)' }, ...(C.alog || [])].slice(0, 120); }); C.lsAt = L0[L0.length - 1].at; save(); render(); } }
     /* طلبات الحذف أو الاستبدال لشواهد معتمدة: تُنقل إلى سلة المحذوفات (قابلة للاسترجاع) ويُحدَّث ربطها */
     { const got = {}; for (const d of (J.dels || [])) { const P = PO(), w = pfEvmWho(d.tok), F = P.files.filter(f => f.evq === d.q); if (F.length) { F.forEach(f => { Object.keys(C.link).forEach(k => { C.link[k] = (C.link[k] || []).filter(id => id !== f.id); }); if (f.evs >= 0 && f.evk && !P.files.some(o => o !== f && o.evk === f.evk && o.evs === f.evs)) { const sb = (C.sub || {})[f.evk]; if (sb) delete sb[f.evs]; } }); pfTrash(F.map(f => f.id), true); C.alog = [{ at: Date.now(), w, k: F[0].evk, s: F[0].evs, name: F[0].name, act: 'del', why: 'بطلب من المسؤول (حذف أو استبدال)' }, ...(C.alog || [])].slice(0, 120); got[w] = (got[w] || 0) + F.length; }
       try { await fetch(`/api/sync?evdok=${d.tok}&q=${d.q}`, { method: 'POST', headers: { 'x-code': c } }); } catch (e) { } }
       const G = Object.entries(got); if (G.length) { save(); render(); toast('🗑 حُذفت شواهد بطلب من: ' + G.map(([w, n]) => `${w} (${n})`).join('، ') + ' — تجدها في سلة المحذوفات'); } }
     if (C.rev === 2) { EVM_IN = Q; await pfEvmSmart(Q); EVM_IN = EVM_IN.filter(z => Q.some(q => q.q === z.q)); const sig = EVM_IN.map(q => q.q).join(','); if (sig !== EVM_SIG) { EVM_SIG = sig; render(); } return; }
     if (!C.rev) { const got = {}; for (const q of Q.slice(0, 30)) if (await pfEvmApprove(q, true)) got[q.w] = (got[q.w] || 0) + 1; const G = Object.entries(got); if (G.length) { render(); toast('📥 وصلت شواهد جديدة من: ' + G.map(([w, n]) => `${w} (${n})`).join('، ') + ' — اعتُمدت ورُبطت ببنودها تلقائياً'); } EVM_IN = []; return; }
-    const sig = Q.map(q => q.q).join(','), nw = Q.filter(q => !EVM_IN.some(z => z.q === q.q)).length; EVM_IN = Q;
+    Q.forEach(q => { if (q.sv === 'hold' && q.why && !EVM_CHK[q.q]) EVM_CHK[q.q] = { held: 1, why: [q.why] }; }); const sig = Q.map(q => q.q).join(','), nw = Q.filter(q => !EVM_IN.some(z => z.q === q.q)).length; EVM_IN = Q;
     if (sig !== EVM_SIG) { EVM_SIG = sig; render(); if (nw) toast(`📥 ${nw === 1 ? 'شاهد جديد' : nw === 2 ? 'شاهدان جديدان' : nw + ' شواهد جديدة'} بانتظار مراجعتك في «الشواهد المطلوبة والتكليفات»`); }
   } catch (e) { } finally { EVM_BUSY = false; } }
 /* معاينات مصغّرة للوارد (تُحمَّل مرة واحدة) */
@@ -14362,7 +14374,7 @@ function pfEvmInbox(L) { const C = pfEvmCfg(); if (!Object.keys(C.tok).length) r
       ${EVM_RET === q.q ? `<div class="pem-rf"><select class="in" data-pa="emRtS" data-q="${q.q}"><option value="">اختر سبب الإعادة…</option>${RS.map(z => `<option>${esc(z)}</option>`).join('')}</select><input class="in" id="emRtN" placeholder="أو اكتب ملاحظتك للمسؤول"><button type="button" class="btn sm pri" data-pa="emRtGo" data-q="${q.q}">إرسال الإعادة</button></div>` : ''}</div>`; };
   setTimeout(pfEvmThumbs, 0);
   return `<details class="pem-in"${EVM_IN.length ? ' open' : ''}><summary>📥 الوارد من المسؤولين للمراجعة ${EVM_IN.length ? `<b class="pem-inb">${EVM_IN.length}</b>` : '<small>لا جديد</small>'}</summary>
-    <div class="pem-dd pem-dg"><b>طريقة الاعتماد:</b><select class="in" data-pa="emRevM"><option value="2"${C.rev === 2 ? ' selected' : ''}>🤖 آلي ذكي بعد الفحص (موصى به)</option><option value="1"${C.rev === 1 ? ' selected' : ''}>👤 يدوي: أراجع كل وارد بنفسي</option><option value="0"${!C.rev ? ' selected' : ''}>⚡ آلي دون فحص</option></select>${C.rev === 2 ? `<label class="pgp-pp"><input type="checkbox" data-pa="emAutoRet"${C.autoRet ? ' checked' : ''}> إعادة المعيب قطعاً للمسؤول آلياً (تالف، فارغ، مكرر) مع ملاحظة</label><small>يُعتمد آلياً ما اجتاز كل الفحوص: سلامة الملف، وعدم التكرار، ووضوح الصورة وإضاءتها، وخلوه من البيانات الشخصية، ومطابقة محتواه المقروء لبنده. وما فيه شك يبقى هنا لمراجعتك مع سببه.</small>` : ''}</div>
+    <div class="pem-dd pem-dg"><b>طريقة الاعتماد:</b><select class="in" data-pa="emRevM"><option value="2"${C.rev === 2 ? ' selected' : ''}>🤖 آلي ذكي بعد الفحص (موصى به)</option><option value="1"${C.rev === 1 ? ' selected' : ''}>👤 يدوي: أراجع كل وارد بنفسي</option><option value="0"${!C.rev ? ' selected' : ''}>⚡ آلي دون فحص</option></select>${C.rev === 2 ? `<label class="pgp-pp"><input type="checkbox" data-pa="emAutoRet"${C.autoRet ? ' checked' : ''}> إعادة المعيب قطعاً للمسؤول آلياً (تالف، فارغ، مكرر) مع ملاحظة</label><small>يعمل الفحص على مرحلتين: <b>على الخادم فور الرفع وعلى مدار الساعة</b> (سلامة الملف، والتكرار، ووضوح الصورة وإضاءتها) فيعرف المسؤول النتيجة فوراً ولو كان الموقع مغلقاً، ثم <b>على جهازك عند فتحه</b> (قراءة النصوص لكشف البيانات الشخصية ومطابقة البند) قبل دخول الملف إلى ملف الإنجاز. وما فيه شك يبقى هنا لمراجعتك مع سببه، ويُعالَج كل ملف على جهاز واحد فقط.</small>` : ''}</div>
     ${EVM_IN.length ? `<p class="hint">اعتمد السليم ليدخل ملف الإنجاز ويُربط ببنده، وأعِد غير المناسب بملاحظة تظهر للمسؤول بالأحمر في صفحته.</p>${EVM_IN.length > 1 ? `<button type="button" class="btn sm" data-pa="emApAll">✅ اعتماد الكل (${EVM_IN.length})</button>` : ''}${EVM_IN.map(row).join('')}` : `<p class="hint">ستظهر هنا الشواهد التي يرفعها المسؤولون من روابطهم.${C.rev ? '' : ' (الاعتماد التلقائي مفعّل)'}</p>`}<button type="button" class="btn sm ghost" data-pa="emPull">🔄 تحديث الآن</button>${(C.alog || []).length ? `<details class="pem-log"><summary>🧾 سجل الاعتماد والحذف (${C.alog.length})</summary>${C.alog.slice(0, 40).map(z => `<div class="pem-lg ${z.act}"><b>${z.act === 'auto' ? '✅ اعتُمد آلياً' : z.act === 'ret' ? '↩️ أُعيد آلياً' : z.act === 'del' ? '🗑 حُذف' : '⏸ أُوقف للمراجعة'}</b> · ${esc(String(z.name || '').replace(/\.[^.]+$/, ''))}<small>${esc(z.w || '')} · ${pfHij(z.at)}${z.why ? ' · ' + esc(z.why) : ''}</small></div>`).join('')}</details>` : ''}</details>`; }
 /* تذكير ذكي: العناصر الناقصة فقط */
 function pfEvmRemind(w) { const C = pfEvmCfg(), R = pfEvmOf(pfEvmItems(), w), tok = C.tok[w], L = [];

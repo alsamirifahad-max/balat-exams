@@ -312,7 +312,7 @@ async function pfAdd(files, dom, prog) {
   let moved = 0; ex.forEach(x => { const dup = P.files.find(f => f.size === x.file.size && normName(f.name) === normName(x.file.name)) || P.files.find(f => f.size === x.file.size && x.m && x.m.was && x.m.was.includes(f.name)); if (dup) { x.dup = 1; dup.name = x.file.name; const fx = fixed.get(x.file); if (fx && (dup.dom !== fx.dom || dup.prog !== fx.prog)) { dup.dom = fx.dom; dup.prog = fx.prog; dup.auto = 0; dup.name = x.file.name; moved++; const dd = P.doms.find(y => y.id === fx.dom); if (dd && !dd.pub) dd.pub = pid(); } } });
   files = ex.filter(x => !x.dup).map(x => x.file); if (moved) toast(`↪️ نُقل ${moved} من الشواهد الموجودة إلى أماكنها الصحيحة`);
   let nSure = 0; const nAuto = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2)).length, nImg = files.filter(f => !fixed.has(f) && (dom === 'auto' || prog === -2) && pfIsImg(f)).length, rev = []; let k = 0;
-  if (nAuto) toast(nImg ? `🔎 أقرأ محتوى ${nAuto} ملفاً (منها ${nImg} صورة تُقرأ نصوصها)…` : '🪄 جارٍ قراءة الملفات وتصنيفها…');
+  if (nAuto) { const nf = nAuto === 1 ? 'ملف واحد' : nAuto === 2 ? 'ملفين' : nAuto <= 10 ? nAuto + ' ملفات' : nAuto + ' ملفاً', ni = nImg === nAuto ? (nAuto === 1 ? 'وهو صورة تُقرأ نصوصها' : 'كلها صور تُقرأ نصوصها') : nImg === 1 ? 'منها صورة واحدة تُقرأ نصوصها' : nImg === 2 ? 'منها صورتان تُقرأ نصوصهما' : 'منها ' + nImg + (nImg <= 10 ? ' صور' : ' صورة') + ' تُقرأ نصوصها'; toast(nImg ? `🔎 أقرأ محتوى ${nf} (${ni})…` : '🪄 جارٍ قراءة الملفات وتصنيفها…'); }
   for (const file of files) { if (file.size > 150 * 1024 * 1024) { big.push(file.name); continue; }
     let D = dom, pr = prog, auto = 0, txt = '', conf = 3, why = '';
     if (fixed.has(file)) { D = fixed.get(file).dom; pr = fixed.get(file).prog; }
