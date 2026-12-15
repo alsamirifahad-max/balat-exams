@@ -152,7 +152,7 @@ const pfIniSvUrl = o => PF_ORIGIN() + '/api/sync?svp=' + o.x.sv;
 /* ---------- الواجهة: بطاقة «⭐ مبادرات المدرسة النوعية» ---------- */
 function portIniCard() {
   const R = pfIniRank(), D = portDoms(), ideas = pfIniIdeas();
-  setTimeout(() => { if (pfIniSyncEvm()) save(); pfIniSvPull(); if (R.some(r => r.o.x.sv)) portQRLib().catch(() => { }); }, 0);
+  setTimeout(() => { try { pfIniScanOld(); } catch (e) { } if (pfIniSyncEvm()) save(); pfIniSvPull(); if (R.some(r => r.o.x.sv)) portQRLib().catch(() => { }); }, 0);
   const byD = D.map(d => ({ d, n: R.filter(r => r.o.d.id === d.id).length })), none = byD.filter(z => !z.n);
   const cnt = PF_INI_ST.map(s => R.filter(r => r.st.k === s[0]).length), top = R.filter(r => r.show).slice(0, 5).map(r => r.o.x.id);
   const add = `<div class="pnv-add"><input class="in" id="pnvNew" placeholder="✍️ اكتب اسم المبادرة فقط — مثال: مبادرة «قارئ المستقبل» لتحسين مهارات القراءة" autocomplete="off"><button type="button" class="btn pri" data-ia="new">＋ إضافة المبادرة</button></div>
@@ -282,10 +282,49 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 { const s = PF_STG.find(z => z.k === 'dom'); if (s && !s.cards.includes('ini')) s.cards.splice(Math.max(0, s.cards.indexOf('doms') + 1), 0, 'ini'); }
 if (!PF_SECS.some(z => z[0] === 'ini')) { const i = PF_SECS.findIndex(z => z[0] === 'story'); PF_SECS.splice(i < 0 ? PF_SECS.length - 1 : i, 0, ['ini', 'مبادراتنا النوعية']); }
 if (!PF_ORD.some(z => z[0] === 'ini')) { const i = PF_ORD.findIndex(z => z[0] === 'gal'); PF_ORD.splice(i < 0 ? PF_ORD.length - 1 : i + 1, 0, ['ini', 'مبادراتنا النوعية']); }
-if (typeof portCards12 === 'function') { const _c12 = portCards12; portCards12 = function (st, map, card) { _c12.apply(this, arguments); if (st === 'dom') { const n = pfIniAll().length; map.ini = card('ini', '⭐ مبادرات المدرسة النوعية' + (n ? ` <small class="pnv-n">${n}</small>` : ''), portIniCard(), 'اكتب اسم المبادرة فقط — ويستكمل النظام مجالها ومؤشرها وأهدافها وقياسها وشواهدها واستبانتها ودورة حياتها ونموذجها الرسمي آلياً'); } }; }
+if (typeof portCards12 === 'function') { const _c12 = portCards12; portCards12 = function (st, map, card) { _c12.apply(this, arguments); setTimeout(() => { try { pfIniScanOld(); } catch (e) { } }, 0); if (st === 'dom') { const n = pfIniAll().length; map.ini = card('ini', '⭐ مبادرات المدرسة النوعية' + (n ? ` <small class="pnv-n">${n}</small>` : ''), portIniCard(), 'اكتب اسم المبادرة فقط — ويستكمل النظام مجالها ومؤشرها وأهدافها وقياسها وشواهدها واستبانتها ودورة حياتها ونموذجها الرسمي آلياً'); } }; }
 /* شارة المبادرات في بطاقة كل مجال، ونجمة على اسم المبادرة بين البرامج */
 if (typeof portDomCard === 'function') { const _dc = portDomCard; portDomCard = function (d, di) { let h = _dc.apply(this, arguments); try { const n = d.pr.filter(p => p && p.ini && (p.t || '').trim()).length;
   if (n) h = h.replace(`<b>${esc(d.t)}</b>`, `<b>${esc(d.t)}</b><span class="pnv-db" title="مبادرات نوعية في هذا المجال">⭐ ${n}</span>`);
   d.pr.forEach((p, pi) => { if (p && p.ini) h = h.replace(`<input class="in" data-pk="doms.${di}.pr.${pi}.t"`, `<input class="in pnv-it" title="⭐ مبادرة نوعية" data-pk="doms.${di}.pr.${pi}.t"`); }); } catch (e) { } return h; }; }
 /* البرامج في صفحات المجالات: نجمة قبل اسم المبادرة */
 if (typeof portDomInfo === 'function') { const _di = portDomInfo; portDomInfo = function (d) { const L = _di.apply(this, arguments); try { const T = d.pr.filter(p => p && p.ini && (p.t || '').trim()).map(p => esc(p.t)); if (!T.length) return L; return L.map(h => T.reduce((a, t) => a.split('>' + t + '<').join('>⭐ ' + t + '<'), h)); } catch (e) { return L; } }; }
+
+/* ---------- اكتشاف المبادرات من الملفات المرفوعة (آلياً) ----------
+   ملف يخص مبادرة قائمة ← يُنقل إليها. ملف عنوانه «مبادرة …» ولا مقابل له ← تُنشأ المبادرة ويُوضع فيها،
+   ثم يستكمل النظام كل شيء آلياً. لا يمس ما وضعته أنت يدوياً. */
+const PF_INI_STOP = new Set(['مبادره', 'مبادرات', 'لتحسين', 'تحسين', 'لتعزيز', 'تعزيز', 'في', 'من', 'الى', 'على', 'علي', 'عن', 'مع', 'و', 'ل', 'ال', 'المدرسه', 'مدرسه', 'الطلاب', 'طلاب', 'برنامج', 'شواهد', 'صور', 'تقرير', 'خطه', 'كشف', 'حضور', 'ختامي', 'تنفيذ', 'نموذج', 'استماره', 'للعام', 'العام', 'الدراسي', 'الفصل', 'الاول', 'الثاني', 'الثالث', 'هـ', 'ه']);
+const pfIniTok = t => normName(t).replace(/[^؀-ۿ\s]/g, ' ').split(/\s+/).map(w => w.replace(/^(و|ب|ل)(?=ال)/, '')).filter(w => w.length > 1 && !PF_INI_STOP.has(w));
+/* عنوان المبادرة من اسم الملف أو من أول سطور محتواه */
+function pfIniTitleOf(f) {
+  const clean = s => String(s || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_\-–—]+/g, ' ').replace(/[\d٠-٩]+([\/.\-][\d٠-٩]+)*/g, ' ').replace(/\s+/g, ' ').trim();
+  const pick = s => { const m = clean(s).match(/(?:^|[\s«"“(])مبادر[ةه]\s*[«"“(]?\s*([^»"”)\n.،,؛:]{3,60})/); if (!m || /^(الخاص|التي|الذي|المذكور|المقترح|الحالي|هذه|هذا|وزار|الوزار|المدرس|مدرس|تم|سيتم|رقم|بعنوان$)/.test(normName(m[1]).trim())) return ''; let t = m[1].replace(/\s+(صور|تقرير|شواهد|خطة|كشف|حضور|ختامي|تنفيذ|نموذج)(\s.*)?$/, '').trim(); const w = pfIniTok(t); return w.length >= 1 && t.length >= 3 ? 'مبادرة ' + t : ''; };
+  const t = pick(f.name) || pick(String(f.txt || '').slice(0, 150)); return t && !/وزار|رؤيه|رؤية|تنميه القدرات|تنمية القدرات|الوطني[هة]? لل|الاكاديمي/.test(t) ? t : '';
+}
+/* مدى انتماء ملف لمبادرة قائمة (٠..١) */
+function pfIniMatch(f, o) { const K = pfIniTok(o.p.t); if (!K.length) return 0; const T = new Set(pfIniTok((f.name || '') + ' ' + String(f.txt || '').slice(0, 1500))); const a = K.filter(k => T.has(k)).length / K.length;
+  /* أو: عنوان «مبادرة …» في الملف كلماته كلها ضمن اسم المبادرة (مثل «قارئ المستقبل» ↔ «مبادرة قارئ المستقبل لتحسين…») */
+  const t = pfIniTitleOf(f), W = t ? pfIniTok(t) : [], KS = new Set(K), b = W.length >= 1 && W.every(w => KS.has(w)) ? Math.max(0.7, W.length / K.length) : 0; return Math.max(a, b); }
+function pfIniFromFiles(L) {
+  const made = [], moved = []; if (!L || !L.length) return { made, moved };
+  const byT = new Map();
+  L.forEach(f => { if (f.auto === 0 && (f.conf || 0) >= 3) return; /* وضعته يدوياً */
+    const I = pfIniAll(); let best = null, bs = 0; I.forEach(o => { const s = pfIniMatch(f, o); if (s > bs) { bs = s; best = o; } });
+    if (best && bs >= 0.67) { if (f.dom !== best.d.id || f.prog !== best.pi) { f.dom = best.d.id; f.prog = best.pi; f.auto = 1; f.conf = 2; moved.push([f, best]); } return; }
+    const t = pfIniTitleOf(f); if (!t) return; const k = pfIniTok(t).join(' '); if (!byT.has(k)) byT.set(k, { t, F: [] }); byT.get(k).F.push(f); });
+  L.forEach(f => { f.iniC = String(f.txt || '').trim() || !/^image\//.test(f.type || '') ? 2 : 1; });
+  byT.forEach(({ t, F }) => { const ex = pfIniAll().find(o => pfIniTok(o.p.t).join(' ') === pfIniTok(t).join(' ')); let o = ex;
+    if (!o) { const r = pfIniCreate(t, 'u'); if (!r) return; r.x.by = 'f'; o = pfIniFind(r.x.id); if (!o) return; made.push(o); }
+    F.forEach(f => { f.dom = o.d.id; f.prog = o.pi; f.auto = 1; f.conf = 2; moved.push([f, o]); }); });
+  /* مرور ثانٍ: ملفات الدفعة نفسها التي تخص مبادرة أُنشئت للتو */
+  if (made.length) L.forEach(f => { if ((f.auto === 0 && (f.conf || 0) >= 3) || moved.some(z => z[0] === f)) return; const o = made.find(o => pfIniMatch(f, o) >= 0.67); if (o) { f.dom = o.d.id; f.prog = o.pi; f.auto = 1; f.conf = 2; moved.push([f, o]); } });
+  if (made.length || moved.length) { try { pfIniSyncEvm(); } catch (e) { } }
+  return { made, moved };
+}
+if (typeof pfAdd === 'function') { const _pa = pfAdd; pfAdd = async function (files, dom, prog) {
+  const P = PO(), before = new Set((P.files || []).map(f => f.id)); const r = await _pa.apply(this, arguments);
+  try { if (dom === 'auto' || dom == null || dom === '') { const L = (P.files || []).filter(f => !before.has(f.id)); const R = pfIniFromFiles(L);
+    if (R.made.length || R.moved.length) { save(); setTimeout(() => { try { toast(R.made.length ? `⭐ اكتشفتُ ${R.made.length === 1 ? 'مبادرة جديدة' : R.made.length === 2 ? 'مبادرتين جديدتين' : R.made.length + ' مبادرات جديدة'} في ملفاتك: ${R.made.map(o => '«' + o.p.t + '»').join('، ')} — أُضيفت في مجالها واستُكمل الباقي آلياً` : `⭐ رُبط ${R.moved.length === 1 ? 'ملف واحد' : R.moved.length === 2 ? 'ملفان' : R.moved.length + ' ملفات'} بمبادراته تلقائياً`); } catch (e) { } if (typeof render === 'function') { const y = scrollY; render(); scrollTo(0, y); } }, 300); } } } catch (e) { }
+  return r; }; }
+/* ملفات قديمة: تُفحص مرة واحدة عند فتح ملف الإنجاز */
+function pfIniScanOld() { const P = PO(); P.iniScan2 = 1; const L = (P.files || []).filter(f => f.auto !== 0 && (!f.iniC || (f.iniC === 1 && String(f.txt || '').trim()))); if (!L.length) return; const R = pfIniFromFiles(L); if (!R.made.length && !R.moved.length) { save(); return; } if (R.made.length || R.moved.length) { save(); setTimeout(() => { try { toast(`⭐ راجعتُ ملفاتك السابقة: ${R.made.length ? (R.made.length === 1 ? 'مبادرة جديدة' : R.made.length + ' مبادرات') + ' اكتُشفت' : ''}${R.made.length && R.moved.length ? '، و' : ''}${R.moved.length ? R.moved.length + ' ملف رُبط بمبادرته' : ''}`); } catch (e) { } }, 900); } }
