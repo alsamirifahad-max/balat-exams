@@ -437,7 +437,51 @@ function distributeStudents() {
   S.distributed = true; save(true);
   return { ok: true };
 }
+/* ===== سعة اللجان: حد أعلى للجنة العادية، والفائض إلى لجان الفائض (مثل الصالة الرياضية) ===== */
+const comMax = () => { const m = +S.s.comMax; return m > 0 ? m : 0; };
+const comLockTot = () => S.s.comLockTot !== false;
+function comIsOv(c) { if (c.ov != null) return !!c.ov; let b = ''; try { b = typeof bldOf === 'function' ? bldOf(c) : ''; } catch (e) { } return /صال[هة]|ملعب|مسرح|قاعة الاحتفال/.test([b, c.fl, c.rm, c.bld].join(' ')); }
+function comLim(c) { if (comIsOv(c)) return Infinity; const cap = +c.cap || 0, mx = comMax(); return Math.min(cap > 0 ? cap : Infinity, mx > 0 ? mx : Infinity); }
+/* تقريب مضبوط: مقاعد كل لجنة تُقسَّم على الصفوف بنسبة المتبقي من كل صف، فيبقى مجموع كل صف ومجموع كل لجنة دقيقين تماماً */
+function comMix(seats, tot) {
+  const rem = {}; G.forEach(g => rem[g] = +tot[g] || 0); let left = seats.reduce((a, b) => a + b, 0);
+  return seats.map(n => { const o = {}; if (!n || !left) { G.forEach(g => o[g] = 0); return o; }
+    const ex = G.map(g => [g, n * rem[g] / left]), fl = ex.map(([g, e]) => [g, Math.min(rem[g], Math.floor(e)), e - Math.floor(e)]); let k = n - fl.reduce((a, x) => a + x[1], 0);
+    fl.slice().sort((a, b) => b[2] - a[2]).forEach(x => { while (k > 0 && x[1] < rem[x[0]]) { x[1]++; k--; break; } });
+    while (k > 0) { const x = fl.filter(z => z[1] < rem[z[0]]).sort((a, b) => (rem[b[0]] - b[1]) - (rem[a[0]] - a[1]))[0]; if (!x) break; x[1]++; k--; }
+    fl.forEach(([g, v]) => { o[g] = v; rem[g] -= v; }); left -= n; return o; }); }
+function autoCountsCap() {
+  const tot = comBase(), N = G.reduce((a, g) => a + (+tot[g] || 0), 0), R = S.com.filter(c => !comIsOv(c)), O = S.com.filter(comIsOv);
+  const lim = R.map(comLim); let seatsR, seatsO;
+  const fair = (n, ws) => { const W = ws.reduce((a, b) => a + b, 0) || 1, ex = ws.map(w => n * w / W), fl = ex.map(Math.floor); let k = n - fl.reduce((a, b) => a + b, 0); ex.map((e, i) => [e - Math.floor(e), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (k > 0) { fl[i]++; k--; } }); return fl; };
+  const LR = lim.reduce((a, b) => a + (isFinite(b) ? b : 0), 0);
+  if (!O.length || N <= LR) { /* تتسع اللجان العادية للجميع: توزيع متوازن دون تجاوز الحد */
+    seatsR = fair(N, lim.map(l => isFinite(l) ? l : 1)); let over = 0; seatsR = seatsR.map((v, i) => { if (O.length && v > lim[i]) { over += v - lim[i]; return lim[i]; } return v; }); seatsO = O.length ? fair(over, O.map(c => +c.cap || 1)) : [];
+  } else { seatsR = lim.map(l => isFinite(l) ? l : 0); seatsO = fair(N - seatsR.reduce((a, b) => a + b, 0), O.map(c => +c.cap || 1)); }
+  const order = [...R, ...O], mix = comMix([...seatsR, ...seatsO], tot); order.forEach((c, i) => { c.c = c.c || {}; G.forEach(g => c.c[g] = mix[i][g]); });
+  S.distributed = false; S.students.forEach(x => { x.com = null; x.seat = null; });
+}
+/* تثبيت المجموع: أي نقص في لجنة يذهب إلى لجنة أخرى، وأي زيادة تُؤخذ من غيرها — الفائض أولاً، ثم الأوسع مكاناً — فيبقى مجموع كل صف مساوياً لعدد طلابه */
+function comFix(keep) {
+  const tot = comBase(), moved = [];
+  G.forEach(g => { let d = (+tot[g] || 0) - S.com.reduce((a, c) => a + (+c.c[g] || 0), 0);
+    const pool = S.com.filter((c, i) => i !== keep);
+    while (d > 0 && pool.length) { /* نقص: أضف إلى لجنة فيها مكان */
+      const ov = pool.filter(comIsOv), room = pool.filter(c => !comIsOv(c) && comSum(c) < comLim(c));
+      const t = (ov.length ? ov : room.length ? room : pool).slice().sort((a, b) => comSum(a) - comSum(b) || (+a.no) - (+b.no))[0];
+      t.c[g] = (+t.c[g] || 0) + 1; d--; moved.push(['+', g, t.no]); }
+    while (d < 0) { /* زيادة: خذ من لجنة فيها طلاب من الصف نفسه */
+      const has = pool.filter(c => (+c.c[g] || 0) > 0); if (!has.length) break; const ov = has.filter(comIsOv);
+      const t = (ov.length ? ov : has).slice().sort((a, b) => comSum(b) - comSum(a) || (+b.no) - (+a.no))[0];
+      t.c[g] = (+t.c[g] || 0) - 1; d++; moved.push(['-', g, t.no]); }
+    if (d < 0 && keep != null && S.com[keep]) { S.com[keep].c[g] = Math.max(0, (+S.com[keep].c[g] || 0) + d); moved.push(['!', g, S.com[keep].no]); } });
+  return moved;
+}
+function comFixMsg(mv) { if (!mv.length) return ''; const by = {}; mv.filter(x => x[0] !== '!').forEach(([s, g, no]) => { const k = s + g + '|' + no; by[k] = (by[k] || 0) + 1; });
+  const parts = Object.entries(by).map(([k, n]) => { const [sg, no] = k.split('|'), s = sg[0], g = +sg.slice(1); const cn = n === 1 ? 'طالب واحد' : n === 2 ? 'طالبان' : n <= 10 ? n + ' طلاب' : n + ' طالباً'; return `${s === '+' ? 'نُقل' : 'أُخذ'} ${cn} (${GSHORT[g]}) ${s === '+' ? 'إلى' : 'من'} اللجنة ${no}`; });
+  return parts.slice(0, 4).join('، ') + (parts.length > 4 ? '…' : '') + (mv.some(x => x[0] === '!') ? ' — وتعذّرت زيادة بعضهم لعدم وجود طلاب في لجان أخرى' : ''); }
 function autoCounts() {
+  if (comMax()) return autoCountsCap();
   const tot = comBase();
   const caps = S.com.map(c => Math.max(0, +c.cap || comSum(c) || 1));
   const C = caps.reduce((a, b) => a + b, 0) || 1;
@@ -1913,19 +1957,24 @@ function vCommittees() {
     ${comAlign()}${exPanel()}<div class="stats">${G.map(g => `<div class="stat" style="--gc:${GCOL[g]}"><span>${GNAME[g]}</span><b>${gt[g]}</b><small>في اللجان: ${ct[g]}${exCount(g) ? ` · خارجها ${exCount(g)}` : ''}</small></div>`).join('')}
       <div class="stat"><span>المجموع</span><b>${G.reduce((a, g) => a + (+gt[g] || 0), 0)}</b><small>في اللجان: ${ct.all}</small></div></div>
     <p class="hint">أعداد الصفوف ${src}. ${warn.length ? `<span class="warnt">يوجد فرق في: ${warn.map(g => GSHORT[g]).join('، ')} – اضغط «توزيع الأعداد تلقائياً».</span>` : '<span class="okt">أعداد اللجان مطابقة لأعداد الطلاب.</span>'}</p>
+    <div class="comopt">
+      <label class="chk"><input type="checkbox" data-k="s.comLockTot"${comLockTot() ? ' checked' : ''}> 🔒 <b>تثبيت المجموع (${G.reduce((a, g) => a + (+gt[g] || 0), 0)} طالباً)</b> — إذا أنقصت عدد صف في لجنة انتقل الطلاب تلقائياً إلى لجنة أخرى، وإذا زدته أُخذوا من غيرها، فلا يُستبعد أحد</label>
+      <label class="inl">📏 الحد الأعلى للجنة العادية: <input class="in" type="number" min="1" data-k="s.comMax" data-num="1" value="${comMax() || ''}" placeholder="بلا حد" style="width:5.5rem"> طالباً${comMax() ? ` — والزائد يذهب إلى لجان الفائض: <b>${S.com.filter(comIsOv).map(c => c.no).join('، ') || 'لا يوجد — حدّدها من عمود «فائض»'}</b>` : ''}</label>
+      <small class="cmh">💡 لجان الفائض تُعرف تلقائياً من مقرها (الصالة الرياضية…)، ويمكنك تحديدها بنفسك من عمود «فائض». تُطبَّق الإعدادات فوراً ويُعاد التوزيع وأرقام الجلوس تلقائياً.</small>
+    </div>
     <div class="acts wrap">
-      <button class="btn sm pri" data-act="autoCounts" type="button">توزيع الأعداد تلقائياً حسب سعة كل لجنة</button>
+      <button class="btn sm pri" data-act="autoCounts" type="button">توزيع الأعداد تلقائياً${comMax() ? ` (حد ${comMax()} والزائد للفائض)` : ' حسب سعة كل لجنة'}</button>
       <button class="btn sm" data-act="distribute" type="button"${S.students.length ? '' : ' disabled'}>توزيع الطلاب بالأسماء وإعطاء أرقام الجلوس</button>
       <label class="inl">ترتيب الطلاب داخل الصف:
         <select class="in" data-k="s.stuSort" id="f_stuSort"><option value="section"${S.s.stuSort === 'section' ? ' selected' : ''}>حسب الشعبة ثم الاسم</option><option value="name"${S.s.stuSort === 'name' ? ' selected' : ''}>حسب الاسم أبجدياً</option></select></label>
       <button class="btn sm" data-act="addCom" type="button">إضافة لجنة</button>
     </div>
     ${S.distributed ? '<p class="okt">تم توزيع الطلاب على اللجان وإعطاؤهم أرقام الجلوس. كشوف المناداة وكروكي اللجان أصبحت تحمل الأسماء والأرقام.</p>' : ''}
-    <div class="tw"><table class="et com"><tr><th>رقم اللجنة</th><th>المقر</th><th>الدور / المبنى</th><th>القاعة (الشعبة)</th><th>السعة</th>${GA().map(g => `<th style="background:${GCOL[g]}">${GSHORT[g]}</th>`).join('')}<th>المجموع</th><th></th></tr>
-    ${S.com.map((c, i) => `<tr><td>${inp(`com.${i}.no`, c.no, { num: 1, type: 'number', style: 'width:4.5rem' })}</td><td><select class="in cbld${c.bld ? ' on' : ''}" data-cbld="${i}"><option value="">تلقائي: ${esc(c.bld ? (() => { const b = c.bld; delete c.bld; const r = bldOf(c); c.bld = b; return r; })() : bldOf(c))}</option>${placesList().filter(p => (p.n || '').trim()).map(p => `<option${c.bld === p.n ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select></td><td>${inp(`com.${i}.fl`, c.fl)}</td><td>${inp(`com.${i}.rm`, c.rm)}</td><td>${inp(`com.${i}.cap`, c.cap, { num: 1, type: 'number', style: 'width:4.5rem' })}</td>
-      ${GA().map(g => `<td>${inp(`com.${i}.c.${g}`, c.c[g], { num: 1, type: 'number', style: 'width:4.5rem' })}</td>`).join('')}<td class="sum" data-sum="${i}">${comSum(c)}</td>
+    <div class="tw"><table class="et com"><tr><th>رقم اللجنة</th><th>المقر</th><th>الدور / المبنى</th><th>القاعة (الشعبة)</th><th>السعة</th><th title="لجنة فائض: تستقبل الطلاب الزائدين عن الحد الأعلى">فائض</th>${GA().map(g => `<th style="background:${GCOL[g]}">${GSHORT[g]}</th>`).join('')}<th>المجموع</th><th></th></tr>
+    ${S.com.map((c, i) => `<tr><td>${inp(`com.${i}.no`, c.no, { num: 1, type: 'number', style: 'width:4.5rem' })}</td><td><select class="in cbld${c.bld ? ' on' : ''}" data-cbld="${i}"><option value="">تلقائي: ${esc(c.bld ? (() => { const b = c.bld; delete c.bld; const r = bldOf(c); c.bld = b; return r; })() : bldOf(c))}</option>${placesList().filter(p => (p.n || '').trim()).map(p => `<option${c.bld === p.n ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select></td><td>${inp(`com.${i}.fl`, c.fl)}</td><td>${inp(`com.${i}.rm`, c.rm)}</td><td>${inp(`com.${i}.cap`, c.cap, { num: 1, type: 'number', style: 'width:4.5rem' })}</td><td><input type="checkbox" data-cov="${i}"${comIsOv(c) ? ' checked' : ''} aria-label="لجنة فائض"></td>
+      ${GA().map(g => `<td>${inp(`com.${i}.c.${g}`, c.c[g], { num: 1, type: 'number', style: 'width:4.5rem' })}</td>`).join('')}<td class="sum${comMax() && !comIsOv(c) && comSum(c) > comLim(c) ? ' over' : ''}" data-sum="${i}">${comSum(c)}</td>
       <td><button class="x" data-act="delCom" data-i="${i}" type="button" title="حذف اللجنة">×</button></td></tr>`).join('')}
-    <tr class="tot"><td colspan="4">المجموع</td>${GA().map(g => `<td>${ct[g]}</td>`).join('')}<td>${ct.all}</td><td></td></tr></table></div>
+    <tr class="tot"><td colspan="6">المجموع</td>${GA().map(g => `<td>${ct[g]}</td>`).join('')}<td>${ct.all}</td><td></td></tr></table></div>
   </section>
   ${typeof movesCard === 'function' ? movesCard() : ''}
   ${typeof distCard === 'function' ? distCard() : ''}`;
@@ -4295,9 +4344,14 @@ document.addEventListener('input', e => {
   if (el.dataset.sf) { SF[el.dataset.sf] = el.value; saveSF(); if (el.dataset.sf === 'q') renderStuTable(); }
   if (el.classList.contains('fo') && el.type === 'number') { FO[el.dataset.o] = el.value; clearTimeout(window._pt); window._pt = setTimeout(renderPreview, 250); }
 });
+document.addEventListener('focusin', e => { const el = e.target; if (el && el.dataset && /^com\.\d+\.c\.\d+$/.test(el.dataset.k || '')) el.dataset.old = String(+getPath(el.dataset.k) || 0); });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset.pick && el.value === '__other') return pickOther(el);
+  /* لجنة فائض / الحد الأعلى / تثبيت المجموع: تُطبَّق فوراً */
+  if (el.dataset.cov != null) { const c = S.com[+el.dataset.cov]; if (c) { c.ov = !!el.checked; const m = comMax() ? exAfterChange() : ''; save(true); render(); toast(`اللجنة ${c.no}: ${c.ov ? 'لجنة فائض' : 'لجنة عادية'}${m}`); } return; }
+  if (el.dataset.k === 's.comMax') { const v = +el.value; S.s.comMax = v > 0 ? Math.round(v) : ''; const m = exAfterChange(); save(true); render(); toast(S.s.comMax ? `📏 الحد الأعلى ${S.s.comMax} طالباً للجنة العادية — والزائد إلى لجان الفائض${m}` : `أُلغي الحد الأعلى${m}`); return; }
+  { const mm = /^com\.(\d+)\.c\.(\d+)$/.exec(el.dataset.k || ''); if (mm && comLockTot()) { const i = +mm[1], g = +mm[2], c = S.com[i]; if (c) { let v = Math.max(0, Math.round(+el.value || 0)); c.c[g] = v; const mv = comFix(i), wasDist = S.distributed || S.students.some(x => x.seat); let m2 = ''; if (mv.length && wasDist) { const r2 = distributeStudents(); m2 = r2.ok ? ' — وأُعيد توزيع الطلاب وأرقام الجلوس' : ''; } save(true); render(); if (mv.length) toast(`🔒 المجموع ثابت: ${comFixMsg(mv)}${m2}`); } return; } }
   if (el.dataset.k && (el.tagName === 'SELECT' || el.type === 'checkbox')) { setPath(el.dataset.k, el.type === 'checkbox' ? el.checked : el.dataset.num ? Number(el.value) : el.value); save(); render(); return; }
   if (el.dataset.k && /^(days|com|s\.(codes|secOff|manualTot))/.test(el.dataset.k) && TAB !== 'forms') { if (TAB === 'committees' || /txt$/.test(el.dataset.k)) render(); return; }
   if (el.dataset.sf) { SF[el.dataset.sf] = el.value; if (el.dataset.sf === 'g') SF.sec = 'all'; saveSF(); render(); return; }
@@ -4357,7 +4411,7 @@ document.addEventListener('click', async e => {
     case 'delPer': S.days[i].p.splice(j, 1); return re();
     case 'genDates': { const st = $('#genStart').value; if (!st) return toast('اختر تاريخ أول يوم', true); const skip = $('#genSkip').checked; let cur = st; if (skip) cur = nextWorkDay(dateToIso(new Date(isoToDate(st).getTime() - 86400000)), true); S.days.forEach((d, k) => { if (k > 0) cur = nextWorkDay(cur, skip); d.g = cur; d.h = toHijri(cur); }); toast('تم ترقيم التواريخ'); return re(); }
     case 'addCom': { const n = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) + 1 : 1; const l = S.com[S.com.length - 1]; S.com.push({ no: n, fl: l ? l.fl : '', rm: '', cap: l ? l.cap : 30, c: G9o(0) }); return re(); }
-    case 'delCom': if (await confirmBox('حذف اللجنة رقم ' + S.com[i].no + '؟')) { S.com.splice(i, 1); S.distributed = false; re(); } return;
+    case 'delCom': if (await confirmBox('حذف اللجنة رقم ' + S.com[i].no + '؟' + (comLockTot() && comSum(S.com[i]) ? `\nطلابها (${comSum(S.com[i])}) ينتقلون تلقائياً إلى اللجان الأخرى.` : ''))) { S.com.splice(i, 1); let mv = []; if (comLockTot()) mv = comFix(); const wasDist = S.distributed; S.distributed = false; if (wasDist && comLockTot()) distributeStudents(); re(); if (mv.length) toast('🔒 المجموع ثابت: ' + comFixMsg(mv)); } return;
     case 'autoCounts': autoCounts(); toast('تم توزيع الأعداد على اللجان حسب السعة'); return re();
     case 'distribute': { const r = distributeStudents(); if (!r.ok) toast(r.msg, true); else toast('تم توزيع الطلاب وإعطاء أرقام الجلوس'); return render(); }
     case 'pick': $('#file_' + b.dataset.slot).click(); return;
