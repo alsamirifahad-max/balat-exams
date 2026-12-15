@@ -1515,6 +1515,7 @@ function render() { try { stSync(); } catch (e) { } try { comAutoSync(); } catch
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
   const focusA = typeof ROLE !== 'undefined' && ROLE === 'agent' && (p.k === 'assign' || p.k === 'daily');
+  { const L = document.getElementById('flist'); FL_ST = L ? L.scrollTop : null; }
   m.innerHTML = '<div id="pendBox"></div>' + (focusA ? '' : roNote + (typeof termBanner === 'function' ? termBanner(p.k) : '') + (p.k === 'dash' || p.k === 'home' || p.k === 'port' ? '' : p.k === 'activity' ? `<h1 class="acttl">⭐ النشاط الطلابي <small>الفصل الدراسي ${esc(S.s.sem)} — ${esc(S.s.yearTxt)}</small></h1>` : stageHero(p))) + (typeof morningCard === 'function' && ['home', 'daily', 'today'].includes(p.k) && !(p.k === 'daily' && DAILY_DATE && DAILY_DATE !== todayIso()) ? (() => { try { return morningCard(); } catch (e) { return ''; } })() : '') + `<div class="sbody">${focusA ? '' : tasksHtml(p.k)}${({ dash: vDash, activity: vActivity, road: vRoad, port: vPort, plan: vPlan, daily: vDaily, today: vToday, home: vHome, settings: vSettings, schedule: vSchedule, committees: vCommittees, files: vFiles, staff: vStaff, assign: vAssign, forms: vForms, backup: vBackup })[TAB]()}</div>` + stageNext(p);
   const cards = $$('.sbody > section.card > h2', m).filter(h => !/^(حذف|إعادة الضبط)/.test(h.textContent.trim()));
   if (SUBP.includes(TAB) && cards.length >= 2) subSteps(m, cards);
@@ -1524,7 +1525,8 @@ function render() { try { stSync(); } catch (e) { } try { comAutoSync(); } catch
   $$('.brand-hdr').forEach(i => i.src = HDR); $$('.brand-ftr').forEach(i => i.src = FTR);
   pendShow(); injectHelp(m); { const hp = $('#hlpPop'); if (hp) hp.remove(); }
   { const sc = $('#setChip'); if (sc) sc.hidden = ROLE === 'sup'; }
-  if (TAB === 'forms') renderPreview();
+  if (TAB === 'forms') { renderPreview(); flFilter(); const L = document.getElementById('flist'); if (L) { if (FL_ST != null && FL_TAB === 'forms') L.scrollTop = FL_ST; else flReveal(false); } }
+  FL_TAB = TAB;
   if (TAB === 'files') renderStuTable();
   if (TAB === 'assign' && typeof taFilter === 'function' && (TAF.q || TAF.need)) taFilter();
   $$('.pthumb').forEach(b => { const pg = b.firstElementChild; if (!pg) return; const k = b.clientWidth / (pg.classList.contains('land') ? 1123 : 794); pg.style.transform = `scale(${k})`; });
@@ -1960,6 +1962,15 @@ function qbtn(id) { return `<button type="button" class="btn sm" data-act="qopen
 function exListPages() { const ex = S.students.filter(exOut).sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec); if (!ex.length) return []; const M = vicSeats();
   const rows = [[H('م', { w: '5%' }), H('اسم الطالب'), H('الصف', { w: '12%' }), H('الفصل', { w: '7%' }), H('السبب', { w: '15%' }), H('خارج اللجان في', { w: '30%' })]]; ex.forEach((x, i) => rows.push([i + 1, { v: `<b>${esc(x.n)}</b>`, al: 'right' }, Gc(x.g, GSHORT[x.g]), secLbl(x), esc(exWhyOf(x)), { v: exScope(x) === 'full' ? 'كامل الاختبار' : `${ptTxt(x, '<br>')}<br><small>وفي بقية المواد: لجنة ${x.com != null ? x.com : '—'} · جلوس ${x.seat != null ? x.seat : '—'}</small>`, fs: '8.5pt' }]));
   return [title('كشف الطلاب المختبَرين خارج اللجان العامة', yearLine()) + T(rows) + sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']])]; }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'flQ') { FL.q = e.target.value; flFilter(); const L = document.getElementById('flist'); if (L && FL.q) L.scrollTop = 0; return; } });
+document.addEventListener('keydown', e => {
+  const t = e.target; if (!t || !t.closest || !t.closest('#flist')) return;
+  if (t.id === 'flQ') { if (e.key === 'Enter') { const f = document.querySelector('#flist .fgi:not([hidden]) .fbtn:not([hidden])'); if (f) { e.preventDefault(); formGo(f.dataset.v); } } else if (e.key === 'ArrowDown') { const f = document.querySelector('#flist .fgi:not(.fo):not([hidden]) .fbtn:not([hidden])'); if (f) { e.preventDefault(); f.focus(); } } else if (e.key === 'Escape') { t.value = ''; FL.q = ''; flFilter(); } return; }
+  if (t.classList.contains('fgrp') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); return; }
+  if (t.classList.contains('fbtn') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault();
+    const all = [...document.querySelectorAll('#flist .fgi:not(.fo):not([hidden]) .fbtn:not([hidden])')], i = all.indexOf(t), n = all[i + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (n) n.focus(); else if (e.key === 'ArrowUp') document.getElementById('flQ').focus(); }
+});
 document.addEventListener('input', e => { if (e.target && e.target.id === 'viQ') { VIQ = e.target.value; const p = e.target.selectionStart; clearTimeout(window.__viT); window.__viT = setTimeout(() => { render(); const i = document.getElementById('viQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { } } }, 220); return; } if (e.target && e.target.id === 'exQ') { EXQ = e.target.value; const p = e.target.selectionStart; clearTimeout(window.__exT); window.__exT = setTimeout(() => { const w = document.getElementById('exWhy'), wv = w && w.value; render(); const i = document.getElementById('exQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { } } const w2 = document.getElementById('exWhy'); if (w2 && wv) w2.value = wv; }, 220); } });
 function vCommittees() {
   const ct = comTotals(), gt = comBase(), src = S.students.length ? 'من ملف الطلاب المرفوع' : 'من الأعداد اليدوية في الإعدادات';
@@ -3493,15 +3504,44 @@ function toggleG(cur, v) {
 }
 function groupsOf(id, o) { const f = FORMS.find(x => x.id === id); const g = [{ land: f.land, pages: buildForm(f, o || {}), t: f.t }]; g.__src = { fid: id, rebuild: () => groupsOf(id, o), ses: o && o.ses && o.ses !== 'all' ? o.ses : '' }; return g; }
 function formDef() { return FORMS.find(f => f.id === FORM) || FORMS[0]; }
+/* قائمة النماذج: بحث فوري، مجموعات قابلة للطي، مفضلة، وتثبيت موضع التمرير عند التنقل */
+var FL_ST = null, FL_TAB = '';
+var FL = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('balat-exams-v1-fl') || '{}'); } catch (e) { } return { q: '', fold: o.fold || {}, fav: o.fav || [] }; })();
+function flSave() { try { localStorage.setItem('balat-exams-v1-fl', JSON.stringify({ fold: FL.fold, fav: FL.fav })); } catch (e) { } }
+function fBtn(x, inFav) { const on = x.id === FORM, fv = FL.fav.includes(x.id);
+  return `<button type="button" class="fbtn${on ? ' on' : ''}" data-act="form" data-v="${x.id}"${on && !inFav ? ' aria-current="true"' : ''} data-s="${esc(normName(x.t + ' ' + (x.grp || '')))}"><span class="ft">${x.t}</span>${x.land ? '<small>أفقي</small>' : ''}<i class="fst${fv ? ' on' : ''}" data-act="flFav" data-v="${x.id}" title="${fv ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}">${fv ? '★' : '☆'}</i></button>`; }
+function flFilter() {
+  const L = document.getElementById('flist'); if (!L) return; const q = normName(FL.q || '').trim(), W = q ? q.split(' ') : [];
+  let n = 0; L.querySelectorAll('.fgi').forEach(g => { let k = 0; g.querySelectorAll('.fbtn').forEach(b => { const ok = !W.length || W.every(w => b.dataset.s.includes(w)); b.hidden = !ok; if (ok) k++; });
+    const h = L.querySelector(`.fgrp[data-g="${CSS.escape(g.dataset.g)}"]`); const hide = W.length && !k; g.classList.toggle('srch', !!W.length); if (h) h.hidden = !!hide; g.hidden = !!hide; if (g.dataset.g !== '★') n += k; });
+  const c = document.getElementById('flCnt'); if (c) c.textContent = W.length ? n + ' / ' + FORMS.length : '';
+  const no = document.getElementById('flNone'); if (no) no.hidden = !W.length || n > 0;
+}
+function flReveal(smooth) { const L = document.getElementById('flist'), a = L && L.querySelector('.fbtn[aria-current="true"]') || (L && L.querySelector('.fbtn.on')); if (!a) return;
+  const lr = L.getBoundingClientRect(), r = a.getBoundingClientRect(); if (r.top < lr.top + 90 || r.bottom > lr.bottom - 8) L.scrollTo({ top: L.scrollTop + (r.top - lr.top) - L.clientHeight / 2 + r.height / 2, behavior: smooth ? 'smooth' : 'auto' }); }
+function formGo(id) {
+  const L = document.getElementById('flist'), st = L ? L.scrollTop : 0, wy = scrollY;
+  FORM = id; FO = {}; try { localStorage.setItem(LS_KEY + '-form', FORM); } catch (x) { }
+  render();
+  const L2 = document.getElementById('flist'); if (L2) { L2.scrollTop = st; flReveal(true); }
+  const m = document.querySelector('.fmain'); if (m) { const t = m.getBoundingClientRect().top; if (t < 0 || wy > 0) window.scrollTo({ top: Math.max(0, scrollY + t - 70), behavior: 'auto' }); }
+}
 function vForms() {
-  const grps = groupRuns(FORMS, f => f.grp);
+  /* تجميع كل نماذج المجموعة الواحدة تحت عنوان واحد (بترتيب أول ظهور) بدل تكرار العنوان */
+  const grps = []; FORMS.filter(f => !f.hide).forEach(f => { let g = grps.find(x => x.key === f.grp); if (!g) grps.push(g = { key: f.grp, items: [] }); g.items.push(f); });
   const f = formDef();
   const needWarn = f.needs === 'dist' && !S.distributed;
   return `<div class="forms">
-    <aside class="flist">${grps.map(g => `<div class="fgrp">${g.key}</div>${g.items.map(x => `<button type="button" class="fbtn${x.id === FORM ? ' on' : ''}" data-act="form" data-v="${x.id}">${x.t}${x.land ? '<small>أفقي</small>' : ''}</button>`).join('')}`).join('')}</aside>
+    <aside class="flist" id="flist">
+      <div class="fltop"><input id="flQ" class="in" type="search" placeholder="🔍 ابحث عن نموذج…" value="${esc(FL.q)}" autocomplete="off"><span class="flcnt" id="flCnt"></span>
+        <div class="flbar"><button type="button" class="btn sm ghost" data-act="flFold" data-v="1" title="طيّ كل المجموعات">⊟ طيّ الكل</button><button type="button" class="btn sm ghost" data-act="flFold" data-v="0" title="فتح كل المجموعات">⊞ فتح الكل</button><button type="button" class="btn sm ghost" data-act="flGo" title="الذهاب إلى النموذج المفتوح">📍 المفتوح</button></div></div>
+      ${(() => { const fav = FL.fav.map(id => FORMS.find(x => x.id === id)).filter(Boolean); return fav.length ? `<div class="fgrp fav" data-g="★">⭐ المفضلة <em>${fav.length}</em></div><div class="fgi" data-g="★">${fav.map(x => fBtn(x, 1)).join('')}</div>` : ''; })()}
+      ${grps.map(g => { const fo = !!FL.fold[g.key] && !g.items.some(x => x.id === FORM); return `<div class="fgrp${fo ? ' fo' : ''}" data-g="${esc(g.key)}" data-act="flGrp" role="button" tabindex="0" aria-expanded="${!fo}">${g.key} <em>${g.items.length}</em></div><div class="fgi${fo ? ' fo' : ''}" data-g="${esc(g.key)}">${g.items.map(x => fBtn(x)).join('')}</div>`; }).join('')}
+      <p class="hint flnone" id="flNone" hidden>لا يوجد نموذج بهذا الاسم.</p>
+    </aside>
     <div class="fmain">
       <div class="ftool card">
-        <h2>${f.t}</h2>
+        <div class="fhnav"><button type="button" class="btn sm ghost" data-act="formStep" data-v="-1" title="النموذج السابق">→ السابق</button><h2>${f.t}</h2><button type="button" class="btn sm ghost" data-act="formStep" data-v="1" title="النموذج التالي">التالي ←</button></div>
         <div class="acts wrap">${(f.opts || []).map(k => OPT[k](FO)).join('')}</div>
         ${needWarn ? `<p class="warnt">هذا النموذج يحتاج رفع ملف الطلاب ثم «توزيع الطلاب بالأسماء» من صفحة اللجان.</p>` : ''}
         <div class="acts wrap">
@@ -4598,7 +4638,13 @@ document.addEventListener('click', async e => {
     case 'sortSp': { S.special[i].rows.sort((p, q) => (p.g - q.g) || (((spStu(p) || {}).sec || 0) - ((spStu(q) || {}).sec || 0)) || AR.compare(normName(p.n || ''), normName(q.n || ''))); return re(); }
     case 'addSpRow': S.special[i].rows.push({ n: '', g: 1 }); return re();
     case 'delSpRow': S.special[i].rows.splice(j, 1); return re();
-    case 'form': FORM = b.dataset.v; FO = {}; try { localStorage.setItem(LS_KEY + '-form', FORM); } catch (x) { } return render();
+    case 'form': { if (e.target.closest('.fst')) return; return formGo(b.dataset.v); }
+    case 'flFav': { e.preventDefault(); e.stopPropagation(); const id = b.dataset.v, i = FL.fav.indexOf(id); if (i >= 0) FL.fav.splice(i, 1); else FL.fav.push(id); flSave();
+      const L = document.getElementById('flist'), st = L ? L.scrollTop : 0; render(); const L2 = document.getElementById('flist'); if (L2) L2.scrollTop = st; return; }
+    case 'flGrp': { const g = b.dataset.g, gi = b.nextElementSibling; if (!gi || gi.classList.contains('srch')) return; const fo = !gi.classList.contains('fo'); gi.classList.toggle('fo', fo); b.classList.toggle('fo', fo); b.setAttribute('aria-expanded', !fo); FL.fold[g] = fo; if (!fo) delete FL.fold[g]; flSave(); return; }
+    case 'flFold': { const v = b.dataset.v === '1'; $$('#flist .fgrp[data-act="flGrp"]').forEach(h => { const gi = h.nextElementSibling, keep = v && gi.querySelector('.fbtn.on'); const fo = v && !keep; gi.classList.toggle('fo', fo); h.classList.toggle('fo', fo); h.setAttribute('aria-expanded', !fo); if (fo) FL.fold[h.dataset.g] = true; else delete FL.fold[h.dataset.g]; }); flSave(); flReveal(true); return; }
+    case 'flGo': { const L = document.getElementById('flist'); FL.q = ''; const q = document.getElementById('flQ'); if (q) q.value = ''; flFilter(); const a = L && L.querySelector('.fbtn[aria-current="true"]'); if (a) { const gi = a.closest('.fgi'); if (gi && gi.classList.contains('fo')) { gi.classList.remove('fo'); gi.previousElementSibling.classList.remove('fo'); delete FL.fold[gi.dataset.g]; flSave(); } } flReveal(true); return; }
+    case 'formStep': { const L = []; FORMS.filter(x => !x.hide).forEach(f => { if (!L.some(y => y.grp === f.grp)) FORMS.filter(y => !y.hide && y.grp === f.grp).forEach(y => L.push(y)); }); const i = L.findIndex(x => x.id === FORM); const n = L[(i + (+b.dataset.v) + L.length) % L.length]; if (n) formGo(n.id); return; }
     case 'print': { const g = currentGroups(); if (!g[0].pages.length) return toast('لا توجد صفحات', true); return printPages(g); }
     case 'printAll': return printPages(currentGroups(true));
     case 'word': { const g = currentGroups(); if (!g[0].pages.length) return toast('لا توجد صفحات', true); return wordDoc(g, fname(formDef().t)); }
