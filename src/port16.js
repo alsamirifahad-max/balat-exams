@@ -53,8 +53,8 @@ function pfIniAuto(o) {
   A.kpi = /غياب|تاخر|مخالف|تنمر/.test(n) ? 'نسبة ' + (n.match(/غياب|تاخر|مخالف|تنمر/)[0] === 'تاخر' ? 'التأخر' : n.match(/مخالف/) ? 'المخالفات السلوكية' : n.match(/تنمر/) ? 'حالات التنمر' : 'الغياب') + ' لدى المستهدفين' : /رضا|استبان/.test(n) ? 'نسبة رضا المستفيدين' : /مشارك/.test(n) ? 'نسبة مشاركة المستهدفين' : K[0];
   A.unit = K[1]; A.dir = /غياب|تاخر|مخالف|تنمر|رسوب|تسرب|ضعف/.test(normName(x.kpi || A.kpi)) ? -1 : K[2];
   const evx = []; if (ind) PF_EVM.forEach((r, i) => { if (r[0] === ind.id && PF_EVM_EX[i]) pfEvmExL(PF_EVM_EX[i]).slice(0, 3).forEach(e => evx.push(e)); });
-  A.ev = [...new Set(['خطة المبادرة المعتمدة (الأهداف والفئة والمدة)', 'صور التنفيذ وكشوف الحضور', ...evx.slice(0, 3), 'نتائج القياس قبل التنفيذ وبعده', 'نتائج استبانة المستفيدين', 'التقرير الختامي للمبادرة وتوصياته'])];
-  A.steps = ['إعداد خطة المبادرة واعتمادها', 'التهيئة والإعلان للمستفيدين', 'القياس القبلي للمؤشر', 'تنفيذ أنشطة المبادرة ومتابعتها', 'القياس البعدي وتطبيق استبانة الأثر', 'التقويم وكتابة التقرير الختامي والتوصيات', 'نشر التجربة وتعميمها'];
+  A.ev = [...new Set(['خطة المبادرة المعتمدة (الأهداف والفئة والمدة)', 'صور التنفيذ وكشوف الحضور', ...evx.slice(0, 3), 'نتائج القياس قبل التنفيذ وبعده', 'التقرير الختامي للمبادرة وتوصياته'])];
+  A.steps = ['إعداد خطة المبادرة واعتمادها', 'التهيئة والإعلان للمستفيدين', 'القياس القبلي للمؤشر', 'تنفيذ أنشطة المبادرة ومتابعتها', 'القياس البعدي للأثر', 'التقويم وكتابة التقرير الختامي والتوصيات', 'نشر التجربة وتعميمها'];
   return A;
 }
 const pfIniV = (o, k) => { const v = o.x[k]; return v != null && String(v).trim() !== '' ? v : pfIniAuto(o)[k]; };
@@ -79,7 +79,7 @@ function pfIniStage(o) {
   const inVer = (P.vers || []).some(v => { try { return JSON.stringify(v).includes(o.p.t) && (v.at || 0) < (x.at || Date.now()) + 864e5 * 120 && (v.at || 0) > 0 && (v.at || 0) < Date.now() - 864e5 * 60; } catch (e) { return false; } });
   const gen = ev && (gtxt || inVer || !!x.genX);
   const k = !apr ? 'idea' : !run ? 'apr' : !ev ? 'run' : !gen ? 'eval' : 'gen', i = PF_INI_ST.findIndex(s => s[0] === k);
-  const next = { idea: 'اعتمد الفكرة بلمسة لتبدأ المبادرة', apr: 'ارفع أول شاهد تنفيذ (صور أو كشف حضور) — أو أرسل رابط الرفع للمسؤول', run: 'أدخل قياس المؤشر قبل وبعد، أو شارك استبانة الأثر (٥ ردود على الأقل)', eval: 'ارفع شاهداً على نقل التجربة أو تعميمها (خطاب، مشاركة، تكريم)', gen: 'اكتملت دورة المبادرة — مرشحة للإبراز والجوائز' }[k];
+  const next = { idea: 'اعتمد الفكرة بلمسة لتبدأ المبادرة', apr: 'ارفع أول شاهد تنفيذ (صور أو كشف حضور) — أو أرسل رابط الرفع للمسؤول', run: 'أدخل قياس المؤشر قبل التنفيذ وبعده (رقمان فقط) لتنتقل إلى «مقيَّمة»', eval: 'ارفع شاهداً على نقل التجربة أو تعميمها (خطاب، مشاركة، تكريم)', gen: 'اكتملت دورة المبادرة — مرشحة للإبراز والجوائز' }[k];
   return { k, i, s: PF_INI_ST[i], next, F, K, S, gtxt, inVer };
 }
 /* ---------- التقييم الذاتي بمعايير التميز (من ١ إلى ٥ لكل معيار) — آلي بالكامل ---------- */
@@ -98,7 +98,7 @@ function pfIniScore(o, st) {
   return { R, tot, pct: Math.round(tot / 25 * 100) };
 }
 /* المبادرة جاهزة للعرض على المقيّم: منفذة + شاهد + أثر (قياس إيجابي أو رضا أو أثر مكتوب) — غير ذلك يبقى داخلياً */
-function pfIniShowable(o, st) { st = st || pfIniStage(o); return st.i >= 2 && st.F.length > 0 && ((st.K.has && st.K.good) || (st.S && st.S.n >= 5 && st.S.avg >= 3.5) || !!(o.p.imp || '').trim() || (typeof portImp === 'function' && !!portImp(o.d, o.p))); }
+function pfIniShowable(o, st) { st = st || pfIniStage(o); return st.i >= 2 && st.F.length > 0 && ((st.K.has && st.K.good) || (st.S && st.S.n >= 5 && st.S.avg >= 3.5) || !!(o.p.imp || '').trim()); }
 function pfIniRank() { return pfIniAll().map(o => { const st = pfIniStage(o), sc = pfIniScore(o, st); return { o, st, sc, show: pfIniShowable(o, st) }; }).sort((a, b) => (b.show - a.show) || (b.sc.tot - a.sc.tot) || (b.st.i - a.st.i)); }
 
 /* ---------- الإنشاء والاعتماد ---------- */
@@ -149,10 +149,62 @@ async function pfIniSvPull(force) {
 }
 const pfIniSvUrl = o => PF_ORIGIN() + '/api/sync?svp=' + o.x.sv;
 
+/* ---------- التواريخ والتنبيهات ---------- */
+const pfIniIso = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
+function pfIniDate(v) { if (!pfIniIso(v)) return String(v || ''); try { return hijriOf(v) + 'هـ'; } catch (e) { return v; } }
+const pfIniDateIn = (path, v) => pfIniIso(v) || !v ? `<input class="in" type="date" data-pk="${path}" value="${esc(v || '')}">` : `<input class="in" data-pk="${path}" value="${esc(v)}">`;
+const pfIniDays = iso => Math.round((isoToDate(iso).getTime() - isoToDate(todayIso()).getTime()) / 864e5);
+/* تتبع آخر تغير في المرحلة (لاكتشاف المبادرات المتوقفة) */
+function pfIniTrack() { let ch = 0; pfIniAll().forEach(o => { const k = pfIniStage(o).k; if (o.x.sk !== k) { o.x.sk = k; o.x.skAt = Date.now(); ch++; } }); return ch; }
+function pfIniAlerts() {
+  const out = []; pfIniAll().forEach(o => { const st = pfIniStage(o), x = o.x, nm = '«' + o.p.t + '»'; if (st.k === 'idea') return;
+    if (x.to && pfIniIso(x.to) && st.i < 3) { const d = pfIniDays(x.to); if (d < 0) out.push(['bad', `${nm} انتهت منذ ${-d === 1 ? 'يوم' : -d === 2 ? 'يومين' : -d + ' أيام'} ولم يُقس أثرها — أدخل قياس قبل/بعد`, x.id]); else if (d <= 7) out.push(['warn', `${nm} تنتهي ${d === 0 ? 'اليوم' : d === 1 ? 'غداً' : 'خلال ' + d + ' أيام'} — جهّز القياس البعدي`, x.id]); }
+    if (x.from && pfIniIso(x.from) && st.k === 'apr' && pfIniDays(x.from) < -7) out.push(['warn', `${nm} بدأت منذ ${-pfIniDays(x.from)} يوماً بلا شاهد تنفيذ`, x.id]);
+    else if ((st.k === 'apr' || st.k === 'run') && x.skAt && Date.now() - x.skAt > 864e5 * 21) out.push(['warn', `${nm} متوقفة عند «${st.s[1]}» منذ ${Math.round((Date.now() - x.skAt) / 864e5)} يوماً`, x.id]); });
+  return out;
+}
+/* ---------- المبادرات المكررة: اقتراح دمج ---------- */
+function pfIniDups() {
+  const L = pfIniAll(), no = new Set(PO().iniDupNo || []), out = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const A = new Set(pfIniTok(L[i].p.t)), B = pfIniTok(L[j].p.t); if (!A.size || !B.length) continue;
+    const inter = B.filter(w => A.has(w)).length, sim = inter / Math.min(A.size, B.length), k = [L[i].x.id, L[j].x.id].sort().join('|');
+    if (sim >= 0.6 && inter >= 1 && !no.has(k)) { const a = pfIniFiles(L[i]).length, b = pfIniFiles(L[j]).length; out.push(a >= b ? [L[i], L[j], k] : [L[j], L[i], k]); } }
+  return out;
+}
+function pfIniMerge(keepId, dropId) {
+  const K = pfIniFind(keepId), Dr = pfIniFind(dropId), P = PO(); if (!K || !Dr || K === Dr) return false;
+  P.files.forEach(f => { if (f.dom === Dr.d.id && f.prog === Dr.pi) { f.dom = K.d.id; f.prog = K.pi; } });
+  ['who', 'tgt', 'ben', 'imp'].forEach(k => { if (!(K.p[k] || '').toString().trim() && (Dr.p[k] || '').toString().trim()) K.p[k] = Dr.p[k]; });
+  ['idea', 'goal', 'kpi', 'b4', 'af', 'unit', 'from', 'to', 'part', 'sv', 'svs', 'genX'].forEach(k => { if ((K.x[k] == null || String(K.x[k]).trim() === '') && Dr.x[k] != null && String(Dr.x[k]).trim() !== '') K.x[k] = Dr.x[k]; });
+  try { const C = pfEvmCfg(), a = 'ini_' + keepId, b = 'ini_' + dropId; if (C.link[b]) { C.link[a] = [...new Set([...(C.link[a] || []), ...C.link[b]])]; delete C.link[b]; } } catch (e) { }
+  try { const C = pfStdCfg(), k = Dr.d.id + '|' + Dr.pi; Object.keys(C.on).forEach(i => { C.on[i] = (C.on[i] || []).filter(z => z !== k); }); } catch (e) { }
+  Dr.d.pr[Dr.pi] = { t: '', n: '', who: '' }; /* يُفرَّغ مكانه بدل الحذف حتى لا تختل أرقام البرامج الأخرى */
+  pfIniSyncEvm(); return true;
+}
+/* ---------- لوحة المدير والتقارير الأسبوعية ---------- */
+function pfIniSum() { const R = pfIniRank(); return { R, n: R.length, by: PF_INI_ST.map(s => R.filter(r => r.st.k === s[0]).length), show: R.filter(r => r.show).length, top: R.filter(r => r.show).slice(0, 3), al: pfIniAlerts() }; }
+if (typeof vDash === 'function') { const _vd = vDash; vDash = function () { let h = _vd.apply(this, arguments); try { const Z = pfIniSum(); if (!Z.n) return h;
+  const pct = Math.round(Z.R.reduce((a, r) => a + r.st.i, 0) / (Z.n * 4) * 100);
+  const tile = dashTile({ t: 'مبادرات المدرسة النوعية', ic: '⭐', c: '#ea580c', go: 'port', p: pct, big: Z.n, sub: Z.n === 1 ? 'مبادرة' : Z.n === 2 ? 'مبادرتان' : Z.n < 11 ? 'مبادرات' : 'مبادرة', l: PF_INI_ST.map((s, i) => [s[2] + ' ' + s[1], Z.by[i]]).filter(z => z[1]).concat([['جاهزة للإبراز', Z.show]]),
+    foot: Z.al.length ? `<div class="dlate"><small>تنبيهات:</small>${Z.al.slice(0, 4).map(a => `<span>${esc(a[1])}</span>`).join('')}</div>` : (Z.top.length ? `<div class="dlate"><small>الأقرب للإبراز:</small>${Z.top.map(r => `<span>${esc(r.o.p.t)} <i>${r.sc.pct}%</i></span>`).join('')}</div>` : '') });
+  const i = h.lastIndexOf('</div>\n  <div class="acts wrap">'); if (i > 0) h = h.slice(0, i) + tile + h.slice(i); } catch (e) { } return h; }; }
+function pfIniRepRows() { const Z = pfIniSum(); if (!Z.n) return null; return { Z, rows: [['عدد المبادرات', `${Z.n} — ${PF_INI_ST.map((s, i) => Z.by[i] ? s[1] + ' ' + Z.by[i] : '').filter(Boolean).join('، ')}`], ['الجاهزة للإبراز', Z.show ? Z.top.map(r => esc(r.o.p.t)).join('، ') + (Z.show > 3 ? ` (+${Z.show - 3})` : '') : 'لا يوجد بعد'], ...(Z.al.length ? [['تحتاج متابعة', Z.al.slice(0, 5).map(a => '• ' + esc(a[1])).join('<br>')]] : [])] }; }
+if (typeof dashRepPages === 'function') { const _dr = dashRepPages; dashRepPages = function () { const L = _dr.apply(this, arguments); try { const X = pfIniRepRows(); if (!X) return L; const sec = T([[{ v: '<b>مبادرات المدرسة النوعية</b>', cs: 2, bg: HCOL }], ...X.rows.map(r => [{ v: r[0], al: 'right', bg: LCOL, w: '38%' }, { v: r[1], al: 'right' }])]) + sp(6);
+  const k = L[0].indexOf('ملاحظات وتوجيهات المدير'), j = k > 0 ? L[0].lastIndexOf('<table', k) : -1; if (j > 0) L[0] = L[0].slice(0, j) + sec + L[0].slice(j); else L[0] += sec; } catch (e) { } return L; }; }
+if (typeof portWeekly === 'function') { const _pw = portWeekly; portWeekly = function () { const w = _pw.apply(this, arguments); try { const X = pfIniRepRows(); if (!X) return w; const pg = w.groups[0].pages[0], j = pg.indexOf('</table>');
+  if (j > 0) w.groups[0].pages[0] = pg.slice(0, j + 8) + sp(6) + T([[H('مبادرات المدرسة النوعية', { cs: 2 })], ...X.rows.map(r => [{ v: '<b>' + r[0] + '</b>', al: 'right' }, { v: r[1], al: 'right' }])]) + pg.slice(j + 8);
+  w.txt += `\n⭐ المبادرات: ${X.Z.n}${X.Z.show ? ' · جاهزة للإبراز ' + X.Z.show : ''}${X.Z.al.length ? '\n' + X.Z.al.slice(0, 3).map(a => '⚠️ ' + a[1]).join('\n') : ''}`; } catch (e) { } return w; }; }
+/* ---------- ملف الإنجاز بصيغة Word: صفحة «مبادراتنا النوعية» ---------- */
+if (typeof portWordGroups === 'function') { const _wg = portWordGroups; portWordGroups = function () { const G = _wg.apply(this, arguments); try { if (!portSecOn('ini')) return G; const R = pfIniRank().filter(r => r.show); if (!R.length) return G;
+  const rows = R.map((r, i) => { const o = r.o, K = r.st.K, S0 = r.st.S, b = typeof pfBen === 'function' ? pfBen(o.p) : 0;
+    const k = [K.has && K.good ? `${esc(K.lab)}: ${K.b} ← ${K.a}${K.pct != null ? ` (${K.dir < 0 ? 'انخفاض' : 'تحسّن'} ${K.pct}%)` : ''}` : '', S0 && S0.n >= 5 ? `رضا المستفيدين ${Math.round(S0.avg / 5 * 100)}%` : '', b ? `المستفيدون: ${b.toLocaleString('en')}` : ''].filter(Boolean).join('<br>');
+    return [i + 1, { v: `<b>${esc(o.p.t)}</b><br><small>${esc(o.d.t)}</small>`, al: 'right' }, { v: esc((o.p.imp || '').trim() || pfIniImpTxt(o, r.st) || pfIniV(o, 'goal')), al: 'right' }, { v: k || '—', al: 'right' }, r.st.F.length]; });
+  G[0].pages.push(title('مبادراتنا النوعية', 'منفذة بأثر مقاس وشواهد موثقة') + T([[H('م', { w: '5%' }), H('المبادرة', { w: '26%' }), H('الأثر'), H('المؤشرات', { w: '24%' }), H('الشواهد', { w: '8%' })], ...rows])); } catch (e) { } return G; }; }
+
 /* ---------- الواجهة: بطاقة «⭐ مبادرات المدرسة النوعية» ---------- */
 function portIniCard() {
   const R = pfIniRank(), D = portDoms(), ideas = pfIniIdeas();
-  setTimeout(() => { try { pfIniScanOld(); } catch (e) { } if (pfIniSyncEvm()) save(); pfIniSvPull(); if (R.some(r => r.o.x.sv)) portQRLib().catch(() => { }); }, 0);
+  setTimeout(() => { try { pfIniScanOld(); } catch (e) { } let ch = pfIniSyncEvm(); if (pfIniTrack()) ch = 1; if (ch) save(); pfIniSvPull(); if (R.some(r => r.o.x.sv)) portQRLib().catch(() => { }); }, 0);
   const byD = D.map(d => ({ d, n: R.filter(r => r.o.d.id === d.id).length })), none = byD.filter(z => !z.n);
   const cnt = PF_INI_ST.map(s => R.filter(r => r.st.k === s[0]).length), top = R.filter(r => r.show).slice(0, 5).map(r => r.o.x.id);
   const add = `<div class="pnv-add"><input class="in" id="pnvNew" placeholder="✍️ اكتب اسم المبادرة فقط — مثال: مبادرة «قارئ المستقبل» لتحسين مهارات القراءة" autocomplete="off"><button type="button" class="btn pri" data-ia="new">＋ إضافة المبادرة</button></div>
@@ -162,7 +214,10 @@ function portIniCard() {
   const idea = ideas.length ? `<details class="pnv-ideas"><summary>💡 أفكار مبادرات مقترحة من فجوات المؤشرات <small>(داخلية — لا تظهر في الملف)</small></summary>${ideas.map(z => `<div class="pnv-idea"><span><b>${esc(z.ind.t)}</b><small>${esc(z.ind.D.d)}</small></span><button type="button" class="btn sm pri" data-ia="adopt" data-ind="${z.ind.id}" data-t="${esc(z.t)}">✅ اعتمدها مبادرة</button><button type="button" class="btn sm ghost" data-ia="ideaNo" data-ind="${z.ind.id}" title="إخفاء الاقتراح">✕</button></div>`).join('')}</details>` : '';
   const list = R.length ? `<div class="pnv-list">${R.map(r => pfIniRow(r, top.includes(r.o.x.id))).join('')}</div>` : `<p class="pf-empty">لا توجد مبادرات بعد — اكتب اسم أول مبادرة بالأعلى.</p>`;
   const outB = R.length ? `<div class="acts wrap pnv-outb"><button type="button" class="btn sm" data-ia="repAll" data-o="pdf">📄 سجل المبادرات PDF</button><button type="button" class="btn sm" data-ia="repAll" data-o="word">📝 Word</button><button type="button" class="btn sm ghost" data-ia="repAll" data-o="pv">👁 معاينة</button>${R.some(r => r.o.x.sv) ? `<button type="button" class="btn sm ghost" data-ia="svPull">🔄 تحديث نتائج الاستبانات</button>` : ''}</div>` : '';
-  return add + (R.length ? pipe + doms : '') + idea + list + outB;
+  const AL = pfIniAlerts(), DU = pfIniDups();
+  const alB = AL.length ? `<div class="pnv-al">${AL.map(a => `<button type="button" class="pnv-ali ${a[0]}" data-ia="open" data-id="${a[2]}"><i>${a[0] === 'bad' ? '!' : '•'}</i>${esc(a[1])}</button>`).join('')}</div>` : '';
+  const duB = DU.length ? `<div class="pnv-dup">${DU.slice(0, 3).map(([a, b, k]) => `<div><span>🔀 قد تكونان مبادرة واحدة: <b>${esc(a.p.t)}</b> و<b>${esc(b.p.t)}</b></span><button type="button" class="btn sm pri" data-ia="merge" data-a="${a.x.id}" data-b="${b.x.id}">دمجهما مع الشواهد</button><button type="button" class="btn sm ghost" data-ia="dupNo" data-k="${k}">ليستا واحدة</button></div>`).join('')}</div>` : '';
+  return add + (R.length ? pipe + doms : '') + alB + duB + idea + list + outB;
 }
 function pfIniRow(r, top) {
   const { o, st, sc } = r, x = o.x, open = PF_INI_OPEN === x.id, K = st.K, S = st.S, ind = pfStdAll().find(z => z.id === x.ind);
@@ -185,9 +240,9 @@ function pfIniDet(r) {
   const ssel = `<select class="in" data-ia="src" data-id="${x.id}">${[['m', 'إدخال القيم قبل/بعد'], ...(hasT ? [['T', 'من نتائج التحصيلي في المنصة']] : []), ...(hasQ ? [['Q', 'من نتائج القدرات في المنصة']] : []), ['sv', 'من استبانة المستفيدين']].map(([v, l]) => `<option value="${v}"${(x.src || 'm') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const kpi = `<div class="pnv-sec"><h4>📏 قياس الأثر</h4><div class="pnv-g"><label>مصدر القياس ${ssel}</label>${(x.src || 'm') === 'm' ? `<label class="w">المؤشر ${inp('kpi', A.kpi)}</label><label>قبل التنفيذ ${inp('b4', 'مثال: 62')}</label><label>بعد التنفيذ ${inp('af', 'مثال: 78')}</label><label>الاتجاه الأفضل <select class="in" data-ia="dir" data-id="${x.id}"><option value="1"${K.dir > 0 ? ' selected' : ''}>الأعلى أفضل</option><option value="-1"${K.dir < 0 ? ' selected' : ''}>الأقل أفضل (كالغياب)</option></select></label>` : x.src === 'sv' ? `<label>نسبة الرضا قبل (اختياري) ${inp('b4', 'إن وُجد قياس سابق')}</label>` : ''}</div>
     ${K.has ? `<div class="pnv-kv ${K.good ? 'up' : 'dn'}"><span>قبل<b>${K.b}</b></span><span>بعد<b>${K.a}</b></span><span>${K.good ? 'تحسّن' : 'تغيّر'}<b>${K.pct != null ? K.pct + '%' : K.d}</b></span>${K.from ? `<small>${esc(K.from)}</small>` : ''}</div>` : `<small class="mut">لا قياس بعد — لن يُكتب أي رقم في الملف ما لم يُدخل أو يُستخرج من المنصة.</small>`}</div>`;
-  const svB = `<div class="pnv-sec"><h4>📋 استبانة أثر المستفيدين</h4>${x.sv ? `<div class="pnv-sv"><div class="pnv-qr" data-qr="${esc(pfIniSvUrl(o))}">${portQR(pfIniSvUrl(o), 96, '#1e3a8a')}</div><div><input class="in pnv-url" readonly value="${esc(pfIniSvUrl(o))}"><div class="acts wrap"><button type="button" class="btn sm" data-ia="svCopy" data-id="${x.id}">📋 نسخ</button><button type="button" class="btn sm" data-ia="svShare" data-id="${x.id}">📤 مشاركة / واتساب</button><a class="btn sm ghost" href="${esc(pfIniSvUrl(o))}" target="_blank" rel="noopener">👁 فتح</a><button type="button" class="btn sm ghost" data-ia="svOff" data-id="${x.id}">${x.svOff ? '🔓 إعادة فتح' : '🔒 إغلاق الاستبانة'}</button></div></div></div>
+  const svB = `<details class="pnv-sec pnv-svd"><summary><b>📋 استبانة أثر المستفيدين</b> <small class="mut">(اختيارية${S && S.n ? ` — ${S.n} ${S.n > 2 && S.n < 11 ? 'ردود' : 'رداً'}` : ''})</small></summary>${x.sv ? `<div class="pnv-sv"><div class="pnv-qr" data-qr="${esc(pfIniSvUrl(o))}">${portQR(pfIniSvUrl(o), 96, '#1e3a8a')}</div><div><input class="in pnv-url" readonly value="${esc(pfIniSvUrl(o))}"><div class="acts wrap"><button type="button" class="btn sm" data-ia="svCopy" data-id="${x.id}">📋 نسخ</button><button type="button" class="btn sm" data-ia="svShare" data-id="${x.id}">📤 مشاركة / واتساب</button><a class="btn sm ghost" href="${esc(pfIniSvUrl(o))}" target="_blank" rel="noopener">👁 فتح</a><button type="button" class="btn sm ghost" data-ia="svOff" data-id="${x.id}">${x.svOff ? '🔓 إعادة فتح' : '🔒 إغلاق الاستبانة'}</button></div></div></div>
       ${S && S.n ? `<div class="pnv-svr"><b>${S.n} ${S.n > 2 && S.n < 11 ? 'مستفيدين' : 'مستفيداً'} · متوسط ${(+S.avg).toFixed(2)} من 5</b>${(x.qs && x.qs.length ? x.qs : PF_INI_Q).map((q, i) => S.per[i] != null ? `<div class="pnv-svb"><span>${esc(q)}</span><i><em style="width:${S.per[i] / 5 * 100}%"></em></i><b>${(+S.per[i]).toFixed(1)}</b></div>` : '').join('')}${Object.keys(S.g || {}).length ? `<small>${Object.entries(S.g).map(([g, n]) => esc(g) + ': ' + n).join(' · ')}</small>` : ''}${(S.c || []).length ? `<details><summary>💬 ملاحظات المستفيدين (${S.c.length})</summary>${S.c.slice().reverse().map(z => `<p class="pnv-cm">«${esc(z.c)}»</p>`).join('')}</details>` : ''}</div>` : '<small class="mut">لا ردود بعد — تتحدث النتائج تلقائياً.</small>'}`
-    : `<p class="hint">٥ عبارات بالنجوم (أقل من دقيقة) للطلاب أو المعلمين أو أولياء الأمور — مجهولة الهوية، وتتحول نتيجتها إلى شاهد أثر تلقائياً.</p><button type="button" class="btn sm pri" data-ia="svMake" data-id="${x.id}">📋 إنشاء رابط الاستبانة والباركود</button>`}</div>`;
+    : `<p class="hint">لمن يرغب فقط: ٥ عبارات بالنجوم يجيب عنها المستفيدون من المبادرة (الطلاب المشاركون أو المعلمون أو أولياء الأمور) — مجهولة الهوية، وتعطي المبادرة رقم أثر إن لم يوجد قياس قبل/بعد.</p><button type="button" class="btn sm pri" data-ia="svMake" data-id="${x.id}">📋 إنشاء رابط الاستبانة والباركود</button>`}</details>`;
   const evB = `<div class="pnv-sec"><h4>🗂️ الشواهد (${st.F.length})</h4><p class="hint">العناصر المطلوبة — أُضيفت تلقائياً بنداً في «🧾 الشواهد المطلوبة والتكليفات» بمسؤولها ورابط رفعها، وما يُعتمد منها يدخل هنا مباشرة:</p><ul class="pnv-ev">${(x.ev || A.ev).map(e => `<li>${esc(e)}</li>`).join('')}</ul>
     ${st.F.length ? `<div class="pnv-fl">${st.F.slice(0, 12).map(f => `<span>${PF_IC(f.type || '')} ${esc(pfStdCut(String(f.name || '').replace(/\.[^.]+$/, ''), 40))}</span>`).join('')}${st.F.length > 12 ? `<span>+${st.F.length - 12}</span>` : ''}</div>` : ''}
     <div class="acts wrap"><label class="btn sm pri">📎 رفع شاهد مباشرة<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*" data-ia="up" data-id="${x.id}" hidden></label>${x.ind ? `<button type="button" class="btn sm" data-ia="goEvm">🧾 بند التكليف ورابط المسؤول</button>` : ''}</div></div>`;
@@ -195,9 +250,9 @@ function pfIniDet(r) {
   const plan = `<div class="pnv-sec"><h4>📝 بطاقة المبادرة <small class="mut">(اترك أي خانة فارغة ليكتبها النظام)</small></h4><div class="pnv-g">
     <label>المجال ${dsel}</label><label class="w">المؤشر المرتبط ${isel}</label>
     <label>المسؤول ${pin('who', 'اسم المسؤول')}</label><label>الفئة المستهدفة ${pin('tgt', A.tgt)}</label><label>عدد المستفيدين ${pin('ben', 'مثال: 120')}</label>
-    <label>البداية ${inp('from', 'مثال: الأسبوع الثالث')}</label><label>النهاية ${inp('to', 'مثال: نهاية الفصل')}</label><label class="w">الشركاء ${inp('part', 'مثال: جمعية … · مستشفى … · أولياء الأمور')}</label>
+    <label>تاريخ البداية ${pfIniDateIn(pk('from'), x.from)}</label><label>تاريخ النهاية ${pfIniDateIn(pk('to'), x.to)}${x.to && /^\d{4}-/.test(x.to) ? `<small class="pnv-auto">📅 <bdi>${esc(pfIniDate(x.to))}</bdi></small>` : ''}</label><label class="w">الشركاء ${inp('part', 'مثال: جمعية … · مستشفى … · أولياء الأمور')}</label>
     <label class="w">فكرة المبادرة ومبررها ${ta('idea', 'سطر أو سطران عن الفكرة', '')}</label><label class="w">الهدف ${ta('goal', A.goal, A.goal)}</label>
-    <label class="w">✨ الأثر في سطر <textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="يُكتب تلقائياً من القياس والاستبانة إن تُرك">${esc(o.p.imp || '')}</textarea>${!(o.p.imp || '').trim() && pfIniImpTxt(o, st) ? `<small class="pnv-auto">🪄 يظهر في الملف: ${esc(pfIniImpTxt(o, st))}</small>` : ''}</label></div>
+    <label class="w">✨ الأثر في سطر <textarea class="in" rows="2" data-pk="doms.${di}.pr.${pi}.imp" placeholder="يُكتب تلقائياً من القياس إن تُرك">${esc(o.p.imp || '')}</textarea>${!(o.p.imp || '').trim() && pfIniImpTxt(o, st) ? `<small class="pnv-auto">🪄 يظهر في الملف: ${esc(pfIniImpTxt(o, st))}</small>` : ''}</label></div>
     <details class="pnv-steps"><summary>🧭 خطوات التنفيذ (${A.steps.length})</summary><ol>${A.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details></div>`;
   const acts = `<div class="acts wrap pnv-acts"><button type="button" class="btn sm pri" data-ia="form" data-id="${x.id}" data-o="pdf">🖨️ النموذج الرسمي PDF</button><button type="button" class="btn sm" data-ia="form" data-id="${x.id}" data-o="word">📝 Word</button><button type="button" class="btn sm ghost" data-ia="form" data-id="${x.id}" data-o="pv">👁 معاينة</button>
     ${st.k === 'eval' || st.k === 'gen' ? `<label class="pnv-gx"><input type="checkbox" data-ia="genX" data-id="${x.id}" ${x.genX ? 'checked' : ''}> نُقلت التجربة لجهة أخرى (يكفي مع شاهد)</label>` : ''}<button type="button" class="btn sm ghost" data-ia="unIni" data-id="${x.id}" title="تبقى برنامجاً عادياً بشواهده">↩️ إلغاء صفة المبادرة</button></div>`;
@@ -221,7 +276,7 @@ function portIniForm(o) {
   const qr = x.sv ? portQR(pfIniSvUrl(o), 92, '#0f172a') : '';
   const kRow = K.has ? `${esc(K.lab)}: قبل <b>${K.b}${K.unit === '%' ? '%' : ''}</b> ← بعد <b>${K.a}${K.unit === '%' ? '%' : ''}</b>${K.pct != null ? ` (${K.good ? 'تحسّن' : 'تغيّر'} ${K.pct}%)` : ''}${K.from ? ` — ${esc(K.from)}` : ''}` : esc(x.kpi || A.kpi) + ' — يُقاس قبل التنفيذ وبعده';
   const h = title('نموذج مبادرة نوعية', esc(S.s.school || '') + (P.year ? ' — ' + esc(P.year) : '')) +
-    `<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1">` + T([R('اسم المبادرة', `<b style="font-size:12pt">${esc(o.p.t)}</b>`), R('المجال', esc(o.d.t)), R('المؤشر المرتبط', ind ? esc(ind.t) + ` <small>(${esc(ind.D.d)})</small>` : ''), R('المسؤول', esc(o.p.who || '')), R('الفئة المستهدفة', esc(pfIniV(o, 'tgt'))), R('المدة', [x.from, x.to].filter(Boolean).map(esc).join(' — ')), R('الشركاء', esc(x.part || ''))]) + `</div>${qr ? `<div style="text-align:center;font-size:8pt;width:100px">${qr}<br>استبانة الأثر</div>` : ''}</div>` + sp(6) +
+    `<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1">` + T([R('اسم المبادرة', `<b style="font-size:12pt">${esc(o.p.t)}</b>`), R('المجال', esc(o.d.t)), R('المؤشر المرتبط', ind ? esc(ind.t) + ` <small>(${esc(ind.D.d)})</small>` : ''), R('المسؤول', esc(o.p.who || '')), R('الفئة المستهدفة', esc(pfIniV(o, 'tgt'))), R('المدة', [x.from, x.to].filter(Boolean).map(v => esc(pfIniDate(v))).join(' — ')), R('الشركاء', esc(x.part || ''))]) + `</div>${qr ? `<div style="text-align:center;font-size:8pt;width:100px">${qr}<br>استبانة الأثر</div>` : ''}</div>` + sp(6) +
     T([R('الفكرة والمبرر', esc(x.idea || (ind ? `الارتقاء بمؤشر «${ind.t}» وتحقيق مستوى التميز فيه.` : ''))), R('الهدف', esc(pfIniV(o, 'goal'))), R('مؤشر القياس', kRow), R('الأثر', esc((o.p.imp || '').trim() || pfIniImpTxt(o, st)))]) + sp(6) +
     T([[H('م', { w: '6%' }), H('خطوات التنفيذ'), H('المسؤول', { w: '22%' }), H('الحالة', { w: '16%' })], ...A.steps.map((s, i) => [i + 1, { v: esc(s), al: 'right' }, esc(o.p.who || ''), i === 0 ? (st.i >= 1 ? '✓' : '') : i <= 3 ? (st.i >= 2 ? '✓' : '') : i <= 5 ? (st.i >= 3 ? '✓' : '') : (st.i >= 4 ? '✓' : '')])]) + sp(6) +
     T([[H('الشواهد المطلوبة', { w: '60%' }), H('المتوفر', { w: '40%' })], [{ v: (x.ev || A.ev).map(e => '• ' + esc(e)).join('<br>'), al: 'right' }, { v: `${st.F.length} ${st.F.length > 2 && st.F.length < 11 ? 'شواهد' : 'شاهداً'}${SV && SV.n ? `<br>استبانة: ${SV.n} ${SV.n > 2 && SV.n < 11 ? 'مستفيدين' : 'مستفيداً'} · ${(+SV.avg).toFixed(1)}/5` : ''}` }]]) + sp(4) +
@@ -258,6 +313,8 @@ document.addEventListener('click', async e => {
   if (a === 'repAll') { const G = portIniRegister(); return b.dataset.o === 'pv' ? openPreview(G, fname('سجل المبادرات النوعية')) : pfOut(G, fname('سجل المبادرات النوعية'), b.dataset.o); }
   if (a === 'svPull') { await pfIniSvPull(true); toast('🔄 حُدّثت نتائج الاستبانات'); return; }
   if (a === 'goEvm') return portGoCard('evm');
+  if (a === 'merge') { const A = pfIniFind(b.dataset.a), B = pfIniFind(b.dataset.b); if (!A || !B) return; if (!confirm(`دمج «${B.p.t}» في «${A.p.t}»؟ تنتقل كل شواهدها وبياناتها، ويبقى الاسم الأول.`)) return; if (pfIniMerge(A.x.id, B.x.id)) { PF_INI_OPEN = A.x.id; save(); rr(); toast('🔀 دُمجت المبادرتان مع شواهدهما'); } return; }
+  if (a === 'dupNo') { const P = PO(); P.iniDupNo = [...new Set([...(P.iniDupNo || []), b.dataset.k])]; save(); rr(); return; }
   if (!o) return;
   if (a === 'form') { const G = portIniForm(o); return b.dataset.o === 'pv' ? openPreview(G, fname('مبادرة - ' + o.p.t)) : pfOut(G, fname('مبادرة - ' + o.p.t), b.dataset.o); }
   if (a === 'svMake') return pfIniSvMake(o);
