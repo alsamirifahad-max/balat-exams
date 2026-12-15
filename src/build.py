@@ -67,4 +67,9 @@ import json as _j
 _site = d.parent / 'site'
 _assets = ['./', 'plan/', 'plan/sync.js'] + sorted(p.name for p in _site.iterdir() if p.is_file() and p.name not in ('sw.js', 'version.txt', 'robots.txt', 'index.html') and not p.name.startswith('.'))
 _fonts = sorted('fonts/' + p.name for p in (_site / 'fonts').iterdir()) if (_site / 'fonts').is_dir() else []
-(_site / 'sw.js').write_text((d / 'sw.js').read_text(encoding='utf-8').replace('__BUILD__', BUILD).replace('__ASSETS__', _j.dumps(_assets + _fonts, ensure_ascii=False)), encoding='utf-8')
+import hashlib as _hl
+def _h(u):
+    f = _site / u
+    return _hl.sha1(f.read_bytes()).hexdigest()[:12] if u not in ('./', 'plan/') and f.is_file() else ''
+_aset = [[u, _h(u)] for u in _assets + _fonts]
+(_site / 'sw.js').write_text((d / 'sw.js').read_text(encoding='utf-8').replace('__BUILD__', BUILD).replace('__ASSETS__', _j.dumps(_aset, ensure_ascii=False)), encoding='utf-8')

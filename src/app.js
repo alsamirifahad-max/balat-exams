@@ -271,7 +271,13 @@ function stSync() {
 }
 function sessionSubjects(se) { return G.filter(g => (se.per.s[g] || '').trim()).map(g => ({ g, sub: se.per.s[g].trim() })); }
 function yearLine() { return `العام الدراسي ${esc(S.s.yearTxt)} – الفصل الدراسي ${esc(S.s.sem)} – الدور ${esc(S.s.round)}`; }
+/* تسريع: نتيجة التطبيع تُحفظ لكل نص (دالة نقية) — تُستدعى آلاف المرات في كل عرض */
+const NN_C = new Map();
 function normName(s) {
+  const k = s == null ? '' : typeof s === 'string' ? s : String(s); let v = NN_C.get(k); if (v !== undefined) return v;
+  v = normName0(k); if (NN_C.size > 30000) NN_C.clear(); NN_C.set(k, v); return v;
+}
+function normName0(s) {
   return toWestern(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/عبد\s+/g, 'عبد').replace(/\s+(بن|ابن)\s+/g, ' ').replace(/^(ال)\s+/, '').replace(/\s+/g, ' ').trim();
 }
@@ -1454,11 +1460,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.d
 window.addEventListener('load', () => { if (location.hash === '#plan') { impOpen(); return; }
   const gq = new URLSearchParams(location.search).get('go'); if (gq) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => { try { go(gq); } catch (e) { } }, 300); }
   if (new URLSearchParams(location.search).get('home') === '1') { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => { if (typeof roleModal === 'function') roleModal(!ROLE, true); }, 250); } });
+var LAST_EX_TAB = '';
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
+  /* أقسام مستقلة (ملف الإنجاز، النشاط، الانتظار، لوحة المدير، الإعدادات): لا تظهر مراحل الاختبارات — بل شريط القسم نفسه */
+  const SEC = ['port', 'activity', 'daily', 'dash', 'settings', 'backup'], su = SEC.includes(TAB) ? UTILS.find(u => u.k === TAB) : null;
+  if (su) { const back = RF.find(s => s.k === LAST_EX_TAB) || RF[0];
+    $('#nav').innerHTML = `<div class="steps secm"><span class="secb" style="--uc:${su.c}">${svgI(su.ic, 18)}<b>${su.t}</b></span>${back && typeof roleAllows === 'function' && roleAllows(back.k) ? `<button type="button" class="secx" data-tab="${back.k}" title="العودة إلى مراحل الاختبارات">↩ <span>الاختبارات</span></button>` : ''}</div>
+  <div class="utils">${UTILS.filter(u => u.k !== TAB && (typeof roleAllows !== 'function' || roleAllows(u.k))).map(u => `<button class="util${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
+    requestAnimationFrame(() => { const n = $('#nav'); if (n) n.scrollLeft = 0; }); return; }
+  if (RF.some(s => s.k === TAB)) LAST_EX_TAB = TAB;
   $('#nav').innerHTML = `<div class="steps">${RF.map(s => { const d = stageDone(s.k); return `<button class="step${s.k === TAB ? ' on' : ''}${d === true ? ' done' : ''}" style="--sc:${s.c}" data-tab="${s.k}" type="button" aria-current="${s.k === TAB ? 'page' : 'false'}"><i>${d === true ? '✓' : s.n}</i><span>${s.t}</span></button>`; }).join('<span class="sline" aria-hidden="true"></span>')}</div>
   <div class="utils">${UTILS.filter(u => typeof roleAllows !== 'function' || roleAllows(u.k)).map(u => `<button class="util${u.k === TAB ? ' on' : ''}${u.pin ? ' pin' : ''}" style="--uc:${u.c}" data-tab="${u.k}" type="button" title="${u.t}">${svgI(u.ic, 17)}<span>${u.t}</span></button>`).join('')}</div>`;
-  const on = $('#nav .step.on, #nav .util.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+  requestAnimationFrame(() => { const on = $('#nav .step.on, #nav .util.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { } });
 }
 function stageHero(p) {
   const RF = roleFlow(), st = RF.find(s => s.k === p.k); if (st) p = Object.assign({}, p, { t: st.t, d: st.d });
@@ -1490,7 +1504,7 @@ function subSteps(m, hs) {
   const nav = document.createElement('nav'); nav.className = 'substeps'; nav.setAttribute('aria-label', 'خطوات هذه المرحلة');
   nav.innerHTML = heads.map((s, i) => `<button type="button" class="${i === cur ? 'on' : ''}" data-sub="${i}"><i>${i + 1}</i><span>${esc(subName(s.querySelector(':scope > h2')))}</span></button>`).join('');
   const kp = [...body.children].filter(e => e.classList.contains('keep')).pop(), tk = $('.sbody > .tasks', m); if (kp) kp.after(nav); else if (tk) tk.after(nav); else body.prepend(nav);
-  { const on = $('.on', nav); if (on) { const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); nav.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); } }
+  requestAnimationFrame(() => { const on = $('.on', nav); if (on && nav.isConnected) { const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); nav.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); } });
   const last = secs.filter((s, i) => grp[i] === cur).pop();
   if (last && cur < heads.length - 1) { const n = document.createElement('div'); n.className = 'subnext'; n.innerHTML = `<button type="button" class="btn" data-sub="${cur + 1}">التالي: ${cur + 2}. ${esc(subName(heads[cur + 1].querySelector(':scope > h2')))} ←</button>`; last.after(n); }
   const sn = $('.snext', m); if (sn) sn.hidden = cur < heads.length - 1;
@@ -1510,7 +1524,10 @@ function comAutoSync() {
   const m = exAfterChange(); save(true);
   setTimeout(() => { try { toast(`🔄 طابقتُ أعداد اللجان تلقائياً مع عدد الطلاب (${G.reduce((a, g) => a + (+tot[g] || 0), 0)} طالباً: ${G.map(g => GSHORT[g] + ' ' + (+tot[g] || 0)).join('، ')})${m}`); } catch (e) { } }, 400);
 }
-function render() { try { stSync(); } catch (e) { } try { comAutoSync(); } catch (e) { } try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
+/* ذاكرة مؤقتة لدورة العرض الواحدة فقط (البيانات ثابتة أثناءها) */
+var RENDERING = false, RC = {};
+function render() { RC = {}; RENDERING = true; try { return render0.apply(this, arguments); } finally { RENDERING = false; RC = {}; } }
+function render0() { try { stSync(); } catch (e) { } try { comAutoSync(); } catch (e) { } try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -1552,29 +1569,44 @@ function setPath(path, val) {
 }
 const AR = new Intl.Collator('ar', { sensitivity: 'base', ignorePunctuation: true });
 function arSort(list) { return list.slice().sort((a, b) => AR.compare(normName(a), normName(b)) || AR.compare(a, b)); }
-function allTeachers() {
+function allTeachers() { if (RENDERING && RC.allT) return RC.allT.slice(); const r = allTeachers0(); if (RENDERING) RC.allT = r; return r.slice(); }
+function allTeachers0() {
   const m = new Map(); [...S.ta.map(x => x.t), ...S.st.map(x => x.t), ...S.teachers].forEach(n => { n = String(n || '').trim(); if (n && !m.has(normName(n))) m.set(normName(n), n); });
   return arSort([...m.values()]);
 }
 /* قائمة منسدلة مرنة: خيارات جاهزة + «كتابة اسم آخر» تتحول لخانة كتابة */
+const PS_POOL = [], PS_POOLK = new Map();
+/* ملء القائمة الكاملة عند الحاجة (فتح المنتقي أو التركيز بلوحة المفاتيح) مع الإبقاء على القيمة */
+function psFill(sel) { if (!sel || !sel.dataset || sel.dataset.lz == null) return sel; const g = PS_POOL[+sel.dataset.lz]; delete sel.dataset.lz; if (g == null) return sel;
+  const v = sel.value, first = sel.options[0], other = sel.querySelector('option[value="__other"]'), keepX = [...sel.options].filter(o => o !== first && o !== other && o.value && !g.includes(`<option value="${esc(o.value)}">`));
+  sel.innerHTML = (first ? first.outerHTML : '') + keepX.map(o => o.outerHTML).join('') + g + (other ? other.outerHTML : ''); sel.value = v; return sel; }
+['focusin', 'pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.tagName === 'SELECT' && t.dataset && t.dataset.lz != null) psFill(t); }, { capture: true, passive: true }));
+/* تنظيف القوائم التي لم تعد معروضة (يُبقي ما تستخدمه الصفحة الحالية) */
+function psGc() { const live = new Set([...document.querySelectorAll('select[data-lz]')].map(x => +x.dataset.lz)); PS_POOLK.forEach((id, k) => { if (!live.has(id)) { PS_POOLK.delete(k); PS_POOL[id] = null; } }); }
 function pickSel(path, val, groups, o = {}) {
   val = String(val == null ? '' : val).trim();
   if (!Array.isArray(groups[0] && groups[0].items)) groups = [{ items: groups }];
-  const seen = new Set(), nv = normName(val), pk = o.kind === 's' ? null : personKey(val); let found = false;
+  const seen = new Set(), nv = normName(val), pk = o.kind === 's' ? null : personKey(val); let found = false, selX = '', nOpt = 0;
   const same = x => val && (normName(x) === nv || (pk && personKey(x) === pk));
   const sk = x => { let k = normName(x); if (o.kind === 's') k = k.replace(/^ال/, ''); return k; };
   const grp = groups.map(g => { const it = g.items.filter(x => { const k = normName(x); if (!x || seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => AR.compare(sk(a), sk(b)) || AR.compare(a, b));
-    const opts = it.map(x => { const sel = !found && same(x); if (sel) found = true; return `<option value="${esc(x)}"${sel ? ' selected' : ''}>${esc(x)}</option>`; }).join('');
+    let opts = ''; it.forEach(x => { const sel = !found && same(x); if (sel) { found = true; selX = x; } opts += `<option value="${esc(x)}">${esc(x)}</option>`; }); nOpt += it.length;
     return it.length ? (g.label ? `<optgroup label="${esc(g.label)}">${opts}</optgroup>` : opts) : ''; }).join('');
   const extra = val && !found ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : '';
-  return `<span class="pwrap"><select class="in psel${val ? '' : ' empty'}" data-k="${path}" data-pick="${o.kind || 't'}" id="ps_${path.replace(/[^\w]/g, '_')}"${o.title ? ` title="${esc(o.title)}"` : ''}><option value="">${o.ph || '— اختر —'}</option>${extra}${grp}<option value="__other">✎ ${o.other || 'كتابة اسم آخر…'}</option></select><button type="button" class="pov" data-act="pickOpen" tabindex="-1" aria-hidden="true"></button></span>`;
+  /* تسريع: القوائم الطويلة لا تُبنى في الصفحة — يبقى الخيار المختار فقط، وتُملأ القائمة كاملة لحظة فتحها (نسخة واحدة مشتركة) */
+  let lz = '', body = extra + grp;
+  if (nOpt > 12) { let id = PS_POOLK.get(grp); if (id == null) { if (PS_POOLK.size >= 120) psGc(); id = PS_POOL.length; PS_POOL.push(grp); PS_POOLK.set(grp, id); } lz = ` data-lz="${id}"`; body = extra || (found ? `<option value="${esc(selX)}" selected>${esc(selX)}</option>` : ''); }
+  else if (found) body = extra + grp.replace(`<option value="${esc(selX)}">`, `<option value="${esc(selX)}" selected>`);
+  return `<span class="pwrap"><select class="in psel${val ? '' : ' empty'}" data-k="${path}" data-pick="${o.kind || 't'}" id="ps_${path.replace(/[^\w]/g, '_')}"${o.title ? ` title="${esc(o.title)}"` : ''}${lz}><option value="">${o.ph || '— اختر —'}</option>${body}<option value="__other">✎ ${o.other || 'كتابة اسم آخر…'}</option></select><button type="button" class="pov" data-act="pickOpen" tabindex="-1" aria-hidden="true"></button></span>`;
 }
 /* قائمة المعلمين للاختيار: قائمة المدرسة أولاً، ثم من في الإسناد غير الموجود فيها (بلا تكرار الاسم المختصر والكامل) */
-function tchAll() { const out = [...S.teachers]; const has = sameTeacher(out); allTeachers().forEach(n => { if (!has(n)) { out.push(n); } }); const seen = new Set(); return arSort(out.filter(n => { const k = personKey(n); if (seen.has(k)) return false; seen.add(k); return true; })); }
+function tchAll() { if (RENDERING && RC.tchAll) return RC.tchAll.slice(); const r = tchAll0(); if (RENDERING) RC.tchAll = r; return r.slice(); }
+function tchAll0() { const out = [...S.teachers]; const has = sameTeacher(out); allTeachers().forEach(n => { if (!has(n)) { out.push(n); } }); const seen = new Set(); return arSort(out.filter(n => { const k = personKey(n); if (seen.has(k)) return false; seen.add(k); return true; })); }
 function tchOpts(first, firstLabel) { const all = tchAll(); return first && first.length ? [{ label: firstLabel, items: first }, { label: 'جميع المعلمين', items: all }] : [{ items: all }]; }
 function subOpts(g) { const sched = []; S.days.forEach(d => d.p.forEach(p => { const s = (p.s[g] || '').trim(); if (s) sched.push(s); })); const ta = S.ta.filter(x => +x.g === +g).map(x => x.sub); return [{ label: 'الخطة الدراسية', items: currList(g) }, { label: 'من الإسناد والجدول', items: [...ta, ...sched] }]; }
 /* نافذة اختيار مع بحث (تفتح بدل القائمة الأصلية) */
 function openPicker(sel) {
+  psFill(sel);
   const groups = []; let cur = { label: '', items: [] }; groups.push(cur);
   Array.from(sel.children).forEach(n => {
     if (n.tagName === 'OPTGROUP') { cur = { label: n.label, items: Array.from(n.children).map(o => o.value) }; groups.push(cur); cur = { label: '', items: [] }; groups.push(cur); }
@@ -3793,10 +3825,15 @@ function hexOf(c) {
   return null;
 }
 function ptOf(v) { if (!v) return null; const m = String(v).match(/([\d.]+)\s*(pt|px)?/); if (!m) return null; return m[2] === 'px' ? +m[1] * 0.75 : +m[1]; }
+/* تحميل المكتبات الثقيلة عند الحاجة فقط (أسرع فتحاً للموقع) — وتُجهَّز في الخلفية بعد أن يهدأ الجهاز */
+const LIB_P = {};
+function loadLib(src, ok) { if (ok && ok()) return Promise.resolve(); if (LIB_P[src]) return LIB_P[src]; LIB_P[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = () => res(); s.onerror = () => { delete LIB_P[src]; rej(new Error('lib')); }; document.head.appendChild(s); }); return LIB_P[src]; }
+window.addEventListener('load', () => { const idle = window.requestIdleCallback || (f => setTimeout(f, 1)); setTimeout(() => idle(() => loadLib('docx.umd.js', () => window.docx).catch(() => { })), 6000); });
 async function wordDoc(groups, name) {
   let WK = 1, WH = 1; /* معامل تحجيم الصفحة في Word حتى تبقى كل صفحة في ورقة واحدة */
+  if (!window.docx) { try { await loadLib('docx.umd.js', () => window.docx); } catch (e) { } }
   const D = window.docx;
-  if (!D) return toast('مكتبة Word لم تُحمّل بعد، أعد المحاولة', true);
+  if (!D) return toast('تعذّر تحميل مكتبة Word — تحقق من الاتصال وأعد المحاولة', true);
   const NOB = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   const LINE = { style: D.BorderStyle.SINGLE, size: 6, color: '333333' };
   const HDRB = b64ToBytes(HDR), FTRB = b64ToBytes(FTR);
