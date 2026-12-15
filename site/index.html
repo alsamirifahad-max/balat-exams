@@ -3890,7 +3890,17 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   let k = heads.indexOf(card); if (k < 0) { const all = $$('.sbody > section.card'); for (let i = all.indexOf(card); i >= 0; i--) { k = heads.indexOf(all[i]); if (k >= 0) break; } }
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
-function render() { try { stSync(); } catch (e) { } try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
+/* مطابقة أعداد اللجان مع أعداد الطلاب تلقائياً: كلما تغيّر عدد طلاب أي صف (رفع كشف، استبعاد كفيف، نقل…) تُعاد أعداد اللجان حسب سعة كل لجنة، ويُعاد توزيع الطلاب وأرقام الجلوس إن كانوا موزّعين — ولا تُمس تعديلاتك اليدوية ما دام عدد الطلاب لم يتغير */
+function comAutoSync() {
+  if (!S.com || !S.com.length || exReadOnly()) return;
+  const tot = comBase(), sig = G.map(g => +tot[g] || 0).join(','); if (!G.some(g => +tot[g] > 0)) return;
+  if (S.comSig === sig) return;
+  const ct = comTotals(), same = G.every(g => (+tot[g] || 0) === (+ct[g] || 0));
+  S.comSig = sig; if (same) { save(true); return; }
+  const m = exAfterChange(); save(true);
+  setTimeout(() => { try { toast(`🔄 طابقتُ أعداد اللجان تلقائياً مع عدد الطلاب (${G.reduce((a, g) => a + (+tot[g] || 0), 0)} طالباً: ${G.map(g => GSHORT[g] + ' ' + (+tot[g] || 0)).join('، ')})${m}`); } catch (e) { } }, 400);
+}
+function render() { try { stSync(); } catch (e) { } try { comAutoSync(); } catch (e) { } try { const ts = document.getElementById('topSub'), v = (S.s.school || '') + ''; if (ts && ts.textContent !== v) ts.textContent = v; } catch (e) { }
   const m = $('#main'); const p = PAGES.find(x => x.k === TAB) || PAGES[0];
   m.style.setProperty('--sc', p.c); m.dataset.page = p.k;
   const roNote = exReadOnly() && !['assign', 'backup', 'settings', 'today', 'forms', 'activity', 'road'].includes(p.k) && !(p.k === 'files' && ROLE === 'agent') ? `<div class="pend ro"><div class="pdt"><b>هذا الجهاز يعمل على «${esc(setMeta('ta-agent').n)}»</b><span>بيانات الاختبارات هنا للاطلاع فقط ولا تُحفظ على السحابة، حتى لا يتداخل عملك مع عمل الاختبارات.</span></div><div class="pda"><button class="btn sm" data-tab="assign" type="button">العودة للإسناد</button></div></div>` : '';
@@ -9051,7 +9061,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797311644';
+var BUILD_ID = '1797315661';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
