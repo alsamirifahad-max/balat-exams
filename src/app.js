@@ -59,6 +59,14 @@ function normState() {
   if (!S.taMeta && typeof SET_DEF !== 'undefined') S.taMeta = { n: SET_DEF[ACTIVE].n, d: SET_DEF[ACTIVE].d };
   (S.ta || []).forEach(x => x.sub = spaceNum(x.sub));
   Object.keys(S.obs || {}).forEach(k => { if (!Array.isArray(S.obs[k])) S.obs[k] = S.obs[k] ? [S.obs[k]] : []; });
+  if (!IS_ADULT && !S.s.obsPermV1) { S.s.obsPermV1 = 1; S.s.obsPerm = (S.s.obsPerm || []).concat(['تركي بن زهير العمري', 'رائد بن عبدالله المبارك', 'باسل بن رجب الزهراني', 'عبدالله بن أحمد الزهراني', 'رامي بن جمعان الزهراني']); }
+  obsPermMerge();
+}
+/* ملاحظون دائمون: يبقون في قائمة المعلمين (فيدخلون التوزيع والاحتياط) حتى لو استُبدل ملف المعلمين */
+function obsPermMerge() {
+  const L = (S.s && S.s.obsPerm || []).filter(Boolean); if (!L.length || !Array.isArray(S.teachers)) return 0;
+  let n = 0; L.forEach(x => { if (!S.teachers.some(y => normName(y) === normName(x))) { S.teachers.push(x); n++; } });
+  if (n) S.teachers = arSort(S.teachers); return n;
 }
 function deepMerge(base, over) {
   for (const k in over) {
@@ -221,6 +229,18 @@ function comTotals() {
   return t;
 }
 function comSum(c) { return G.reduce((a, g) => a + (+c.c[g] || 0), 0); }
+/* الاسم الثلاثي: الاسم + اسم الأب + العائلة (مع «بن» إن وُجدت) — يحفظ الأسماء المركبة: عبد…، أبو…، آل… */
+function name3(full) {
+  const t = String(full || '').replace(/\s+/g, ' ').trim(); if (!t) return '';
+  const w = t.split(' '), P = []; let ben = false;
+  for (let i = 0; i < w.length; i++) { let x = w[i];
+    if (/^(بن|ابن|إبن|بنت)$/.test(x)) { ben = true; continue; }
+    if (/^(عبد|ابو|أبو|آل|ال)$/.test(x) && i + 1 < w.length && !/^(بن|ابن)$/.test(w[i + 1])) { x = x + (/^(آل|ابو|أبو)$/.test(x) ? ' ' : '') + w[++i]; }
+    else if (/^(الله|الرحمن|الرحيم|العزيز|الدين)$/.test(x) && P.length && /^(عبد|ابو|أبو)$/.test(P[P.length - 1])) { P[P.length - 1] += x; continue; }
+    P.push(x); }
+  if (P.length <= 3) return t;
+  return P[0] + (ben ? ' بن ' : ' ') + P[1] + ' ' + P[P.length - 1];
+}
 function comPlace(c) { const b = Array.isArray(S.s.places) && S.s.places.length && typeof bldOf === 'function' ? bldOf(c) : ''; return [b, c.fl, c.rm && c.rm !== c.fl ? (/^\d+$/.test(c.rm) ? 'ش ' + c.rm : c.rm) : ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' – '); }
 /* واضعو أسئلة مادة (المكلف + المشاركون) حسب التكليف، وإن لم يُكلَّف أحد فمعلمو المادة من الإسناد */
 /* مطابقة مرنة لمادة الجدول مع قائمة المكلفين: مطابق تماماً ← بعد التطبيع ← بدون الأرقام ← بالكلمات */
@@ -483,7 +503,9 @@ function comFixMsg(mv) { if (!mv.length) return ''; const by = {}; mv.filter(x =
 function autoCounts() {
   if (comMax()) return autoCountsCap();
   const tot = comBase();
-  const caps = S.com.map(c => Math.max(0, +c.cap || comSum(c) || 1));
+  /* لجنة بلا سعة ولا طلاب (مثل لجنة أُضيفت حديثاً) تأخذ متوسط سعة اللجان المماثلة لها (فائض/عادية) فلا تبقى فارغة */
+  const avgOf = ov => { const L = S.com.filter(c => comIsOv(c) === ov).map(c => +c.cap || comSum(c)).filter(v => v > 0); return L.length ? L.reduce((a, b) => a + b, 0) / L.length : 0; };
+  const caps = S.com.map(c => Math.max(0, +c.cap || comSum(c) || avgOf(comIsOv(c)) || 1));
   const C = caps.reduce((a, b) => a + b, 0) || 1;
   G.forEach(g => {
     const exact = caps.map(cp => tot[g] * cp / C);
@@ -1482,7 +1504,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 function comAutoSync() {
   if (!S.com || !S.com.length || exReadOnly()) return;
   const tot = comBase(), sig = G.map(g => +tot[g] || 0).join(','); if (!G.some(g => +tot[g] > 0)) return;
-  if (S.comSig === sig) return;
+  if (S.comSig === sig) { if (!S.comMig2 && S.com.length > 1 && S.com.some(c => !comSum(c)) && S.com.some(c => comSum(c) > 0)) { S.comMig2 = 1; const m = exAfterChange(); save(true); setTimeout(() => { try { toast('🔄 وزّعتُ الطلاب على كل اللجان (' + S.com.length + ' لجنة) بعد أن كانت إحداها فارغة' + m); } catch (e) { } }, 400); } else if (!S.comMig2) S.comMig2 = 1; return; }
   const ct = comTotals(), same = G.every(g => (+tot[g] || 0) === (+ct[g] || 0));
   S.comSig = sig; if (same) { save(true); return; }
   const m = exAfterChange(); save(true);
@@ -2319,7 +2341,7 @@ async function processSlot(slot, file) {
       const r = await teacherReview(found, file.name);
       if (!r) { toast('أُلغي الرفع'); return; }
       const before = S.teachers.length;
-      if (r.mode === 'replace') S.teachers = arSort(r.names);
+      if (r.mode === 'replace') { S.teachers = arSort(r.names); obsPermMerge(); }
       else {
         r.names.forEach(n => {
           const i = S.teachers.findIndex(x => normName(x) === normName(n) || personKey(x) === personKey(n));
@@ -2482,6 +2504,11 @@ function vStaff() {
       <button class="btn sm pri" data-act="autoObs" type="button">توزيع تلقائي عادل لجميع الفترات</button>
       <button class="btn sm ghost" data-act="clearObs" type="button">مسح التوزيع</button>
     </div>
+    <details class="setadv"><summary>👥 الملاحظون الدائمون (${(S.s.obsPerm || []).length})</summary>
+      <p class="hint">يبقون ضمن الملاحظين دائماً، حتى لو رفعت ملف معلمين جديداً. وفي الكشوف يُكتب الاسم الثلاثي فقط.</p>
+      <div class="acts wrap">${(S.s.obsPerm || []).map((x, i) => `<span class="chip">${esc(x)} <button type="button" class="btn sm ghost" data-act="obsPermDel" data-i="${i}" title="إزالة">✕</button></span>`).join('')}</div>
+      <div class="acts wrap"><input class="in" id="obsPermIn" placeholder="اسم المعلم الرباعي أو الثلاثي" style="min-width:14rem"><button class="btn sm pri" type="button" data-act="obsPermAdd">＋ إضافة</button></div>
+    </details>
     <p class="hint">المس خانة «＋ الملاحظ» أو اسم أي ملاحظ فتظهر تحت اللجنة أسماء المتاحين في هذه الفترة (الأقل ملاحظةً بنجمة)، والمس الاسم فيُوضع وينتقل التحديد تلقائياً للخانة التالية. للتبديل اضغط ⇅ عند ملاحظ ثم ⇅ عند ملاحظ آخر. الإطار الأحمر يعني اسماً مكرراً في نفس الفترة، والبرتقالي معلم مادة تُختبر في نفس الفترة.</p>
     ${obsHtml}
   </section>
@@ -2845,7 +2872,7 @@ function obsTablePages(o) {
     for (let k = 0; k < rows.length; k += per) {
       const part = rows.slice(k, k + per);
       const tr = [[H('رقم اللجنة', { w: '10%' }), H('المقر', { w: '19%' }), H('عدد الطلاب', { w: '10%' }), H('اسم الملاحظ'), H('التوقيع', { w: '22%' })]];
-      part.forEach((r, i) => { const row = []; if (r.first || i === 0) { const span = r.first ? r.n : r.n - rows.slice(0, k).filter(x => x.c === r.c).length; row.push({ v: `<b>${r.c.no}</b>`, rs: Math.min(span, part.length - i) }, { v: esc(comPlace(r.c)), fs: '9.5pt', rs: Math.min(span, part.length - i) }, { v: comSum(r.c), rs: Math.min(span, part.length - i) }); } row.push({ v: `<b>${esc(r.name)}</b>`, al: 'right' }, ''); tr.push(row); });
+      part.forEach((r, i) => { const row = []; if (r.first || i === 0) { const span = r.first ? r.n : r.n - rows.slice(0, k).filter(x => x.c === r.c).length; row.push({ v: `<b>${r.c.no}</b>`, rs: Math.min(span, part.length - i) }, { v: esc(comPlace(r.c)), fs: '9.5pt', rs: Math.min(span, part.length - i) }, { v: comSum(r.c), rs: Math.min(span, part.length - i) }); } row.push({ v: `<b>${esc(name3(r.name))}</b>`, al: 'right' }, ''); tr.push(row); });
       out.push(title('بيان استلام أوراق الإجابات من الملاحظين') + sesInfo(se) + sp(6) + T(tr, { cls: 'dense obsT' }) + sp(8) + sigs([['وكيل شؤون الطلاب', S.s.stuDep], ['مدير المدرسة', S.s.principal]]));
     }
   });
@@ -4455,6 +4482,12 @@ document.addEventListener('click', async e => {
     case 'stFromSchedule': { let n = 0; S.days.forEach(d => d.p.forEach(p => G.forEach(g => { const s = (p.s[g] || '').trim(); if (s && !S.st.some(x => x.sub.trim() === s && +x.g === g)) { S.st.push({ sub: s, g, t: '' }); n++; } }))); toast(n ? `أضيفت ${n} مادة` : 'كل مواد الجدول موجودة'); return re(); }
     case 'autoObs': if (!autoObservers()) toast('أضف أسماء المعلمين أولاً', true); else toast('تم توزيع الملاحظين على جميع الفترات'); return re();
     case 'clearObs': S.obs = {}; return re();
+    case 'obsPermAdd': { const el = document.getElementById('obsPermIn'), v = String(el && el.value || '').replace(/\s+/g, ' ').trim(); if (!v) return toast('اكتب اسم المعلم', true);
+      S.s.obsPerm = S.s.obsPerm || []; if (S.s.obsPerm.some(y => normName(y) === normName(v))) return toast('الاسم موجود في الملاحظين الدائمين', true);
+      S.s.obsPerm.push(v); obsPermMerge(); save(); toast('أُضيف إلى الملاحظين الدائمين: ' + name3(v)); return re(); }
+    case 'obsPermDel': { const i = +b.dataset.i, v = (S.s.obsPerm || [])[i]; if (v == null) return; S.s.obsPerm.splice(i, 1);
+      if (confirm('أزلتُ «' + v + '» من الدائمين. هل تريد حذفه أيضاً من قائمة المعلمين؟')) S.teachers = S.teachers.filter(y => normName(y) !== normName(v));
+      save(); return re(); }
     case 'addTa': { const g = +b.dataset.g || 1; let at = -1; S.ta.forEach((x, k) => { if (+x.g === g) at = k; }); S.ta.splice(at + 1, 0, { g, sub: b.dataset.sub || '', sec: '', t: '' }); re(); setTimeout(() => { const el = $(`#f_ta_${at + 1}_${b.dataset.sub ? 't' : 'sub'}`); if (el) el.focus(); }, 30); return; }
     case 'obsAdd': { const k = b.dataset.k; S.obs[k] = obsList(k).concat(['']); re(); setTimeout(() => { const el = $(`#ob_${k}_${S.obs[k].length - 1}`); if (el) el.focus(); }, 30); return; }
     case 'obsDel': { const k = b.dataset.k; const l = obsList(k); l.splice(i, 1); S.obs[k] = l; SWAP = null; return re(); }

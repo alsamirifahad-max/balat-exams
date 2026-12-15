@@ -462,7 +462,7 @@ function obsNamesPages(o) {
     const R = Math.max(26, Math.ceil((n + 1 + nr) / 2)), leftObs = Math.max(n - R, Math.min(10, R - 1 - nr));
     const HG = '#d9ead3', hd = t => ({ v: `<b>${t}</b>`, bg: HG });
     const head = [hd('م'), hd('اسم المعلم'), hd('اللجنة'), hd('التوقيع'), hd('م'), hd('اسم المعلم'), hd('اللجنة'), hd('التوقيع')];
-    const nm = t => `<b style="white-space:nowrap">${esc(t)}</b>`;
+    const nm = t => `<b style="white-space:nowrap">${esc(name3(t))}</b>`;
     const obsCells = k => { const r = rows[k]; return [{ v: k + 1, bg: '#eef5e9' }, { v: r ? nm(r.n) : '', al: 'right', fs: '9pt' }, r ? lab(r.c) : '', '']; };
     const body = [];
     for (let i = 0; i < R; i++) {
@@ -476,7 +476,7 @@ function obsNamesPages(o) {
     const top = `<div style="text-align:center;margin:2px 0 6px"><span style="display:inline-block;border:2px solid #4a6b2f;background:#c5e0a5;padding:6px 46px;font-size:17pt;font-weight:800;border-radius:4px">أسماء الملاحظين على اللجان</span></div>
       <p style="text-align:center;font-weight:800;margin:4px 0;font-size:12pt">اختبار نهاية الفصل الدراسي ${esc(S.s.sem)} من العام الدراسي ${esc(S.s.yearTxt)}</p>
       <table width="100%" style="font-weight:800;font-size:11.5pt;margin:2px 0 4px" dir="rtl"><tr><td style="text-align:right">الملاحظين لهذا اليوم / ${dayName(d)}</td><td style="text-align:center">وتاريخ: ${h[2]} / ${h[1]} / ${h[0]}\u00A0هـ</td><td style="text-align:left">الفترة / ${esc(se.per.n || '')}</td></tr></table>`;
-    const cols = '<colgroup><col style="width:3.5%"><col style="width:21%"><col style="width:15%"><col style="width:10.5%"><col style="width:3.5%"><col style="width:21%"><col style="width:15%"><col style="width:10.5%"></colgroup>';
+    const cols = '<colgroup><col style="width:3.5%"><col style="width:19%"><col style="width:14.5%"><col style="width:13%"><col style="width:3.5%"><col style="width:19%"><col style="width:14.5%"><col style="width:13%"></colgroup>';
     const tbl = T([head, ...body], { cls: 'dense obsN' }).replace(/^(<table[^>]*>)/, '$1' + cols);
     const lg = obsLog(se.key); out.push(top + tbl + (lg.length ? `<p style="font-size:9pt;margin:4px 0 0"><b>الاستبدالات:</b> ${lg.map(x => `${esc(x.inn)} بدلاً عن ${esc(x.out)} (لجنة ${esc(x.com)})`).join('، ')}</p>` : '') + sp(10) + sigs([['نائب رئيس لجنة الاختبارات', S.s.eduDep], ['رئيس لجنة الاختبارات', S.s.principal]]));
   });
