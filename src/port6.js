@@ -40,7 +40,7 @@ function portStaged(hero, body, card) {
   }
   if (typeof portCards12 === 'function') portCards12(st, map, card);
   const S0 = PF_STG.find(s => s.k === st), i0 = PF_STG.indexOf(S0);
-  const bar = `<nav class="pf-stg" aria-label="مراحل ملف الإنجاز">${PF_STG.map((s, i) => { const p = portStagePct(s.k); return `<button type="button" class="pf-st${s.k === st ? ' on' : ''}${p >= 100 ? ' done' : ''}" data-pa="stage" data-k="${s.k}" style="--p:${p}"><span class="pf-sr"><i>${p >= 100 ? '✓' : s.ic}</i></span><b>${i + 1}. ${s.t}</b><small>${p}%</small></button>`; }).join('')}</nav>`;
+  const bar = `<nav class="pf-stg" aria-label="مراحل ملف الإنجاز">${PF_STG.map((s, i) => { const p = portStagePct(s.k); const tip = { id: 'نسبة اكتمال بيانات الهوية والفريق', num: 'نسبة اكتمال الأعداد والنواتج', dom: 'نسبة اكتمال برامج المجالات وبياناتها', ev: '100% تعني أن كل مجال فيه شاهد واحد على الأقل — ليست عدد الشواهد، ويمكنك الإضافة دائماً', out: 'جاهزية الملف للإخراج' }[s.k] || ''; return `<button type="button" class="pf-st${s.k === st ? ' on' : ''}${p >= 100 ? ' done' : ''}" data-pa="stage" data-k="${s.k}" style="--p:${p}" title="${tip}"><span class="pf-sr"><i>${p >= 100 ? '✓' : s.ic}</i></span><b>${i + 1}. ${s.t}</b><small>${p}%</small></button>`; }).join('')}</nav>`;
   const nav = `<div class="pf-snav">${i0 > 0 ? `<button type="button" class="btn" data-pa="stage" data-k="${PF_STG[i0 - 1].k}">→ ${PF_STG[i0 - 1].t}</button>` : '<span></span>'}${i0 < PF_STG.length - 1 ? `<button type="button" class="btn pri" data-pa="stage" data-k="${PF_STG[i0 + 1].k}">${PF_STG[i0 + 1].t} ←</button>` : `<button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة الملف وطباعته</button>`}</div>`;
   return hero + bar + S0.cards.map(k => map[k] || '').join('') + nav;
 }
