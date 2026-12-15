@@ -130,6 +130,23 @@ export async function handle(req, ip, store, env) {
   const known = !!(await store.get('okip/' + rk.slice(3)));
   if (rl.n >= MAX_FAILS || (g.n >= 60 && !known)) return json({ error: 'locked', retry: Math.ceil((WINDOW - (now - rl.t)) / 60000) }, 429);
 
+  /* 📋 استبانة أثر المبادرة — رابط عام بمعرّف عشوائي: صفحة الاستبانة وإرسال الإجابة فقط (بلا أسماء ولا بيانات شخصية) */
+  if (req.method === 'GET' && url.searchParams.has('svp')) {
+    const t = evTok(url.searchParams.get('svp')), d = t ? await store.get('svt/' + t, { type: 'json' }) : null;
+    if (!d) return evH(evGone(), 404); return evH(svPage(d, t));
+  }
+  if (req.method === 'POST' && url.searchParams.has('svs')) {
+    const t = evTok(url.searchParams.get('svs')), d = t ? await store.get('svt/' + t, { type: 'json' }) : null; if (!d) return json({ error: 'gone' }, 404);
+    if (d.off) return json({ error: 'closed' }, 403);
+    const rk = 'svrl/' + t + '/' + String(ip || 'x').replace(/[^0-9a-zA-Z.:]/g, '_'), rl = (await store.get(rk, { type: 'json' })) || { n: 0, t: Date.now() }; if (Date.now() - rl.t > 36e5) { rl.n = 0; rl.t = Date.now(); } if (rl.n >= 300) return json({ error: 'rate' }, 429); rl.n++; await store.setJSON(rk, rl);
+    let b; try { b = JSON.parse((await req.text()).slice(0, 4000)); } catch (e) { return json({ error: 'body' }, 400); }
+    const nq = (d.qs || []).length, a = Array.isArray(b && b.a) ? b.a.slice(0, nq).map(v => Math.max(0, Math.min(5, parseInt(v, 10) || 0))) : [];
+    if (!nq || a.length !== nq || a.some(v => v < 1)) return json({ error: 'answers' }, 400);
+    const c = String((b && b.c) || '').replace(/[<>]/g, '').replace(/(\+?9665|05)\d{8}|\b[12]\d{9}\b|[\w.+-]+@[\w-]+\.[\w.]+/g, '•••').slice(0, 300).trim();
+    const g = String((b && b.g) || '').replace(/[^؀-ۿ\w ]/g, '').slice(0, 30), dv = String((b && b.dv) || '').replace(/[^\w]/g, '').slice(0, 24);
+    const R = (await store.get('svr/' + t, { type: 'json' })) || []; if (dv && R.some(z => z.dv === dv)) return json({ ok: true, dup: 1 });
+    R.push({ a, c, g, dv, at: Date.now() }); await store.setJSON('svr/' + t, R.slice(-3000)); return json({ ok: true });
+  }
   const code = (req.headers.get('x-code') || '').trim();
   if (!code || sha(env.SYNC_SALT + '|' + code) !== env.SYNC_HASH) {
     rl.n++; g.n++; await store.setJSON(rk, rl); await store.setJSON('rl/_all', g);
@@ -141,6 +158,19 @@ export async function handle(req, ip, store, env) {
   const by = (req.headers.get('x-by') || '').replace(/[^A-Za-z0-9%._-]/g, '').slice(0, 220);
   const enc = req.headers.get('x-enc') === 'json' ? 'json' : 'gzip';
   if (req.method === 'POST' && url.searchParams.has('check')) return json({ ok: true });
+  /* 📋 استبانات المبادرات: إنشاء/تحديث/إغلاق/حذف، وجلب النتائج مجمّعة */
+  if (url.searchParams.has('svt')) {
+    const t = evTok(url.searchParams.get('svt')); if (!t) return json({ error: 'id' }, 400);
+    if (req.method === 'PUT') { const raw = await req.text(); if (raw.length > 60000) return json({ error: 'size' }, 413); let d; try { d = JSON.parse(raw); } catch (e) { return json({ error: 'body' }, 400); } if (!d || !Array.isArray(d.qs) || !d.qs.length || d.qs.length > 12) return json({ error: 'body' }, 400); await store.setJSON('svt/' + t, d); return json({ ok: true }); }
+    if (req.method === 'DELETE') { await store.delete('svt/' + t); await store.delete('svr/' + t); return json({ ok: true }); }
+  }
+  if (req.method === 'GET' && url.searchParams.has('svq')) {
+    const out = {}; for (const t of String(url.searchParams.get('svq') || '').split(',').map(evTok).filter(Boolean).slice(0, 80)) { const R = (await store.get('svr/' + t, { type: 'json' })) || []; if (!R.length) { out[t] = { n: 0 }; continue; }
+      const nq = Math.max(...R.map(z => z.a.length)), avg = [], dist = []; for (let i = 0; i < nq; i++) { const v = R.map(z => z.a[i]).filter(x => x >= 1); avg.push(v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 100) / 100 : null); dist.push([1, 2, 3, 4, 5].map(k => v.filter(x => x === k).length)); }
+      const G = {}; R.forEach(z => { if (z.g) G[z.g] = (G[z.g] || 0) + 1; });
+      out[t] = { n: R.length, avg, dist, g: G, c: R.filter(z => z.c).slice(-40).map(z => ({ c: z.c, at: z.at })), first: R[0].at, last: R[R.length - 1].at }; }
+    return json(out);
+  }
   /* 🧾 إدارة روابط المسؤولين وصندوق الشواهد الواردة (بالرمز فقط) */
   if (url.searchParams.has('evt')) {
     const t = evTok(url.searchParams.get('evt')); if (!t) return json({ error: 'id' }, 400);
@@ -426,6 +456,33 @@ addEventListener('beforeprint',function(){$$('details').forEach(function(d){d.op
 /* صفحة المسؤول: شواهده فقط، مع رفع مباشر لكل بند (تُضغط الصور تلقائياً وتُرسل على أجزاء) */
 const evE = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const EV_CSS = `*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.7}header{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:22px 18px 18px;text-align:center}header small{opacity:.85}header h1{margin:4px 0 2px;font-size:1.35rem}header p{margin:0;font-weight:700}.pr{height:9px;background:rgba(255,255,255,.25);border-radius:99px;margin:12px auto 4px;max-width:420px;overflow:hidden}.pr i{display:block;height:100%;background:#a7f3d0;border-radius:99px}.st{font-size:.85rem;opacity:.95}main{max-width:720px;margin:0 auto;padding:14px 12px 30px}.intro{background:#fff;border-radius:14px;padding:10px 14px;font-size:.88rem;color:#334155;border:1px solid #e2e8f0}.it{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 3px rgba(15,23,42,.05)}.it.ok{border-color:#86efac;background:#f0fdf4}.it.sent{border-color:#5eead4}.h{display:flex;gap:10px;align-items:flex-start}.s{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#fef3c7;color:#92400e;font-size:.8rem}.ok .s{background:#dcfce7;color:#166534}.h b{display:block;font-size:.98rem}.h small{color:#64748b;font-size:.78rem}ul{margin:8px 0 4px;padding-inline-start:22px;font-size:.84rem;color:#334155}.doc{font-size:.76rem;color:#0f766e;margin:2px 0}.up{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:11px;border-radius:12px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer}.up input{display:none}.nt{width:100%;margin-top:8px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:.86rem}.msg{font-size:.84rem;margin-top:4px;color:#92400e}.msg:empty{display:none}.intro b{color:#0f766e}.intro ol{margin:6px 0;padding-inline-start:20px}.intro li{margin:3px 0}.intro small{color:#64748b}.sh{font-size:.82rem;font-weight:800;color:#0f766e;margin:10px 0 6px}.subs{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}.sb{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid #e2e8f0;background:#fff}.sb:first-child{border-top:0}.sb.done{background:#f0fdf4}.sm{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:900;background:#e2e8f0;color:#334155}.done .sm{background:#16a34a;color:#fff}.sx{flex:1;font-size:.86rem;line-height:1.6}.sup{flex:none;cursor:pointer;background:#0f766e;color:#fff;border-radius:10px;padding:7px 11px;font-size:.8rem;font-weight:800;white-space:nowrap}.done .sup{background:#fff;color:#0f766e;border:1px solid #0f766e}.sup input{display:none}.prg{font-size:.8rem;color:#166534;font-weight:700;margin-top:6px}.prg:empty{display:none}.more{margin-top:8px}.more>summary{cursor:pointer;font-size:.82rem;color:#475569;font-weight:700}.msg.ok{color:#166534;font-weight:700}.sb.wait{background:#fffbeb}.wait .sm{background:#f59e0b;color:#fff}.sb.ret{background:#fef2f2}.ret .sm{background:#dc2626;color:#fff}.ss{display:block;font-style:normal;font-size:.72rem;color:#64748b}.done .ss{color:#166534;font-weight:700}.wait .ss{color:#b45309;font-weight:700}.rt{background:#fef2f2;color:#991b1b;border-top:1px dashed #fca5a5;padding:6px 12px;font-size:.8rem;font-weight:700}.rt small{display:block;font-weight:500;color:#b91c1c}.fl{border-top:1px dashed #cbd5e1;background:#f8fafc}.fi{display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid #eef2f7;flex-wrap:wrap}.fi:first-child{border-top:0}.fn{flex:1;min-width:150px;font-size:.78rem;color:#334155;word-break:break-word}.fn small{display:block;color:#64748b;font-size:.7rem}.fd{opacity:.6}.fa{display:flex;gap:5px}.fb{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 8px;font:inherit;font-size:.72rem;font-weight:700;color:#0f766e}.fb input{display:none}.fb.dl{color:#b91c1c}.undo{display:block;margin-top:6px;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:9px;padding:5px 10px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:.88rem;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}.rtb{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:.88rem;font-weight:700}footer{text-align:center;font-size:.75rem;color:#64748b;padding:0 16px 26px}.emp{text-align:center;color:#64748b;padding:40px 10px}.asg{background:#fff;border:2px solid #0f766e;border-radius:16px;padding:12px 16px;margin-bottom:12px}.asg h2{margin:0 0 6px;font-size:1.05rem;color:#0f766e}.asg p{margin:0;white-space:pre-line;font-size:.92rem;line-height:1.9}#ack{width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:inherit;font-weight:800;cursor:pointer}.ackd{margin-top:10px;background:#dcfce7;color:#166534;border-radius:10px;padding:8px 12px;font-weight:700;font-size:.88rem}`;
+/* صفحة استبانة أثر المبادرة: ٥ نجوم لكل عبارة، سريعة على الجوال، بلا أسماء */
+function svPage(d, t) {
+  const qs = (d.qs || []).map(String), G = (d.groups || []).map(String).slice(0, 8);
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${evE(d.t || 'استبانة')}</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#eef2ff,#f0fdf4);color:#0f172a}
+.w{max-width:640px;margin:0 auto;padding:18px 14px 40px}.hd{background:linear-gradient(135deg,#1e3a8a,#4338ca);color:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px -12px #1e3a8a88}
+.hd small{opacity:.85}.hd h1{font-size:1.25rem;margin:6px 0 4px}.hd p{margin:0;font-size:.92rem;opacity:.92;line-height:1.7}
+.q{background:#fff;border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 4px 14px -8px #0003}.q b{display:block;line-height:1.7;margin-bottom:8px}
+.st{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:6px}.st input{display:none}.st label{font-size:2rem;color:#cbd5e1;cursor:pointer;line-height:1;transition:transform .1s}
+.st label:hover,.st label:hover~label,.st input:checked~label{color:#f59e0b}.st label:active{transform:scale(1.2)}
+.lg{display:flex;justify-content:space-between;font-size:.72rem;color:#64748b;margin-top:4px}
+select,textarea{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#fff}
+button{width:100%;margin-top:16px;font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:12px;padding:14px;background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;cursor:pointer}
+button:disabled{opacity:.6}.ok{background:#fff;border-radius:18px;padding:30px 18px;text-align:center;margin-top:14px;font-size:1.1rem;line-height:1.9}.ok i{font-size:3rem;font-style:normal;display:block}
+.er{color:#b91c1c;font-size:.9rem;margin-top:8px;min-height:1.2em}.ft{text-align:center;color:#64748b;font-size:.75rem;margin-top:18px}</style></head><body><div class="w">
+<div class="hd"><small>${evE(d.school || '')}</small><h1>${evE(d.t || 'استبانة')}</h1><p>${evE(d.intro || 'رأيك يهمنا لقياس أثر هذه المبادرة وتطويرها. الاستبانة مجهولة الهوية وتستغرق أقل من دقيقة.')}</p></div>
+${d.off ? '<div class="ok"><i>🔒</i>أُغلقت هذه الاستبانة. شكراً لاهتمامك.</div>' : `<form id="f">
+${G.length ? `<div class="q"><b>أنا</b><select name="g" required><option value="">اختر…</option>${G.map(g => `<option>${evE(g)}</option>`).join('')}</select></div>` : ''}
+${qs.map((q, i) => `<div class="q"><b>${i + 1}. ${evE(q)}</b><div class="st">${[5, 4, 3, 2, 1].map(v => `<input type="radio" id="q${i}v${v}" name="q${i}" value="${v}" required><label for="q${i}v${v}" title="${v}">★</label>`).join('')}</div><div class="lg"><span>لا أوافق</span><span>أوافق بشدة</span></div></div>`).join('')}
+<div class="q"><b>ملاحظة أو اقتراح (اختياري)</b><textarea name="c" rows="3" maxlength="300" placeholder="دون ذكر أسماء أو أرقام"></textarea></div>
+<div class="er" id="er"></div><button id="b" type="submit">إرسال</button></form><div id="done" hidden class="ok"><i>💚</i>شكراً لك! وصلت إجابتك.</div>`}
+<div class="ft">إجابتك مجهولة الهوية</div></div>
+<script>(function(){var f=document.getElementById('f');if(!f)return;var K='sv_${t}';try{if(localStorage.getItem(K)){f.hidden=true;document.getElementById('done').hidden=false;document.getElementById('done').innerHTML='<i>✅</i>سبق أن شاركت في هذه الاستبانة. شكراً لك!';return;}}catch(e){}
+var dv='';try{dv=localStorage.getItem('sv_dev')||(Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('sv_dev',dv);}catch(e){}
+f.addEventListener('submit',function(e){e.preventDefault();var b=document.getElementById('b'),er=document.getElementById('er'),a=[];for(var i=0;i<${qs.length};i++){var x=f.querySelector('input[name=q'+i+']:checked');if(!x){er.textContent='فضلاً قيّم العبارة رقم '+(i+1);return;}a.push(+x.value);}
+var g=f.querySelector('select[name=g]');b.disabled=true;b.textContent='جارٍ الإرسال…';fetch('/api/sync?svs=${t}',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:a,c:f.c.value,g:g?g.value:'',dv:dv})}).then(function(r){if(!r.ok)throw r.status;try{localStorage.setItem(K,'1');}catch(e){}f.hidden=true;document.getElementById('done').hidden=false;scrollTo(0,0);}).catch(function(s){b.disabled=false;b.textContent='إرسال';er.textContent=s===403?'أُغلقت الاستبانة.':'تعذّر الإرسال — تحقق من الاتصال وأعد المحاولة.';});});})();</script></body></html>`;
+}
 function evGone() { return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>الرابط غير متاح</title><style>${EV_CSS}</style></head><body><header><h1>الرابط غير متاح</h1><p>انتهت صلاحية هذا الرابط أو أُلغي — تواصل مع إدارة المدرسة لطلب رابط جديد.</p></header></body></html>`; }
 function evPage(d, t, ak, hs, rt) {
   const I = Array.isArray(d.items) ? d.items : [], H = (hs || []).filter(z => z && z.k != null), RT = (rt || []).filter(z => z && z.k != null);
