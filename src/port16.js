@@ -385,3 +385,14 @@ if (typeof pfAdd === 'function') { const _pa = pfAdd; pfAdd = async function (fi
   return r; }; }
 /* ملفات قديمة: تُفحص مرة واحدة عند فتح ملف الإنجاز */
 function pfIniScanOld() { const P = PO(); P.iniScan2 = 1; const L = (P.files || []).filter(f => f.auto !== 0 && (!f.iniC || (f.iniC === 1 && String(f.txt || '').trim()))); if (!L.length) return; const R = pfIniFromFiles(L); if (!R.made.length && !R.moved.length) { save(); return; } if (R.made.length || R.moved.length) { save(); setTimeout(() => { try { toast(`⭐ راجعتُ ملفاتك السابقة: ${R.made.length ? (R.made.length === 1 ? 'مبادرة جديدة' : R.made.length + ' مبادرات') + ' اكتُشفت' : ''}${R.made.length && R.moved.length ? '، و' : ''}${R.moved.length ? R.moved.length + ' ملف رُبط بمبادرته' : ''}`); } catch (e) { } }, 900); } }
+
+/* ---------- إعادة تقدير الملفات التي لم تُراجع بعد بالمعرفة الأحدث (مرة لكل تحديث للمصنّف) ---------- */
+const PF_CLS_V = 'c3';
+function pfReclassPending() {
+  const P = PO(); if (P.clsV === PF_CLS_V || typeof pfClassify2 !== 'function') return; P.clsV = PF_CLS_V; let n = 0, sure = 0;
+  (P.files || []).forEach(f => { if (!f.auto || f.lock || (f.conf || 0) >= 3) return; const o = P.doms.find(d => d.id === f.dom), pr = o && f.prog >= 0 ? o.pr[f.prog] : null; if (pr && pr.ini) return;
+    const c = pfClassify2(f.name || '', f.txt || ''); if (!c || c.dom === 'gen' || !c.s) return;
+    if (c.dom !== f.dom || c.prog !== f.prog || (c.conf || 0) !== (f.conf || 0)) { f.dom = c.dom; f.prog = c.prog; f.conf = c.conf; f.why = c.why || ''; n++; if (c.conf >= 2) sure++; } });
+  save(); if (n) setTimeout(() => { try { toast(`🧠 أعدتُ تقدير ${n === 1 ? 'ملف واحد' : n === 2 ? 'ملفين' : n + ' ملفات'} لم تُراجع بعد${sure ? ` — ${sure} منها صار مكانه مؤكداً` : ''}`); } catch (e) { } }, 1200);
+}
+if (typeof portCards12 === 'function') { const _c12b = portCards12; portCards12 = function () { _c12b.apply(this, arguments); setTimeout(() => { try { pfReclassPending(); } catch (e) { } }, 0); }; }
