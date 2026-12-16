@@ -388,7 +388,17 @@ function cell(c, tag) {
   if (st.length) a.push(`style="${st.join(';')}"`);
   return `<${c.th ? 'th' : tag} ${a.join(' ')}>${c.v == null ? '' : c.v}</${c.th ? 'th' : tag}>`;
 }
+/* جداول «تسمية | قيمة»: عرض ثابت ومتناسق لكل عمود (التسمية أضيق، والخانة أوسع للكتابة) — فلا تنكمش الخانات الفارغة */
+function kvWidths(rows) {
+  const R = rows.filter(r => Array.isArray(r) && r.length), isL = c => !!(c && typeof c === 'object' && c.bg === LCOL);
+  const full = R.filter(r => r.every(c => !(c && c.cs > 1))); if (!full.length) return rows; const n = full[0].length;
+  if (n < 4 || n % 2 || !full.every(r => r.length === n && r.every((c, i) => (i % 2 === 0) === isL(c)))) return rows;
+  if (!R.every(r => isL(r[0]))) return rows;
+  const pairs = n / 2, lw = n === 4 ? 18 : n === 6 ? 16 : 11, vw = ((100 - lw * pairs) / pairs).toFixed(1);
+  return rows.map(r => full.includes(r) ? r.map((c, i) => i % 2 === 0 ? Object.assign({}, c, { w: c.w || lw + '%', st: (c.st ? c.st + ';' : '') + 'white-space:nowrap' }, n === 4 && !c.h ? { h: '34px' } : {}) : (c && typeof c === 'object' ? Object.assign({}, c, { w: c.w || vw + '%' }) : { v: c == null ? '' : c, w: vw + '%' })) : r);
+}
 function T(rows, o = {}) {
+  rows = kvWidths(rows);
   const cls = 't' + (o.cls ? ' ' + o.cls : '');
   return `<table class="${cls}" dir="rtl" border="1" cellspacing="0" cellpadding="3" width="100%"${o.st ? ` style="${o.st}"` : ''}>` +
     rows.map(r => r == null ? '' : `<tr${r.cls ? ` class="${r.cls}"` : ''}>${r.map(c => cell(c, 'td')).join('')}</tr>`).join('') + '</table>';
@@ -3263,19 +3273,25 @@ function obsInstrPages() {
   return pages;
 }
 function yearRow() { return T([[L('العام الدراسي'), { v: `<b>${esc(S.s.yearTxt)}</b>` }, L('الفصل الدراسي'), { v: `<b>${esc(S.s.sem)}</b>` }, L('الدور'), { v: `<b>${esc(S.s.round)}</b>` }]]); }
-const BLANKDATE = '<span style="white-space:nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;هـ</span>';
-function auth(roles) { return `<p class="lbl">المصادقة:</p>` + T(roles.map(r => [{ v: 'الاسم:', al: 'right', w: '38%', h: '30px' }, { v: 'الصفة: ' + r, al: 'right' }, { v: 'التوقيع:', al: 'right', w: '24%' }])); }
+/* تاريخ النماذج: اليوم يُترك فارغاً للكتابة، والشهر يُثبَّت من جدول الاختبارات (إن كانت كلها في شهر واحد)، والسنة ثابتة */
+function blankDate() {
+  const Hs = (S.days || []).filter(d => d && d.g).map(d => toHijri(d.g)), gap = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+  const ys = [...new Set(Hs.map(h => h[0]))], ms = [...new Set(Hs.map(h => h[0] + '-' + h[1]))];
+  const y = ys.length === 1 ? ys[0] : ((String(S.s.yearTxt || '').match(/1[34]\d\d/) || [''])[0]), m = ms.length === 1 ? Hs[0][1] : '';
+  return `<span style="white-space:nowrap" dir="rtl">${gap}&nbsp;/&nbsp;&nbsp;${m || gap}&nbsp;&nbsp;/&nbsp;&nbsp;${y || gap}&nbsp;هـ</span>`;
+}
+function auth(roles) { return `<p class="lbl">المصادقة:</p>` + T(roles.map(r => [{ v: 'الاسم:', al: 'right', w: '33%', h: '32px' }, { v: 'الصفة: ' + r, al: 'right', w: '43%', st: 'white-space:nowrap' }, { v: 'التوقيع:', al: 'right', w: '24%' }])); }
 function absencePage() {
   return title('محضر غياب طالب عن الاختبار') + yearRow() + sp(8) +
-    T([[L('اسم الطالب'), { v: '', cs: 3, h: '30px' }], [L('رقم الجلوس'), '', L('اللجنة'), ''], [L('اليوم'), '', L('التاريخ'), BLANKDATE], [L('المادة'), '', L('الفترة'), ''], [L('الصف'), '', L('الشعبة'), '']], { cls: 'tall' }) + sp(10) +
+    T([[L('اسم الطالب'), { v: '', cs: 3, h: '30px' }], [L('رقم الجلوس'), '', L('اللجنة'), ''], [L('اليوم'), '', L('التاريخ'), blankDate()], [L('المادة'), '', L('الفترة'), ''], [L('الصف'), '', L('الشعبة'), '']], { cls: 'tall' }) + sp(10) +
     auth(['رئيس لجنة الإشراف والملاحظة', 'عضو لجنة الإشراف والملاحظة', 'ملاحظ اللجنة']) + `<ul class="ins small"><li>يوضع محضر الغياب حسب رقم جلوس الطالب في تسلسل أوراق الإجابة.</li><li>يسجل في بيان الغائبين.</li></ul>`;
 }
 function violationPage() {
   return title('محضر مخالفة الأنظمة والتعليمات – طالب') + yearRow() + sp(6) +
-    T([[L('اليوم'), '', L('التاريخ'), BLANKDATE, L('المادة'), '', L('الفترة'), '']], { cls: 'tall' }) + `<p class="lbl">بيانات الطالب:</p>` +
-    T([[H('اسم الطالب'), H('رقم الجلوس'), H('الصف / الشعبة'), H('التوقيع')], [{ v: '', h: '32px' }, '', '', '']]) + `<p class="lbl">تكرار المخالفة:</p>` +
+    T([[L('اليوم'), '', L('التاريخ'), blankDate()], [L('المادة'), '', L('الفترة'), '']], { cls: 'tall' }) + `<p class="lbl">بيانات الطالب:</p>` +
+    T([[H('اسم الطالب', { w: '38%' }), H('رقم الجلوس', { w: '16%' }), H('الصف / الشعبة', { w: '22%' }), H('التوقيع', { w: '24%' })], [{ v: '', h: '40px' }, '', '', '']]) + `<p class="lbl">تكرار المخالفة:</p>` +
     T([[H('☐ المرة الأولى'), H('☐ المرة الثانية'), H('☐ المرة الثالثة')]]) + `<p class="lbl">وصف المخالفة: &nbsp;&nbsp; ☐ فردي &nbsp;&nbsp; ☐ جماعي</p>` +
-    `<p class="txt">${dots(140)}</p><p class="txt">${dots(140)}</p><p class="txt">${dots(140)}</p>` + auth(['', '', '']) +
+    [0, 1, 2, 3].map(() => '<p class="wline" style="border-bottom:1px dotted #666;height:30px;margin:0">&nbsp;</p>').join('') + auth(['', '', '']) +
     `<ul class="ins small"><li>يوضح مدير المدرسة الإجراء المتخذ نحو المخالفة.</li></ul>`;
 }
 function dailyAbsPages(o) {
@@ -3290,13 +3306,13 @@ function dailyAbsPages(o) {
 }
 function late15Page() {
   return title('تعهد طالب تأخر عن الاختبار بما لا يتجاوز خمس عشرة دقيقة') + yearRow() + sp(6) +
-    T([[L('اسم الطالب'), { v: '', cs: 3, h: '30px' }], [L('الصف'), '', L('الشعبة'), ''], [L('اليوم'), '', L('التاريخ'), BLANKDATE], [L('المادة'), '', L('الفترة'), ''], [L('وقت بدء الاختبار'), '', L('وقت حضور الطالب'), ''], [L('مقدار التأخر'), { v: '', cs: 3 }]], { cls: 'tall' }) + sp(10) +
+    T([[L('اسم الطالب'), { v: '', cs: 3, h: '30px' }], [L('الصف'), '', L('الشعبة'), ''], [L('اليوم'), '', L('التاريخ'), blankDate()], [L('المادة'), '', L('الفترة'), ''], [L('وقت بدء الاختبار'), '', L('وقت حضور الطالب'), ''], [L('مقدار التأخر'), { v: '', cs: 3 }]], { cls: 'tall' }) + sp(10) +
     `<p class="txt">أتعهد أنا الطالب / ${dots(60)} الالتزام بالحضور المبكر أيام الاختبارات وعدم تكرار التأخر، وأُشعرت أنه في حال التكرار يتم حسم درجة من درجات المواظبة عن كل تأخر، وعلى ذلك أوقع: ${dots(30)}</p>` + sp(10) +
     sigs([['رئيس لجنة الإشراف والملاحظة', ''], ['رئيس لجنة التحكم والضبط', '']]) + `<ul class="ins small"><li>يسجل في بيان المتأخرين، وفي حالة التكرار يطبق على الطالب لائحة السلوك والمواظبة.</li></ul>`;
 }
 function lateMorePage() {
   return title('محضر تأخر طالب عن الاختبار أكثر من خمس عشرة دقيقة وبما لا يتجاوز نصف الزمن') + yearRow() + sp(6) +
-    T([[L('اسم الطالب'), { v: '', cs: 3, h: '28px' }], [L('الصف'), '', L('الشعبة'), ''], [L('اليوم'), '', L('التاريخ'), BLANKDATE], [L('المادة'), '', L('الفترة'), ''], [L('وقت بدء الاختبار'), '', L('وقت حضور الطالب'), ''], [L('مقدار التأخر'), '', L('توقيع الطالب'), ''], [L('اسم الملاحظ'), '', L('توقيع الملاحظ'), '']], { cls: 'tall' }) +
+    T([[L('اسم الطالب'), { v: '', cs: 3, h: '28px' }], [L('الصف'), '', L('الشعبة'), ''], [L('اليوم'), '', L('التاريخ'), blankDate()], [L('المادة'), '', L('الفترة'), ''], [L('وقت بدء الاختبار'), '', L('وقت حضور الطالب'), ''], [L('مقدار التأخر'), '', L('توقيع الطالب'), ''], [L('اسم الملاحظ'), '', L('توقيع الملاحظ'), '']], { cls: 'tall' }) +
     `<p class="lbl">أسباب التأخر / تكرار التأخر حسب إفادة الطالب / ولي أمره / أوراق رسمية:</p><p class="txt">${dots(140)}</p><p class="txt">${dots(140)}</p>` +
     `<p class="txt">بعد دراسة أسباب التأخر المقدمة من الطالب المذكور أعلاه، وبناءً على ما توصلت له لجنة التحكم والضبط فقد تقرر ما يلي:</p>` +
     T([['☐ قبول عذر الطالب وتصحح أوراق إجابته', '☐ عدم قبول عذر الطالب ولا تعتمد إجابته'], ['☐ يحسم على الطالب درجة من درجات المواظبة', '☐ إجراء آخر: ..............................']]) + sp(8) +
@@ -3308,7 +3324,7 @@ function cheatPage() {
   const full = (v, x = {}) => Object.assign({ v, cs: 4, al: 'right' }, x);
   return `<table dir="rtl" border="0" width="100%"><tr><td style="width:30%"></td><td style="width:40%">${T([[{ v: '<b style="font-size:18pt">محضر حالة غش</b>', h: '46px', st: 'border:2px solid #5a9e4b' }]])}</td><td style="width:30%"></td></tr></table>` + sp(10) +
     T([
-      [full(`<b>إنه في يوم : ...................................... الموافق : &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp; ${yr}\u00A0هـ</b>`, { h: '34px' })],
+      [full(`<b>إنه في يوم : ...................................... الموافق : ${blankDate()}</b>`, { h: '34px' })],
       [LB('اسم الطالب'), { v: '', w: '33%' }, LB('الصف / الشعبة'), ''],
       [LB('رقم الجلوس'), '', LB('المادة'), ''],
       [LB('الفصل الدراسي'), `<b>${esc(S.s.sem)}</b>`, LB('العام الدراسي'), `<b>${esc(S.s.yearTxt)}</b>`],
@@ -3335,7 +3351,7 @@ function absBySubPage() {
 }
 function errPage(what) {
   return title(`محضر اكتشاف خطأ في ${what}`) + yearRow() + sp(8) +
-    `<p class="txt">إنه في يوم ...................... الموافق ${BLANKDATE} تم اكتشاف خطأ في ${what} لمادة ................................... للصف ............................ الشعبة ................... وذلك في:</p>` +
+    `<p class="txt">إنه في يوم ...................... الموافق ${blankDate()} تم اكتشاف خطأ في ${what} لمادة ................................... للصف ............................ الشعبة ................... وذلك في:</p>` +
     T([[H('رقم السؤال'), H('رقم الفقرة'), H('الدرجة'), H('نوع الخطأ', { w: '25%' }), H('الإجراء المتخذ', { w: '30%' })], ...Array.from({ length: 6 }, () => ['', '', '', '', ''])], { cls: 'tall' }) + sp(6) +
     `<p class="lbl">لجنة التصحيح والمراجعة:</p>` + T(['رئيس اللجنة', 'عضواً', 'عضواً'].map(r => [{ v: 'الاسم:', al: 'right', h: '28px' }, { v: 'الصفة: ' + r, al: 'right' }, { v: 'التوقيع:', al: 'right' }])) +
     `<ul class="ins small"><li>وفق ما ورد في الفصل السابع من دليل نظم وإجراءات الاختبارات.</li></ul>`;
