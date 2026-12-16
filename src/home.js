@@ -330,7 +330,8 @@ var TODAY_ONE = [
   { id: 'absence', t: 'محضر غياب طالب', ic: '🚫', d: 'نموذج فارغ جاهز' },
   { id: 'late15', t: 'تعهد تأخر طالب', ic: '⏱', d: 'لا يتجاوز 15 دقيقة' },
   { id: 'violation', t: 'محضر مخالفة', ic: '📝', d: 'مخالفة الأنظمة والتعليمات' },
-  { id: 'viCom', t: 'لجنة العوق البصري', ic: '👁', d: 'الجلوس والقارئ والكاتب والملاحظ', when: () => typeof vicAll === 'function' && vicAll().length > 0 }
+  { id: 'viCom', t: 'لجنة العوق البصري', ic: '👁', d: 'الجلوس والقارئ والكاتب والملاحظ', when: () => typeof vicAll === 'function' && vicAll().length > 0 },
+  { id: 'viGrades', t: 'درجات العوق البصري', ic: '📝', d: 'كشف لرصد الدرجات يدوياً', when: () => typeof vicAll === 'function' && vicAll().length > 0 }
 ];
 function vToday() {
   if (!S.days.length) return `<section class="card empty"><h2>لا يوجد جدول اختبارات بعد</h2><p class="hint">أدخل أيام الاختبار في «جدول الاختبارات» لتظهر هنا أوراق كل يوم.</p>${roleAllows('schedule') ? '<button class="btn pri" data-tab="schedule" type="button">فتح جدول الاختبارات</button>' : ''}</section>`;

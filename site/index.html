@@ -5291,6 +5291,7 @@ const FORMS = [
   { id: 'stList', grp: 'المعلمون والأسئلة', t: 'معلمو المواد المختبرة (واضعو الأسئلة)', opts: ['grade', 'dens'], build: o => stListPages(o) },
   { id: 'exList', grp: 'الطلاب', t: 'كشف الطلاب خارج اللجان', build: () => exListPages() },
   { id: 'viCom', grp: 'الأعمال اليومية', t: 'بيان لجنة طلاب العوق البصري (الجلوس، القارئ والكاتب، الملاحظون)', build: () => vicPages() },
+  { id: 'viGrades', grp: 'الأعمال اليومية', t: 'كشف درجات طلاب العوق البصري', opts: ['vgMode', 'vgCols'], build: o => vgPages(o) },
   { id: 'statRep', grp: 'الطلاب', t: 'إحصائية أعداد الطلاب', opts: ['grade'], build: o => statPages(o) },
   { id: 'statTrk', grp: 'الطلاب', t: 'إحصائية الطلاب حسب المسار', land: true, opts: ['grade'], build: o => statTrkPages(o) },
   { id: 'tList', grp: 'المعلمون والأسئلة', t: 'كشف بأسماء المعلمين مع التوقيع', opts: ['dens'], build: () => tListPages() },
@@ -5317,6 +5318,41 @@ const FORMS = [
   { id: 'gradeEst', grp: 'المحاضر والنماذج', t: 'بيان تقدير الدرجات', opts: ['grade'], build: o => subjectPages(o, gradeEstPage) },
   { id: 'stuGuide', grp: 'المحاضر والنماذج', t: 'إرشادات هامة للطلاب', build: () => [stuGuidePage()] }
 ];
+/* ===== كشف درجات طلاب العوق البصري: شامل، أو لكل طالب، أو لكل مادة — تُكتب الدرجات يدوياً ===== */
+function vgItems() { /* كل (طالب × مادة) يختبرها في لجنة العوق البصري، مرتبة بالتاريخ */
+  const out = []; vicSes().forEach((z, si) => z.st.forEach(x => { const sub = (z.se.per.s[x.g] || '').trim(); if (sub) out.push({ x, sub, se: z.se, si }); })); return out; }
+function vgCfg() { return Object.assign({ max: true, words: true, corr: true, rev: false, note: false }, S.s.vg || {}); }
+OPT.vgMode = o => { const I = vgItems(), m = o.vgm || 'all', stu = [...new Map(I.map(i => [sKey(i.x), i.x])).values()], subs = [...new Map(I.map(i => [i.si + '|' + i.sub + '|' + i.x.g, i])).values()];
+  const sel = m === 'stu' ? `<label class="inl">الطالب <select class="in fo" data-o="vgs" id="fo_vgs"><option value="">جميع الطلاب (صفحة لكل طالب)</option>${stu.map(x => `<option value="${esc(sKey(x))}"${o.vgs === sKey(x) ? ' selected' : ''}>${esc(x.n)} — ${GSHORT[x.g] || ''}</option>`).join('')}</select></label>`
+    : m === 'sub' ? `<label class="inl">المادة <select class="in fo" data-o="vgs" id="fo_vgs"><option value="">جميع المواد (صفحة لكل مادة)</option>${subs.map(i => { const k = i.si + '|' + i.sub + '|' + i.x.g; return `<option value="${esc(k)}"${o.vgs === k ? ' selected' : ''}>${esc(i.sub)} — ${GSHORT[i.x.g] || ''} — ${dayName(i.se.day)} ${dateShort(i.se.day)}</option>`; }).join('')}</select></label>` : '';
+  return `<label class="inl">طريقة الكشف <select class="in fo" data-o="vgm" id="fo_vgm"><option value="all"${m === 'all' ? ' selected' : ''}>كشف شامل لكل الطلاب والمواد</option><option value="stu"${m === 'stu' ? ' selected' : ''}>كشف لكل طالب</option><option value="sub"${m === 'sub' ? ' selected' : ''}>كشف لكل مادة</option></select></label>${sel}`; };
+OPT.vgCols = o => { const c = vgCfg(), ck = (k, t) => `<label class="ck"><input type="checkbox" data-k="s.vg.${k}" ${c[k] ? 'checked' : ''}> ${t}</label>`;
+  return `<div class="acts wrap">${ck('max', 'الدرجة العظمى')}${ck('words', 'الدرجة كتابةً')}${ck('corr', 'المصحح')}${ck('rev', 'المراجع')}${ck('note', 'ملاحظات')}</div>`; };
+function vgGradeCols(c) { const h = [c.max && H('الدرجة<br>العظمى', { w: '7%' }), H('الدرجة<br>رقماً', { w: '8%' }), c.words && H('الدرجة كتابةً', { w: '13%' }), c.corr && H('المصحح', { w: '9%' }), c.rev && H('المراجع', { w: '9%' }), c.note && H('ملاحظات', { w: '9%' })].filter(Boolean); return { h, blank: () => h.map(() => '') }; }
+const vgWhen = se => `${dayName(se.day)}<br><span style="color:#c00000;white-space:nowrap">${dateShort(se.day)}</span>`;
+function vgHead(sub) { const V = vic(); return title('كشف درجات طلاب العوق البصري', yearLine()) + (sub || '') + (sub ? sp(6) : ''); }
+function vgSign() { return sp(14) + sigs([['المصحح', ''], ['المراجع', ''], ['رئيس لجنة التحكم والضبط', ''], ['مدير المدرسة', S.s.principal || '']]); }
+function vgPages(o) {
+  const I = vgItems(), c = vgCfg(), M = vicSeats(), m = o.vgm || 'all', GC = vgGradeCols(c);
+  if (!I.length) return ['<p class="txt">لا توجد مواد لطلاب العوق البصري في لجنتهم الخاصة. حدّد الطلاب من «الملفات الأساسية» واضبط جدول الاختبارات.</p>'];
+  const studs = [...new Map(I.map(i => [sKey(i.x), i.x])).values()].sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec || a.n.localeCompare(b.n, 'ar'));
+  if (m === 'stu') return studs.filter(x => !o.vgs || sKey(x) === o.vgs).map(x => { const L0 = I.filter(i => i.x === x);
+    const info = T([[L('اسم الطالب'), { v: `<b style="font-size:13pt">${esc(x.n)}</b>`, cs: 3 }], [L('رقم الجلوس'), `<b>${stuSeat(x, M)}</b>`, L('الصف / الفصل'), `${GNAME[x.g] || GSHORT[x.g] || ''} / ${secLbl(x)}`]]);
+    const rows = [[H('م', { w: '5%' }), H('المادة'), H('اليوم والتاريخ', { w: '16%' }), H('الفترة', { w: '9%' }), ...GC.h], ...L0.map((i, k) => [k + 1, { v: `<b>${esc(i.sub)}</b>`, al: 'right' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank()])];
+    return vgHead(info) + T(rows, { cls: 'tall' }) + vgSign(); });
+  if (m === 'sub') { const G0 = new Map(); I.forEach(i => { const k = i.si + '|' + i.sub + '|' + i.x.g; if (!G0.has(k)) G0.set(k, { i, L: [] }); G0.get(k).L.push(i.x); });
+    return [...G0.entries()].filter(([k]) => !o.vgs || k === o.vgs).map(([k, g]) => { const se = g.i.se;
+      const info = T([[L('المادة'), { v: `<b style="font-size:13pt">${esc(g.i.sub)}</b>` }, L('الصف'), `<b>${GNAME[g.i.x.g] || GSHORT[g.i.x.g] || ''}</b>`], [L('اليوم والتاريخ'), `${dayName(se.day)} — <span style="color:#c00000">${dateShort(se.day)}</span>`, L('الفترة'), `${esc(se.per.n || '')}${se.per.t ? ` <small>(${esc(se.per.t)})</small>` : ''}`]]);
+      const rows = [[H('م', { w: '5%' }), H('رقم الجلوس', { w: '10%' }), H('اسم الطالب'), H('الفصل', { w: '7%' }), ...GC.h], ...g.L.sort((a, b) => a.sec - b.sec || a.n.localeCompare(b.n, 'ar')).map((x, n, A) => [n + 1, `<b>${stuSeat(x, M)}</b>`, { v: `<b>${esc(x.n)}</b>`, al: 'right', h: Math.max(36, Math.min(64, Math.floor(560 / A.length))) + 'px' }, secLbl(x), ...GC.blank()])];
+      return vgHead(info) + T(rows, { cls: 'tall' }) + vgSign(); }); }
+  /* الكشف الشامل: اسم الطالب مدموج على مواده — ولا يُقسم طالب بين صفحتين */
+  const head = [H('م', { w: '4%' }), H('اسم الطالب', { w: '18%' }), H('الصف', { w: '6%' }), H('المادة', { w: '17%' }), H('اليوم والتاريخ', { w: '12%' }), H('الفترة', { w: '7%' }), ...GC.h];
+  const pages = []; let rows = [head], used = 0, n = 0; const PER = 18;
+  const flush = () => { if (rows.length > 1) pages.push(vgHead() + T(rows, { cls: 'tall' }) + vgSign()); rows = [head]; used = 0; };
+  studs.forEach(x => { const L0 = I.filter(i => i.x === x); if (used && used + L0.length > PER) flush(); n++;
+    L0.forEach((i, k) => rows.push([...(k ? [] : [{ v: n, rs: L0.length }, { v: `<b>${esc(x.n)}</b>${stuSeat(x, M) ? `<br><small style="color:#555">رقم الجلوس ${stuSeat(x, M)}</small>` : ''}`, rs: L0.length, al: 'right' }, Gc(x.g, GSHORT[x.g], { rs: L0.length })]), { v: `<b>${esc(i.sub)}</b>`, al: 'right', st: 'white-space:nowrap' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank()])); used += L0.length; });
+  flush(); return pages;
+}
 OPT.cols = o => `<label class="inl">عدد المسارات في الكروكي <input class="in fo" type="number" min="2" max="10" data-o="cols" id="fo_cols" value="${o.cols || 6}" style="width:4.5rem"></label>`;
 OPT.door = o => `<label class="inl">موقع باب الفصل <select class="in fo" data-o="door" id="fo_door"><option value="right"${o.door !== 'left' ? ' selected' : ''}>يمين القاعة</option><option value="left"${o.door === 'left' ? ' selected' : ''}>يسار القاعة</option></select></label>`;
 OPT.day = o => `<label class="inl">اليوم <select class="in fo" data-o="ses" id="fo_day"><option value="all">جميع الأيام</option>${S.days.map((d, i) => `<option value="${i}_0"${o.ses === i + '_0' ? ' selected' : ''}>${dayName(d)} ${dateShort(d)}</option>`).join('')}</select></label>`;
@@ -7027,7 +7063,7 @@ document.addEventListener('change', async e => {
   if (el.dataset.fxadd) { const id = el.dataset.fxadd; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('الاسم:') || '').trim(); if (!v) { el.value = ''; return; } } const w = ($('#fxw_' + id.replace('@', '_')) || {}).value || ''; const [fid, fs] = id.split('@'); S.s.fx = S.s.fx || {}; const f = S.s.fx[id] = S.s.fx[id] || { rm: [], add: [] }; f.add = f.add || []; f.rm = (f.rm || []).filter(z => z !== normName(v)); if (!f.add.some(x => x.n === v) && !fxBase(fid, fs).includes(v)) f.add.push({ n: v, w: w.trim() }); QOPEN[fid] = true; save(); render(); pvRefresh(); return toast('أُضيف ' + v); }
   if (el.dataset.coadd != null) { const x = S.st[+el.dataset.coadd]; let v = el.value; if (!v) return; if (v === '__new') { v = (prompt('اسم المعلم المشارك:') || '').trim(); if (!v) { el.value = ''; return; } } (x.co = x.co || []).includes(v) || x.co.push(v); ST_OPEN[+el.dataset.coadd] = 1; save(); render(); return toast('أُضيف ' + v + ' — سيصدر له خطاب مستقل'); }
   if (el.dataset.dl) { S.s.deadlineIso = el.value; S.s.deadline = el.value ? hDate(el.value) : ''; save(); render(); return toast(el.value ? `آخر موعد للتسليم: ${S.s.deadline}` : 'أُزيل الموعد'); }
-  if (el.classList.contains('fo')) { FO[el.dataset.o] = el.value; renderPreview(); return; }
+  if (el.classList.contains('fo')) { FO[el.dataset.o] = el.value; if (el.dataset.o === 'vgm') { FO.vgs = ''; const y = scrollY; render(); scrollTo(0, y); return; } renderPreview(); return; }
   if (el.id === 'devName') { try { localStorage.setItem(BASE_KEY + '-dev', el.value.trim()); } catch (e) { } toast('حُفظ اسم الجهاز — يظهر للأجهزة الأخرى عند وصول تعديلاتك'); return; }
   if (el.dataset.mode) { setSyncMode(el.dataset.mode, el.value); toast(el.value === 'ask' ? 'سيُعرض عليك أي تعديل من جهاز آخر قبل تطبيقه' : 'ستُطبَّق تعديلات الأجهزة الأخرى تلقائياً'); if (el.value === 'auto') syncNow({ silent: true }); return; }
   if (el.id === 'obsSel') { OBS_SEL = el.value; SWAP = null; render(); return; }
@@ -7614,7 +7650,8 @@ var TODAY_ONE = [
   { id: 'absence', t: 'محضر غياب طالب', ic: '🚫', d: 'نموذج فارغ جاهز' },
   { id: 'late15', t: 'تعهد تأخر طالب', ic: '⏱', d: 'لا يتجاوز 15 دقيقة' },
   { id: 'violation', t: 'محضر مخالفة', ic: '📝', d: 'مخالفة الأنظمة والتعليمات' },
-  { id: 'viCom', t: 'لجنة العوق البصري', ic: '👁', d: 'الجلوس والقارئ والكاتب والملاحظ', when: () => typeof vicAll === 'function' && vicAll().length > 0 }
+  { id: 'viCom', t: 'لجنة العوق البصري', ic: '👁', d: 'الجلوس والقارئ والكاتب والملاحظ', when: () => typeof vicAll === 'function' && vicAll().length > 0 },
+  { id: 'viGrades', t: 'درجات العوق البصري', ic: '📝', d: 'كشف لرصد الدرجات يدوياً', when: () => typeof vicAll === 'function' && vicAll().length > 0 }
 ];
 function vToday() {
   if (!S.days.length) return `<section class="card empty"><h2>لا يوجد جدول اختبارات بعد</h2><p class="hint">أدخل أيام الاختبار في «جدول الاختبارات» لتظهر هنا أوراق كل يوم.</p>${roleAllows('schedule') ? '<button class="btn pri" data-tab="schedule" type="button">فتح جدول الاختبارات</button>' : ''}</section>`;
@@ -9326,7 +9363,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797397418';
+var BUILD_ID = '1797403410';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
