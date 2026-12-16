@@ -462,7 +462,7 @@ function obsNamesPages(o) {
     const R = Math.max(26, Math.ceil((n + 1 + nr) / 2)), leftObs = Math.max(n - R, Math.min(10, R - 1 - nr));
     const HG = '#d9ead3', hd = t => ({ v: `<b>${t}</b>`, bg: HG });
     const head = [hd('م'), hd('اسم المعلم'), hd('اللجنة'), hd('التوقيع'), hd('م'), hd('اسم المعلم'), hd('اللجنة'), hd('التوقيع')];
-    const nm = t => `<b style="white-space:nowrap">${esc(name3(t))}</b>`;
+    const nm = t => `<b style="white-space:nowrap">${esc(triName(t))}</b>`;
     const obsCells = k => { const r = rows[k]; return [{ v: k + 1, bg: '#eef5e9' }, { v: r ? nm(r.n) : '', al: 'right', fs: '9pt' }, r ? lab(r.c) : '', '']; };
     const body = [];
     for (let i = 0; i < R; i++) {

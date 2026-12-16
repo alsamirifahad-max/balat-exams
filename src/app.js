@@ -1597,15 +1597,18 @@ function pickSel(path, val, groups, o = {}) {
   val = String(val == null ? '' : val).trim();
   if (!Array.isArray(groups[0] && groups[0].items)) groups = [{ items: groups }];
   const seen = new Set(), nv = normName(val), pk = o.kind === 's' ? null : personKey(val); let found = false, selX = '', nOpt = 0;
-  const same = x => val && (normName(x) === nv || (pk && personKey(x) === pk));
-  const sk = x => { let k = normName(x); if (o.kind === 's') k = k.replace(/^ال/, ''); return k; };
-  const grp = groups.map(g => { const it = g.items.filter(x => { const k = normName(x); if (!x || seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => AR.compare(sk(a), sk(b)) || AR.compare(a, b));
-    let opts = ''; it.forEach(x => { const sel = !found && same(x); if (sel) { found = true; selX = x; } opts += `<option value="${esc(x)}">${esc(x)}</option>`; }); nOpt += it.length;
+  /* الأشخاص: يُعرض الاسم الثلاثي، ويُدمج المختصر والكامل لنفس الشخص في خيار واحد (يبقى الأكمل) */
+  const isP = o.kind !== 's', lab = x => isP ? triName(x) : x, tv = isP && val ? normName(triName(val)) : '';
+  const same = x => val && (normName(x) === nv || (pk && personKey(x) === pk) || (isP && normName(triName(x)) === tv));
+  const sk = x => { let k = normName(isP ? triName(x) : x); if (o.kind === 's') k = k.replace(/^ال/, ''); return k; };
+  const best = new Map(); if (isP) groups.forEach(g => g.items.forEach(x => { if (!x) return; const k = normName(triName(x)), b = best.get(k); if (!b || normName(x).split(' ').length > normName(b).split(' ').length) best.set(k, x); }));
+  const grp = groups.map(g => { const it = g.items.filter(x => { if (!x) return false; if (isP) { const b = best.get(normName(triName(x))); if (b && b !== x && g.items.includes(b)) return false; } const k = isP ? normName(triName(x)) : normName(x); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => AR.compare(sk(a), sk(b)) || AR.compare(a, b));
+    let opts = ''; it.forEach(x => { const sel = !found && same(x); if (sel) { found = true; selX = x; } opts += `<option value="${esc(x)}">${esc(lab(x))}</option>`; }); nOpt += it.length;
     return it.length ? (g.label ? `<optgroup label="${esc(g.label)}">${opts}</optgroup>` : opts) : ''; }).join('');
-  const extra = val && !found ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : '';
+  const extra = val && !found ? `<option value="${esc(val)}" selected>${esc(lab(val))}</option>` : '';
   /* تسريع: القوائم الطويلة لا تُبنى في الصفحة — يبقى الخيار المختار فقط، وتُملأ القائمة كاملة لحظة فتحها (نسخة واحدة مشتركة) */
   let lz = '', body = extra + grp;
-  if (nOpt > 12) { let id = PS_POOLK.get(grp); if (id == null) { if (PS_POOLK.size >= 120) psGc(); id = PS_POOL.length; PS_POOL.push(grp); PS_POOLK.set(grp, id); } lz = ` data-lz="${id}"`; body = extra || (found ? `<option value="${esc(selX)}" selected>${esc(selX)}</option>` : ''); }
+  if (nOpt > 12) { let id = PS_POOLK.get(grp); if (id == null) { if (PS_POOLK.size >= 120) psGc(); id = PS_POOL.length; PS_POOL.push(grp); PS_POOLK.set(grp, id); } lz = ` data-lz="${id}"`; body = extra || (found ? `<option value="${esc(selX)}" selected>${esc(lab(selX))}</option>` : ''); }
   else if (found) body = extra + grp.replace(`<option value="${esc(selX)}">`, `<option value="${esc(selX)}" selected>`);
   return `<span class="pwrap"><select class="in psel${val ? '' : ' empty'}" data-k="${path}" data-pick="${o.kind || 't'}" id="ps_${path.replace(/[^\w]/g, '_')}"${o.title ? ` title="${esc(o.title)}"` : ''}${lz}><option value="">${o.ph || '— اختر —'}</option>${body}<option value="__other">✎ ${o.other || 'كتابة اسم آخر…'}</option></select><button type="button" class="pov" data-act="pickOpen" tabindex="-1" aria-hidden="true"></button></span>`;
 }
@@ -2805,7 +2808,7 @@ const MEM_R = ['رئيساً', 'نائباً للرئيس', 'عضواً', 'مع�
 OPT.emem = o => { const id = FORM, L0 = sessions(); if (!L0.length) return '';
   const key = o.ses && o.ses !== 'all' ? o.ses : (FO.mses && L0.some(x => x.key === FO.mses) ? FO.mses : L0[0].key), se = L0.find(x => x.key === key) || L0[0];
   const ov = memOv(id, se), list = ov || memAuto(id, se), isA = id === 'agree';
-  const subs = [...new Set(sessionSubjects(se).map(x => x.sub))], dl = `<datalist id="memW_${id}">${[...subs, ...(isA ? [] : ['وكيل شؤون الطلاب', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'رائد النشاط', 'الموجه الطلابي'])].map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="memN_${id}">${tchAll().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  const subs = [...new Set(sessionSubjects(se).map(x => x.sub))], dl = `<datalist id="memW_${id}">${[...subs, ...(isA ? [] : ['وكيل شؤون الطلاب', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'رائد النشاط', 'الموجه الطلابي'])].map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="memN_${id}">${triUnique(tchAll()).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
   const rsel = (i, v) => `<select class="in" data-mem="${i}" data-mk="r">${(isA ? ['', ...MEM_R] : MEM_R).concat(v && !MEM_R.includes(v) ? [v] : []).map(x => `<option value="${esc(x)}"${x === (v || '') ? ' selected' : ''}>${x || '—'}</option>`).join('')}</select>`;
   return `<details class="memed"${ov ? ' open' : ''}><summary>👥 تحرير الأسماء والصفات <small class="mut">${ov ? '(معدّلة يدوياً لهذه الفترة)' : '(تلقائية من الإسناد)'}</small></summary>
     ${o.ses && o.ses !== 'all' ? '' : `<label class="inl">الفترة <select class="in" data-o2="mses">${L0.map(x => `<option value="${x.key}"${x.key === se.key ? ' selected' : ''}>${esc(sesLbl(x))}</option>`).join('')}</select></label>`}
@@ -3002,7 +3005,7 @@ function obsTablePages(o) {
     for (let k = 0; k < rows.length; k += per) {
       const part = rows.slice(k, k + per);
       const tr = [[H('رقم اللجنة', { w: '10%' }), H('المقر', { w: '19%' }), H('عدد الطلاب', { w: '10%' }), H('اسم الملاحظ'), H('التوقيع', { w: '22%' })]];
-      part.forEach((r, i) => { const row = []; if (r.first || i === 0) { const span = r.first ? r.n : r.n - rows.slice(0, k).filter(x => x.c === r.c).length; row.push({ v: `<b>${r.c.no}</b>`, rs: Math.min(span, part.length - i) }, { v: esc(comPlace(r.c)), fs: '9.5pt', rs: Math.min(span, part.length - i) }, { v: comSum(r.c), rs: Math.min(span, part.length - i) }); } row.push({ v: `<b>${esc(name3(r.name))}</b>`, al: 'right' }, ''); tr.push(row); });
+      part.forEach((r, i) => { const row = []; if (r.first || i === 0) { const span = r.first ? r.n : r.n - rows.slice(0, k).filter(x => x.c === r.c).length; row.push({ v: `<b>${r.c.no}</b>`, rs: Math.min(span, part.length - i) }, { v: esc(comPlace(r.c)), fs: '9.5pt', rs: Math.min(span, part.length - i) }, { v: comSum(r.c), rs: Math.min(span, part.length - i) }); } row.push({ v: `<b>${esc(triName(r.name))}</b>`, al: 'right' }, ''); tr.push(row); });
       out.push(title('بيان استلام أوراق الإجابات من الملاحظين') + sesInfo(se) + sp(6) + T(tr, { cls: 'dense obsT' }) + sp(8) + sigs([['وكيل شؤون الطلاب', S.s.stuDep], ['مدير المدرسة', S.s.principal]]));
     }
   });
@@ -3017,11 +3020,11 @@ function esGroups(id, se) { const subs = sessionSubjects(se), c = esCfg(id); if 
 /* الأسماء المحسوبة تلقائياً لفترة كاملة (قبل أي تحرير يدوي) */
 function memAuto(id, se, subs) { subs = subs || sessionSubjects(se);
   if (id === 'agree') { const ts = []; subs.forEach(x => { const l = [...new Set([...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)])]; l.forEach(t => { const tn = fxName('agree', t, se.key); if (!fxRm('agree', t, se.key) && !ts.some(r => normName(r.n) === normName(tn) && r.w === x.sub)) ts.push({ n: tn, w: x.sub, r: '' }); }); });
-    fxAdds('agree', se.key).forEach(x => ts.push({ n: x.n, w: x.w || '', r: '' })); return ts; }
+    fxAdds('agree', se.key).forEach(x => ts.push({ n: x.n, w: x.w || '', r: '' })); const seen = new Set(); return ts.map(m => ({ ...m, n: triName(m.n) })).filter(m => { const k = normName(m.n) + '|' + m.w; if (seen.has(k)) return false; seen.add(k); return true; }); }
   const mem = S.s.openMembers.filter(m => m.n && !fxRm('openEnv', m.n, se.key)).map(m => ({ ...m }));
   if (S.s.openWithTeachers !== false) subs.forEach(x => { subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: x.sub, r: 'عضواً' }); }); });
   const mem2 = mem.filter(m => !fxRm('openEnv', m.n, se.key)); fxAdds('openEnv', se.key).forEach(x => { if (!mem2.some(m => normName(m.n) === normName(x.n))) mem2.push({ n: x.n, w: x.w || '', r: 'عضواً' }); });
-  mem2.forEach(m => { m.n = fxName('openEnv', m.n, se.key); }); return mem2; }
+  mem2.forEach(m => { m.n = triName(fxName('openEnv', m.n, se.key)); }); const seen = new Set(); return mem2.filter(m => { const k = normName(m.n); if (seen.has(k)) return false; seen.add(k); return true; }); }
 const memKey = (id, se) => id + '@' + se.key;
 function memOv(id, se) { S.s.mem = S.s.mem || {}; return S.s.mem[memKey(id, se)] || null; }
 /* أعضاء محضر لمجموعة مواد: من التحرير اليدوي إن وُجد (العضو الثابت يظهر في كل محضر، ومعلم المادة في محضر مادته) */
@@ -3706,10 +3709,28 @@ function deLig(t) { return String(t).replace(/لله/g, 'لل\u200dه'); }
 function deLigHtml(h) { return String(h).replace(/>([^<]+)</g, (m, x) => '>' + deLig(x) + '<'); }
 function deLigDom(root) { if (!root) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(TEXTAREA|OPTION|SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || !/لله/.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); const L = []; let n; while ((n = tw.nextNode())) L.push(n); L.forEach(x => { x.nodeValue = deLig(x.nodeValue); }); }
 /* «بن» في أسماء المعلمين: عبدالسلام ستر السلمي ← عبدالسلام بن ستر السلمي (الطباعة فقط، والبيانات كما هي) */
+/* ===== الاسم الثلاثي الموحّد للأشخاص في القوائم والمطبوعات =====
+   «أحمد حلواني» و«احمد محمد شرف بكر الحلواني» شخص واحد ← «أحمد بن محمد الحلواني». الاسم المختصر يُكمَّل من القائمة
+   فقط إذا طابق شخصاً واحداً بلا لبس؛ والنص الوصفي (مثل «ممثل أولياء الأمور») يبقى كما هو. البيانات المخزنة لا تتغير. */
+function isPersonName(n) { n = String(n || '').trim(); if (!n) return false; return !(/[\d()\/\-:،,؛«»"]/.test(n) || /(^| )(عن|من|في|على|الى|إلى|مع|او|أو|و|كل|لكل|حسب|غير|عدد|أي|اي|معلم|معلمي|معلمو|معلمة|مدير|وكيل|وكيلة|مرشد|موجه|مشرف|رئيس|عضو|ممثل|مندوب|منسق|مسؤول|مسئول|سكرتير|كاتب|حارس|محضر|مختص|أخصائي|اخصائي|مادة|ماده|مواد|دراسية|دراسيه|المدرسة|المدرسه|الطلاب|طلاب|الصف|صف|لجنة|اللجنة|قسم|فريق|ولي|أولياء|اولياء|الأمر|الامر|الأمور|الامور|التخصص|تخصص|إداري|اداري|الإدارة|الادارة|المرحلة|المرحله)( |$)/.test(n)); }
+const nmKey = n => { const w = normName(n).split(' ').filter(Boolean); return w.length < 2 ? '' : w[0] + '|' + w[w.length - 1].replace(/^ال/, ''); };
+let NM_IDX = null;
+function nmIdx() {
+  const k = S.teachers.length + '|' + (S.ta || []).length + '|' + (S.st || []).length + '|' + JSON.stringify(S.s.obsPerm || []).length; if (NM_IDX && NM_IDX.k === k) return NM_IDX.m;
+  let L = []; try { L = tchAll0(); } catch (e) { L = [...S.teachers]; } L = L.concat(S.teachers || []);
+  const m = new Map(); L.forEach(n => { n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || normName(n).split(' ').length < 3 || !isPersonName(n)) return; const key = nmKey(n); if (!m.has(key)) m.set(key, []); if (!m.get(key).includes(n)) m.get(key).push(n); });
+  NM_IDX = { k, m }; return m;
+}
+/* الاسم الكامل لصاحب الاسم المختصر (إن كان واحداً لا غير) */
+function canonFull(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || normName(n).split(' ').length >= 3 || !isPersonName(n)) return n;
+  const L = nmIdx().get(nmKey(n)) || [], T = [...new Set(L.map(x => normName(name3(x))))]; return T.length === 1 ? L.slice().sort((a, b) => b.length - a.length)[0] : n; }
+function triName(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || !isPersonName(n)) return n; const f = name3(canonFull(n)); return S.s.benOn === false || /(^| )آل /.test(f) ? f : benName(f); }
+/* قائمة أسماء بلا تكرار لنفس الشخص (المختصر يُدمج في الكامل) — بالصيغة الثلاثية */
+function triUnique(list) { const seen = new Set(), out = []; (list || []).forEach(n => { const t = triName(n); const k = normName(t); if (!t || seen.has(k)) return; seen.add(k); out.push(t); }); return out; }
 function benName(n) {
   n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || /(^| )(بن|ابن|بنت|ين)( |$)/.test(n)) return n;
   /* نص وصفي وليس اسم شخص (مثل «معلم عن كل مادة دراسية» أو «ممثل أولياء الأمور»): يبقى كما كُتب حرفياً */
-  if (/[\d()\/\-:،,؛«»"]/.test(n) || /(^| )(عن|من|في|على|علي|الى|إلى|مع|او|أو|و|كل|لكل|حسب|غير|عدد|أي|اي|معلم|معلمي|معلمو|معلمة|مدير|وكيل|وكيلة|مرشد|موجه|مشرف|رئيس|عضو|ممثل|مندوب|منسق|مسؤول|مسئول|سكرتير|كاتب|حارس|محضر|مختص|أخصائي|اخصائي|مادة|ماده|مواد|دراسية|دراسيه|المدرسة|المدرسه|الطلاب|طلاب|الصف|صف|لجنة|اللجنة|قسم|فريق|ولي|أولياء|اولياء|الأمر|الامر|الأمور|الامور|التخصص|تخصص|إداري|اداري|الإدارة|الادارة|المرحلة|المرحله)( |$)/.test(n)) return n;
+  if (/[\d()\/\-:،,؛«»"]/.test(n) || /(^| )(عن|من|في|على|الى|إلى|مع|او|أو|و|كل|لكل|حسب|غير|عدد|أي|اي|معلم|معلمي|معلمو|معلمة|مدير|وكيل|وكيلة|مرشد|موجه|مشرف|رئيس|عضو|ممثل|مندوب|منسق|مسؤول|مسئول|سكرتير|كاتب|حارس|محضر|مختص|أخصائي|اخصائي|مادة|ماده|مواد|دراسية|دراسيه|المدرسة|المدرسه|الطلاب|طلاب|الصف|صف|لجنة|اللجنة|قسم|فريق|ولي|أولياء|اولياء|الأمر|الامر|الأمور|الامور|التخصص|تخصص|إداري|اداري|الإدارة|الادارة|المرحلة|المرحله)( |$)/.test(n)) return n;
   { const m = n.match(/^((?:د|أ|ا|م)\s*[./]\s*|الدكتور |الأستاذ |الاستاذ |المهندس |الشيخ )/); if (m) return m[0] + benName(n.slice(m[0].length)); }
   let t = n.split(' '); const j = [];
   for (let i = 0; i < t.length; i++) { const w = t[i];
@@ -3721,16 +3742,16 @@ function benName(n) {
 }
 let BEN_CACHE = null;
 function benMap() {
-  if (S.s.benOn === false) return null;
-  const key = S.teachers.length + '|' + S.st.length + '|' + (S.s.plan ? JSON.stringify(S.s.plan).length : 0);
+  const key = (S.s.benOn === false ? 'x' : 'b') + S.teachers.length + '|' + S.st.length + '|' + (S.ta || []).length + '|' + (S.s.plan ? JSON.stringify(S.s.plan).length : 0) + '|' + JSON.stringify(S.s.mem || {}).length + '|' + JSON.stringify(S.s.fx || {}).length;
   if (BEN_CACHE && BEN_CACHE.k === key) return BEN_CACHE.m;
   let names = []; try { names = tchAll(); } catch (e) { names = [...S.teachers]; }
   S.st.forEach(x => [x.t, ...(x.co || [])].forEach(n => n && names.push(n)));
   try { (planGet().coms || []).forEach(c => c.m.forEach(m => m.n && names.push(m.n))); } catch (e) { }
   (S.s.openMembers || []).forEach(m => m.n && names.push(m.n));
   Object.values(S.s.fx || {}).forEach(f => (f.add || []).forEach(x => x.n && names.push(x.n)));
+  Object.values(S.s.mem || {}).forEach(L => (L || []).forEach(x => x && x.n && names.push(x.n)));
   [S.s.principal, S.s.eduDep, S.s.stuDep].forEach(n => n && names.push(n));
-  const m = new Map(); [...new Set(names.map(n => String(n).replace(/\s+/g, ' ').trim()))].forEach(n => { const b = benName(n); if (b !== n) m.set(n, b); });
+  const m = new Map(); [...new Set(names.map(n => String(n).replace(/\s+/g, ' ').trim()))].forEach(n => { const b = triName(n); if (b && b !== n) m.set(n, b); });
   const list = [...m.keys()].sort((x, y) => y.length - x.length);
   const rx = list.length ? new RegExp('(^|[^\\u0621-\\u064A\\u0671-\\u06D3])(' + list.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\u0621-\\u064A\\u064B-\\u0652\\u0671-\\u06D3])', 'g') : null;
   BEN_CACHE = { k: key, m: rx ? { rx, m } : null }; return BEN_CACHE.m;
@@ -4673,7 +4694,7 @@ document.addEventListener('click', async e => {
     case 'clearObs': S.obs = {}; return re();
     case 'obsPermAdd': { const el = document.getElementById('obsPermIn'), v = String(el && el.value || '').replace(/\s+/g, ' ').trim(); if (!v) return toast('اكتب اسم المعلم', true);
       S.s.obsPerm = S.s.obsPerm || []; if (S.s.obsPerm.some(y => normName(y) === normName(v))) return toast('الاسم موجود في الملاحظين الدائمين', true);
-      S.s.obsPerm.push(v); obsPermMerge(); save(); toast('أُضيف إلى الملاحظين الدائمين: ' + name3(v)); return re(); }
+      S.s.obsPerm.push(v); obsPermMerge(); save(); toast('أُضيف إلى الملاحظين الدائمين: ' + triName(v)); return re(); }
     case 'obsPermDel': { const i = +b.dataset.i, v = (S.s.obsPerm || [])[i]; if (v == null) return; S.s.obsPerm.splice(i, 1);
       if (confirm('أزلتُ «' + v + '» من الدائمين. هل تريد حذفه أيضاً من قائمة المعلمين؟')) S.teachers = S.teachers.filter(y => normName(y) !== normName(v));
       save(); return re(); }
