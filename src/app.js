@@ -2704,9 +2704,9 @@ let FORM = 'schedule';
 let FO = {}; // خيارات النموذج الحالي
 function sesOpt(o) { return o.ses && o.ses !== 'all' ? sessions().filter(x => x.key === o.ses) : sessions(); }
 function comOpt(o) { const a = +o.from || 1, b = +o.to || 9999; return S.com.filter(c => c.no >= a && c.no <= b); }
-function sesInfo(se) {
+function sesInfo(se, only) {
   const subs = G.map(g => ({ g, sub: (se.per.s[g] || '').trim() }));
-  const live = subs.filter(x => x.sub);
+  const live = subs.filter(x => x.sub && (!only || only.some(y => y.g === x.g && y.sub === x.sub)));
   const n = Math.max(1, live.length);
   const rows = [[H('اليوم'), H('التاريخ'), H('المادة', { cs: 2 }), H('المرحلة'), H('الفترة')]];
   live.forEach((x, i) => {
@@ -2744,8 +2744,8 @@ const FORMS = [
   { id: 'obsNames', grp: 'الأعمال اليومية', t: 'أسماء الملاحظين على اللجان (كشف التوقيع اليومي)', opts: ['ses'], build: o => obsNamesPages(o) },
   { id: 'obsTable', grp: 'الأعمال اليومية', t: 'بيان استلام أوراق الإجابات من الملاحظين', opts: ['ses'], build: o => obsTablePages(o) },
   { id: 'gradeStmt', grp: 'المعلمون والأسئلة', t: 'بيان توزيع الدرجات', build: () => [title('بيان توزيع الدرجات', yearLine()) + gsContent(false)] },
-  { id: 'openEnv', grp: 'الأعمال اليومية', t: 'محضر فتح مظروف أسئلة', opts: ['ses'], build: o => sesOpt(o).map(openEnvPage) },
-  { id: 'agree', grp: 'الأعمال اليومية', t: 'محضر اتفاقية التصحيح وسلامة الأسئلة', opts: ['ses'], build: o => sesOpt(o).map(agreePage) },
+  { id: 'openEnv', grp: 'الأعمال اليومية', t: 'محضر فتح مظروف أسئلة', opts: ['ses', 'esplit', 'emem'], build: o => sesOpt(o).flatMap(se => esGroups('openEnv', se).map(gp => openEnvPage(se, gp))) },
+  { id: 'agree', grp: 'الأعمال اليومية', t: 'محضر اتفاقية التصحيح وسلامة الأسئلة', opts: ['ses', 'esplit', 'emem'], build: o => sesOpt(o).flatMap(se => esGroups('agree', se).map(gp => agreePage(se, gp))) },
   { id: 'qEnv', grp: 'الأعمال اليومية', t: 'ظرف أسئلة الطلاب', opts: ['ses', 'com'], build: o => qEnvPages(o) },
   { id: 'aEnv', grp: 'الأعمال اليومية', t: 'ظرف أوراق إجابات الطلاب (لكل مادة)', opts: ['ses'], build: o => aEnvPages(o) },
   { id: 'specialRoll', grp: 'الأعمال اليومية', t: 'بيان القوائم الخاصة (الأسماء واللجان)', opts: ['list'], build: o => specialRollPages(o) },
@@ -2795,6 +2795,34 @@ OPT.vgMode = o => { const I = vgItems(), m = o.vgm || 'all', stu = [...new Map(I
 OPT.vgCols = o => { const c = vgCfg(), ck = (k, t) => `<label class="ck"><input type="checkbox" data-k="s.vg.${k}" ${c[k] ? 'checked' : ''}> ${t}</label>`;
   return `<div class="acts wrap">${ck('max', 'الدرجة العظمى')}${ck('words', 'الدرجة كتابةً')}${ck('corr', 'المصحح')}${ck('rev', 'المراجع')}${ck('note', 'ملاحظات')}</div>`; };
 function vaCfg() { return Object.assign({ time: true, rw: true, obs: true, note: false }, S.s.va || {}); }
+OPT.esplit = o => { const id = FORM, c = esCfg(id), subs = [...new Set(sessions().flatMap(se => sessionSubjects(se).map(x => x.sub)))];
+  const m = c.m || 'all', P = new Set((c.pick || []).map(normName));
+  return `<label class="inl">المواد في المحضر <select class="in" data-es="${id}" data-esk="m"><option value="all"${m === 'all' ? ' selected' : ''}>كل مواد الفترة في محضر واحد</option><option value="each"${m === 'each' ? ' selected' : ''}>كل مادة في محضر مستقل</option><option value="pick"${m === 'pick' ? ' selected' : ''}>مواد أختارها في محضر مستقل، والباقي معاً</option></select></label>${m === 'pick' ? `<div class="espick"><small class="mut">اختر المواد التي يكون لكل منها محضر مستقل:</small><div class="chips">${subs.map(x => `<label class="chip${P.has(normName(x)) ? ' on' : ''}"><input type="checkbox" data-espick="${id}" value="${esc(x)}"${P.has(normName(x)) ? ' checked' : ''} hidden>${P.has(normName(x)) ? '✓ ' : ''}${esc(x)}</label>`).join('')}</div></div>` : ''}`; };
+const MEM_R = ['رئيساً', 'نائباً للرئيس', 'عضواً', 'معلماً', 'مقرراً', 'ملاحظاً'];
+OPT.emem = o => { const id = FORM, L0 = sessions(); if (!L0.length) return '';
+  const key = o.ses && o.ses !== 'all' ? o.ses : (FO.mses && L0.some(x => x.key === FO.mses) ? FO.mses : L0[0].key), se = L0.find(x => x.key === key) || L0[0];
+  const ov = memOv(id, se), list = ov || memAuto(id, se), isA = id === 'agree';
+  const subs = [...new Set(sessionSubjects(se).map(x => x.sub))], dl = `<datalist id="memW_${id}">${[...subs, ...(isA ? [] : ['وكيل شؤون الطلاب', 'وكيل الشؤون التعليمية', 'وكيل الشؤون المدرسية', 'رائد النشاط', 'الموجه الطلابي'])].map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="memN_${id}">${tchAll().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  const rsel = (i, v) => `<select class="in" data-mem="${i}" data-mk="r">${(isA ? ['', ...MEM_R] : MEM_R).concat(v && !MEM_R.includes(v) ? [v] : []).map(x => `<option value="${esc(x)}"${x === (v || '') ? ' selected' : ''}>${x || '—'}</option>`).join('')}</select>`;
+  return `<details class="memed"${ov ? ' open' : ''}><summary>👥 تحرير الأسماء والصفات <small class="mut">${ov ? '(معدّلة يدوياً لهذه الفترة)' : '(تلقائية من الإسناد)'}</small></summary>
+    ${o.ses && o.ses !== 'all' ? '' : `<label class="inl">الفترة <select class="in" data-o2="mses">${L0.map(x => `<option value="${x.key}"${x.key === se.key ? ' selected' : ''}>${esc(sesLbl(x))}</option>`).join('')}</select></label>`}
+    ${dl}<div class="tw"><table class="et memt" data-memid="${id}" data-memses="${se.key}"><tr><th>م</th><th>الاسم</th><th>${isA ? 'المادة' : 'العمل / المادة'}</th><th>الصفة</th><th></th></tr>
+    ${list.map((m, i) => `<tr><td>${i + 1}</td><td><input class="in" list="memN_${id}" data-mem="${i}" data-mk="n" value="${esc(m.n || '')}"></td><td><input class="in" list="memW_${id}" data-mem="${i}" data-mk="w" value="${esc(m.w || '')}"></td><td>${rsel(i, m.r)}</td><td class="nw"><button type="button" class="x" data-ma="up" data-i="${i}" title="أعلى">↑</button><button type="button" class="x" data-ma="del" data-i="${i}" title="حذف">×</button></td></tr>`).join('')}</table></div>
+    <div class="acts wrap"><button type="button" class="btn sm" data-ma="add" data-mid="${id}" data-mses="${se.key}">＋ إضافة اسم</button>${ov ? `<button type="button" class="btn sm ghost" data-ma="reset" data-mid="${id}" data-mses="${se.key}">↺ الرجوع للأسماء التلقائية</button>` : ''}<button type="button" class="btn sm ghost" data-ma="copy" data-mid="${id}" data-mses="${se.key}" title="تطبيق هذه القائمة على كل الفترات التي فيها المواد نفسها">⧉ تطبيق على الفترات المشابهة</button></div>
+    <p class="hint">العضو الذي عمله ليس مادة (مثل الوكيل) يظهر في كل محضر، ومعلم المادة يظهر في محضر مادته فقط عند تقسيم المواد.</p></details>`; };
+function memEdit(id, sk, fn) { const se = sessions().find(x => x.key === sk); if (!se) return; S.s.mem = S.s.mem || {}; const k = memKey(id, se); if (!S.s.mem[k]) S.s.mem[k] = memAuto(id, se).map(m => ({ n: m.n || '', w: m.w || '', r: m.r || '' })); fn(S.s.mem[k], se); save(); }
+document.addEventListener('change', e => { const el = e.target; if (!el || !el.dataset) return;
+  if (el.dataset.es) { const c = Object.assign({ m: 'all', pick: [] }, esCfg(el.dataset.es)); c[el.dataset.esk] = el.value; S.s.esplit[el.dataset.es] = c; save(); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (el.dataset.espick) { const id = el.dataset.espick, c = Object.assign({ m: 'pick', pick: [] }, esCfg(id)); const P = new Set(c.pick); el.checked ? P.add(el.value) : P.delete(el.value); c.pick = [...P]; S.s.esplit[id] = c; save(); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (el.dataset.o2 === 'mses') { FO.mses = el.value; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (el.dataset.mem != null) { const t = el.closest('table.memt'); if (!t) return; const i = +el.dataset.mem, k = el.dataset.mk; memEdit(t.dataset.memid, t.dataset.memses, L => { if (L[i]) L[i][k] = el.value.trim(); }); renderPreview(); return; } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ma]'); if (!b) return; const a = b.dataset.ma, t = b.closest('table.memt'), id = b.dataset.mid || (t && t.dataset.memid), sk = b.dataset.mses || (t && t.dataset.memses), i = +b.dataset.i, y = scrollY;
+  if (a === 'add') memEdit(id, sk, L => L.push({ n: '', w: '', r: id === 'agree' ? '' : 'عضواً' }));
+  else if (a === 'del') memEdit(id, sk, L => L.splice(i, 1));
+  else if (a === 'up') memEdit(id, sk, L => { if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; });
+  else if (a === 'reset') { const se = sessions().find(x => x.key === sk); if (se && S.s.mem) delete S.s.mem[memKey(id, se)]; save(); }
+  else if (a === 'copy') { const se = sessions().find(x => x.key === sk), ov = se && memOv(id, se); if (!ov) return toast('عدّل القائمة أولاً ثم طبّقها', true); const sig = x => sessionSubjects(x).map(z => z.g + z.sub).sort().join('|'); let n = 0; sessions().forEach(x => { if (x.key !== sk && sig(x) === sig(se)) { S.s.mem[memKey(id, x)] = JSON.parse(JSON.stringify(ov)); n++; } }); save(); toast(n ? `⧉ طُبّقت على ${n === 1 ? 'فترة واحدة' : n === 2 ? 'فترتين' : n + ' فترات'} بنفس المواد` : 'لا توجد فترات أخرى بنفس المواد'); }
+  render(); scrollTo(0, y); if (a === 'add') setTimeout(() => { const L = $$('table.memt input[data-mk="n"]'); if (L.length) L[L.length - 1].focus(); }, 50); });
 OPT.vaCols = o => { const c = vaCfg(), ck = (k, t) => `<label class="ck"><input type="checkbox" data-k="s.va.${k}" ${c[k] ? 'checked' : ''}> ${t}</label>`;
   return `<div class="acts wrap">${ck('time', 'وقت الحضور')}${ck('rw', 'القارئ والكاتب')}${ck('obs', 'توقيع الملاحظ')}${ck('note', 'ملاحظات')}</div>`; };
 /* أعمدة كشف الحضور — والقارئ والكاتب يُعبّآن تلقائياً إن سُجّلا في بيان لجنة العوق البصري */
@@ -2976,24 +3004,42 @@ function obsTablePages(o) {
   });
   return out;
 }
-function openEnvPage(se) {
+/* ===== محضر الفتح والاتفاقية: تقسيم المواد على أكثر من محضر، وتحرير الأسماء والعمل والصفة لكل فترة ===== */
+function esCfg(id) { S.s.esplit = S.s.esplit || {}; return S.s.esplit[id] || { m: 'all', pick: [] }; }
+function esGroups(id, se) { const subs = sessionSubjects(se), c = esCfg(id); if (subs.length < 2 || c.m === 'all') return [subs];
+  if (c.m === 'each') { const M = new Map(); subs.forEach(x => { if (!M.has(x.sub)) M.set(x.sub, []); M.get(x.sub).push(x); }); return [...M.values()]; }
+  const P = new Set((c.pick || []).map(normName)), A = subs.filter(x => P.has(normName(x.sub))), B = subs.filter(x => !P.has(normName(x.sub)));
+  if (!A.length || !B.length) return [subs]; const M = new Map(); A.forEach(x => { if (!M.has(x.sub)) M.set(x.sub, []); M.get(x.sub).push(x); }); return [...M.values(), B]; }
+/* الأسماء المحسوبة تلقائياً لفترة كاملة (قبل أي تحرير يدوي) */
+function memAuto(id, se, subs) { subs = subs || sessionSubjects(se);
+  if (id === 'agree') { const ts = []; subs.forEach(x => { const l = [...new Set([...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)])]; l.forEach(t => { const tn = fxName('agree', t, se.key); if (!fxRm('agree', t, se.key) && !ts.some(r => normName(r.n) === normName(tn) && r.w === x.sub)) ts.push({ n: tn, w: x.sub, r: '' }); }); });
+    fxAdds('agree', se.key).forEach(x => ts.push({ n: x.n, w: x.w || '', r: '' })); return ts; }
   const mem = S.s.openMembers.filter(m => m.n && !fxRm('openEnv', m.n, se.key)).map(m => ({ ...m }));
-  if (S.s.openWithTeachers !== false) sessionSubjects(se).forEach(x => { subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: x.sub, r: 'عضواً' }); }); });
-  const mem2 = mem.filter(m => !fxRm('openEnv', m.n, se.key)); mem.length = 0; mem.push(...mem2); fxAdds('openEnv', se.key).forEach(x => { if (!mem.some(m => normName(m.n) === normName(x.n))) mem.push({ n: x.n, w: x.w || '', r: 'عضواً' }); });
-  mem.forEach(m => { m.n = fxName('openEnv', m.n, se.key); });
+  if (S.s.openWithTeachers !== false) subs.forEach(x => { subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: x.sub, r: 'عضواً' }); }); });
+  const mem2 = mem.filter(m => !fxRm('openEnv', m.n, se.key)); fxAdds('openEnv', se.key).forEach(x => { if (!mem2.some(m => normName(m.n) === normName(x.n))) mem2.push({ n: x.n, w: x.w || '', r: 'عضواً' }); });
+  mem2.forEach(m => { m.n = fxName('openEnv', m.n, se.key); }); return mem2; }
+const memKey = (id, se) => id + '@' + se.key;
+function memOv(id, se) { S.s.mem = S.s.mem || {}; return S.s.mem[memKey(id, se)] || null; }
+/* أعضاء محضر لمجموعة مواد: من التحرير اليدوي إن وُجد (العضو الثابت يظهر في كل محضر، ومعلم المادة في محضر مادته) */
+function memFor(id, se, grp) { const ov = memOv(id, se); if (!ov) return memAuto(id, se, grp);
+  const all = sessionSubjects(se).map(x => normName(x.sub)), mine = new Set(grp.map(x => normName(x.sub)));
+  return ov.filter(m => m && (m.n || '').trim()).filter(m => { const w = normName(m.w || ''); return !all.includes(w) || mine.has(w); }); }
+function openEnvPage(se, grp) {
+  grp = grp || sessionSubjects(se); const mem = memFor('openEnv', se, grp);
+  if (false) sessionSubjects(se).forEach(x => { subjPeople(x.sub, x.g).forEach(t => { if (!mem.some(m => normName(m.n) === normName(t))) mem.push({ n: t, w: x.sub, r: 'عضواً' }); }); });
   const rows = [[H('م', { w: '5%' }), H('الاسم', { w: '37%' }), H('العمل / المادة', { w: '26%' }), H('الصفة', { w: '11%' }), H('التوقيع', { w: '21%' })]];
-  mem.forEach((m, i) => rows.push([i + 1, { v: `<b>${esc(m.n)}</b>`, al: 'right' }, esc(m.w), esc(m.r), '']));
-  return title('محضر فتح مظروف أسئلة', yearLine()) + sesInfo(se) + sp(10) +
+  mem.forEach((m, i) => rows.push([i + 1, { v: `<b>${esc(m.n)}</b>`, al: 'right', h: '34px' }, esc(m.w), esc(m.r), '']));
+  return title('محضر فتح مظروف أسئلة', yearLine()) + sesInfo(se, grp) + sp(10) +
     `<p class="txt">تم فتح مظروف الأسئلة عند الساعة (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) ووجد:</p><p class="txt">☐ سليم &nbsp;&nbsp;&nbsp;&nbsp; ☐ غير سليم وتم تحرير محضر بذلك.</p>` +
     `<p class="lbl">أعضاء اللجنة:</p>` + T(rows) + `<p class="note">تفتح مظاريف الأسئلة قبل بدء الاختبار بـ ( 15 ) دقيقة.</p>` + sp(16) + sigs([['مدير المدرسة', S.s.principal]]);
 }
-function agreePage(se) {
-  const rows = [[H('المعلم'), H('مادة التدريس'), H('التوقيع', { w: '25%' })]];
-  const ts = []; sessionSubjects(se).forEach(x => { const l = [...new Set([...settersOf(x.sub, x.g), ...teachersOfSubject(x.sub, x.g)])]; l.forEach(t => { const tn = fxName('agree', t, se.key); if (!fxRm('agree', t, se.key) && !ts.some(r => normName(r[0]) === normName(tn) && r[1] === x.sub)) ts.push([tn, x.sub]); }); });
-  fxAdds('agree', se.key).forEach(x => ts.push([x.n, x.w || '']));
-  ts.forEach(r => rows.push([{ v: `<b>${esc(r[0])}</b>`, al: 'right' }, esc(r[1]), '']));
-  for (let i = ts.length; i < Math.max(6, ts.length + 2); i++) rows.push(['&nbsp;', '', '']);
-  return title('محضر اتفاقية التصحيح وسلامة الأسئلة ونموذج الإجابة من الأخطاء', yearLine()) + sesInfo(se) + sp(10) +
+function agreePage(se, grp) {
+  grp = grp || sessionSubjects(se); const hasR = memFor('agree', se, grp).some(m => (m.r || '').trim());
+  const rows = [[H('المعلم'), H('مادة التدريس', { w: '24%' }), ...(hasR ? [H('الصفة', { w: '13%' })] : []), H('التوقيع', { w: '24%' })]];
+  const ts = memFor('agree', se, grp).map(m => [m.n, m.w || '', m.r || '']);
+  ts.forEach(r => rows.push([{ v: `<b>${esc(r[0])}</b>`, al: 'right' }, esc(r[1]), ...(hasR ? [esc(r[2])] : []), '']));
+  for (let i = ts.length; i < Math.max(6, ts.length + 2); i++) rows.push(['&nbsp;', '', ...(hasR ? [''] : []), '']);
+  return title('محضر اتفاقية التصحيح وسلامة الأسئلة ونموذج الإجابة من الأخطاء', yearLine()) + sesInfo(se, grp) + sp(10) +
     `<p class="txt">تم مراجعة نموذج الأسئلة مع نموذج الإجابة وتبين لنا صحة وسلامة فقرات الأسئلة وفق جدول المواصفات وخلوها من الأخطاء وتوافقها مع المقرر الدراسي، وصحة نموذج الإجابة.</p><p class="txt">وعلى هذا تم تحرير هذا المحضر.</p>` + T(rows, { cls: 'tall' }) + sp(16) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]);
 }
 function envBox(rows) { return T(rows.map(r => r.map((c, i) => i % 2 === 0 ? L(c, { w: '22%' }) : { v: `<b>${c}</b>` }))); }
