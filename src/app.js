@@ -2757,6 +2757,7 @@ const FORMS = [
   { id: 'exList', grp: 'الطلاب', t: 'كشف الطلاب خارج اللجان', build: () => exListPages() },
   { id: 'viCom', grp: 'الأعمال اليومية', t: 'بيان لجنة طلاب العوق البصري (الجلوس، القارئ والكاتب، الملاحظون)', build: () => vicPages() },
   { id: 'viGrades', grp: 'الأعمال اليومية', t: 'كشف درجات طلاب العوق البصري', opts: ['vgMode', 'vgCols'], build: o => vgPages(o) },
+  { id: 'viAtt', grp: 'الأعمال اليومية', t: 'كشف حضور طلاب العوق البصري', opts: ['vgMode', 'vaCols'], build: o => vgPages(o, 'att') },
   { id: 'statRep', grp: 'الطلاب', t: 'إحصائية أعداد الطلاب', opts: ['grade'], build: o => statPages(o) },
   { id: 'statTrk', grp: 'الطلاب', t: 'إحصائية الطلاب حسب المسار', land: true, opts: ['grade'], build: o => statTrkPages(o) },
   { id: 'tList', grp: 'المعلمون والأسئلة', t: 'كشف بأسماء المعلمين مع التوقيع', opts: ['dens'], build: () => tListPages() },
@@ -2793,29 +2794,37 @@ OPT.vgMode = o => { const I = vgItems(), m = o.vgm || 'all', stu = [...new Map(I
   return `<label class="inl">طريقة الكشف <select class="in fo" data-o="vgm" id="fo_vgm"><option value="all"${m === 'all' ? ' selected' : ''}>كشف شامل لكل الطلاب والمواد</option><option value="stu"${m === 'stu' ? ' selected' : ''}>كشف لكل طالب</option><option value="sub"${m === 'sub' ? ' selected' : ''}>كشف لكل مادة</option></select></label>${sel}`; };
 OPT.vgCols = o => { const c = vgCfg(), ck = (k, t) => `<label class="ck"><input type="checkbox" data-k="s.vg.${k}" ${c[k] ? 'checked' : ''}> ${t}</label>`;
   return `<div class="acts wrap">${ck('max', 'الدرجة العظمى')}${ck('words', 'الدرجة كتابةً')}${ck('corr', 'المصحح')}${ck('rev', 'المراجع')}${ck('note', 'ملاحظات')}</div>`; };
+function vaCfg() { return Object.assign({ time: true, rw: true, obs: true, note: false }, S.s.va || {}); }
+OPT.vaCols = o => { const c = vaCfg(), ck = (k, t) => `<label class="ck"><input type="checkbox" data-k="s.va.${k}" ${c[k] ? 'checked' : ''}> ${t}</label>`;
+  return `<div class="acts wrap">${ck('time', 'وقت الحضور')}${ck('rw', 'القارئ والكاتب')}${ck('obs', 'توقيع الملاحظ')}${ck('note', 'ملاحظات')}</div>`; };
+/* أعمدة كشف الحضور — والقارئ والكاتب يُعبّآن تلقائياً إن سُجّلا في بيان لجنة العوق البصري */
+function vaCols(c) { const box = '<span style="white-space:nowrap;font-size:10.5pt">☐ حاضر&nbsp;&nbsp;&nbsp;☐ غائب</span>', rw = vic().rw || {};
+  const h = [H('الحضور', { w: '13%' }), c.time && H('وقت<br>الحضور', { w: '7%' }), c.rw && H('القارئ', { w: '9%' }), c.rw && H('الكاتب', { w: '9%' }), c.obs && H('توقيع<br>الملاحظ', { w: '8%' }), c.note && H('ملاحظات', { w: '8%' })].filter(Boolean);
+  return { h, blank: x => { const w = rw[sKey(x)] || {}; return [box, c.time && '', c.rw && { v: esc(w.r || ''), fs: '9pt' }, c.rw && { v: esc(w.w || ''), fs: '9pt' }, c.obs && '', c.note && ''].filter(v => v !== false); } }; }
 function vgGradeCols(c) { const h = [c.max && H('الدرجة<br>العظمى', { w: '7%' }), H('الدرجة<br>رقماً', { w: '8%' }), c.words && H('الدرجة كتابةً', { w: '13%' }), c.corr && H('المصحح', { w: '9%' }), c.rev && H('المراجع', { w: '9%' }), c.note && H('ملاحظات', { w: '9%' })].filter(Boolean); return { h, blank: () => h.map(() => '') }; }
+
 const vgWhen = se => `${dayName(se.day)}<br><span style="color:#c00000;white-space:nowrap">${dateShort(se.day)}</span>`;
-function vgHead(sub) { const V = vic(); return title('كشف درجات طلاب العوق البصري', yearLine()) + (sub || '') + (sub ? sp(6) : ''); }
-function vgSign() { return sp(14) + sigs([['المصحح', ''], ['المراجع', ''], ['رئيس لجنة التحكم والضبط', ''], ['مدير المدرسة', S.s.principal || '']]); }
-function vgPages(o) {
-  const I = vgItems(), c = vgCfg(), M = vicSeats(), m = o.vgm || 'all', GC = vgGradeCols(c);
+function vgHead(sub, att) { return title(att ? 'كشف حضور طلاب العوق البصري' : 'كشف درجات طلاب العوق البصري', yearLine()) + (sub || '') + (sub ? sp(6) : ''); }
+function vgSign(att) { return sp(14) + sigs(att ? [['ملاحظ اللجنة', ''], ['رئيس لجنة الإشراف والملاحظة', ''], ['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']] : [['المصحح', ''], ['المراجع', ''], ['رئيس لجنة التحكم والضبط', ''], ['مدير المدرسة', S.s.principal || '']]); }
+function vgPages(o, kind) {
+  const att = kind === 'att', I = vgItems(), M = vicSeats(), m = o.vgm || 'all', GC = att ? vaCols(vaCfg()) : vgGradeCols(vgCfg());
   if (!I.length) return ['<p class="txt">لا توجد مواد لطلاب العوق البصري في لجنتهم الخاصة. حدّد الطلاب من «الملفات الأساسية» واضبط جدول الاختبارات.</p>'];
   const studs = [...new Map(I.map(i => [sKey(i.x), i.x])).values()].sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec || a.n.localeCompare(b.n, 'ar'));
   if (m === 'stu') return studs.filter(x => !o.vgs || sKey(x) === o.vgs).map(x => { const L0 = I.filter(i => i.x === x);
     const info = T([[L('اسم الطالب'), { v: `<b style="font-size:13pt">${esc(x.n)}</b>`, cs: 3 }], [L('رقم الجلوس'), `<b>${stuSeat(x, M)}</b>`, L('الصف / الفصل'), `${GNAME[x.g] || GSHORT[x.g] || ''} / ${secLbl(x)}`]]);
-    const rows = [[H('م', { w: '5%' }), H('المادة'), H('اليوم والتاريخ', { w: '16%' }), H('الفترة', { w: '9%' }), ...GC.h], ...L0.map((i, k) => [k + 1, { v: `<b>${esc(i.sub)}</b>`, al: 'right' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank()])];
-    return vgHead(info) + T(rows, { cls: 'tall' }) + vgSign(); });
+    const rows = [[H('م', { w: '5%' }), H('المادة'), H('اليوم والتاريخ', { w: '16%' }), H('الفترة', { w: '9%' }), ...GC.h], ...L0.map((i, k) => [k + 1, { v: `<b>${esc(i.sub)}</b>`, al: 'right' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank(x)])];
+    return vgHead(info, att) + T(rows, { cls: 'tall' }) + vgSign(att); });
   if (m === 'sub') { const G0 = new Map(); I.forEach(i => { const k = i.si + '|' + i.sub + '|' + i.x.g; if (!G0.has(k)) G0.set(k, { i, L: [] }); G0.get(k).L.push(i.x); });
     return [...G0.entries()].filter(([k]) => !o.vgs || k === o.vgs).map(([k, g]) => { const se = g.i.se;
-      const info = T([[L('المادة'), { v: `<b style="font-size:13pt">${esc(g.i.sub)}</b>` }, L('الصف'), `<b>${GNAME[g.i.x.g] || GSHORT[g.i.x.g] || ''}</b>`], [L('اليوم والتاريخ'), `${dayName(se.day)} — <span style="color:#c00000">${dateShort(se.day)}</span>`, L('الفترة'), `${esc(se.per.n || '')}${se.per.t ? ` <small>(${esc(se.per.t)})</small>` : ''}`]]);
-      const rows = [[H('م', { w: '5%' }), H('رقم الجلوس', { w: '10%' }), H('اسم الطالب'), H('الفصل', { w: '7%' }), ...GC.h], ...g.L.sort((a, b) => a.sec - b.sec || a.n.localeCompare(b.n, 'ar')).map((x, n, A) => [n + 1, `<b>${stuSeat(x, M)}</b>`, { v: `<b>${esc(x.n)}</b>`, al: 'right', h: Math.max(36, Math.min(64, Math.floor(560 / A.length))) + 'px' }, secLbl(x), ...GC.blank()])];
-      return vgHead(info) + T(rows, { cls: 'tall' }) + vgSign(); }); }
+      const info = T([[L('المادة'), { v: `<b style="font-size:13pt">${esc(g.i.sub)}</b>` }, L('الصف'), `<b>${GNAME[g.i.x.g] || GSHORT[g.i.x.g] || ''}</b>`], [L('اليوم والتاريخ'), `${dayName(se.day)} — <span style="color:#c00000">${dateShort(se.day)}</span>`, L('الفترة'), `${esc(se.per.n || '')}${se.per.t ? ` <small>(${esc(se.per.t)})</small>` : ''}`], ...(att ? [[L('ملاحظ اللجنة'), esc((vic().obs || {})[seK(se)] || ''), L('عدد الطلاب'), `<b>${g.L.length}</b>`]] : [])]);
+      const rows = [[H('م', { w: '5%' }), H('رقم الجلوس', { w: '9%' }), H('اسم الطالب', { w: att ? '26%' : '' }), H('الفصل', { w: '6%' }), ...GC.h], ...g.L.sort((a, b) => a.sec - b.sec || a.n.localeCompare(b.n, 'ar')).map((x, n, A) => [n + 1, `<b>${stuSeat(x, M)}</b>`, { v: `<b>${esc(x.n)}</b>`, al: 'right', h: Math.max(36, Math.min(80, Math.floor(600 / A.length))) + 'px' }, secLbl(x), ...GC.blank(x)])];
+      return vgHead(info, att) + T(rows, { cls: 'tall' }) + vgSign(att); }); }
   /* الكشف الشامل: اسم الطالب مدموج على مواده — ولا يُقسم طالب بين صفحتين */
-  const head = [H('م', { w: '4%' }), H('اسم الطالب', { w: '18%' }), H('الصف', { w: '6%' }), H('المادة', { w: '17%' }), H('اليوم والتاريخ', { w: '12%' }), H('الفترة', { w: '7%' }), ...GC.h];
+  const head = [H('م', { w: '4%' }), H('اسم الطالب', { w: att ? '17%' : '18%' }), H('الصف', { w: '5%' }), H('المادة', { w: att ? '13%' : '17%' }), H('اليوم والتاريخ', { w: '11%' }), H('الفترة', { w: '6%' }), ...GC.h];
   const pages = []; let rows = [head], used = 0, n = 0; const PER = 18;
-  const flush = () => { if (rows.length > 1) pages.push(vgHead() + T(rows, { cls: 'tall' }) + vgSign()); rows = [head]; used = 0; };
+  const flush = () => { if (rows.length > 1) pages.push(vgHead('', att) + T(rows, { cls: 'tall' }) + vgSign(att)); rows = [head]; used = 0; };
   studs.forEach(x => { const L0 = I.filter(i => i.x === x); if (used && used + L0.length > PER) flush(); n++;
-    L0.forEach((i, k) => rows.push([...(k ? [] : [{ v: n, rs: L0.length }, { v: `<b>${esc(x.n)}</b>${stuSeat(x, M) ? `<br><small style="color:#555">رقم الجلوس ${stuSeat(x, M)}</small>` : ''}`, rs: L0.length, al: 'right' }, Gc(x.g, GSHORT[x.g], { rs: L0.length })]), { v: `<b>${esc(i.sub)}</b>`, al: 'right', st: 'white-space:nowrap' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank()])); used += L0.length; });
+    L0.forEach((i, k) => rows.push([...(k ? [] : [{ v: n, rs: L0.length }, { v: `<b>${esc(x.n)}</b>${stuSeat(x, M) ? `<br><small style="color:#555">رقم الجلوس ${stuSeat(x, M)}</small>` : ''}`, rs: L0.length, al: 'right' }, Gc(x.g, GSHORT[x.g], { rs: L0.length })]), { v: `<b>${esc(i.sub)}</b>`, al: 'right' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank(x)])); used += L0.length; });
   flush(); return pages;
 }
 OPT.cols = o => `<label class="inl">عدد المسارات في الكروكي <input class="in fo" type="number" min="2" max="10" data-o="cols" id="fo_cols" value="${o.cols || 6}" style="width:4.5rem"></label>`;
