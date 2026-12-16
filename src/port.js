@@ -499,6 +499,9 @@ function portSlides() {
     const other = D.reduce((a, d) => a + P.files.filter(f => f.dom === d.id && !(TH[f.id] || []).length).length, 0);
     if (tiles.length) { const per = 32; for (let k = 0; k < tiles.length; k += per) { const part = tiles.slice(k, k + per), n = part.length, cols = n <= 8 ? 4 : n <= 18 ? 6 : 8, rows = Math.max(2, Math.ceil(n / cols));
       add('معرض الشواهد', `<h2 class="ps-h">🖼️ معرض شواهد التنفيذ${k ? ' <small>(تابع)</small>' : ''}</h2><div class="pgal" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));--n:${n}">${part.map((t, i) => `<figure class="pgal-c${t.k ? ' p2' : ''}" style="--c:${t.d.c};--r:${((i * 37) % 7) - 3}deg"><div class="pgal-i" style="background-image:url(${t.u})"></div><figcaption><i style="background:${t.d.c}"></i>${esc(t.pr)}${t.k ? ' (٢)' : ''}</figcaption></figure>`).join('')}</div><div class="pgal-leg">${D.filter(d => P.files.some(f => f.dom === d.id)).map(d => `<span style="--c:${d.c}"><i></i>${d.ic} ${esc(d.t)} <b>${P.files.filter(f => f.dom === d.id).length}</b></span>`).join('')}${other ? `<span><i style="background:#94a3b8"></i>📎 ملفات Word/Excel أخرى <b>${other}</b></span>` : ''}</div>`, '', !k); } } }
+  SK = 'eidx'; if (portSecOn('eidx') && typeof portEidxSlides === 'function') portEidxSlides().forEach((h, i) => add('فهرس المقيّم السريع', h, 'ps-eidx', !i));
+  SK = 'swot'; if (portSecOn('swot') && typeof portSwotSlides === 'function') portSwotSlides().forEach((h, i) => add('التحليل الرباعي', h, 'ps-swot', !i));
+  SK = 'tline'; if (portSecOn('tline') && typeof portTlineSlides === 'function') portTlineSlides().forEach((h, i) => add('الخط الزمني للعام', h, 'ps-tline', !i));
   SK = 'ini'; if (portSecOn('ini') && typeof portIniSlides === 'function') portIniSlides().forEach((h, i) => add('مبادراتنا النوعية', h, 'ps-ini', !i));
   SK = 'story'; if (portSecOn('story')) add('قصة العام', portStorySlide(), 'ps-story', true);
   SK = 'ba'; if (portSecOn('ba')) portBASlides().forEach((b, i) => add('قبل وبعد', b, 'ps-ba', !i));
@@ -517,6 +520,8 @@ function portSlides() {
   const cov0 = portCoverAny(cover);
   const all = portSecOn('toc') ? [cov0, tocP, ...pages] : [cov0, ...pages];
   const pos = {}; all.forEach((h, i) => { const m = h.match(/<span class="ps-tag">([^<]*)<\/span>/); if (m && pos[m[1]] == null) pos[m[1]] = i + 1; });
+  /* أرقام الصفحات في فهرس المقيّم تُحل بعد معرفة موضع كل قسم */
+  all.forEach((h, i) => { if (h.includes('§PG:')) all[i] = h.replace(/§PG:([^§]*)§/g, (z, t) => pos[t] || '—'); });
   if (portSecOn('toc')) all[1] = PFX('المحتويات', `<h2 class="ps-h">المحتويات</h2><div class="pt">${toc.slice().sort((a, b) => (pos[esc(a.t)] || 999) - (pos[esc(b.t)] || 999)).map((x, i) => `<div class="pt-r" style="--c:${PF_GC[i % PF_GC.length]}"><span class="pt-n">${i + 1}</span><b>${esc(x.t === (D[0] || {}).t ? 'مجالات التميز ومحاور التنفيذ' : x.t)}</b><i></i><span class="pt-p">${pos[esc(x.t)] || ''}</span></div>`).join('')}</div>`, '', 'books');
   const TM = portTheme();
   return all.map((h, i) => h.replace('<span class="ps-pn"></span>', `<span class="ps-pn">${i + 1}</span>`).replace(/class="ps(?=[ "])/, `class="ps th-${TM.th} fn-${TM.fn}`));
