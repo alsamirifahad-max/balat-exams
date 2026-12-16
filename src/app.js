@@ -3621,12 +3621,15 @@ function openPreview(groups, name, orig) {
   const LIM = window.PV_LIM || 40;
   $('#pvBody').innerHTML = pages.slice(0, LIM).map((x, i) => `<div class="pvp"><span class="pvn">${i + 1}</span>${pageWrap(x.pg, x.land)}</div>`).join('') + (pages.length > LIM ? `<div class="emptyp">تعرض المعاينة أول ${LIM} صفحة؛ الطباعة والتحميل تشمل جميع الصفحات (${pages.length}).</div>` : '');
   $('#pvModal').hidden = false; document.body.classList.add('noscroll');
-  waitImgs($('#pvBody')).then(() => { const els = $$('#pvBody .page'); layoutPages(els); const sc = fitScales(els); els.forEach((p, i) => { p.dataset.fit = sc[i]; p.classList.toggle('fitted', sc[i] < 1); }); pvFit(); });
+  waitImgs($('#pvBody')).then(() => { const els = $$('#pvBody .page'); layoutPages(els); const sc = fitScales(els); els.forEach((p, i) => { if (p.classList.contains('raw')) sc[i] = 1; p.dataset.fit = sc[i]; p.classList.toggle('fitted', sc[i] < 1); }); pvFit(); });
   pvFit();
 }
 function pvFit() {
   if (!PV) return; const w = $('#pvBody').clientWidth - 24;
-  $$('#pvBody .page').forEach(p => { const pw = p.classList.contains('land') ? 1123 : 794; const sc = Math.min(PV.z ? PV.z : 1, PV.z ? 9 : (w / pw)); const f = +(p.dataset.fit || 1); p.style.zoom = sc * (f < 1 ? f : 1); });
+  $$('#pvBody .page').forEach(p => { const pw = p.classList.contains('land') ? 1123 : 794; const sc = Math.min(PV.z ? PV.z : 1, PV.z ? 9 : (w / pw)); const f = +(p.dataset.fit || 1);
+    /* صفحات ملف الإنجاز ثابتة المقاس: تُصغَّر بالتحويل بدل zoom لأن Safari على الآيفون لا يطبّق zoom على محتواها */
+    if (p.classList.contains('raw')) { const ph = 794, pp = p.parentNode; p.style.zoom = ''; p.style.transformOrigin = 'top right'; p.style.transform = sc === 1 ? '' : `scale(${sc})`; p.style.margin = '0'; p.style.position = 'absolute'; p.style.top = '0'; p.style.right = '0'; if (pp) { pp.style.width = Math.round(pw * sc) + 'px'; pp.style.height = Math.round(ph * sc) + 'px'; pp.style.marginInline = 'auto'; pp.style.marginBottom = '22px'; pp.style.flex = 'none'; } return; }
+    p.style.zoom = sc * (f < 1 ? f : 1); });
 }
 function closePreview() { $('#pvModal').hidden = true; $('#pvBody').innerHTML = ''; document.body.classList.remove('noscroll'); PV = null; }
 function qopts(b) { let o = {}; try { o = b.dataset.o ? JSON.parse(b.dataset.o) : {}; } catch (e) { o = {}; } const id = b.dataset.form; if (id && QG[id] && QG[id].length) o.g = QG[id]; return o; }

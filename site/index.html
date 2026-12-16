@@ -2373,8 +2373,8 @@ nav#nav .secx:hover{background:rgba(255,255,255,.16);color:#fff}
 .sw-q h4{margin:0 0 8px;color:var(--c);font-size:.95rem}.sw-q h4 small{color:#64748b;font-weight:400;font-size:.72rem}
 .sw-i{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-top:1px solid #eef2f7}.sw-i.off{opacity:.5}.sw-ck input{width:17px;height:17px;margin-top:9px}.sw-b{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.sw-b .in{font-size:.84rem;padding:6px 8px}.sw-fix{background:#f8fafc}
 .sw-pr{display:flex;align-items:center;gap:6px;font-size:.78rem}.sw-pr i{flex:1;height:7px;background:#e2e8f0;border-radius:9px;overflow:hidden}.sw-pr u{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#16a34a)}.sw-pr .in{width:64px;padding:3px 6px}
-.sw-sg{font-size:.66rem;color:#7c3aed;background:#f3e8ff;border-radius:9px;padding:1px 6px;white-space:nowrap;margin-top:8px}.sw-sg.a{color:#0f766e;background:#ccfbf1}
-.psw{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:4mm}.psw.n1{grid-template-columns:1fr}.psw.n2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}.psw-q{border-radius:4mm;padding:3mm 4mm;background:color-mix(in srgb,var(--c) 7%,#fff);border-top:1.4mm solid var(--c);overflow:hidden}
+.sw-sg{font-size:.66rem;color:#7c3aed;background:#f3e8ff;border-radius:9px;padding:1px 6px;white-space:nowrap;margin-top:8px}.sw-sg.a{color:#0f766e;background:#ccfbf1}.sw-rw{border:0;background:#f1f5f9;border-radius:8px;width:28px;height:28px;margin-top:5px;cursor:pointer;flex:none}
+.psw{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:4mm}.psw.n1{grid-template-columns:1fr}.psw.n3>:last-child{grid-column:1/-1}.psw-w small{display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.psw.n2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}.psw-q{border-radius:4mm;padding:3mm 4mm;background:color-mix(in srgb,var(--c) 7%,#fff);border-top:1.4mm solid var(--c);overflow:hidden}
 .psw-q h3{margin:0 0 2mm;font-size:12.5pt;color:var(--c)}.psw-q p{margin:1mm 0;font-size:10pt;line-height:1.55}.psw-w{margin:1.6mm 0}.psw-w b{display:block;font-size:10pt}.psw-w small{display:block;font-size:8.6pt;color:#475569}
 .psw-w i{display:flex;align-items:center;gap:2mm;height:2.4mm;margin-top:1mm}.psw-w i u{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#16a34a);border-radius:2mm}.psw-w i em{font-style:normal;font-size:7.5pt;color:#0f766e;font-weight:800}
 /* 🗂 فهرس المقيّم */
@@ -6186,12 +6186,15 @@ function openPreview(groups, name, orig) {
   const LIM = window.PV_LIM || 40;
   $('#pvBody').innerHTML = pages.slice(0, LIM).map((x, i) => `<div class="pvp"><span class="pvn">${i + 1}</span>${pageWrap(x.pg, x.land)}</div>`).join('') + (pages.length > LIM ? `<div class="emptyp">تعرض المعاينة أول ${LIM} صفحة؛ الطباعة والتحميل تشمل جميع الصفحات (${pages.length}).</div>` : '');
   $('#pvModal').hidden = false; document.body.classList.add('noscroll');
-  waitImgs($('#pvBody')).then(() => { const els = $$('#pvBody .page'); layoutPages(els); const sc = fitScales(els); els.forEach((p, i) => { p.dataset.fit = sc[i]; p.classList.toggle('fitted', sc[i] < 1); }); pvFit(); });
+  waitImgs($('#pvBody')).then(() => { const els = $$('#pvBody .page'); layoutPages(els); const sc = fitScales(els); els.forEach((p, i) => { if (p.classList.contains('raw')) sc[i] = 1; p.dataset.fit = sc[i]; p.classList.toggle('fitted', sc[i] < 1); }); pvFit(); });
   pvFit();
 }
 function pvFit() {
   if (!PV) return; const w = $('#pvBody').clientWidth - 24;
-  $$('#pvBody .page').forEach(p => { const pw = p.classList.contains('land') ? 1123 : 794; const sc = Math.min(PV.z ? PV.z : 1, PV.z ? 9 : (w / pw)); const f = +(p.dataset.fit || 1); p.style.zoom = sc * (f < 1 ? f : 1); });
+  $$('#pvBody .page').forEach(p => { const pw = p.classList.contains('land') ? 1123 : 794; const sc = Math.min(PV.z ? PV.z : 1, PV.z ? 9 : (w / pw)); const f = +(p.dataset.fit || 1);
+    /* صفحات ملف الإنجاز ثابتة المقاس: تُصغَّر بالتحويل بدل zoom لأن Safari على الآيفون لا يطبّق zoom على محتواها */
+    if (p.classList.contains('raw')) { const ph = 794, pp = p.parentNode; p.style.zoom = ''; p.style.transformOrigin = 'top right'; p.style.transform = sc === 1 ? '' : `scale(${sc})`; p.style.margin = '0'; p.style.position = 'absolute'; p.style.top = '0'; p.style.right = '0'; if (pp) { pp.style.width = Math.round(pw * sc) + 'px'; pp.style.height = Math.round(ph * sc) + 'px'; pp.style.marginInline = 'auto'; pp.style.marginBottom = '22px'; pp.style.flex = 'none'; } return; }
+    p.style.zoom = sc * (f < 1 ? f : 1); });
 }
 function closePreview() { $('#pvModal').hidden = true; $('#pvBody').innerHTML = ''; document.body.classList.remove('noscroll'); PV = null; }
 function qopts(b) { let o = {}; try { o = b.dataset.o ? JSON.parse(b.dataset.o) : {}; } catch (e) { o = {}; } const id = b.dataset.form; if (id && QG[id] && QG[id].length) o.g = QG[id]; return o; }
@@ -9475,7 +9478,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797449413';
+var BUILD_ID = '1797450890';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -15306,8 +15309,35 @@ const pf17N = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3
 
 /* ---------------- ١) التحليل الرباعي ---------------- */
 const SW_Q = [['s', 'نقاط القوة', 'نقاط القوة', '💪', '#16a34a'], ['w', 'نقاط الضعف', 'مجالات التحسين ذات الأولوية', '🎯', '#0ea5e9'], ['o', 'الفرص', 'الفرص', '🌱', '#7c3aed'], ['t', 'التهديدات', 'التحديات وآليات التعامل معها', '🛡️', '#ea580c']];
-const SW_OPP = ['مستهدفات رؤية المملكة 2030 وبرنامج تنمية القدرات البشرية', 'الشراكة مع الأسرة والمجتمع المحلي (مجالس الآباء والجهات الداعمة)', 'المنصات التعليمية الرقمية (مدرستي، عين، منصة الاختبارات)', 'المسابقات والبرامج الوطنية (موهبة، الأولمبياد، نافس)', 'برامج التطوير المهني ومجتمعات التعلم المهنية', 'التطوع والشراكات مع الجامعات والقطاع الخاص'];
-const SW_THR = ['ارتفاع كثافة الطلاب في بعض الفصول', 'تفاوت المستوى التحصيلي بين الطلاب', 'محدودية بعض المرافق والتجهيزات', 'تأثير الغياب والتأخر على التحصيل', 'كثافة المهام الإدارية على المعلمين', 'سرعة التحولات التقنية ومتطلبات التحول الرقمي'];
+/* قاعدة معرفة تربوية للفرص والتحديات: كل بند تُقاس مواءمته لمدرستك من بياناتها
+   (عناوين البرامج والمبادرات وأسماء الشواهد والأعداد)، وله صيغ بديلة وآلية استثمار/تعامل جاهزة */
+const SW_OPP = [
+  { k: 'v2030', base: 3, rx: /رؤية|2030|تنمية القدرات|القيم|الهوية الوطنية/, t: ['مواءمة برامج المدرسة مع مستهدفات رؤية المملكة 2030 وبرنامج تنمية القدرات البشرية', 'دعم وطني متنامٍ لبناء المهارات والقيم عبر برنامج تنمية القدرات البشرية', 'مستهدفات الرؤية تفتح مسارات نوعية لتطوير مهارات الطلاب المستقبلية'], fix: ['ربط كل مبادرة بمستهدف من مستهدفات البرنامج وإبرازه في التقارير', 'تضمين مؤشرات الرؤية في الخطة التشغيلية ومتابعتها فصلياً'] },
+  { k: 'digital', base: 2, rx: /مدرستي|عين|منصة|رقمي|إلكترون|الكترون|تقني|حاسب|بث|تيمز|teams/i, t: ['تكامل المنصات التعليمية الرقمية (مدرستي، عين) مع التعلم الصفي', 'بنية رقمية وطنية داعمة للتعلم المدمج والتقويم الإلكتروني', 'توسع أدوات التعلم الرقمي يتيح تفريد التعليم ومتابعة الأداء لحظياً'], fix: ['تفعيل مدرستي في الواجبات والاختبارات القصيرة ومتابعة تقاريرها أسبوعياً', 'تدريب المعلمين على توظيف المحتوى الرقمي في الخطط العلاجية والإثرائية'] },
+  { k: 'family', base: 2, rx: /أسر|اسر|أولياء|اولياء|ولي الأمر|مجلس الآباء|الآباء|الامهات|الأمهات/, t: ['شراكة فاعلة مع الأسرة تعزز تعلم الأبناء وانضباطهم', 'استعداد أولياء الأمور للمشاركة في برامج المدرسة وفعالياتها', 'قنوات التواصل الرقمي تقرّب الأسرة من متابعة أبنائها'], fix: ['جدولة لقاءات دورية ونشر تقارير مختصرة عن تقدم الأبناء', 'إشراك أولياء الأمور في مبادرة سنوية ولجان المدرسة'] },
+  { k: 'comm', base: 1, rx: /شراك|جمعية|جامعة|كلية|مستشفى|مركز صحي|بلدية|الدفاع المدني|شركة|القطاع الخاص|مؤسسة/, t: ['شراكات مجتمعية مع جهات حكومية وأهلية قابلة للتوسع', 'وجود جهات مجتمعية مستعدة لدعم برامج المدرسة', 'إمكانية عقد شراكات مع الجامعات والقطاع الخاص لإثراء التعلم'], fix: ['توقيع اتفاقيات شراكة بأهداف ومؤشرات واضحة وتقويمها نهاية العام', 'إعداد دليل للشراكات يحدد مجالات الدعم المطلوبة من كل جهة'] },
+  { k: 'gifted', base: 1, rx: /موهب|أولمب|اولمب|مسابق|إبداع|ابداع|ابتكار|تحدي القراءة|روبوت|برمجة|علوم/, t: ['المسابقات والبرامج الوطنية (موهبة، الأولمبياد، تحدي القراءة) لإبراز المتميزين', 'منافسات وطنية ودولية تحفّز الطلاب على التميز والابتكار', 'برامج رعاية الموهوبين الوطنية تفتح آفاقاً أوسع لطلاب المدرسة'], fix: ['اكتشاف الموهوبين مبكراً وبناء مسار تدريبي لهم قبل المسابقات', 'تكريم المشاركين ونشر قصص نجاحهم لتحفيز زملائهم'] },
+  { k: 'qudrat', base: 1, rx: /قدرات|تحصيلي|قياس|نافس|اختبارات وطنية/, t: ['الاختبارات الوطنية (القدرات والتحصيلي ونافس) أداة موضوعية لقياس التقدم', 'بيانات هيئة تقويم التعليم تتيح تشخيصاً دقيقاً ومقارنة عادلة', 'الاهتمام الوطني بنواتج التعلم يدعم برامج التهيئة للاختبارات'], fix: ['تحليل نتائج الاختبارات الوطنية وبناء خطط علاجية لكل مهارة', 'تنفيذ برنامج تهيئة مبكر مع اختبارات تجريبية دورية'] },
+  { k: 'pd', base: 1, rx: /مجتمع(ات)? التعلم|تطوير مهني|دورة|دورات|ورشة|ورش|تدريب|الرخصة المهنية|زيارات تبادلية|درس تطبيقي/, t: ['برامج التطوير المهني ومجتمعات التعلم لرفع كفاءة المعلمين', 'تنوع فرص التدريب المهني (الحضوري والرقمي) المتاحة للمعلمين', 'الرخصة المهنية حافز لتطوير الممارسات التدريسية'], fix: ['بناء خطة تطوير مهني مبنية على احتياجات المعلمين الفعلية', 'تفعيل الزيارات التبادلية والدروس التطبيقية ونقل أثرها للصف'] },
+  { k: 'volun', base: 1, rx: /تطوع|خدمة المجتمع|خيري|مبادرة مجتمعية/, t: ['العمل التطوعي ساعات معتمدة تنمّي المسؤولية لدى الطلاب', 'منصة العمل التطوعي الوطنية تعزز مشاركة الطلاب المجتمعية', 'ثقافة التطوع المتنامية تدعم الأنشطة الطلابية والمجتمعية'], fix: ['تنظيم فرص تطوعية دورية وتوثيق ساعاتها للطلاب', 'ربط التطوع بمهارات الحياة والتوجيه المهني'] },
+  { k: 'health', base: 0, rx: /الصح[ةي]|صحي|توعي|تغذي|رياض|لياقة|إسعاف|اسعاف/, t: ['برامج الصحة المدرسية والجهات الصحية داعمة لبيئة تعلم آمنة', 'تعاون الجهات الصحية في التوعية والفحص الدوري للطلاب'], fix: ['جدولة حملات توعوية مع المراكز الصحية وتوثيق أثرها', 'تفعيل الصحة المدرسية ضمن خطة الأمن والسلامة'] },
+  { k: 'career', base: 0, rx: /مهن|جامع|مسار|توجيه مهني|سوق العمل|تخصص/, t: ['تنوع المسارات الجامعية والمهنية يتيح توجيهاً مبكراً للطلاب', 'برامج الإرشاد المهني والجامعي تربط الطلاب بسوق العمل'], fix: ['تنفيذ أيام مهنية وزيارات للجامعات والجهات', 'تطبيق مقاييس الميول المهنية وبناء خطة توجيه لكل طالب'] }
+];
+const SW_THR = [
+  { k: 'dens', base: 1, t: ['ارتفاع كثافة الطلاب في بعض الفصول', 'كثافة الفصول تحدّ من فرص التعلم الفردي', 'تزايد أعداد الطلاب مقارنة بالسعة المثالية للفصول'], mrx: /تعلم تعاوني|مجموعات|فارق|تفريد|تعاوني/, fix: ['توظيف استراتيجيات التعلم التعاوني والتعليم المتمايز وإدارة الصف الفعالة', 'تقسيم الطلاب إلى مجموعات تعلم متجانسة مع متابعة فردية رقمية'] },
+  { k: 'gap', base: 2, t: ['تفاوت المستوى التحصيلي بين الطلاب', 'تباين مستويات الطلاب داخل الصف الواحد', 'وجود فجوات تعلم متراكمة لدى بعض الطلاب'], mrx: /علاج|علاجي|تقوية|فاقد|تحصيل|متعثر|دعم|إثراء|اثراء/, fix: ['تشخيص مبكر للفاقد التعليمي وخطط علاجية وإثرائية مفرّدة', 'برامج تقوية للمتعثرين وإثراء للمتميزين مع متابعة دورية للتقدم'] },
+  { k: 'abs', base: 2, t: ['تأثير الغياب والتأخر الصباحي على التحصيل', 'الغياب المتكرر لبعض الطلاب خاصة قبل الإجازات وبعدها', 'ضعف الانضباط المدرسي لدى فئة محدودة من الطلاب'], mrx: /غياب|حضور|انضباط|تأخر|مواظبة/, fix: ['متابعة يومية للغياب والتواصل الفوري مع الأسرة وتحفيز المنتظمين', 'برنامج انضباط مع لوحة شرف للمنتظمين وخطط فردية للمتغيبين'] },
+  { k: 'load', base: 1, t: ['كثافة المهام الإدارية والأنصبة على المعلمين', 'تعدد الأعباء غير التدريسية على المعلم', 'ضغط الوقت بين التدريس والمهام المساندة'], mrx: /أتمت|اتمت|رقمي|منصة|توزيع المهام|لجان/, fix: ['أتمتة الأعمال الإدارية والنماذج وتوزيع المهام بعدالة عبر اللجان', 'تقليل الأعمال الورقية بالحلول الرقمية وتوحيد النماذج'] },
+  { k: 'facil', base: 1, t: ['محدودية بعض المرافق والتجهيزات', 'حاجة بعض المعامل والقاعات إلى تحديث تجهيزاتها', 'محدودية المساحات المخصصة للأنشطة'], mrx: /صيانة|تجهيز|معمل|مختبر|مصادر|بيئة/, fix: ['ترتيب أولويات الصيانة والتجهيز والاستفادة من الشراكات المجتمعية', 'الاستثمار الأمثل للمرافق المتاحة وجدولة استخدامها بمرونة'] },
+  { k: 'tech', base: 1, t: ['سرعة التحولات التقنية ومتطلبات التحول الرقمي', 'تفاوت المهارات الرقمية بين المعلمين والطلاب', 'متطلبات الأمن الرقمي والاستخدام الآمن للتقنية'], mrx: /رقمي|تقني|منصة|مدرستي|سيبراني|أمن رقمي/, fix: ['تدريب مستمر على المهارات الرقمية ودعم فني من فريق داخلي', 'برامج توعية بالاستخدام الآمن للتقنية ونشر ممارسات رقمية متميزة'] },
+  { k: 'behav', base: 1, t: ['تأثير المؤثرات الخارجية ووسائل التواصل على سلوك الطلاب', 'تحديات سلوكية مرتبطة بمرحلة المراهقة', 'الحاجة إلى تعزيز القيم في ظل الانفتاح الرقمي'], mrx: /سلوك|قيم|توجيه|إرشاد|ارشاد|وقائي|تعزيز/, fix: ['برامج وقائية وإرشادية وتعزيز السلوك الإيجابي بالشراكة مع الأسرة', 'تفعيل التوجيه الفردي والجمعي وبرامج القيم والمواطنة الرقمية'] },
+  { k: 'motiv', base: 0, t: ['ضعف دافعية بعض الطلاب نحو التعلم', 'تراجع الاهتمام بالتحصيل لدى فئة من الطلاب'], mrx: /تحفيز|دافعي|تكريم|حوافز|لوحة الشرف/, fix: ['برامج تحفيز وتكريم دورية وربط التعلم بالحياة والمستقبل المهني', 'تنويع استراتيجيات التدريس وربط المحتوى باهتمامات الطلاب'] },
+  { k: 'parent', base: 0, t: ['تفاوت تفاعل بعض الأسر مع المدرسة', 'محدودية حضور بعض أولياء الأمور للقاءات المدرسية'], mrx: /أسر|اسر|أولياء|اولياء|الآباء/, fix: ['تنويع قنوات التواصل (رقمية وحضورية) وإشراك الأسرة في مبادرات المدرسة', 'لقاءات مرنة في أوقات مناسبة ورسائل تقدّم دورية مختصرة'] },
+  { k: 'turn', base: 0, t: ['تغيّر بعض الكوادر خلال العام الدراسي', 'حركة النقل والتكليف بين المعلمين'], mrx: /تهيئة المعلم|المعلمين الجدد|معلم جديد|مرافقة مهنية/, fix: ['دليل تهيئة للمعلمين الجدد وتوثيق الممارسات المتميزة لضمان الاستمرارية', 'برنامج مرافقة مهنية للمعلم الجديد'] }
+];
+/* نص المدرسة الفعلي: عناوين البرامج والمبادرات وأسماء الشواهد */
+function swCorpus() { const P = PO(), L = []; portDoms().forEach(d => d.pr.forEach(p => { if (p && p.t) L.push({ t: p.t, d, p }); })); P.files.forEach(f => L.push({ t: String(f.name || '').replace(/\.[^.]+$/, '') })); return L; }
+function swPick(arr, i) { return arr[((i || 0) % arr.length + arr.length) % arr.length]; }
 function swCfg() { const P = PO(); P.swot = P.swot || { ov: {}, add: { s: [], w: [], o: [], t: [] } }; ['s', 'w', 'o', 't'].forEach(k => { P.swot.add[k] = P.swot.add[k] || []; }); return P.swot; }
 /* البنود الآلية — من بيانات المنصة فقط */
 function swAuto() {
@@ -15324,16 +15354,29 @@ function swAuto() {
     try { const ini = pfIniAll().find(o => o.x.ind === x.id); if (ini) { const st = pfIniStage(ini); fix = `مبادرة «${ini.p.t}» (${st.s[1]})`; pr = Math.max(pr, Math.round(st.i / 4 * 100)); } } catch (e) { }
     if (!fix) { const p0 = (x.PR || [])[0]; fix = p0 ? `برنامج «${p0.p.t}» — متابعة: ${t.g.who || 'لجنة التميز'}` : `خطة معالجة — المسؤول: ${t.g.who || 'لجنة التميز'}، الموعد: ${pfHij(t.g.due)}`; }
     out.w.push({ k: 'wg_' + x.id, t: `تعزيز مؤشر «${x.t}»`, fix, pr, auto: 1 }); }); } catch (e) { }
-  /* الفرص: الشراكات الفعلية من المبادرات + فرص عامة تختارها */
-  try { const parts = [...new Set(pfIniAll().flatMap(o => String(o.x.part || '').split(/[،,;؛\n]| و /).map(z => z.trim()).filter(z => z.length > 2)))].slice(0, 3); if (parts.length) out.o.push({ k: 'op_part', t: `شراكات قائمة قابلة للتوسع: ${parts.join('، ')}` }); } catch (e) { }
-  SW_OPP.forEach((t, i) => out.o.push({ k: 'og_' + i, t, sug: 1 }));
-  SW_THR.forEach((t, i) => out.t.push({ k: 'tg_' + i, t, sug: 1, fix: '' }));
+  /* الفرص والتحديات: مواءمة آلية من قاعدة المعرفة ببيانات مدرستك — الأعلى مواءمة يُعتمد تلقائياً */
+  const CP = swCorpus(), C = swCfg(), hits = rx => CP.filter(z => rx.test(z.t)), prog = rx => { const z = CP.find(q => q.p && rx.test(q.t)); return z ? z.p.t : ''; };
+  const O = [];
+  try { const parts = [...new Set(pfIniAll().flatMap(o => String(o.x.part || '').split(/[،,;؛\n]| و /).map(z => z.trim()).filter(z => z.length > 2)))].slice(0, 3); if (parts.length) O.push({ k: 'op_part', sc: 9, V: [`شراكات قائمة قابلة للتوسع: ${parts.join('، ')}`, `جهات شريكة فعلياً يمكن تعميق الشراكة معها: ${parts.join('، ')}`], F: ['تحويل الشراكات إلى اتفاقيات سنوية بأهداف ومؤشرات أثر', 'توسيع نطاق الدعم ليشمل مجالات تحسين المدرسة ذات الأولوية'] }); } catch (e) { }
+  try { const R = pfIniRank().filter(r => r.show).slice(0, 1); R.forEach(r => O.push({ k: 'op_sc_' + r.o.x.id, sc: 8, V: [`تعميم مبادرة «${r.o.p.t}» بعد ثبوت أثرها`, `نقل تجربة «${r.o.p.t}» إلى مدارس أخرى ضمن مجتمعات التعلم`], F: ['توثيق المبادرة كممارسة متميزة وعرضها في لقاءات المدارس', 'تقديم المبادرة لجوائز التميز والممارسات الرائدة'] })); } catch (e) { }
+  try { const S0 = pfSim(); const top = S0.D.slice().sort((a, b) => b.est - a.est)[0]; if (top && top.est >= 80) O.push({ k: 'op_dom', sc: 6, V: [`خبرة متراكمة في مجال «${top.D.d}» قابلة للتصدير`, `التميز في «${top.D.d}» يؤهل المدرسة لقيادة مجتمع تعلم فيه`], F: ['إعداد حقيبة ممارسات متميزة ومشاركتها مع المدارس المجاورة', 'استضافة زيارات تبادلية في المجال'] }); } catch (e) { }
+  SW_OPP.forEach(o => { const h = hits(o.rx); const p = prog(o.rx); O.push({ k: 'oo_' + o.k, sc: o.base + Math.min(5, h.length), V: o.t, F: p ? o.fix.map(f => `${f} — امتداداً لبرنامج «${p}»`) : o.fix, ev: h.length }); });
+  O.sort((a, b) => b.sc - a.sc).forEach((o, i) => { const ov = C.ov[o.k] || {}; out.o.push({ k: o.k, t: swPick(o.V, ov.v), fix: swPick(o.F, ov.v), V: o.V.length, rec: i < 4, ev: o.ev, aut: 1 }); });
+  /* التحديات: مؤشرات من الأعداد والنتائج + المواءمة مع برامجك القائمة كآلية تعامل */
+  const T0 = []; let ratio = 0, perCls = 0;
+  try { const Cc = portCounts(), tot = portSum(Cc.c); ratio = Cc.t ? tot / Cc.t : 0; const cls = new Set(S.students.map(x => x.g + '|' + x.sec)).size; perCls = cls > 1 ? S.students.length / cls : 0; } catch (e) { }
+  let down = false; try { ['t', 'q'].forEach(k => { const o = portOutStats(k); if (o && o.v.length > 1 && o.last < o.prev) down = true; }); } catch (e) { }
+  SW_THR.forEach(o => { const p = prog(o.mrx); let sc = o.base + (p ? 3 : 0), note = '';
+    if (o.k === 'dens' && perCls) { sc += perCls >= 35 ? 5 : perCls >= 30 ? 2 : -3; if (perCls >= 30) note = ` (متوسط ${Math.round(perCls)} طالباً في الفصل)`; }
+    if (o.k === 'load' && ratio >= 18) sc += 2; if (o.k === 'gap' && down) sc += 4;
+    T0.push({ k: 'tt_' + o.k, sc, V: o.t.map(t => t + note), F: p ? o.fix.map(f => `برنامج «${p}»: ${f}`) : o.fix }); });
+  T0.sort((a, b) => b.sc - a.sc).forEach((o, i) => { const ov = C.ov[o.k] || {}; out.t.push({ k: o.k, t: swPick(o.V, ov.v), fix: swPick(o.F, ov.v), V: o.V.length, rec: i < 4, aut: 1 }); });
   return out;
 }
 /* البنود النهائية: الآلي (مع تعديلاتك وإخفائك) + ما أضفته — المقترحات العامة مطفأة حتى تفعّلها */
 function swItems() {
   const C = swCfg(), A = swAuto(), R = {};
-  ['s', 'w', 'o', 't'].forEach(q => { R[q] = A[q].map(it => { const o = C.ov[it.k] || {}; return Object.assign({}, it, { on: o.on != null ? !!o.on : !it.sug, t: o.t || it.t, fix: o.fix != null ? o.fix : it.fix || '', pr: o.pr != null && o.pr !== '' ? +o.pr : it.pr }); })
+  ['s', 'w', 'o', 't'].forEach(q => { R[q] = A[q].map(it => { const o = C.ov[it.k] || {}; return Object.assign({}, it, { on: o.on != null ? !!o.on : it.aut ? !!it.rec : !it.sug, t: o.t || it.t, fix: o.fix != null ? o.fix : it.fix || '', pr: o.pr != null && o.pr !== '' ? +o.pr : it.pr }); })
     .concat(C.add[q].map((it, i) => Object.assign({ k: 'u' + q + i, u: 1, on: it.on !== false, pr: it.pr }, it))); });
   return R;
 }
@@ -15348,31 +15391,31 @@ function portSwotCard() {
   const R = swItems(), Rd = swReady(), on = portSecOn('swot');
   const q = ([k, nIn, nOut, ic, c]) => `<div class="sw-q" style="--c:${c}"><h4>${ic} ${nIn} <small>(في الملف: ${nOut})</small></h4>${R[k].map((it, i) => `<div class="sw-i${it.on ? '' : ' off'}">
       <label class="sw-ck"><input type="checkbox" data-sw="on" data-q="${k}" data-k="${it.k}" ${it.on ? 'checked' : ''}></label>
-      <div class="sw-b"><input class="in" data-sw="t" data-q="${k}" data-k="${it.k}" value="${esc(it.t)}">${k === 'w' || k === 't' ? `<input class="in sw-fix" data-sw="fix" data-q="${k}" data-k="${it.k}" value="${esc(it.fix || '')}" placeholder="${k === 'w' ? 'المعالجة: البرنامج أو المبادرة أو الإجراء' : 'آلية التعامل مع التحدي'}">` : ''}${k === 'w' ? `<div class="sw-pr"><i><u style="width:${+it.pr || 0}%"></u></i><input class="in" type="number" min="0" max="100" data-sw="pr" data-q="${k}" data-k="${it.k}" value="${it.pr != null ? +it.pr : ''}" title="نسبة التقدم">%</div>` : ''}</div>
-      ${it.u ? `<button type="button" class="x" data-sw="del" data-q="${k}" data-i="${it.k.slice(2)}" title="حذف">×</button>` : it.sug ? '<span class="sw-sg" title="مقترح عام — فعّله إن انطبق على مدرستك">مقترح</span>' : '<span class="sw-sg a" title="مستخرج آلياً من بيانات المنصة">آلي</span>'}</div>`).join('')}
+      <div class="sw-b"><input class="in" data-sw="t" data-q="${k}" data-k="${it.k}" value="${esc(it.t)}">${k !== 's' ? `<input class="in sw-fix" data-sw="fix" data-q="${k}" data-k="${it.k}" value="${esc(it.fix || '')}" placeholder="${k === 'w' ? 'المعالجة: البرنامج أو المبادرة أو الإجراء' : k === 'o' ? 'آلية استثمار الفرصة' : 'آلية التعامل مع التحدي'}">` : ''}${k === 'w' ? `<div class="sw-pr"><i><u style="width:${+it.pr || 0}%"></u></i><input class="in" type="number" min="0" max="100" data-sw="pr" data-q="${k}" data-k="${it.k}" value="${it.pr != null ? +it.pr : ''}" title="نسبة التقدم">%</div>` : ''}</div>
+      ${it.u ? `<button type="button" class="x" data-sw="del" data-q="${k}" data-i="${it.k.slice(2)}" title="حذف">×</button>` : it.aut ? `<span class="sw-sg${it.rec ? ' a' : ''}" title="${it.rec ? 'اعتُمد آلياً لأنه الأعلى مواءمة لبيانات مدرستك' : 'بديل احتياطي — فعّله إن رغبت'}">${it.rec ? 'مواءم' : 'بديل'}</span>${it.V > 1 ? `<button type="button" class="sw-rw" data-sw="rw" data-k="${it.k}" title="صياغة بديلة">🔄</button>` : ''}` : '<span class="sw-sg a" title="مستخرج آلياً من بيانات المنصة">آلي</span>'}</div>`).join('')}
     <button type="button" class="btn sm ghost" data-sw="add" data-q="${k}">＋ إضافة</button></div>`;
   return `<div class="sw-top"><div class="sw-st ${Rd.ok ? 'ok' : 'wt'}">${Rd.ok ? '✅ جاهز للإدراج في الملف: كل مجالات التحسين مربوطة بمعالجة، ومتوسط تقدمها ' + Rd.avg + '%' : '⏳ يُنصح بالانتظار قبل إدراجه: ' + Rd.why.join('، ')}</div>
     <label class="sw-tg"><input type="checkbox" data-sw="sec" ${on ? 'checked' : ''}> إدراج التحليل في ملف الإنجاز <small>(مطفأ افتراضياً)</small></label>
     <div class="acts wrap"><button type="button" class="btn sm pri" data-sw="pv">👁 معاينة صفحة الملف</button><button type="button" class="btn sm" data-sw="int" data-o="pdf">🔒 النسخة الداخلية الكاملة PDF</button><button type="button" class="btn sm" data-sw="int" data-o="word">📝 Word</button></div></div>
-    <p class="hint">النسخة الداخلية لفريق التميز بالصراحة الكاملة. نسخة الملف بصياغة تطويرية: «الضعف» ← مجالات تحسين مربوطة بمعالجتها وتقدمها، و«التهديدات» ← تحديات بآليات التعامل — ولا يظهر فيها بند بلا معالجة.</p>
+    <p class="hint">الفرص والتحديات تُوائَم آلياً من قاعدة معرفة تربوية مع برامجك وشواهدك وأعدادك: الأعلى مواءمة يُعتمد تلقائياً مع آلية تعامل جاهزة (مربوطة ببرنامجك إن وُجد). 🔄 صياغة بديلة، ويمكنك التعديل أو إلغاء الاعتماد متى شئت.<br>النسخة الداخلية لفريق التميز بالصراحة الكاملة. نسخة الملف بصياغة تطويرية: «الضعف» ← مجالات تحسين مربوطة بمعالجتها وتقدمها، و«التهديدات» ← تحديات بآليات التعامل — ولا يظهر فيها بند بلا معالجة.</p>
     <div class="sw-g">${SW_Q.map(q).join('')}</div>`;
 }
 /* صفحة الملف (التطويرية) */
 function portSwotSlides() {
-  const R = swItems(), S = R.s.filter(x => x.on).slice(0, 5), W = R.w.filter(x => x.on && (x.fix || '').trim()).slice(0, 5), O = R.o.filter(x => x.on).slice(0, 5), Tt = R.t.filter(x => x.on && (x.fix || '').trim()).slice(0, 5);
+  const R = swItems(), S = R.s.filter(x => x.on).slice(0, 5), W = R.w.filter(x => x.on && (x.fix || '').trim()).slice(0, 4), O = R.o.filter(x => x.on).slice(0, 4), Tt = R.t.filter(x => x.on && (x.fix || '').trim()).slice(0, 4);
   if (S.length + W.length + O.length + Tt.length < 4) return [];
   const box = (q, L, body) => L.length ? `<div class="psw-q" style="--c:${q[4]}"><h3>${q[3]} ${q[2]}</h3>${L.map(body).join('')}</div>` : '';
   const nq = [S, W, O, Tt].filter(L => L.length).length;
   return [`<h2 class="ps-h">التحليل الرباعي للبيئة المدرسية</h2><p class="ps-sub">تشخيص منهجي بُنيت عليه الخطة التحسينية — كل مجال تحسين مربوط بمعالجته ومستوى تقدمه</p><div class="psw n${nq}">
     ${box(SW_Q[0], S, x => `<p>✓ ${esc(x.t)}</p>`)}${box(SW_Q[1], W, x => `<div class="psw-w"><b>${esc(x.t)}</b><small>⬅ ${esc(x.fix)}</small>${x.pr != null && x.pr !== '' ? `<i><u style="width:${+x.pr}%"></u><em>${+x.pr}%</em></i>` : ''}</div>`)}
-    ${box(SW_Q[2], O, x => `<p>✦ ${esc(x.t)}</p>`)}${box(SW_Q[3], Tt, x => `<div class="psw-w"><b>${esc(x.t)}</b><small>⬅ ${esc(x.fix)}</small></div>`)}</div>`];
+    ${box(SW_Q[2], O, x => x.fix ? `<div class="psw-w"><b>✦ ${esc(x.t)}</b><small>⬅ ${esc(x.fix)}</small></div>` : `<p>✦ ${esc(x.t)}</p>`)}${box(SW_Q[3], Tt, x => `<div class="psw-w"><b>${esc(x.t)}</b><small>⬅ ${esc(x.fix)}</small></div>`)}</div>`];
 }
 /* النسخة الداخلية الكاملة */
 function portSwotInternal() {
   const R = swItems(), rows = []; SW_Q.forEach(([k, nIn, , ic]) => { const L = R[k].filter(x => x.on); rows.push([{ v: `<b>${ic} ${nIn}</b> (${L.length})`, cs: 4, bg: '#eef2ff', al: 'right' }]);
     (L.length ? L : [{ t: '—' }]).forEach((x, i) => rows.push([i + 1, { v: esc(x.t), al: 'right' }, { v: esc(x.fix || ''), al: 'right' }, k === 'w' && x.pr != null && x.pr !== '' ? +x.pr + '%' : ''])); });
   const Rd = swReady();
-  return [{ land: false, pages: [title('التحليل الرباعي (SWOT) — نسخة داخلية لفريق التميز', esc(S.s.school || '') + ' — سرّي للاستخدام الداخلي') + T([[H('م', { w: '5%' }), H('البند'), H('المعالجة / آلية التعامل', { w: '36%' }), H('التقدم', { w: '9%' })], ...rows]) + sp(8) + `<p class="txt"><b>حالة الإدراج في الملف:</b> ${Rd.ok ? 'جاهز' : 'يُنصح بالانتظار — ' + esc(Rd.why.join('، '))}</p>` + sp(10) + sigs([['منسق التميز', ''], ['مدير المدرسة', S.s.principal || '']])] }];
+  return [{ land: false, pages: [title('التحليل الرباعي (SWOT) — نسخة داخلية لفريق التميز', esc(S.s.school || '') + ' — سرّي للاستخدام الداخلي') + T([[H('م', { w: '5%' }), H('البند'), H('المعالجة / آلية الاستثمار أو التعامل', { w: '36%' }), H('التقدم', { w: '9%' })], ...rows]) + sp(8) + `<p class="txt"><b>حالة الإدراج في الملف:</b> ${Rd.ok ? 'جاهز' : 'يُنصح بالانتظار — ' + esc(Rd.why.join('، '))}</p>` + sp(10) + sigs([['منسق التميز', ''], ['مدير المدرسة', S.s.principal || '']])] }];
 }
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || !el.dataset.sw || TAB !== 'port') return; const a = el.dataset.sw, C = swCfg(), k = el.dataset.k, q = el.dataset.q, y = scrollY;
   if (a === 'sec') { PO().sec.swot = el.checked ? 1 : 0; save(); render(); scrollTo(0, y); toast(el.checked ? '✅ سيظهر التحليل في الملف' : 'أُخفي التحليل من الملف'); return; }
@@ -15382,7 +15425,8 @@ document.addEventListener('change', e => { const el = e.target; if (!el.dataset 
 document.addEventListener('click', e => { const b = e.target.closest('button[data-sw]'); if (!b || TAB !== 'port') return; const a = b.dataset.sw, C = swCfg(), q = b.dataset.q, y = scrollY;
   if (a === 'add') { C.add[q].push({ t: '', fix: '', on: true }); save(); render(); scrollTo(0, y); setTimeout(() => { const L = document.querySelectorAll(`[data-sw="t"][data-q="${q}"]`); if (L.length) L[L.length - 1].focus(); }, 60); return; }
   if (a === 'del') { C.add[q].splice(+b.dataset.i, 1); save(); render(); scrollTo(0, y); return; }
-  if (a === 'pv') { const L = portSwotSlides(); if (!L.length) return toast('أضف 4 بنود على الأقل (بمعالجة لمجالات التحسين والتحديات)', true); return openPreview([{ land: true, pages: L.map(h => PFX('التحليل الرباعي', h, 'ps-swot')) }], fname('التحليل الرباعي')); }
+  if (a === 'rw') { const k = b.dataset.k, o = C.ov[k] = C.ov[k] || {}; o.v = (o.v || 0) + 1; delete o.t; delete o.fix; save(); render(); scrollTo(0, y); return; }
+  if (a === 'pv') { const L = portSwotSlides(); if (!L.length) return toast('أضف 4 بنود على الأقل (بمعالجة لمجالات التحسين والتحديات)', true); openPreview([{ land: true, pages: L.map(h => PFX('التحليل الرباعي', h, 'ps-swot')) }], fname('التحليل الرباعي')); try { portPvEditInit(); } catch (er) { } setTimeout(() => document.querySelectorAll('#pvBody .page').forEach(portAutoFit), 60); return; }
   if (a === 'int') { const G = portSwotInternal(); return pfOut(G, fname('التحليل الرباعي - داخلي'), b.dataset.o); } });
 
 /* ---------------- ٢) فهرس المقيّم السريع ---------------- */
