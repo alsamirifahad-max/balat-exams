@@ -9451,7 +9451,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797442794';
+var BUILD_ID = '1797445380';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -13272,7 +13272,10 @@ function pfEvScore(f, ctx) {
 
 /* التحليل الشامل (مُخزَّن مؤقتاً حتى يتغير شيء) */
 let PF_INTEL = null, PF_INTEL_K = '';
+/* حماية من الاستدعاء الذاتي: pfVisStats تطلب pfIntel أثناء حسابها — كانت تتكرر بلا نهاية وتجمّد الصفحة مع كثرة الشواهد */
+let PF_INTEL_BUSY = null;
 function pfIntel() {
+  if (PF_INTEL_BUSY) return PF_INTEL_BUSY;
   const P = PO(), D = portDoms(), key = P.files.map(f => f.id.slice(0, 6) + f.dom + f.prog + (f.star ? 's' : '') + (f.txt ? String(f.txt).length : 0) + (f.dt ? 'd' : '') + (f.vh ? 'v' + f.vd : '')).join(',') + '|' + D.map(d => d.id + d.pr.map(p => (p.t || '').length + ':' + (p.n || '')).join('.')).join(',');
   if (PF_INTEL && PF_INTEL_K === key) return PF_INTEL;
   /* المكرر: الاسم نفسه أو الحجم نفسه داخل البرنامج نفسه */
@@ -13303,7 +13306,8 @@ function pfIntel() {
   progs.filter(o => !o.F.length).sort((a, b) => (+b.p.n || 0) - (+a.p.n || 0)).slice(0, 3).forEach(o => pri.push({ w: 8, t: `برنامج بلا شاهد: «${o.p.t}»`, s: `${o.d.t} — ارفع صورة تنفيذ أو تقرير واحد على الأقل`, d: o.d.id, pi: o.pi }));
   progs.filter(o => o.F.length && !o.cyc[2]).slice(0, 2).forEach(o => pri.push({ w: 4, t: `أكمل دورة «${o.p.t}» بشاهد تخطيط أو توثيق رسمي`, s: 'خطة البرنامج أو خطاب/شهادة/محضر يثبت التنفيذ رسمياً', d: o.d.id, pi: o.pi }));
   const weak = live.filter(f => S[f.id].s < 25 && !dup.has(f.id)); if (weak.length >= 3) pri.push({ w: 3, t: `${weak.length} ${pfW(weak.length, 'شاهد')} ضعيفة التوثيق`, s: 'أضف لها تاريخاً أو اسماً واضحاً، أو استبدلها بصور أوضح' });
-  try { const V = pfVisStats(); V.onlyDoc.slice(0, 2).forEach(o => pri.push({ w: 5, t: `«${o.p.t}»: كل صوره مستندات مصوّرة`, s: 'أضف صورة تنفيذ ميدانية واحدة على الأقل (الطلاب أثناء البرنامج) — الصورة الميدانية تُثبت التنفيذ الفعلي', d: o.d.id, pi: o.pi })); } catch (e) { }
+  try { PF_INTEL_BUSY = { S, progs, doms, top: [], metrics, pri: [], dup, n: live.length }; const V = pfVisStats(); V.onlyDoc.slice(0, 2).forEach(o => pri.push({ w: 5, t: `«${o.p.t}»: كل صوره مستندات مصوّرة`, s: 'أضف صورة تنفيذ ميدانية واحدة على الأقل (الطلاب أثناء البرنامج) — الصورة الميدانية تُثبت التنفيذ الفعلي', d: o.d.id, pi: o.pi })); } catch (e) { }
+  PF_INTEL_BUSY = null;
   if (dup.size) pri.push({ w: 2, t: `${dup.size} ${pfW(dup.size, 'شاهد')} مكررة`, s: 'التكرار يُضعف الملف — احذف النسخ الزائدة من «كل الشواهد»' });
   if (!metrics.length && live.length >= 5) pri.push({ w: 7, t: 'لا يوجد أثر مقاس بالأرقام بعد', s: 'شاهد واحد فيه نسبة قبل/بعد (مثل: الحضور من 85% إلى 94%) يرفع قوة الملف كثيراً' });
   pri.sort((a, b) => b.w - a.w);
@@ -15243,10 +15247,14 @@ function pfIniScanOld() { const P = PO(); P.iniScan2 = 1; const L = (P.files || 
 const PF_CLS_V = 'c3';
 function pfReclassPending() {
   const P = PO(); if (P.clsV === PF_CLS_V || typeof pfClassify2 !== 'function') return; P.clsV = PF_CLS_V; let n = 0, sure = 0;
-  (P.files || []).forEach(f => { if (!f.auto || f.lock || (f.conf || 0) >= 3) return; const o = P.doms.find(d => d.id === f.dom), pr = o && f.prog >= 0 ? o.pr[f.prog] : null; if (pr && pr.ini) return;
-    const c = pfClassify2(f.name || '', f.txt || ''); if (!c || c.dom === 'gen' || !c.s) return;
-    if (c.dom !== f.dom || c.prog !== f.prog || (c.conf || 0) !== (f.conf || 0)) { f.dom = c.dom; f.prog = c.prog; f.conf = c.conf; f.why = c.why || ''; n++; if (c.conf >= 2) sure++; } });
-  save(); if (n) setTimeout(() => { try { toast(`🧠 أعدتُ تقدير ${n === 1 ? 'ملف واحد' : n === 2 ? 'ملفين' : n + ' ملفات'} لم تُراجع بعد${sure ? ` — ${sure} منها صار مكانه مؤكداً` : ''}`); } catch (e) { } }, 1200);
+  /* على دفعات صغيرة في أوقات فراغ الجهاز — فلا تتجمد الصفحة مهما كثرت الملفات */
+  const L = (P.files || []).filter(f => { if (!f.auto || f.lock || (f.conf || 0) >= 3) return false; const o = P.doms.find(d => d.id === f.dom), pr = o && f.prog >= 0 ? o.pr[f.prog] : null; return !(pr && pr.ini); });
+  const idle = window.requestIdleCallback || (fn => setTimeout(() => fn({ timeRemaining: () => 12 }), 30));
+  const step = dl => { const t0 = performance.now(); while (L.length && performance.now() - t0 < 25) { const f = L.shift(); try { const c = pfClassify2(f.name || '', f.txt || ''); if (!c || c.dom === 'gen' || !c.s) continue;
+      if (c.dom !== f.dom || c.prog !== f.prog || (c.conf || 0) !== (f.conf || 0)) { f.dom = c.dom; f.prog = c.prog; f.conf = c.conf; f.why = c.why || ''; n++; if (c.conf >= 2) sure++; } } catch (e) { } }
+    if (L.length) return idle(step, { timeout: 1500 });
+    save(); if (n) { try { toast(`🧠 أعدتُ تقدير ${n === 1 ? 'ملف واحد' : n === 2 ? 'ملفين' : n + ' ملفات'} لم تُراجع بعد${sure ? ` — ${sure} منها صار مكانه مؤكداً` : ''}`); } catch (e) { } if (TAB === 'port') { const y = scrollY; render(); scrollTo(0, y); } } };
+  save(); idle(step, { timeout: 1500 });
 }
 if (typeof portCards12 === 'function') { const _c12b = portCards12; portCards12 = function () { _c12b.apply(this, arguments); setTimeout(() => { try { pfReclassPending(); } catch (e) { } }, 0); }; }
 

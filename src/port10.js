@@ -55,7 +55,10 @@ function pfEvScore(f, ctx) {
 
 /* التحليل الشامل (مُخزَّن مؤقتاً حتى يتغير شيء) */
 let PF_INTEL = null, PF_INTEL_K = '';
+/* حماية من الاستدعاء الذاتي: pfVisStats تطلب pfIntel أثناء حسابها — كانت تتكرر بلا نهاية وتجمّد الصفحة مع كثرة الشواهد */
+let PF_INTEL_BUSY = null;
 function pfIntel() {
+  if (PF_INTEL_BUSY) return PF_INTEL_BUSY;
   const P = PO(), D = portDoms(), key = P.files.map(f => f.id.slice(0, 6) + f.dom + f.prog + (f.star ? 's' : '') + (f.txt ? String(f.txt).length : 0) + (f.dt ? 'd' : '') + (f.vh ? 'v' + f.vd : '')).join(',') + '|' + D.map(d => d.id + d.pr.map(p => (p.t || '').length + ':' + (p.n || '')).join('.')).join(',');
   if (PF_INTEL && PF_INTEL_K === key) return PF_INTEL;
   /* المكرر: الاسم نفسه أو الحجم نفسه داخل البرنامج نفسه */
@@ -86,7 +89,8 @@ function pfIntel() {
   progs.filter(o => !o.F.length).sort((a, b) => (+b.p.n || 0) - (+a.p.n || 0)).slice(0, 3).forEach(o => pri.push({ w: 8, t: `برنامج بلا شاهد: «${o.p.t}»`, s: `${o.d.t} — ارفع صورة تنفيذ أو تقرير واحد على الأقل`, d: o.d.id, pi: o.pi }));
   progs.filter(o => o.F.length && !o.cyc[2]).slice(0, 2).forEach(o => pri.push({ w: 4, t: `أكمل دورة «${o.p.t}» بشاهد تخطيط أو توثيق رسمي`, s: 'خطة البرنامج أو خطاب/شهادة/محضر يثبت التنفيذ رسمياً', d: o.d.id, pi: o.pi }));
   const weak = live.filter(f => S[f.id].s < 25 && !dup.has(f.id)); if (weak.length >= 3) pri.push({ w: 3, t: `${weak.length} ${pfW(weak.length, 'شاهد')} ضعيفة التوثيق`, s: 'أضف لها تاريخاً أو اسماً واضحاً، أو استبدلها بصور أوضح' });
-  try { const V = pfVisStats(); V.onlyDoc.slice(0, 2).forEach(o => pri.push({ w: 5, t: `«${o.p.t}»: كل صوره مستندات مصوّرة`, s: 'أضف صورة تنفيذ ميدانية واحدة على الأقل (الطلاب أثناء البرنامج) — الصورة الميدانية تُثبت التنفيذ الفعلي', d: o.d.id, pi: o.pi })); } catch (e) { }
+  try { PF_INTEL_BUSY = { S, progs, doms, top: [], metrics, pri: [], dup, n: live.length }; const V = pfVisStats(); V.onlyDoc.slice(0, 2).forEach(o => pri.push({ w: 5, t: `«${o.p.t}»: كل صوره مستندات مصوّرة`, s: 'أضف صورة تنفيذ ميدانية واحدة على الأقل (الطلاب أثناء البرنامج) — الصورة الميدانية تُثبت التنفيذ الفعلي', d: o.d.id, pi: o.pi })); } catch (e) { }
+  PF_INTEL_BUSY = null;
   if (dup.size) pri.push({ w: 2, t: `${dup.size} ${pfW(dup.size, 'شاهد')} مكررة`, s: 'التكرار يُضعف الملف — احذف النسخ الزائدة من «كل الشواهد»' });
   if (!metrics.length && live.length >= 5) pri.push({ w: 7, t: 'لا يوجد أثر مقاس بالأرقام بعد', s: 'شاهد واحد فيه نسبة قبل/بعد (مثل: الحضور من 85% إلى 94%) يرفع قوة الملف كثيراً' });
   pri.sort((a, b) => b.w - a.w);
