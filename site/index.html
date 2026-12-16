@@ -2066,7 +2066,7 @@ button.pf-bat{display:grid;place-items:end center;width:100%;border:2px dashed #
 @font-face{font-family:'El Messiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/el-messiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 
 /* ===== ملف الإنجاز: المراحل ===== */
-.pf-stg{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;margin:12px 0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:18px;box-shadow:0 10px 24px -16px rgba(15,23,42,.45);border:1px solid var(--line,#e2e8f0)}
+.pf-stg{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;margin:12px 0;background:#fff;border-radius:18px;box-shadow:0 10px 24px -16px rgba(15,23,42,.45);border:1px solid var(--line,#e2e8f0)}
 .pf-st{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;border-radius:14px;padding:6px 2px;cursor:pointer;font:inherit;color:var(--muted,#64748b);min-width:0}.pf-st b{font-size:.72rem;line-height:1.3;text-align:center}.pf-st small{font-size:.66rem;font-weight:700}
 .pf-sr{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0f766e calc(var(--p)*1%),#e2e8f0 0)}.pf-sr i{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:17px}
 .pf-st.on{background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;box-shadow:0 8px 18px -10px #0f766e}.pf-st.on .pf-sr{background:conic-gradient(#fbbf24 calc(var(--p)*1%),rgba(255,255,255,.3) 0)}.pf-st.done .pf-sr i{color:#16a34a;font-weight:800}
@@ -2359,6 +2359,12 @@ nav#nav .secb{display:inline-flex;align-items:center;gap:8px;color:#fff;backgrou
 nav#nav .secb b{font-weight:800;white-space:nowrap}
 nav#nav .secx{display:inline-flex;align-items:center;gap:4px;color:#cfe3ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
 nav#nav .secx:hover{background:rgba(255,255,255,.16);color:#fff}
+
+/* أداء التمرير: لا تُرسم البطاقات والملفات البعيدة عن الشاشة إلا عند الاقتراب منها، وطبقة مستقلة للشريط اللاصق */
+.pf-f{content-visibility:auto;contain-intrinsic-size:auto 150px}
+#main .sbody > section.card.pf-c:not(:first-child){content-visibility:auto;contain-intrinsic-size:auto 600px}
+.pf-stg,nav#nav,.schbar{transform:translateZ(0)}
+@media (hover:none){.card,.pf-f,.pnv-r{box-shadow:none!important}}
 </style>
 </head>
 <body>
@@ -6127,7 +6133,7 @@ var ACC = {}; function simpleOn() { try { return localStorage.getItem(BASE_KEY +
 function accKey(c) { const h = c.querySelector(':scope > h2'); return TAB + '|' + (h ? h.textContent.replace(/[\d\s؟?]+/g, '').slice(0, 40) : ''); }
 function accApply() {
   document.body.classList.toggle('simple', simpleOn()); if (!simpleOn()) return;
-  const cards = $$('#main .sbody > section.card').filter(c => c.querySelector(':scope > h2') && c.offsetParent !== null);
+  const cards = $$('#main .sbody > section.card').filter(c => c.querySelector(':scope > h2') && !c.hidden && !c.closest('[hidden]') && c.style.display !== 'none');
   let first = true;
   cards.forEach(c => { const k = accKey(c); c.classList.add('acc'); if (ACC[k] === undefined) ACC[k] = first; first = false; c.classList.toggle('closed', !ACC[k]);
     const h = c.querySelector(':scope > h2'); if (!h.dataset.accb) { h.dataset.accb = 1; h.setAttribute('role', 'button'); h.tabIndex = 0; } });
@@ -9445,7 +9451,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797411959';
+var BUILD_ID = '1797442794';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -15243,6 +15249,13 @@ function pfReclassPending() {
   save(); if (n) setTimeout(() => { try { toast(`🧠 أعدتُ تقدير ${n === 1 ? 'ملف واحد' : n === 2 ? 'ملفين' : n + ' ملفات'} لم تُراجع بعد${sure ? ` — ${sure} منها صار مكانه مؤكداً` : ''}`); } catch (e) { } }, 1200);
 }
 if (typeof portCards12 === 'function') { const _c12b = portCards12; portCards12 = function () { _c12b.apply(this, arguments); setTimeout(() => { try { pfReclassPending(); } catch (e) { } }, 0); }; }
+
+/* ---------- أداء: الحسابات التحليلية الثقيلة تُحسب مرة واحدة في كل عرض للصفحة ----------
+   (كانت تُعاد عشرات المرات: مرة لكل مسؤول ولكل بطاقة) — خارج العرض تبقى كما هي دائماً */
+['pfIntel', 'pfStd', 'pfSim', 'pfGapPlan', 'pfEvmItems', 'pfIniAll', 'pfIniRank', 'pfIniAlerts', 'pfIniIdeas', 'portCounts', 'pfStdAll', 'pfIniSum'].forEach(n => {
+  const f = window[n]; if (typeof f !== 'function' || f.__m) return;
+  const w = function () { if (typeof RENDERING === 'undefined' || !RENDERING || arguments.length) return f.apply(this, arguments); const k = '§' + n; if (k in RC) return RC[k]; return (RC[k] = f.apply(this, arguments)); };
+  w.__m = 1; window[n] = w; });
 
 /* ===== 🎙️ واجهة المساعد الصوتي المشتركة (المنصة + استمارة خطة التحسين) =====
    مستقلة بذاتها: الميكروفون، الإجابة الصوتية، المحادثة المتواصلة، الإملاء في أي خانة، التراجع،

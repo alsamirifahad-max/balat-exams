@@ -3592,7 +3592,7 @@ var ACC = {}; function simpleOn() { try { return localStorage.getItem(BASE_KEY +
 function accKey(c) { const h = c.querySelector(':scope > h2'); return TAB + '|' + (h ? h.textContent.replace(/[\d\s؟?]+/g, '').slice(0, 40) : ''); }
 function accApply() {
   document.body.classList.toggle('simple', simpleOn()); if (!simpleOn()) return;
-  const cards = $$('#main .sbody > section.card').filter(c => c.querySelector(':scope > h2') && c.offsetParent !== null);
+  const cards = $$('#main .sbody > section.card').filter(c => c.querySelector(':scope > h2') && !c.hidden && !c.closest('[hidden]') && c.style.display !== 'none');
   let first = true;
   cards.forEach(c => { const k = accKey(c); c.classList.add('acc'); if (ACC[k] === undefined) ACC[k] = first; first = false; c.classList.toggle('closed', !ACC[k]);
     const h = c.querySelector(':scope > h2'); if (!h.dataset.accb) { h.dataset.accb = 1; h.setAttribute('role', 'button'); h.tabIndex = 0; } });

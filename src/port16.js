@@ -396,3 +396,10 @@ function pfReclassPending() {
   save(); if (n) setTimeout(() => { try { toast(`🧠 أعدتُ تقدير ${n === 1 ? 'ملف واحد' : n === 2 ? 'ملفين' : n + ' ملفات'} لم تُراجع بعد${sure ? ` — ${sure} منها صار مكانه مؤكداً` : ''}`); } catch (e) { } }, 1200);
 }
 if (typeof portCards12 === 'function') { const _c12b = portCards12; portCards12 = function () { _c12b.apply(this, arguments); setTimeout(() => { try { pfReclassPending(); } catch (e) { } }, 0); }; }
+
+/* ---------- أداء: الحسابات التحليلية الثقيلة تُحسب مرة واحدة في كل عرض للصفحة ----------
+   (كانت تُعاد عشرات المرات: مرة لكل مسؤول ولكل بطاقة) — خارج العرض تبقى كما هي دائماً */
+['pfIntel', 'pfStd', 'pfSim', 'pfGapPlan', 'pfEvmItems', 'pfIniAll', 'pfIniRank', 'pfIniAlerts', 'pfIniIdeas', 'portCounts', 'pfStdAll', 'pfIniSum'].forEach(n => {
+  const f = window[n]; if (typeof f !== 'function' || f.__m) return;
+  const w = function () { if (typeof RENDERING === 'undefined' || !RENDERING || arguments.length) return f.apply(this, arguments); const k = '§' + n; if (k in RC) return RC[k]; return (RC[k] = f.apply(this, arguments)); };
+  w.__m = 1; window[n] = w; });
