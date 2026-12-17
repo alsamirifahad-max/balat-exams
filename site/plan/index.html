@@ -573,6 +573,7 @@ textarea.el{min-height:50px}
 .ep-g figcaption{padding:6px 10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}.ep-g figcaption small{color:#777;font-weight:500}
 .ep-ft{text-align:center;color:#888;font-size:11px;padding-top:8px}
 .pdoms .pmiss{border:1.5px dashed #65a30d;background:#f7fee7;color:#3f6212;border-radius:999px;padding:6px 12px;font:inherit;font-size:.86em;cursor:pointer;text-align:right;max-width:100%}.pdoms .pmiss0{opacity:.55}
+.si .core5{color:#3f6212;background:#ecfccb;border-radius:6px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -2362,7 +2363,7 @@ const LIBX = (function(){
         if(r>h2+1 && rn.some(c=>/^العنصر|العمليه المراد/.test(c)) && rn.some(c=>/^الاجراءات|^اجراءات|^اساليب/.test(c))){ h=r-1; break; } // رأس متكرر/جدول جديد
         const g=k=>map[k]!==undefined?fix(row[map[k]]||""):"";
         let d=g("d")||lastD; if(g("d")) lastD=g("d");
-        const e={d:canonDomain(d), el:g("el"), proc:g("proc"), comm:g("comm"), sup:g("sup"), need:g("need"), meth:g("meth"), dur:g("dur"), ind:g("ind"), evid:g("evid"), notes:g("notes"), goal:g("goal"), src};
+        const e={d:canonDomain(d), draw:d, el:g("el"), proc:g("proc"), comm:g("comm"), sup:g("sup"), need:g("need"), meth:g("meth"), dur:g("dur"), ind:g("ind"), evid:g("evid"), notes:g("notes"), goal:g("goal"), src};
         if(e.el.length<3 || (e.proc.length<5 && e.meth.length<5 && e.need.length<5)) continue;
         if(e.sup===e.comm) e.sup="";
         out.push(e);
@@ -2777,13 +2778,45 @@ function relIndex(key){ const seq=allWeekKeys(); return seq.indexOf(key)-Math.ma
 function itemWeeks(it){
   if(it.wmode==="manual" && it.weeks && it.weeks.length) return {label:"جدولة يدوية",keys:it.weeks,phase:[]};
   if(it.rel) return relWeeks(it, SCHOOL.cfg.anchor);
+  const rf=relFromDur(it.dur); if(rf) return relWeeks(Object.assign({},it,{rel:rf}), SCHOOL.cfg.anchor);
   return schedOf(it.dur);
 }
 function setSchool(items,cfg){
   const its=(items||[]).filter(i=>i.on!==false);
-  its.forEach(i=>{ i._st=new Set(stems(i.el+" "+(i.need||""))); i._ps=new Set(stems(i.proc||"")); });
+  its.forEach(i=>{ i._st=new Set(stems(i.el+" "+(i.need||""))); i._ps=new Set(stems(i.proc||"")); i.d=coreOf(i); const e=elxOf(i); i._lx=e?e[2].source.split("|").map(a=>new RegExp(a)):null; });
   SCHOOL={items:its, all:items||[], meta:SCHOOL.meta, wk:SCHOOL.wk, cfg:Object.assign({source:"both",strict:false,evid:true,anchor:"1-1"},cfg||{})};
 }
+/* ===== مواءمة خطة المدرسة (تحليل الواقع وخطتا البناء والتحسين) مع مجالات الاستمارة 2 الخمسة =====
+   كل مبادرة تُنسب لأحد المجالات الخمسة حسب «العنصر/المكوّن» في إطار التقويم المدرسي — لا حسب مسمى المجال في التقرير الخارجي فقط —
+   ولكل عنصر معجم أنشطة يربط ما تلصقه بالمبادرة الصحيحة. يمكن تغيير مجال أي مبادرة يدوياً من «التقويم الخاص». */
+const ELX=[
+  [/متابعه الخطه|الخطه التشغيليه|خطه التحسين|الحوكمه|التخطيط المدرسي/,"التطوير المهني",/خطه|تشغيلي|متابعه الخطه|مبادرات|لجنه|لجان|اجتماع|تقويم ذاتي|مؤشرات|سجل متابعه|محضر/,"متابعة الخطة"],
+  [/الامن والسلام|السلامه|الصيانه|النظافه/,"التوجيه الطلابي",/اخلاء|فرضيه|السلامه|امن وسلامه|الامن والسلامه|صيانه|نظافه|اسعاف|دفاع مدني|مخاطر|طوارئ|حريق|بلاغ/,"الأمن والسلامة"],
+  [/المرافق|الخدمات المسانده|اتاحتها|الوصول الشامل/,"التوجيه الطلابي",/مرافق|مقصف|عياده|ذوي الاعاقه|ذوي الهمم|الدمج|دمج|وصول|منحدر|تجهيز|معمل|مختبر|قاعه/,"المرافق والخدمات"],
+  [/الشراكه المجتمعيه|مشاركه الاسره|الاسره/,"التوجيه الطلابي",/اسره|اسر|اولياء|ولي الامر|ابناء|شراك|مجلس الاباء|مجتمع|جهه|جمعيه|جامعه|مستشفي|زيارة ميدانيه|لقاء اسري/,"الشراكة والأسرة"],
+  [/تكافؤ فرص|الفروق الفرديه|الاستجابه للفروق/,"التدريس",/فروق|تمايز|متمايز|متعثر|ضعاف|مجموعات|تفريد|خطط دعم|ذوي صعوبات|موهوبين داخل الصف/,"الفروق الفردية"],
+  [/تنويع استراتيجيات|استراتيجيات التدريس|ربط التعلم بالحياه/,"التدريس",/استراتيج|تعلم نشط|تعاوني|حصه|حصص| درس| دروس| الدرس| الدروس|زياره صفيه|زيارات صفيه|زيارات المعلمين|ربط بالحياه|الحياه|استقصاء|مواقف حياتيه/,"استراتيجيات التدريس"],
+  [/المهارات القرائيه|العدديه|القراءه والكتابه|المهارات الاساسيه/,"نواتج التعلم",/قراءه|قرائي|كتابه|املاء|خط عربي|حساب|عددي|رياضيات|مكتبه|نادي القراءه|تحدي القراءه|مسابقه قرائيه|فهم المقروء/,"القرائية والعددية"],
+  [/مهارات التفكير|التعلم الذاتي|البحث والتعلم/,"التدريس",/تفكير|ناقد|ابداعي|بحث|بحثي|تعلم ذاتي|حل المشكلات|استدلال|مشروع|مشاريع|عصف ذهني/,"التفكير والبحث"],
+  [/المهارات الرقميه|التعلم الالكتروني/,"التدريس",/رقمي|رقميه|مدرستي|منصه|تقنيه|حاسب|اصطناعي|الكتروني|سيبراني|برمجه|روبوت|تطبيقات/,"المهارات الرقمية"],
+  [/تنويع التقويم|التغذيه الراجعه|تقويم التعلم/,"نواتج التعلم",/تقويم|اختبار قصير|اختبارات قصيره|قصير|تغذيه راجعه|بنك اسئله|تقييم|محكات|سلالم تقدير|بطاقات خروج|ملف انجاز/,"التقويم والتغذية الراجعة"],
+  [/دافعيه|الداعمه للسلوك|السلوك/,"التوجيه الطلابي",/سلوك|انضباط|غياب|تاخر|دافعيه|تحفيز|تكريم| قيم|ارشاد|توجيه| زي |الزي|مواظبه|تنمر|نفسي|لوحه الشرف/,"الدافعية والسلوك"],
+  [/المواهب|الموهوب|الاثرائيه|غير الصفيه/,"النشاط الطلابي",/موهوب|موهبه|اثرائي|حصص النشاط|حصه النشاط|نشاط|انشطه|مسابقه|نادي|اذاعه|رحله|احتفال|اليوم العالمي|اليوم الوطني|يوم التاسيس|تطوع|معرض|مهرجان|اولمبياد/,"المواهب والإثراء"],
+  [/اثر التطوير المهني|التطوير المهني|الترخيص|الرخصه/,"التطوير المهني",/دوره|دورات|ورشه|تدريب|مجتمع تعلم|مجتمعات التعلم|رخصه|ترخيص|زيارات تبادليه|درس تطبيقي|نمو مهني|تطوير مهني|بحث اجرائي|درس بحثي/,"التطوير المهني"],
+  [/التحصيل الدراسي|اختبارات القدرات|الاستعداد/,"نواتج التعلم",/تحصيلي|قدرات|نافس|اختبارات وطنيه|نتائج|تحليل النتائج|اختبار تجريبي|محاكاه|فجوات/,"التحصيل والقدرات"],
+  [/استدامه التميز|نقل الممارسات|الممارسات الفاعله/,"النشاط الطلابي",/ممارسات|توثيق|قيم|هويه|وطني|ثقافي|مشروعات وطنيه|تميز/,"استدامة التميز"]
+];
+function elxOf(it){ const a=" "+norm(it.el||"")+" ", b=" "+norm(it.need||"")+" "; return ELX.find(e=>e[0].test(a))||ELX.find(e=>e[0].test(b))||null; }
+function coreOf(it){ if(it&&it.dman&&CORE_DOMS.includes(it.dman)) return it.dman; const e=elxOf(it||{}); if(e) return e[1];
+  const c=canonDom(it.dplan||it.d); if(CORE_DOMS.includes(c)) return c; const n=norm(it.dplan||it.d||"");
+  if(/اداره|حوكمه|قياده/.test(n)) return "التطوير المهني"; if(/تقويم/.test(n)) return "نواتج التعلم"; return "التوجيه الطلابي"; }
+/* مدة نسبية من تاريخ اعتماد الخطة: «الأسبوعان 1–2…؛ متابعة شهرية» → أسابيع الخطة */
+function relFromDur(dur){ const t=" "+norm(dur||"")+" "; let m, from=0, to=0;
+  if((m=/(?:الاسبوع(?:ان|ين)?|الاسابيع)\s*(\d{1,2})(?:\s*(?:الي|حتي)?\s*(\d{1,2}))?/.exec(t))){ from=+m[1]; to=+(m[2]||m[1]); }
+  else if((m=/الشهر\s*(\d)/.exec(t))){ from=(+m[1]-1)*4+1; to=from+3; }
+  if(!from) return null; if(to<from) to=from;
+  const then=/كل 6 اسابيع|كل سته اسابيع|من 6 اسابيع/.test(t)?"every6":/شهري|كل شهر/.test(t)?"monthly":/طوال|مستمر|اسبوعي|يوميه|تطبيق طوال|تنفيذ طوال/.test(t)?"continuous":"";
+  return {from,to,then}; }
 const schoolOn=()=>SCHOOL.cfg.source!=="lib" && SCHOOL.items.length>0;
 function schoolItemFor(line, domain){
   if(!schoolOn()) return null;
@@ -2792,7 +2825,7 @@ function schoolItemFor(line, domain){
   let best=null,bv=0; const nl=norm(line);
   SCHOOL.items.forEach(it=>{
     let n=0,p=0; ls.forEach(x=>{ if(it._st.has(x)) n++; else if(it._ps.has(x)) p++; });
-    let v=(n+0.5*p)/ls.length; if(norm(it.el)===nl||norm(it.el).includes(nl)||nl.includes(norm(it.el))) v+=0.5; if(domain&&it.d===domain) v+=0.08;
+    let v=(n+0.5*p)/ls.length; if(norm(it.el)===nl||norm(it.el).includes(nl)||nl.includes(norm(it.el))) v+=0.5; if(it._lx){ const tt=" "+nl+" ", h=it._lx.filter(a=>a.test(tt)).length; if(h) v+=0.6*Math.min(h,3); } if(domain&&it.d===domain) v+=0.3;
     if(v>bv){bv=v;best=it;}
   });
   return bv>=0.45?best:null;
@@ -3602,7 +3635,7 @@ function analyzePaste(manual){
   if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
   /* اللصق مُقنَّن: كل سطر يبقى بنصه كما لُصق تماماً (لا يُستبدل بصياغة الخطة ولا يُضاف غيره)، ويُوزَّع على أحد المجالات الخمسة الأساسية */
   const BAL=pasteBalance(lines);
-  PASTE=lines.map((l,i)=>{ const si=schoolItemFor(l,null); if(si&&CORE_DOMS.includes(rowDomain(si))) return {l,d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")};
+  PASTE=lines.map((l,i)=>{ const si=schoolItemFor(l,pasteDomain(l)); if(si&&CORE_DOMS.includes(rowDomain(si))) return {l,d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")};
     const ue=userEntryFor(l,null); if(ue&&CORE_DOMS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src};
     const b=BAL[i]; if(b) return {l,d:b.d,t:b.t||null};
     const rd=pasteDomain(l); if(rd) return {l,d:rd,t:pasteWhy(l)};
@@ -4226,7 +4259,7 @@ function applySchool(){
   $("#bSch").classList.toggle("strict",!!(SCH.cfg.strict&&SCHOOL.items.length));
 }
 const domsOfPlan=()=>[...new Set(SCHOOL.all.map(i=>i.dplan||i.d).filter(Boolean))];
-const rowDomain=it=>{ const d=SCH.cfg.strict?(it.dplan||it.d):(DOMAINS.includes(it.d)?it.d:(it.dplan||it.d)); if(DOMAINS.includes(d)) return d; const c=canonDom(d); return DOMAINS.includes(c)?c:(DOMAINS.includes(it.d)?it.d:c); };
+const rowDomain=it=>{ const d=coreOf(it); return DOMAINS.includes(d)?d:(d==="النشاط الطلابي"&&DOMAINS.includes("التوجيه الطلابي")?"التوجيه الطلابي":DOMAINS[0]); };
 function weeksLabel(keys){
   if(!keys||!keys.length) return "غير مجدول";
   const by={1:[],2:[]}; keys.forEach(k=>{const[t,w]=k.split("-").map(Number); by[t].push(w);});
@@ -4249,11 +4282,11 @@ function drawSch(){
 function drawSchItems(cov){
   const all=SCHOOL.all, wkKey=key();
   if(!all.length){ $("#schItems").innerHTML='<div class="empty"><div class="big">🏫</div><h3>لا توجد بنود بعد</h3>ارفع خطة المدرسة من تبويب «الملفات» أو أضف بنداً يدوياً.</div>'; return; }
-  const doms=domsOfPlan(); $("#schDom").innerHTML='<option value="">كل المجالات</option>'+doms.map(d=>`<option${d===schDom?" selected":""}>${esc(d)}</option>`).join("");
+  const doms=CORE_DOMS.filter(d=>all.some(it=>rowDomain(it)===d)); $("#schDom").innerHTML='<option value="">كل المجالات</option>'+doms.map(d=>`<option${d===schDom?" selected":""}>${esc(d)}</option>`).join("");
   $$("#schFilt button").forEach(b=>b.classList.toggle("on",b.dataset.f===schFilter));
   const q=norm(schQ);
   const list=all.filter(it=>{
-    if(schDom&&(it.dplan||it.d)!==schDom) return false;
+    if(schDom&&rowDomain(it)!==schDom) return false;
     if(q&&!norm([it.no,it.el,it.need,it.proc,it.meth,it.comm,it.sup,it.evid,it.target].join(" ")).includes(q)) return false;
     const w=itemWeeks(it);
     if(schFilter==="due") return it.on!==false&&w&&w.keys.includes(wkKey);
@@ -4265,12 +4298,13 @@ function drawSchItems(cov){
     const w=itemWeeks(it), ph=phaseOf(it,wkKey), done=cov[it.id]?cov[it.id].size:0, inRows=ROWS.some(r=>splitLines(r.el).some(l=>schoolItemFor(l,r.d)===it));
     return `<details class="si${it.on===false?" off":""}" data-id="${it.id}"><summary>
       <span class="sno">${esc(it.no||"•")}</span>
-      <span class="sgrow"><b>${esc(it.el)}</b><small>${esc(it.dplan||it.d)} · ${esc(it.dur||"بلا مدة")}</small></span>
+      <span class="sgrow"><b>${esc(it.el)}</b><small><b class="core5">${esc(rowDomain(it))}</b>${it.dplan&&norm(it.dplan)!==norm(rowDomain(it))?" ← "+esc(it.dplan):""}${it.dman?" ✍️":""} · ${esc(it.dur||"بلا مدة")}</small></span>
       ${ph?`<span class="tag ${ph.startsWith("تأسيس")?"study":"nat"}">${ph}</span>`:""}${done?`<span class="tag ok">✓ ${done} أسابيع</span>`:""}
       <button class="btn sm ${inRows?"":"pri"}" data-sa="add" ${it.on===false?"disabled":""}>${inRows?"✓ في الاستمارة":"＋ لهذا الأسبوع"}</button>
     </summary>
     <div class="sbody">
       <div class="sg">
+        <label><span>المجال في الاستمارة 2 (أحد المجالات الخمسة)</span><select data-sf="dman"><option value="">تلقائي: ${esc(coreOf(Object.assign({},it,{dman:""})))}</option>${CORE_DOMS.map(d=>`<option${it.dman===d?" selected":""}>${d}</option>`).join("")}</select></label>
         ${[["dplan","المجال (كما في الخطة)",1],["el","العنصر / المكون / العملية المراد تحسينها",2],["need","وصف الاحتياج",3],["proc","إجراءات التحسين (كل إجراء في سطر)",5],["meth","أساليب وطرق التحسين",3],["dur","مدة الإنجاز",2],["comm","لجان المدرسة / التنفيذ والمسؤولية",2],["sup","دور المشرف التربوي",3],["evid","الشواهد المطلوبة",2],["target","المستهدف التشغيلي",2],["notes","ملاحظات",2]].map(([k,l,r])=>`<label><span>${l}</span><textarea data-sf="${k}" rows="${r}">${esc(it[k]||"")}</textarea></label>`).join("")}
       </div>
       <div class="sweeks"><b>📅 أسابيع التنفيذ:</b> ${esc(weeksLabel(w&&w.keys))}${w&&w.phase&&w.phase.length?` <small>(تأسيس/تشخيص: ${esc(weeksLabel(w.phase))})</small>`:""}</div>
@@ -4367,14 +4401,14 @@ async function aiReadImages(blobs,name){
 }
 function mergeItems(arr){ // دمج صفوف الاستمارة 1 و2 لنفس المبادرة
   const by={}; arr.forEach(x=>{ const k=(x.no||"").trim()||norm(x.el||"").slice(0,40); if(!k) return; by[k]=by[k]||{}; Object.entries(x).forEach(([f,v])=>{ if(v&&String(v).trim()&&(!by[k][f]||String(v).length>String(by[k][f]).length)) by[k][f]=String(v).trim(); }); });
-  return Object.values(by).filter(x=>x.el).map((x,i)=>({id:"s"+Date.now().toString(36)+i, no:x.no||"", dplan:x.dplan||x.d||"", d:canonDom(x.dplan||x.d), el:x.el, need:x.need||"", proc:x.proc||"", meth:x.meth||"", dur:x.dur||"", comm:x.comm||"", sup:x.sup||"", evid:x.evid||"", target:x.target||"", notes:x.notes||"", on:true}));
+  return Object.values(by).filter(x=>x.el).map((x,i)=>({id:"s"+Date.now().toString(36)+i, no:x.no||"", dplan:x.dplan||x.d||"", d:coreOf({el:x.el,need:x.need,dplan:x.dplan||x.d}), el:x.el, need:x.need||"", proc:x.proc||"", meth:x.meth||"", dur:x.dur||"", comm:x.comm||"", sup:x.sup||"", evid:x.evid||"", target:x.target||"", notes:x.notes||"", on:true}));
 }
 async function schAddFiles(files){
   const list=[...files]; if(!list.length) return; const got=[]; let skipped=0, failed=[];
   for(let i=0;i<list.length;i++){ const f=list[i], ext=(f.name.split(".").pop()||"").toLowerCase(); busy(`جارٍ قراءة ${f.name} (${i+1}/${list.length})…`);
     try{
       let its=[];
-      if(["docx","xlsx","xls","csv","pdf"].includes(ext)){ const r=await LIBX.parse(f); its=(r.entries||[]).map(e=>({no:(e.el.match(/^\s*(\d{1,2})\b/)||[])[1]||"",dplan:e.d,el:e.el.replace(/^\s*\d{1,2}\s+/,""),need:e.need,proc:e.proc,meth:e.meth,dur:e.dur,comm:e.comm,sup:e.sup,evid:e.evid,target:e.ind,notes:e.notes})); }
+      if(["docx","xlsx","xls","csv","pdf"].includes(ext)){ const r=await LIBX.parse(f); its=(r.entries||[]).map(e=>({no:(e.el.match(/^\s*(\d{1,2})\b/)||[])[1]||"",dplan:e.draw||e.d,el:e.el.replace(/^\s*\d{1,2}\s+/,""),need:e.need,proc:e.proc,meth:e.meth,dur:e.dur,comm:e.comm,sup:e.sup,evid:e.evid,target:e.ind,notes:e.notes})); }
       if(!its.length && (ext==="pdf"||/^(png|jpe?g|webp)$/.test(ext))){
         const imgs=ext==="pdf"?await pdfPagesAsImages(f,12):[f];
         const ai=await aiReadImages(imgs,f.name); if(!ai.length) skipped++; its=ai;
@@ -4456,7 +4490,7 @@ function bDefault(it){
   const pick=it.kind!=="school"?L.slice(0,3).map((_,i)=>i):L.length<=3?L.map((_,i)=>i):(ph&&ph.startsWith("تأسيس")?[0,1]:[1,2].filter(i=>i<L.length));
   const C=bComm(it); const fromComm=commOf(it.comm);
   let ci=C.map((c,i)=>fromComm.includes(c)?i:-1).filter(i=>i>=0); if(!ci.length&&C.length) ci=C.map((_,i)=>i).slice(0,3);
-  return {proc:pick, meth:false, evid:!!it.evid&&(it.kind==="file"||SCH.cfg.evid!==false), comm:ci, sup:bSup(it).length?[0]:[], dom:(SCH.cfg.strict&&it.kind==="school")?"plan":"std"};
+  return {proc:pick, meth:false, evid:!!it.evid&&(it.kind==="file"||SCH.cfg.evid!==false), comm:ci, sup:bSup(it).length?[0]:[], dom:"std"};
 }
 function bFromWeek(){ // استرجاع اختيارات الأسبوع إن وُجدت
   const saved=(DB[key()]&&DB[key()].build)||null; if(saved) return JSON.parse(JSON.stringify(saved));
@@ -4479,7 +4513,7 @@ const evOne=t=>cleanLines(t).map(x=>x.replace(/[.،]+$/,"")).join("، ");
 function bRows(){ // تحويل الاختيارات إلى صفوف الاستمارة
   const order=BLD._all.slice().sort(bSort).filter(it=>BLD.sel[it.id]);
   const groups=[]; const gi={};
-  order.forEach(it=>{ const s=BLD.sel[it.id], d=s.dom==="plan"?(it.dplan||it.d):(DOMAINS.includes(it.d)?it.d:canonDom(it.dplan)||it.d||"—");
+  order.forEach(it=>{ const s=BLD.sel[it.id], d=s.dom==="plan"?(it.dplan||it.d):(it.kind==="school"?rowDomain(it):(DOMAINS.includes(it.d)?it.d:canonDom(it.dplan)||it.d||"—"));
     if(gi[d]===undefined){ gi[d]=groups.length; groups.push({d,els:[],proc:[],comm:[],sup:[]}); } const g=groups[gi[d]];
     splitLines(it.kind==="school"?schoolElLine(it):it.el).forEach(l=>{ if(!g.els.includes(l)) g.els.push(l); });
     const L=bLines(it); let pl=s.proc.filter(i=>i<L.length).map(i=>L[i].replace(/[.،]?$/,"."));
@@ -4527,7 +4561,7 @@ function drawBuildDetail(){
       <div class="tks">${it.meth?tick("meth",0,s&&s.meth,"إلحاق الأساليب: "+cleanLines(it.meth).map(x=>x.replace(/[.،]+$/,"")).join("، ")):""}${it.evid?tick("evid",0,s&&s.evid,"إلحاق الشواهد: "+evOne(it.evid)):""}</div></div>
     <div class="bsec"><h6>لجان المدرسة / المسؤولية</h6><div class="tks">${C.map((c,i)=>tick("comm",i,s&&s.comm.includes(i),c)).join("")||'<small>لا توجد في الخطة</small>'}</div></div>
     <div class="bsec"><h6>دور المشرف التربوي</h6><div class="tks">${S.map((x,i)=>tick("sup",i,s&&s.sup.includes(i),x)).join("")||'<small>لا يوجد في الخطة</small>'}</div></div>
-    <div class="bsec"><h6>اسم المجال في الاستمارة</h6><div class="seg">${["plan","std"].map(v=>`<button data-bdom="${v}" class="${s&&s.dom===v?"on":""}" ${s?"":"disabled"}>${v==="plan"?"كما في الخطة: "+esc(it.dplan||it.d):"المجال الموحّد: "+esc(DOMAINS.includes(it.d)?it.d:canonDom(it.dplan)||it.d)}</button>`).join("")}</div></div>
+    <div class="bsec"><h6>اسم المجال في الاستمارة</h6><div class="seg">${["plan","std"].map(v=>`<button data-bdom="${v}" class="${s&&s.dom===v?"on":""}" ${s?"":"disabled"}>${v==="plan"?"كما في الخطة: "+esc(it.dplan||it.d):"المجالات الخمسة: "+esc(it.kind==="school"?rowDomain(it):(DOMAINS.includes(it.d)?it.d:canonDom(it.dplan)||it.d))}</button>`).join("")}</div></div>
     ${it.kind==="school"?`<div class="bmeta">📅 ${esc(weeksLabel(w&&w.keys))}${it.target?`<br>📈 <b>المستهدف:</b> ${esc(it.target)}`:""}</div>`:""}`;
 }
 function drawBuildPrev(){
