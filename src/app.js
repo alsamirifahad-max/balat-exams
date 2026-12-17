@@ -130,7 +130,8 @@ function planBridge() {
     const act = {}; if (typeof actWeeks === 'function') [1, 2].forEach(s => { act[s] = (actWeeks(s) || []).map(w => ({ a: w.a, p: (w.p || []).slice(0, 6) })); });
     const po = S.port && S.port.out, oy = o => { if (!o || !o.y) return null; const ys = Object.keys(o.y).filter(y => o.y[y] !== '' && o.y[y] != null && !isNaN(+o.y[y])).map(Number).sort((a, b) => a - b); return ys.length > 1 ? { ys, v: ys.map(y => +o.y[y]) } : null; };
     const out = po ? { t: oy(po.t), q: oy(po.q) } : null;
-    localStorage.setItem('balat-plan-bridge', JSON.stringify({ at: Date.now(), ex, act, out, com: (S.com || []).length, tch: (S.ta ? new Set(S.ta.map(x => x.t)).size : 0) }));
+    let roles = null; try { if (typeof ER_ROLES !== 'undefined' && typeof erRoleName === 'function') { roles = {}; ER_ROLES.forEach(r => { roles[r[0]] = erRoleName(r[0]) || ''; }); } } catch (e) { }
+    localStorage.setItem('balat-plan-bridge', JSON.stringify({ at: Date.now(), ex, act, out, roles, com: (S.com || []).length, tch: (S.ta ? new Set(S.ta.map(x => x.t)).size : 0) }));
   } catch (e) { }
 }
 function setSaved(ok) { LOCAL_OK = ok; syncBadge(); }
