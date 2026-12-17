@@ -401,7 +401,7 @@ textarea.el{min-height:50px}
 .xit p{margin:0;font-size:12px;color:var(--mut);line-height:1.6}.xit .acts{margin:0;justify-content:flex-start}.xit.used{border-color:var(--g);background:#f6fbf1}.xit.used .btn{opacity:.75}
 @media (max-width:640px){.xcov{grid-template-columns:repeat(2,1fr)}.xlist{grid-template-columns:1fr;max-height:none}}
 .repwrap{margin-top:12px;overflow:auto;max-height:70vh;background:#eef1ea;border-radius:12px;padding:12px}.repwrap .sheet{margin:0 auto 12px}
-.sheet.rep td,.sheet.rep th{font-size:13.5px;padding:3px 5px}.sheet.rep .kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}.sheet.rep .kp div{border:1px solid #7f7f7f;border-radius:6px;padding:6px;text-align:center}.sheet.rep .kp b{display:block;font-size:22px;color:var(--g2)}.sheet.rep .kp span{font-size:13px}
+.sheet.rep td,.sheet.rep th{font-size:13.5px;padding:3px 5px}.sheet.rep .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0}.sheet.rep .kp div{border:1px solid #7f7f7f;border-radius:6px;padding:6px;text-align:center}.sheet.rep .kp b{display:block;font-size:22px;color:var(--g2)}.sheet.rep .kp span{font-size:13px}
 .sheet.rep .bar{height:10px;background:#e3e8dc;border-radius:5px;overflow:hidden}.sheet.rep .bar i{display:block;height:100%}.sheet.rep td.h0{background:#fff}.sheet.rep td.h1{background:#e9f6d0}.sheet.rep td.h2{background:#cfeaa9}.sheet.rep td.h3{background:#a9d97a}
 .sheet.rep ul{margin:4px 0;padding-inline-start:20px;font-weight:700;font-size:14.5px;line-height:1.7}.sheet.rep .st-ok{color:#2f7d17}.sheet.rep .st-mid{color:#a16207}.sheet.rep .st-no{color:#b91c1c}
 @media (max-width:640px){.repwrap{max-height:none;padding:6px}}
@@ -581,6 +581,12 @@ textarea.el{min-height:50px}
 .fu-h{display:flex;gap:8px;align-items:flex-start}.fu-h b{background:#eef6e3;color:#3f6212;border-radius:8px;padding:1px 8px;flex:none}.fu-h span{flex:1;font-weight:700;line-height:1.5}.fu-h em{font-style:normal;font-size:.82em;white-space:nowrap;font-weight:700}
 .fu-m{display:flex;gap:6px 12px;flex-wrap:wrap;color:#5b6652;font-size:.84em;margin:6px 0}.fu-bar{height:7px;background:#e6ebde;border-radius:6px;overflow:hidden}.fu-bar i{display:block;height:100%;background:linear-gradient(90deg,#d4a017,#54A021)}
 .fu-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.fu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.fu-f{display:flex;flex-direction:column;gap:3px;font-size:.82em;font-weight:700;margin-top:6px}.fu-f .in{font-weight:400}
+.fu-ind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.fu-ind div{background:linear-gradient(135deg,#f3f9ec,#fff);border:1px solid #d6e6c4;border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:2px}.fu-ind b{font-size:1.7em;color:#3f7d17}.fu-ind span{font-weight:800}.fu-ind small{color:#5b6652;font-size:.78em}
+.fu-cnt{display:grid;grid-template-columns:auto 1fr auto 1fr auto;gap:6px;align-items:center;margin-top:6px;font-size:.85em;font-weight:700}.fu-cnt .in{min-width:0}.fu-cnt i{font-style:normal;color:#5b6652}.fu-cnt b{min-width:52px;text-align:center;color:#3f7d17}
+.fu-fx{font-size:.8em;margin-top:4px;line-height:1.6}.fu-auto{background:#f3f9ec;border-radius:10px;padding:8px 10px;margin-top:6px}.fu-auto b{font-size:1.2em;color:#3f7d17}.fu-src{display:block;margin-top:6px;color:#4b5a40;font-size:.78em}.fu-ext{margin-top:6px;font-size:.8em;background:#eef4ff;border-radius:10px;padding:6px 8px}
+.fu-sv{background:#fafcf7;border:1px dashed #cfdcbf;border-radius:12px;padding:8px 10px;margin-top:8px}.fu-svr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:4px 0;border-bottom:1px solid #eef2e8}.fu-svr .fu-a{margin-top:0}
+.fu-cap{border-color:#bcd7f5;background:#f5f9ff}.fu-capr{padding:6px 0;border-bottom:1px solid #e3ecf7;font-size:.88em;line-height:1.7}.fu-capr .fu-a{margin-top:4px}
+.fu-wkh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fu-wkh b{font-size:1.1em}.fu-wkh span{background:#f3f6ef;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85em}.fu-wt{display:flex;gap:10px;align-items:flex-start;font-weight:700;line-height:1.7;cursor:pointer}.fu-wt input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:#54A021}.fu-wr.done{background:#f3f9ec;border-color:#bfe3a8}.fu-wr.done .fu-wt span{text-decoration:line-through;color:#6b7a60}
 .fu-d{color:#3f6212;font-weight:700}.fu-empty{text-align:center;padding:24px 10px;color:#4b5a40;background:#f6f9f2;border-radius:14px;line-height:1.9}.fu-link{display:flex;gap:6px;margin:8px 0}.fu-link .in{flex:1;direction:ltr;font-size:.8em}
 .st-ok{color:#2f7d17}.st-mid{color:#a16207}.st-no{color:#b91c1c}.st-soon{color:#6b7280}.sheet.rep .st-soon{color:#6b7280}.sheet.rep .fu-n{font-size:12px;color:#5b6652;margin:4px 0}.sheet.rep small{font-size:11px}
 .qsup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 10px;margin-top:12px}.qsup.ok{background:#f0fdf4;border-color:#bbf7d0}.qsup b{flex:none}.qsup span{flex:1;font-size:.88em}
@@ -647,7 +653,7 @@ textarea.el{min-height:50px}
       <button class="act main" id="bSmart"><span class="ai">✨</span><b>تعبئة تلقائية</b><small id="smartTx">المبادرات المستحقة هذا الأسبوع</small></button>
       <button class="act" id="bBuild"><span class="ai">🏗️</span><b>بناء بالاختيار</b><small>تختار العناصر وإجراءاتها</small></button>
       <button class="act x2" id="bExc"><span class="ai">🏅</span><b>إطار التميز المدرسي</b><small>مجالات التقويم ومعاييره</small></button>
-      <button class="act" id="bFU"><span class="ai">📈</span><b>متابعة الخطة</b><small>نسخة المشرف · الأثر · المحاضر</small></button>
+      <button class="act" id="bFU"><span class="ai">📈</span><b>متابعة الخطة</b><small>توصيات الأسبوع · الأثر · المشرف</small></button>
       <button class="act x2" id="bRep"><span class="ai">📊</span><b>التقرير الفصلي</b><small>تغطية المجالات والمعايير</small></button>
       <button class="act x2" id="bCopyPrev"><span class="ai">⤵️</span><b>من الأسبوع السابق</b><small>نسخ آخر أسبوع محفوظ</small></button>
       <button class="act" id="bQual"><span class="ai">🩺</span><b>فحص وإصلاح</b><span class="qb mid" id="qBadge">68</span></button>
@@ -886,7 +892,7 @@ textarea.el{min-height:50px}
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">📈 متابعة تنفيذ خطة المدرسة — نسخة المشرف</h3>
   <p class="sub" style="margin:4px 0 0">حالة كل مبادرة، والأثر مقابل المستهدف، والتعثر وتصحيحه، والمحضر الشهري، وتوصيات المشرف — من استماراتك تلقائياً.</p></div>
   <button class="btn sm" data-close="">إغلاق</button></div>
-  <div class="xtabs fu-tabs" id="fuTabs"><button data-ft="prog">📈 حالة المبادرات</button><button data-ft="kpi">🎯 الأثر</button><button data-ft="stall">⚠️ التعثر والتصحيح</button><button data-ft="mins">🗒️ المحضر الشهري</button><button data-ft="notes">🧑‍🏫 توصيات المشرف</button><button data-ft="share">🔗 رابط المشرف</button></div>
+  <div class="xtabs fu-tabs" id="fuTabs"><button data-ft="prog">📈 حالة المبادرات</button><button data-ft="wk">💡 توصيات الأسبوع</button><button data-ft="kpi">🎯 الأثر</button><button data-ft="stall">⚠️ التعثر والتصحيح</button><button data-ft="mins">🗒️ المحضر الشهري</button><button data-ft="notes">🧑‍🏫 توصيات المشرف</button><button data-ft="share">🔗 رابط المشرف</button></div>
   <div class="acts" id="fuActs" style="margin-top:10px;justify-content:flex-start"><button class="btn" id="fuPvBtn">👁️ معاينة</button><button class="btn pri" id="fuPdf">⬇️ PDF</button><button class="btn" id="fuWordB">📄 Word</button><button class="btn" id="fuPrint">🖨️ طباعة</button></div>
   <div id="fuBody" style="margin-top:10px"></div>
 </div></div>
@@ -3672,6 +3678,7 @@ function analyzePaste(manual){
     const b=BAL[i]; if(b) return {l,d:b.d,t:b.t||null};
     const rd=pasteDomain(l); if(rd) return {l,d:rd,t:pasteWhy(l)};
     const c=classify(l); return {l,d:CORE_DOMS.includes(c.d)?c.d:"التوجيه الطلابي",t:c.t||null}; });
+  PASTE.forEach(p=>{ try{ if(fuNumIn(p.l)) p.t=(p.t?p.t+" · ":"")+"📊 رقم أثر يُقترح في «🎯 الأثر»"; }catch(e){} });
   drawPaste();
   $("#pasteRes").classList.remove("hide");
   $(".pastedlg").classList.add("has");
@@ -5001,10 +5008,6 @@ const FU_ST={ok:["✅ منجز","st-ok"],run:["⏳ جارٍ","st-mid"],late:["�
 function fuAll(){ const M=fuMap(); return fuItems().map(it=>fuProg(it,M)); }
 /* ===== الأثر: المستهدف من نص الخطة، والقياس القبلي والبعدي منك ===== */
 function fuTgtParse(t){ t=AR_DIG(String(t||"")); let m=t.match(/(\d+(?:\.\d+)?)\s*(?:نقط[ةه]|نقاط)\s*مئوي/); if(m) return {mode:"delta",v:+m[1]}; m=t.match(/(\d+(?:\.\d+)?)\s*%/); if(m) return {mode:"abs",v:+m[1]}; return null; }
-function fuKpi(it){ const o=FU.kpi[fuK(it)]||{}, p=fuTgtParse(it.target)||{}; const mode=o.mode||p.mode||"abs", tv=o.tv!==undefined&&o.tv!==""?+o.tv:(p.v!==undefined?p.v:null);
-  const pre=o.pre!==undefined&&o.pre!==""?+o.pre:null, post=o.post!==undefined&&o.post!==""?+o.post:null, ind=o.ind||fuShort(String(it.target||"").split(/—|دليل القياس/)[0],140);
-  let res=null; if(post!==null&&tv!==null){ if(mode==="delta"&&pre!==null) res=(post-pre)>=tv; else if(mode==="abs") res=post>=tv; }
-  return {mode,tv,pre,post,ind,res,diff:pre!==null&&post!==null?+(post-pre).toFixed(2):null}; }
 /* ===== التعثر والإجراء التصحيحي ===== */
 const FU_WHY=["ضيق الوقت وكثافة المهام","تأخر توفر المتطلبات أو التجهيزات","تزامن مع الاختبارات أو المناسبات","غياب المسؤول أو تكليفه بمهام أخرى","الحاجة إلى تدريب أو دعم فني","أخرى"];
 function fuNextWeeks(n){ const S=fuSeq(), i=fuIdx(fuCurK()); return S.slice(i+1,i+1+(n||6)); }
@@ -5023,16 +5026,12 @@ function fuFoot(){ const s=ST; return `<div class="foot"><div>منسق التم�
 function fuChunk(a,n){ const o=[]; for(let i=0;i<a.length;i+=n) o.push(a.slice(i,i+n)); return o.length?o:[[]]; }
 function fuProgPages(A,word){ A=A||fuAll(); const c={ok:0,run:0,late:0,none:0,soon:0}; A.forEach(p=>c[p.st]++);
   const dueAll=A.reduce((a,p)=>a+p.due.length,0), covAll=A.reduce((a,p)=>a+p.covDue.length,0), comp=dueAll?Math.round(covAll/dueAll*100):0, ev=A.reduce((a,p)=>a+p.m.ev,0);
-  const kpI=[[A.length,"مبادرة في الخطة"],[c.ok+c.run,"منجزة أو جارية"],[c.late+c.none,"متأخرة أو لم تبدأ"],[comp+"%","الالتزام بالمواعيد"],[ev,"شاهداً موثقاً"]];
+  const I=fuInd(A); const kpI=[[A.length,"مبادرة في الخطة"],[c.ok+c.run,"منجزة أو جارية"],[c.late+c.none,"متأخرة أو لم تبدأ"],[dueAll?comp+"%":"—","نسبة تقدم التنفيذ"],[I.imp===null?"—":I.imp+"%","نسبة تحقق الأثر"],[ev,"شاهداً موثقاً"]];
   const kp=word?`<table><tr>${kpI.map(x=>`<td style="text-align:center"><b style="font-size:18pt;color:#3f7d17">${x[0]}</b><br>${x[1]}</td>`).join("")}</tr></table>`:`<div class="kp">${kpI.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
   const bar=v=>word?`${Math.round(v*100)}%`:`<div class="bar"><i style="width:${Math.round(v*100)}%;background:${v>=.75?"#54A021":v>=.35?"#d4a017":"#e0a0a0"}"></i></div><small>${Math.round(v*100)}%</small>`;
   const row=p=>`<tr><td class="d">${esc(p.it.no||"—")}</td><td style="text-align:right">${esc(fuShort(fuEl(p.it),70))}</td><td>${esc(rowDomain(p.it))}</td><td>${p.covDue.length}/${p.due.length}</td><td style="width:13%">${p.P.length?bar(p.pp):"—"}<small>${p.P.length?` ${p.pd}/${p.P.length}`:""}</small></td><td>${p.m.ev||"—"}</td><td>${p.last?esc(fuWL(p.last)):"—"}</td><td><span class="${FU_ST[p.st][1]}">${FU_ST[p.st][0]}</span></td></tr>`;
   const th=`<tr><th>م</th><th>المبادرة / العنصر المراد تحسينه</th><th>المجال</th><th>الأسابيع المنفذة / المستحقة</th><th>تنفيذ الإجراءات المخططة</th><th>الشواهد</th><th>آخر تنفيذ</th><th>الحالة</th></tr>`;
   const ch=fuChunk(A,9); return ch.map((g,i)=>`${fuHead("تقرير متابعة تنفيذ خطة البناء والتحسين — نسخة المشرف التربوي")}${i?"":`<h4>أولاً: البيانات الأساسية والمؤشرات العامة:</h4>${fuBasic()}${kp}`}<h4>${i?"تابع — ":"ثانياً: "}حالة تنفيذ المبادرات حتى الأسبوع ${esc(fuWL(fuCurK()))}:</h4><table>${th}${g.map(row).join("")}</table>${i===ch.length-1?`<p class="fu-n">الحالة محسوبة آلياً من الاستمارات المحفوظة ومواعيد كل مبادرة في الخطة (نسبةً إلى أسبوع اعتمادها).</p>`:""}`); }
-function fuKpiPage(A,word){ A=A||fuAll(); const rows=A.map(p=>({p,k:fuKpi(p.it)})); const shown=rows.filter(x=>x.k.pre!==null||x.k.post!==null||x.k.tv!==null);
-  const res=x=>x.k.res===true?'<span class="st-ok">✅ تحقق</span>':x.k.res===false?'<span class="st-mid">⏳ لم يتحقق بعد</span>':'<span style="color:#8a9480">بانتظار القياس</span>';
-  const tg=x=>x.k.tv===null?"—":x.k.mode==="delta"?`+${x.k.tv} نقطة`:`${x.k.tv}%`;
-  return `${fuHead("قياس أثر مبادرات خطة التحسين مقارنةً بالمستهدف")}<h4>ثالثاً: الأثر مقابل المستهدف التشغيلي:</h4><table><tr><th>م</th><th>المبادرة</th><th>مؤشر القياس</th><th>المستهدف</th><th>القبلي</th><th>البعدي</th><th>التغيّر</th><th>النتيجة</th></tr>${(shown.length?shown:rows).map(x=>`<tr><td class="d">${esc(x.p.it.no||"—")}</td><td style="text-align:right">${esc(fuShort(fuEl(x.p.it),52))}</td><td style="text-align:right;font-size:12px">${esc(fuShort(x.k.ind,110))}</td><td>${tg(x)}</td><td>${x.k.pre??"—"}</td><td>${x.k.post??"—"}</td><td>${x.k.diff===null?"—":(x.k.diff>0?"+":"")+x.k.diff}</td><td>${res(x)}</td></tr>`).join("")}</table>`; }
 function fuStallPage(A,word){ A=A||fuAll(); const L=fuLate(A);
   const body=L.length?L.map(p=>{ const s=fuStall(p); return `<tr><td class="d">${esc(p.it.no||"—")}</td><td style="text-align:right">${esc(fuShort(fuEl(p.it),50))}</td><td><span class="${FU_ST[p.st][1]}">${FU_ST[p.st][0]}</span></td><td>${esc(s.why==="أخرى"?s.whyX:s.why)||"—"}</td><td style="text-align:right;font-size:12.5px">${esc(s.act)}</td><td>${esc(s.who)}</td><td>${s.nw?esc(fuWL(s.nw)):"—"}</td><td>${s.closed?'<span class="st-ok">✅ عولج</span>':'<span class="st-mid">مفتوح</span>'}</td></tr>`; }).join(""):`<tr><td colspan="8">لا توجد مبادرات متعثرة حتى الأسبوع ${esc(fuWL(fuCurK()))} ✓</td></tr>`;
   return `<h4>رابعاً: سجل التعثر والإجراء التصحيحي:</h4><table><tr><th>م</th><th>المبادرة</th><th>الحالة</th><th>سبب التعثر</th><th>الإجراء التصحيحي</th><th>المسؤول</th><th>الموعد الجديد</th><th>الوضع</th></tr>${body}</table>`; }
@@ -5066,14 +5065,14 @@ async function fuPdf(pages,name,print){ busy(print?"جارٍ تجهيز الطب
 async function fuWord(pages,name){ const css="table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1px solid #7f7f7f;padding:3pt 4pt;text-align:center;font-size:11pt;font-weight:bold}th{background:#54A021;color:#fff}td.lb,td.d{background:#e9f6d0}.ttl{text-align:center;font-size:16pt;font-weight:bold;margin:4pt 0 8pt}h4{font-size:13pt;margin:8pt 0 3pt}ul{font-size:12pt;font-weight:bold}.st-ok{color:#2f7d17}.st-mid{color:#a16207}.st-no{color:#b91c1c}.foot{margin-top:18pt}.foot div{display:inline-block;width:32%;font-weight:bold;font-size:12pt;vertical-align:top}.hd img{height:50pt}.fu-n{font-size:10pt;color:#555}";
   const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ar" dir="rtl"><head><meta charset="utf-8"><style>@page{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1cm}${css}body{font-family:'Sakkal Majalla','Traditional Arabic',Tahoma;direction:rtl}.pb{page-break-before:always}</style></head><body>${pages.map((h,i)=>`<div class="${i?"pb":""}">${h}</div>`).join("").replace(/<div class="bar">.*?<\/div>/g,"").replace(/<table(?![^>]*border=)/g,'<table border="1" cellspacing="0" cellpadding="4"')}</body></html>`;
   const ok=await saveFile(name+".doc",new Blob(["\ufeff"+html],{type:"application/msword"})); if(ok) toast("تم تنزيل ملف Word ✓"); }
-function fuTabPages(word){ if(FU_TAB==="kpi") return [fuKpiPage(null,word)]; if(FU_TAB==="stall") return [`${fuHead("سجل التعثر والإجراء التصحيحي لمبادرات خطة التحسين")}${fuStallPage(null,word)}${fuFoot()}`]; if(FU_TAB==="notes") return [`${fuHead("متابعة توصيات المشرف التربوي")}${fuNotesPage()}${fuFoot()}`]; if(FU_TAB==="mins") return [fuMinPage(FU_MON,word)]; return fuFullPages(word); }
-const fuTabName=()=>({prog:"تقرير متابعة تنفيذ خطة التحسين - نسخة المشرف",kpi:"قياس أثر مبادرات الخطة",stall:"سجل التعثر والإجراء التصحيحي",notes:"متابعة توصيات المشرف",mins:"محضر متابعة الخطة - "+(FU_MON||""),share:"تقرير متابعة تنفيذ خطة التحسين - نسخة المشرف"})[FU_TAB];
+function fuTabPages(word){ if(FU_TAB==="wk") return [fuWkPage()]; if(FU_TAB==="kpi") return [fuKpiPage(null,word)]; if(FU_TAB==="stall") return [`${fuHead("سجل التعثر والإجراء التصحيحي لمبادرات خطة التحسين")}${fuStallPage(null,word)}${fuFoot()}`]; if(FU_TAB==="notes") return [`${fuHead("متابعة توصيات المشرف التربوي")}${fuNotesPage()}${fuFoot()}`]; if(FU_TAB==="mins") return [fuMinPage(FU_MON,word)]; return fuFullPages(word); }
+const fuTabName=()=>({wk:"توصيات الأسبوع "+fuWL(fuCurK()).replace("/","-"),prog:"تقرير متابعة تنفيذ خطة التحسين - نسخة المشرف",kpi:"قياس أثر مبادرات الخطة",stall:"سجل التعثر والإجراء التصحيحي",notes:"متابعة توصيات المشرف",mins:"محضر متابعة الخطة - "+(FU_MON||""),share:"تقرير متابعة تنفيذ خطة التحسين - نسخة المشرف"})[FU_TAB];
 /* ===== الواجهة ===== */
 function fuOpen(tab){ if(!SCHOOL.items.length){ toast("ارفع خطة المدرسة أولاً من «🏫 التقويم الخاص» لتظهر متابعة مبادراتها",4500); return; } if(tab) FU_TAB=tab; FU_PV=false; fuDraw(); show("#ovFU"); }
 function fuDraw(){ $$("#fuTabs [data-ft]").forEach(b=>b.classList.toggle("on",b.dataset.ft===FU_TAB)); const B=$("#fuBody"); if(!B) return;
   $("#fuActs").classList.toggle("hide",FU_TAB==="share"); $("#fuPvBtn").textContent=FU_PV?"✍️ رجوع للتعبئة":"👁️ معاينة";
   if(FU_PV){ B.innerHTML=`<div class="repwrap" id="fuWrap">${fuTabPages().map(h=>`<div class="sheet rep">${h}</div>`).join("")}</div>`; fuFit(); return; }
-  try{ B.innerHTML=({prog:fuUiProg,kpi:fuUiKpi,stall:fuUiStall,mins:fuUiMins,notes:fuUiNotes,share:fuUiShare})[FU_TAB](); }catch(e){ B.innerHTML=`<p class="sub">تعذر العرض: ${esc(e.message)}</p>`; } }
+  try{ B.innerHTML=({prog:fuUiProg,wk:fuUiWk,kpi:fuUiKpi,stall:fuUiStall,mins:fuUiMins,notes:fuUiNotes,share:fuUiShare})[FU_TAB](); }catch(e){ B.innerHTML=`<p class="sub">تعذر العرض: ${esc(e.message)}</p>`; } }
 function fuFit(){ const wr=$("#fuWrap"); if(!wr) return; const sc=Math.min(1,(wr.clientWidth-24)/1056); $$("#fuWrap .sheet").forEach(s=>{ s.style.transform=sc<1?`scale(${sc})`:""; s.style.transformOrigin="top right"; s.style.marginBottom=sc<1?`${-(s.offsetHeight*(1-sc))+12}px`:"12px"; s.style.marginInlineEnd=sc<1?`${-(1056*(1-sc))}px`:""; }); }
 addEventListener("resize",()=>{ if($("#ovFU")&&$("#ovFU").classList.contains("on")&&FU_PV) fuFit(); });
 function fuUiProg(){ const A=fuAll(), c={ok:0,run:0,late:0,none:0,soon:0}; A.forEach(p=>c[p.st]++);
@@ -5083,11 +5082,6 @@ function fuUiProg(){ const A=fuAll(), c={ok:0,run:0,late:0,none:0,soon:0}; A.for
     <div class="fu-m"><span>${esc(rowDomain(p.it))}</span><span>الأسابيع: ${p.covDue.length}/${p.due.length}</span><span>الإجراءات: ${p.pd}/${p.P.length}</span><span>الشواهد: ${p.m.ev}</span>${p.last?`<span>آخر تنفيذ: ${esc(fuWL(p.last))}</span>`:""}</div>
     <div class="fu-bar"><i style="width:${Math.round(p.pp*100)}%"></i></div>
     ${p.st==="late"||p.st==="none"?`<div class="fu-a"><button class="btn sm pri" data-fua="add" data-id="${p.it.id}">➕ أدرجها في استمارة هذا الأسبوع</button><button class="btn sm" data-fua="stall">⚠️ سجّل الإجراء التصحيحي</button></div>`:""}</div>`).join("")}</div>`; }
-function fuUiKpi(){ return `<p class="sub">اكتب القياس القبلي ثم البعدي لكل مبادرة؛ المستهدف مقروء من الخطة ويمكنك تعديله. النتيجة تُحسب تلقائياً.</p><div class="fu-list">${fuItems().map(it=>{ const k=fuKpi(it), kk=fuK(it);
-  return `<div class="fu-c" data-kk="${esc(kk)}"><div class="fu-h"><b>${esc(it.no||"—")}</b><span>${esc(fuShort(fuEl(it),80))}</span><em class="${k.res===true?"st-ok":k.res===false?"st-mid":""}">${k.res===true?"✅ تحقق":k.res===false?"⏳ لم يتحقق بعد":"بانتظار القياس"}</em></div>
-   <label class="fu-f">مؤشر القياس<input class="in" data-kf="ind" value="${esc(k.ind)}"></label>
-   <div class="fu-g"><label class="fu-f">نوع المستهدف<select class="in" data-kf="mode"><option value="abs"${k.mode==="abs"?" selected":""}>بلوغ نسبة</option><option value="delta"${k.mode==="delta"?" selected":""}>زيادة بمقدار (نقطة)</option></select></label><label class="fu-f">المستهدف<input class="in" data-kf="tv" inputmode="decimal" value="${k.tv??""}"></label><label class="fu-f">القبلي<input class="in" data-kf="pre" inputmode="decimal" value="${k.pre??""}"></label><label class="fu-f">البعدي<input class="in" data-kf="post" inputmode="decimal" value="${k.post??""}"></label></div>
-   ${k.diff!==null?`<small class="fu-d">التغيّر: ${k.diff>0?"+":""}${k.diff}${k.mode==="delta"&&k.tv!==null?` من ${k.tv} مستهدفة`:""}</small>`:""}</div>`; }).join("")}</div>`; }
 function fuUiStall(){ const A=fuAll(), L=fuLate(A), nw=fuNextWeeks(8);
   if(!L.length) return `<div class="fu-empty">✅ لا توجد مبادرات متعثرة حتى الأسبوع ${esc(fuWL(fuCurK()))}.<br><small>تظهر هنا تلقائياً أي مبادرة يفوت موعدها دون تنفيذ في الاستمارة.</small></div>`;
   return `<p class="sub">يُكتشف التعثر آلياً من مواعيد الخطة، ويُقترح الإجراء التصحيحي؛ عدّل ما شئت. يُغلق السجل تلقائياً عند تنفيذ المبادرة بعد تسجيله.</p><div class="fu-list">${L.map(p=>{ const s=fuStall(p), kk=fuK(p.it);
@@ -5115,7 +5109,7 @@ function fuUiShare(){ const s=FU.share, url=s&&s.id?location.origin+"/api/sync?p
    ${url?`<div class="fu-link"><input class="in" readonly value="${esc(url)}" id="fuUrl"><button class="btn sm" data-fua="copy">📋 نسخ</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">فتح</a></div><small class="sub">آخر تحديث: ${esc(new Date(s.at).toLocaleString("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}))}</small>`:""}
    <div class="fu-a"><button class="btn pri" data-fua="share">${url?"🔄 تحديث الرابط بآخر البيانات":"🔗 إنشاء الرابط"}</button>${url?`<button class="btn" data-fua="wa">💬 إرسال عبر واتساب</button><button class="btn ghost" data-fua="unshare">⛔ إيقاف الرابط</button>`:""}</div></div>`; }
 async function fuShare(){ const c=evCode(); if(!c) return toast("افتح المنصة الرئيسية وسجّل الدخول برمز المدرسة أولاً، ثم أعد المحاولة",4500);
-  busy("جارٍ تجهيز التقرير ورفعه…"); try{ const pdf=await fuPdfBlob(fuFullPages()); const b=new Uint8Array(await pdf.output("blob").arrayBuffer());
+  busy("جارٍ تجهيز التقرير ورفعه…"); try{ try{ await fuSvPull(true); }catch(e){} const pdf=await fuPdfBlob(fuFullPages()); const b=new Uint8Array(await pdf.output("blob").arrayBuffer());
     const id=(FU.share&&FU.share.id)||[...crypto.getRandomValues(new Uint8Array(18))].map(x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join(""), CH=4*1024*1024, n=Math.max(1,Math.ceil(b.byteLength/CH));
     for(let i=0;i<n;i++){ const r=await fetch(`/api/sync?pfput=${id}&part=${i}&of=${n}`,{method:"PUT",headers:{"x-code":c,"content-type":"application/pdf","x-name":encodeURIComponent("تقرير متابعة خطة التحسين.pdf")},body:b.slice(i*CH,(i+1)*CH)}); if(!r.ok) throw new Error(r.status); }
     FU.share={id,at:Date.now()}; fuSave(); busy(null); fuDraw(); toast("✅ الرابط جاهز بآخر البيانات",3500); }catch(e){ busy(null); $("#pdfHost").innerHTML=""; toast("تعذر رفع التقرير — تحقق من الاتصال وأعد المحاولة",4000); } }
@@ -5131,7 +5125,7 @@ document.addEventListener("click",async e=>{ const t=e.target.closest("#fuTabs [
   if(a==="copy"){ try{ await navigator.clipboard.writeText($("#fuUrl").value); toast("📋 نُسخ الرابط"); }catch(er){ $("#fuUrl").select(); } return; }
   if(a==="wa"){ const u=$("#fuUrl")?$("#fuUrl").value:""; window.open("https://wa.me/?text="+encodeURIComponent(`تقرير متابعة تنفيذ خطة البناء والتحسين — ${ST.school||""}\n${u}`),"_blank"); return; } });
 document.addEventListener("input",e=>{ const el=e.target; if(!el.closest||!el.closest("#ovFU")) return;
-  const kc=el.closest("[data-kk]"); if(kc&&el.dataset.kf){ const o=FU.kpi[kc.dataset.kk]=FU.kpi[kc.dataset.kk]||{}; o[el.dataset.kf]=el.value; fuSave(); clearTimeout(fuDraw.t); if(el.tagName==="SELECT") fuDraw(); else fuDraw.t=setTimeout(()=>{ const em=kc.querySelector(".fu-h em"); const it=SCHOOL.items.find(x=>fuK(x)===kc.dataset.kk); if(em&&it){ const k=fuKpi(it); em.className=k.res===true?"st-ok":k.res===false?"st-mid":""; em.textContent=k.res===true?"✅ تحقق":k.res===false?"⏳ لم يتحقق بعد":"بانتظار القياس"; } },300); return; }
+  const kc=el.closest("[data-kk]"); if(kc&&el.dataset.kf){ const o=FU.kpi[kc.dataset.kk]=FU.kpi[kc.dataset.kk]||{}; o[el.dataset.kf]=el.value; fuSave(); clearTimeout(fuDraw.t); if(el.tagName==="SELECT") fuDraw(); else fuDraw.t=setTimeout(()=>fuKpiLive(kc),300); return; }
   const sc=el.closest("[data-sk]"); if(sc&&el.dataset.sf2){ const o=FU.stall[sc.dataset.sk]=FU.stall[sc.dataset.sk]||{}; if(!o.at) o.at=key(); o[el.dataset.sf2]=el.type==="checkbox"?el.checked:el.value; fuSave(); if(el.tagName==="SELECT"||el.type==="checkbox") fuDraw(); return; }
   const nc=el.closest("[data-nid]"); if(nc&&el.dataset.nf){ const n=FU.notes.find(x=>x.id===nc.dataset.nid); if(n){ n[el.dataset.nf]=el.value; fuSave(); if(el.tagName==="SELECT") fuDraw(); } return; }
   if(el.dataset.mf2){ const o=FU.mins[FU_MON]=FU.mins[FU_MON]||{}; o[el.dataset.mf2]=el.value; fuSave(); return; }
@@ -5163,6 +5157,176 @@ function supDraw(){ let box=$("#qSup"); if(!box){ box=document.createElement("di
   box.innerHTML=`<div class="qsup ${bad?"":"ok"}"><b>🧑‍🏫 معايير المشرف</b><span>${bad?`${fuNw(bad)} قبل الطباعة`:"✅ كل صف مرتبط بالخطة وله لجنة ومشرف وشاهد"}</span>${fx?`<button class="btn sm pri" id="qSupFix">🛠️ إصلاح ${fuNw(fx)}</button>`:""}</div>${L.slice(0,12).map(o=>`<div class="qi ${o.lv}"><span class="ic">${o.lv==="bad"?"⛔":o.lv==="warn"?"⚠️":"💡"}</span><span>${esc(o.msg)}</span></div>`).join("")}`;
   const f=$("#qSupFix"); if(f) f.onclick=()=>{ const n=supFix(); toast(n?`✓ أُصلحت ${fuNw(n)}${ST.showEvid!==true?" — الشواهد محفوظة؛ فعّل «الشواهد المطلوبة» من خيارات العرض لتظهر في المطبوع":""}`:"لا شيء يحتاج إصلاحاً",4500); supDraw(); }; }
 { const _oq=openQual; openQual=function(){ const r=_oq.apply(this,arguments); try{ supDraw(); }catch(e){} return r; }; }
+
+/* ================= 🎯 قياس الأثر من مصادر حقيقية + 💡 توصيات الأسبوع =================
+   لا رقم بلا مصدر: آلي من الاستمارات، أو عدد من عدد مُدخل، أو استبانة/بطاقة ملاحظة برابط، أو رقم ملتقط مما لُصق (يُعتمد بضغطة).
+   نسبة تقدم التنفيذ ونسبة تحقق الأثر مؤشران منفصلان في تقرير المشرف. */
+FU.wr=FU.wr||{}; FU.capD=FU.capD||{};
+const fuElNo=it=>{ const e=elxOf(it||{}); return e?ELX.indexOf(e)+1:0; };
+const FU_MP={
+  1:{k:"auto",rx:/موعد/,lab:"نسبة الإجراءات المستحقة المنفذة في موعدها"},
+  2:{k:"cnt",rx:/بلاغ/,a:"بلاغات أُغلقت في موعدها",n:"البلاغات المستحقة",lab:"نسبة البلاغات المغلقة في موعدها"},
+  3:{k:"cnt",rx:/عوايق|عوائق/,a:"عوائق عولجت",n:"العوائق القابلة للحل مدرسياً",lab:"نسبة العوائق المعالجة"},
+  4:{k:"sv",noTgt:1,tn:"استبانة أثر الشراكة لأولياء الأمور",who:"أولياء الأمور",lab:"نسبة الاستجابات الإيجابية لأولياء الأمور",
+     qs:["أطّلع بانتظام على مستوى ابني وتقدمه الدراسي","تتواصل المدرسة معي بوضوح وفي الوقت المناسب","البرامج الأسرية التي تقدمها المدرسة مفيدة لي ولابني","أشارك في برامج المدرسة وأنشطتها"]},
+  5:{k:"cnt",rx:/تحسن/,a:"مستفيدون تحسّن مستواهم",n:"المستفيدون",lab:"نسبة المستفيدين الذين تحسّن مستواهم في المهارة المستهدفة"},
+  6:{k:"sv",rx:/الدروس/,multi:1,tn:"بطاقة ملاحظة صفية",who:"الملاحِظ بعد كل زيارة صفية",lg:["لم يتحقق","متحقق تماماً"],lab:"نسبة تحقق مؤشرات التنويع في الدروس الملاحظة",
+     qs:["نوّع المعلم استراتيجيات التدريس بما يناسب أهداف الدرس","شارك معظم الطلاب مشاركة نشطة","رُبط التعلم بمواقف من حياة الطلاب","تحقق المعلم من فهم الطلاب أثناء الدرس"]},
+  7:{k:"cnt",rx:/اتقان/,pre:1,a:"طلاب أتقنوا المهارات المستهدفة",n:"الطلاب المختبَرون",lab:"نسبة إتقان المهارات القرائية والعددية المستهدفة"},
+  8:{k:"cnt",rx:/تحسن/,a:"طلاب تحسّن أداؤهم",n:"العينة المستهدفة",lab:"نسبة العينة التي تحسّن أداؤها في مهارات التفكير"},
+  9:{k:"cnt",rx:/مهمه رقميه|انجاز/,a:"طلاب أنجزوا المهمة الرقمية بإتقان",n:"الطلاب المستهدفون",lab:"نسبة إنجاز المهمة الرقمية وفق معيار الإتقان"},
+  10:{k:"cnt",rx:/التغذيه|استجابه/,a:"أعمال ظهرت فيها الاستجابة للتغذية الراجعة",n:"أعمال العينة المفحوصة",lab:"نسبة ظهور الاستجابة للتغذية الراجعة"},
+  11:{k:"sv",rx:/دافعيه/,pre:1,tn:"استبانة دافعية التعلم للطلاب",who:"الطلاب",lab:"نسبة الاستجابات الإيجابية في استبانة الدافعية",
+     qs:["أحب الحضور إلى المدرسة","أشارك في الحصص بحماس","أشعر بالتقدير عندما أبذل جهداً","أحرص على الانضباط والالتزام بالأنظمة"]},
+  12:{k:"cnt",rx:/انتاج|مقوم/,a:"مشاركون أنتجوا عملاً مقوّماً",n:"المشاركون المنتظمون",lab:"نسبة المشاركين المنتجين لعمل مقوّم"},
+  13:{k:"cnt",rx:/ممارسه|المعلمين/,a:"معلمون طبّقوا الممارسة المحسّنة",n:"المعلمون المستهدفون",lab:"نسبة المعلمين المطبّقين للممارسة المحسّنة"},
+  14:{k:"cnt",rx:/اتقان/,pre:1,ext:1,a:"طلاب أتقنوا المهارات المستهدفة",n:"الطلاب المختبَرون",lab:"نسبة إتقان المهارات المستهدفة (تحصيلي/قدرات)"},
+  15:{k:"num",rx:/نقل/,a:"ممارسات ناجحة نُقلت ووُثّق أثرها",lab:"عدد الممارسات الناجحة المنقولة والموثق أثرها"}
+};
+const fuMP=it=>FU_MP[fuElNo(it)]||{k:"m"};
+const fuHas=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
+const fuNum=v=>+AR_DIG(String(v)).replace(/[٫,]/,".");
+function fuClauses(it){ return String(it.target||"").split(/—\s*دليل القياس|دليل القياس/)[0].split(/[؛;]/).map(s=>s.replace(/^[\s.،:-]+|[\s.،:-]+$/g,"")).filter(Boolean); }
+function fuTgt1(t,k){ t=AR_DIG(t); if(k==="num"){ const m=t.match(/(\d+)\s*(?:ممارس|برنامج|برامج|ادوات|أدوات|لقاء)/); if(m) return {mode:"num",v:+m[1]}; if(/ممارستين|برنامجين|أداتين|اداتين|لقاءين|نشاطين/.test(t)) return {mode:"num",v:2}; return null; } return fuTgtParse(t); }
+function fuTgtOf(it,mp){ const C=fuClauses(it); let c=mp.rx?C.find(x=>mp.rx.test(norm(x))):null, p=c?fuTgt1(c,mp.k):null;
+  if(!p&&!mp.noTgt) for(const x of C){ const q=fuTgt1(x,mp.k); if(q){ p=q; c=x; break; } }
+  return {c:c||C[0]||"",p:mp.noTgt?null:p}; }
+const fuPc=(a,b)=>fuHas(a)&&fuHas(b)&&fuNum(b)>0&&fuNum(a)>=0&&fuNum(a)<=fuNum(b)?Math.round(fuNum(a)/fuNum(b)*1000)/10:null;
+const fuDue=A=>{ let d=0,c=0; A.forEach(p=>{ d+=p.due.length; c+=p.covDue.length; }); return {d,c}; };
+function fuKpi(it,A){ const kk=fuK(it), o=FU.kpi[kk]||{}, mp=fuMP(it), T=fuTgtOf(it,mp), p=T.p||{};
+  let kind=o.kind||((fuHas(o.pre)||fuHas(o.post))&&mp.k!=="num"?"m":mp.k); if(kind==="auto"&&mp.k!=="auto") kind="m";
+  const mode=o.mode||(kind==="num"?"num":p.mode)||"abs", tv=fuHas(o.tv)?fuNum(o.tv):(p.v!==undefined?p.v:null);
+  let pre=null, post=null, from="", wait=""; const mn=mp.multi?3:5;
+  if(kind==="auto"){ const D=fuDue(A||fuAll()); if(D.d){ post=Math.round(D.c/D.d*100); from=`آلياً من استمارات الخطة الأسبوعية: ${D.c} من ${D.d} موعداً مستحقاً`; } else wait="لم يحن أي موعد مستحق بعد"; }
+  else if(kind==="cnt"){ pre=fuPc(o.preA,o.preN); post=fuPc(o.postA,o.postN); const s=[]; if(pre!==null) s.push(`القبلي ${o.preA} من ${o.preN}`); if(post!==null) s.push(`البعدي ${o.postA} من ${o.postN}`); if(s.length) from=(fuHas(o.from)?o.from.trim()+": ":"")+s.join("، "); }
+  else if(kind==="sv"){ const R=o.rs||{}, f=z=>z&&z.n>=mn&&z.pos!=null?z.pos:null; pre=f(R.pre); post=f(R.post); const nm=mp.tn||"استبانة قياس"; const s=[]; if(R.pre&&R.pre.n) s.push(`القبلي ن=${R.pre.n}`); if(R.post&&R.post.n) s.push(`البعدي ن=${R.post.n}`); if(s.length) from=`${nm} (${s.join("، ")})`;
+    const ph=o.sv_post?"post":o.sv_pre?"pre":""; if(ph&&(!R[ph]||R[ph].n<mn)) wait=`بانتظار ${mn} ${mp.multi?"بطاقات":"استجابات"} على الأقل في ${ph==="pre"?"القبلي":"البعدي"} (الحالي: ${R[ph]&&R[ph].n||0})`; }
+  else { pre=fuHas(o.pre)?fuNum(o.pre):null; post=fuHas(o.post)?fuNum(o.post):null; if(fuHas(o.from)) from=o.from.trim(); }
+  const dir=+(o.dir||1)<0?-1:1, needPre=mode==="delta"||!!mp.pre;
+  let res=null; if(post!==null){ if(tv!==null){ if(mode==="delta"){ if(pre!==null) res=(post-pre)*dir>=tv; } else res=dir>0?post>=tv:post<=tv; } else if(pre!==null) res=(post-pre)*dir>0; }
+  if(post!==null&&!from&&kind!=="auto") wait=wait||"اذكر مصدر الرقم ليقبله المشرف";
+  if(res===null&&post!==null&&mode==="delta"&&pre===null) wait="يلزم القياس القبلي للمقارنة";
+  const ind=fuHas(o.ind)?o.ind:(mp.lab||fuShort(T.c,140));
+  return {kind,mode,tv,pre,post,ind,res,diff:pre!==null&&post!==null?+(post-pre).toFixed(2):null,from,wait,needPre,unit:kind==="num"||mode==="num"?"":"%",mp,o,dir,clause:T.c}; }
+/* المؤشران المنفصلان */
+function fuInd(A){ A=A||fuAll(); const D=fuDue(A), K=A.map(p=>fuKpi(p.it,A)), M=K.filter(k=>k.res!==null), ok=M.filter(k=>k.res).length;
+  return {exe:D.d?Math.round(D.c/D.d*100):null,d:D.d,c:D.c,meas:M.length,ach:ok,imp:M.length?Math.round(ok/M.length*100):null,tot:A.length}; }
+/* مؤشرات خارجية مساندة (القدرات والتحصيلي) من ملف الإنجاز في المنصة */
+function fuExt(){ const P=platData(), o=P&&P.out; if(!o) return []; return [["t","متوسط التحصيلي"],["q","متوسط القدرات"]].map(([k,n])=>{ const s=o[k]; if(!s||!s.v||s.v.length<2) return null; const L=s.v.length, a=s.v[L-2], b=s.v[L-1]; return {n,y0:s.ys[L-2],y1:s.ys[L-1],a,b,d:+(b-a).toFixed(2)}; }).filter(Boolean); }
+/* ===== الاستبانات وبطاقات الملاحظة (روابط عامة مجهولة الهوية) ===== */
+let FU_SVT=0;
+const fuTok=()=>[...crypto.getRandomValues(new Uint8Array(28))].map(x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join("");
+const fuSvUrl=t=>location.origin+"/api/sync?svp="+t;
+function fuQs(it,o){ const q=fuHas(o.qs)?String(o.qs).split("\n").map(x=>x.trim()).filter(Boolean):null; if(q&&q.length) return q.slice(0,12); const mp=fuMP(it); if(mp.qs) return mp.qs.slice(); const e=fuShort(fuEl(it),60); return [`حققت مبادرة «${e}» أهدافها`,`لاحظتُ أثراً إيجابياً للمبادرة على التعلم`,`أرغب في استمرار المبادرة وتطويرها`]; }
+function fuSvBody(it,o,ph,off){ const mp=fuMP(it); return {t:`${mp.tn||"استبانة قياس أثر"} — ${ph==="pre"?"القياس القبلي":"القياس البعدي"}`,school:ST.school||"",intro:mp.multi?"تُعبَّأ بطاقة لكل زيارة أو حالة، دون ذكر أسماء. قيّم كل عبارة من 1 إلى 5.":`لقياس أثر «${fuShort(fuEl(it),70)}» وتطويرها. الاستبانة مجهولة الهوية وتستغرق أقل من دقيقة.`,qs:fuQs(it,o),groups:[],lg:mp.lg||null,multi:mp.multi?1:0,off:off?1:0}; }
+async function fuSvPut(tok,body){ const c=evCode(); const r=await fetch("/api/sync?svt="+tok,{method:"PUT",headers:{"x-code":c,"content-type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status); }
+async function fuSvMake(kk,ph){ const c=evCode(); if(!c) return toast("افتح المنصة الرئيسية وسجّل الدخول برمز المدرسة أولاً، ثم أعد المحاولة",4500);
+  const it=SCHOOL.items.find(x=>fuK(x)===kk); if(!it) return; const o=FU.kpi[kk]=FU.kpi[kk]||{}; o.kind="sv"; busy("جارٍ إنشاء الرابط…");
+  try{ const tok=fuTok(); await fuSvPut(tok,fuSvBody(it,o,ph)); if(ph==="post"&&o.sv_pre){ try{ await fuSvPut(o.sv_pre,fuSvBody(it,o,"pre",1)); }catch(e){} }
+    o["sv_"+ph]=tok; o.rs=o.rs||{}; o.rs[ph]={n:0,pos:null}; fuSave(); busy(null); fuDraw(); toast(ph==="pre"?"📋 رابط القياس القبلي جاهز — أرسله للمستهدفين":"📋 رابط القياس البعدي جاهز — وأُغلق القبلي",4000); }
+  catch(e){ busy(null); toast("تعذّر إنشاء الرابط — تحقق من الاتصال وأعد المحاولة",4000); } }
+const fuPos=z=>{ if(!z||!z.n) return {n:0,pos:null}; let a=0,t=0; (z.dist||[]).forEach(d=>{ a+=(d[3]||0)+(d[4]||0); t+=d.reduce((x,y)=>x+y,0); }); return {n:z.n,pos:t?Math.round(a/t*1000)/10:null}; };
+async function fuSvPull(force){ const c=evCode(), L=[]; Object.values(FU.kpi).forEach(o=>{ if(o.sv_pre) L.push(o.sv_pre); if(o.sv_post) L.push(o.sv_post); });
+  if(!c||!L.length||!navigator.onLine) return false; if(!force&&Date.now()-FU_SVT<60000) return false; FU_SVT=Date.now();
+  try{ const r=await fetch("/api/sync?svq="+L.join(","),{headers:{"x-code":c},cache:"no-store"}); if(!r.ok) return false; const J=await r.json(); let ch=0;
+    Object.values(FU.kpi).forEach(o=>{ ["pre","post"].forEach(ph=>{ const t=o["sv_"+ph]; if(!t||!J[t]) return; const v=fuPos(J[t]); o.rs=o.rs||{}; if(JSON.stringify(o.rs[ph])!==JSON.stringify(v)){ o.rs[ph]=v; ch++; } }); });
+    if(ch){ fuSave(); const ae=document.activeElement; if(FU_TAB==="kpi"&&!FU_PV&&$("#ovFU").classList.contains("on")&&!(ae&&ae.closest&&ae.closest("#fuBody")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))) fuDraw(); }
+    return true; }catch(e){ return false; } }
+/* ===== التقاط أرقام الأثر مما يُلصق أو يُكتب في الاستمارات ===== */
+const FU_UNITS="طلاب|الطلاب|دروس|الدروس|معلمين|المعلمين|مبادرات|المبادرات|إجراءات|الإجراءات|اجراءات|بلاغات|البلاغات|مستفيدين|المستفيدين|العينة|عينة|مشاركين|المشاركين|حصص|الحصص|الخطط|خطط|أولياء|اولياء";
+function fuNumIn(l){ const t=AR_DIG(String(l||"")).replace(/٪/g,"%").replace(/(\d)[٫,](\d)/g,"$1.$2"); const ok=v=>v>=0&&v<=100;
+  let m=t.match(/من\s*(\d+(?:\.\d+)?)\s*%?\s*(?:إلى|الى|حتى|ل)\s*(\d+(?:\.\d+)?)\s*%/); if(m&&ok(+m[1])&&ok(+m[2])) return {pre:+m[1],post:+m[2]};
+  m=t.match(/(?:القبلي|قبلي|قبل)[^\d]{0,15}(\d+(?:\.\d+)?)\s*%?[^\d]{1,40}?(?:البعدي|بعدي|بعد)[^\d]{0,15}(\d+(?:\.\d+)?)/); if(m&&ok(+m[1])&&ok(+m[2])) return {pre:+m[1],post:+m[2]};
+  m=t.match(new RegExp("(\\d+(?:\\.\\d+)?)\\s*%\\s*من\\s*(?:"+FU_UNITS+")")); if(m&&ok(+m[1])) return {pre:null,post:+m[1]};
+  return null; }
+const fuHash=s=>{ let h=5381; s=String(s); for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); };
+function fuCaps(){ const D=fuDB(), out=[], seen=new Set();
+  Object.entries(D).forEach(([k,v])=>(v&&v.rows||[]).forEach(r=>{ const els=splitLines(r.el||""), its=els.map(l=>schoolItemFor(l,r.d)).filter(Boolean);
+    els.concat(cleanLines(r.proc||"")).forEach(l=>{ const m=fuNumIn(l); if(!m) return; const it=els.includes(l)?(schoolItemFor(l,r.d)||its[0]):(new Set(its).size===1?its[0]:(schoolItemFor(l,r.d)||its[0])); if(!it) return; const id=fuHash(fuK(it)+"|"+l); if(seen.has(id)||FU.capD[id]) return; seen.add(id); out.push({id,k,l,it,pre:m.pre,post:m.post}); }); }));
+  return out.sort((a,b)=>fuIdx(b.k)-fuIdx(a.k)); }
+/* ===== 💡 توصيات الأسبوع: منبثقة من خطة المدرسة المعتمدة لدى المشرف ومن حالة التنفيذ الفعلية ===== */
+const fuSplit=s=>String(s||"").split(/[؛;،,\n]/).map(x=>x.replace(/^[\s.\-–•]+|[\s.]+$/g,"")).filter(x=>x.length>2);
+function fuWeekRecs(){ const A=fuAll(), ck=fuCurK(), ci=Math.max(0,fuIdx(ck)), R=[], per={};
+  const TK=allWeekKeys(+String(ck).split("-")[0]), left=TK.length-1-TK.indexOf(ck);
+  const who=it=>commOf(it.comm||it.resp)[0]||"لجنة التميز";
+  const CAP={1:3,2:3,3:2,4:2,5:2,6:4}, nb={}; const add=(p,pri,ic,t,why,act)=>{ const kk=p?fuK(p.it):"_"; if(p&&(per[kk]||0)>=2) return; if((nb[pri]||0)>=CAP[pri]) return; t=t.replace(/\s+/g," ").trim(); if(R.some(r=>r.t===t)) return; if(p) per[kk]=(per[kk]||0)+1; nb[pri]=(nb[pri]||0)+1; R.push({id:fuHash(kk+"|"+t),pri,ic,t,why,who:p?who(p.it):"مدير المدرسة",it:p?p.it:null,act}); };
+  const lastDue=p=>p.due.length?fuIdx(p.due[p.due.length-1]):-1; A.slice().sort((x,y)=>lastDue(y)-lastDue(x)).forEach(p=>{ const no=p.it.no||"", pend=p.P.filter(x=>!p.m.procs.some(l=>fuOv(x,l)>=.5)), first=pend[0]||p.P[ci%Math.max(1,p.P.length)]||fuEl(p.it);
+    if(p.st==="late"||(p.st==="none"&&p.due.length)) add(p,1,"⚠️",`استدرك المبادرة ${no}: ${fuShort(first,120)}`,"فات موعدها في الخطة دون تنفيذ","add");
+    else if(p.keys.includes(ck)&&!p.m.weeks.has(ck)) add(p,2,"📅",`نفّذ هذا الأسبوع (المبادرة ${no}): ${fuShort(first,120)}`,"موعدها في الخطة هذا الأسبوع","add");
+    const k=fuKpi(p.it,A);
+    if(k.kind!=="auto"&&p.done.length&&k.needPre&&k.pre===null&&!(k.kind==="sv"&&k.o.sv_pre)) add(p,3,"🎯",`طبّق القياس القبلي للمبادرة ${no}: ${fuShort(k.ind,90)}`,"بدأ التنفيذ ويلزم رقم قبلي للمقارنة","kpi");
+    else if(k.kind!=="auto"&&left<=3&&p.done.length&&k.post===null) add(p,3,"🎯",`طبّق القياس البعدي للمبادرة ${no}: ${fuShort(k.ind,90)}`,`بقي ${left===0?"هذا الأسبوع فقط":left===1?"أسبوع واحد":left===2?"أسبوعان":"3 أسابيع"} على نهاية الفصل`,"kpi");
+    if(p.done.length&&!p.m.ev){ const e=fuSplit(p.it.evid)[0]; add(p,4,"📷",`وثّق شاهداً للمبادرة ${no}${e?`: ${fuShort(e,70)}`:""}`,"نُفّذت دون شاهد موثق","ev"); }
+    if(p.keys.includes(ck)){ const ms=fuSplit(p.it.meth); if(ms.length) add(p,5,"💡",`جرّب أسلوب «${fuShort(ms[ci%ms.length],60)}» في «${fuShort(fuEl(p.it),60)}»`,"من أساليب التحسين في خطة المدرسة",null); } });
+  FU.notes.filter(n=>n.st!=="d").slice(0,2).forEach(n=>add(null,2,"🧑‍🏫",`نفّذ توصية المشرف: ${fuShort(n.t,120)}`,"توصية مسجلة لم تُغلق بعد","notes"));
+  if(R.length<5){ const pool=A.filter(p=>fuSplit(p.it.meth).length); for(let j=0;j<pool.length&&R.length<5;j++){ const p=pool[(ci+j)%pool.length], ms=fuSplit(p.it.meth); add(p,6,"💡",`جرّب أسلوب «${fuShort(ms[(ci+j)%ms.length],60)}» في «${fuShort(fuEl(p.it),60)}»`,"من أساليب التحسين في خطة المدرسة",null); } }
+  return R.sort((a,b)=>a.pri-b.pri).slice(0,7); }
+function fuWkPage(){ const ck=fuCurK(), R=fuWeekRecs(), D=FU.wr[ck]||{};
+  return `${fuHead(`توصيات الأسبوع لرفع مستوى تنفيذ خطة البناء والتحسين — الأسبوع ${fuWL(ck)} (${fuWH(ck)}هـ)`)}${fuBasic()}<h4>المهام المقترحة لهذا الأسبوع (من إجراءات الخطة وأساليبها وشواهدها ومواعيدها):</h4>
+  <table><tr><th style="width:5%">م</th><th>التوصية</th><th style="width:9%">المبادرة</th><th style="width:16%">المسؤول</th><th style="width:20%">المسوّغ</th><th style="width:9%">التنفيذ</th></tr>${R.map((r,i)=>`<tr><td class="d">${i+1}</td><td style="text-align:right">${esc(r.t)}</td><td>${esc(r.it?r.it.no||"—":"—")}</td><td>${esc(r.who)}</td><td style="font-size:12px">${esc(r.why)}</td><td>${D[r.id]?'<span class="st-ok">✅ تم</span>':"☐"}</td></tr>`).join("")||`<tr><td colspan="6">لا توجد توصيات لهذا الأسبوع.</td></tr>`}</table>${fuFoot()}`; }
+function fuUiWk(){ const ck=fuCurK(), R=fuWeekRecs(), D=FU.wr[ck]||{}, n=R.filter(r=>D[r.id]).length;
+  return `<div class="fu-wkh"><b>💡 توصيات الأسبوع ${esc(fuWL(ck))}</b><span class="${n===R.length&&R.length?"st-ok":""}">${n} من ${R.length} منفذة</span></div>
+  <p class="sub">مهام بسيطة منبثقة من خطة المدرسة المعتمدة لدى المشرف (إجراءاتها وأساليبها وشواهدها ومواعيدها) ومن حالة التنفيذ الفعلية. تتجدد تلقائياً كل أسبوع.</p>
+  <div class="fu-list">${R.map(r=>`<div class="fu-c fu-wr${D[r.id]?" done":""}" data-wid="${r.id}"><label class="fu-wt"><input type="checkbox" data-fwr="1"${D[r.id]?" checked":""}><span>${esc(r.t)}</span></label>
+    <div class="fu-m"><span>${r.ic} ${esc(r.why)}</span>${r.it?`<span>المبادرة ${esc(r.it.no||"")}</span>`:""}<span>👤 ${esc(r.who)}</span></div>
+    ${r.act==="add"&&r.it?`<div class="fu-a"><button class="btn sm" data-fua="add" data-id="${r.it.id}">➕ أدرجها في استمارة هذا الأسبوع</button></div>`:r.act==="kpi"?`<div class="fu-a"><button class="btn sm" data-fua="go" data-t="kpi">🎯 افتح أداة القياس</button></div>`:r.act==="notes"?`<div class="fu-a"><button class="btn sm" data-fua="go" data-t="notes">🧑‍🏫 توصيات المشرف</button></div>`:""}</div>`).join("")||`<div class="fu-empty">✅ لا توجد مهام معلّقة لهذا الأسبوع.</div>`}</div>`; }
+/* ===== واجهة الأثر ===== */
+function fuIndBox(I){ return `<div class="fu-ind"><div><b>${I.exe===null?"—":I.exe+"%"}</b><span>نسبة تقدم التنفيذ</span><small>${I.d?`${I.c} من ${I.d} موعداً مستحقاً — آلياً من الاستمارات`:"لم يحن أي موعد بعد"}</small></div><div><b>${I.imp===null?"—":I.imp+"%"}</b><span>نسبة تحقق الأثر</span><small>${I.meas?`${I.ach} من ${I.meas} ${I.meas>2&&I.meas<11?"مستهدفات مقيسة":"مستهدفاً مقيساً"}`:"لا توجد مستهدفات مقيسة بعد"} من ${I.tot}</small></div></div>`; }
+const fuV=(x,u)=>x===null?"—":x+(u||"");
+const fuNr=(n,m)=>m?(n===1?"بطاقة واحدة":n===2?"بطاقتان":n>=3&&n<=10?n+" بطاقات":n+" بطاقة"):(n===1?"استجابة واحدة":n===2?"استجابتان":n>=3&&n<=10?n+" استجابات":n+" استجابة");
+function fuSvBox(it,k){ const o=k.o, mp=k.mp, R=o.rs||{}, mn=mp.multi?3:5;
+  if(!o.sv_pre&&!o.sv_post) return `<div class="fu-sv"><p class="sub" style="margin:4px 0">📋 ${esc(mp.tn||"استبانة قياس")} — يعبئها: ${esc(mp.who||"المستفيدون")}. ${mp.multi?"بطاقة لكل زيارة أو حالة.":"مجهولة الهوية، أقل من دقيقة."} تُحسب النسبة من الاستجابات الإيجابية (4 و5 من 5).</p>
+    <label class="fu-f">العبارات (سطر لكل عبارة)<textarea class="in" rows="4" data-kf="qs">${esc(fuQs(it,o).join("\n"))}</textarea></label>
+    <div class="fu-a"><button class="btn sm pri" data-fua="svmk" data-ph="pre">📋 أنشئ رابط القياس القبلي</button>${k.needPre?"":`<button class="btn sm" data-fua="svmk" data-ph="post">أو قياس بعدي فقط</button>`}</div></div>`;
+  const row=(ph,l)=>{ const t=o["sv_"+ph]; if(!t) return ""; const z=R[ph]||{n:0}; const u=fuSvUrl(t);
+    return `<div class="fu-svr"><b>${l}</b><span>${z.n?fuNr(z.n,mp.multi):"لا ردود بعد"}${z.pos!=null?` — إيجابية ${z.pos}%`:""}${(z.n||0)<mn?` <small>(الحد الأدنى ${mn})</small>`:""}${ph==="pre"&&o.sv_post?" <small>🔒 مغلق</small>":""}</span>
+     ${ph==="pre"&&o.sv_post?"":`<div class="fu-a"><button class="btn sm" data-fua="svcp" data-u="${esc(u)}">📋 نسخ الرابط</button><button class="btn sm" data-fua="svwa" data-u="${esc(u)}" data-n="${esc(mp.tn||"استبانة")}">💬 واتساب</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">فتح</a></div>`}</div>`; };
+  return `<div class="fu-sv">${row("pre","القياس القبلي")}${row("post","القياس البعدي")}<div class="fu-a">${o.sv_pre&&!o.sv_post?`<button class="btn sm pri" data-fua="svmk" data-ph="post">⏭️ أغلق القبلي وابدأ البعدي</button>`:""}<button class="btn sm ghost" data-fua="svpull">🔄 تحديث النتائج</button></div></div>`; }
+function fuKpiCard(it,A){ const k=fuKpi(it,A), kk=fuK(it), mp=k.mp, o=k.o, sel=(v,c)=>v===c?" selected":"";
+  const kinds=[...(mp.k==="auto"?[["auto","آلي من الاستمارات"]]:[]),["cnt","عدد من عدد ← نسبة"],["sv","استبانة أو بطاقة ملاحظة برابط"],["num","عدد مطلق"],["m","نسبة جاهزة من مصدر آخر"]];
+  let body="";
+  if(k.kind==="auto") body=`<div class="fu-auto">📊 <b data-live="post">${fuV(k.post,"%")}</b> <small>${esc(k.from||k.wait)}</small></div>`;
+  else if(k.kind==="cnt"){ const r=(ph,l)=>`<div class="fu-cnt"><span>${l}</span><input class="in" data-kf="${ph}A" inputmode="decimal" value="${esc(o[ph+"A"]??"")}" placeholder="المحقق"><i>من</i><input class="in" data-kf="${ph}N" inputmode="decimal" value="${esc(o[ph+"N"]??"")}" placeholder="الإجمالي"><b data-live="${ph}">${fuV(k[ph],"%")}</b></div>`;
+    body=`<div class="sub fu-fx">📐 النسبة = ${esc(mp.a||"العدد المحقق")} ÷ ${esc(mp.n||"الإجمالي")}</div>${r("pre","القبلي")}${r("post","البعدي")}<label class="fu-f">أداة/سجل القياس (يظهر للمشرف)<input class="in" data-kf="from" value="${esc(o.from||"")}" placeholder="مثال: اختبار تشخيصي، سجل البلاغات، قائمة تحقق"></label>`; }
+  else if(k.kind==="sv") body=fuSvBox(it,k);
+  else if(k.kind==="num") body=`<div class="fu-g"><label class="fu-f">${esc(mp.a||"العدد المتحقق")}<input class="in" data-kf="post" inputmode="decimal" value="${esc(o.post??"")}"></label><label class="fu-f">الدليل (يظهر للمشرف)<input class="in" data-kf="from" value="${esc(o.from||"")}" placeholder="مثال: ملف الممارسات، تقرير النقل"></label></div>`;
+  else body=`<div class="fu-g"><label class="fu-f">القبلي %<input class="in" data-kf="pre" inputmode="decimal" value="${esc(o.pre??"")}"></label><label class="fu-f">البعدي %<input class="in" data-kf="post" inputmode="decimal" value="${esc(o.post??"")}"></label><label class="fu-f">الاتجاه المرغوب<select class="in" data-kf="dir"><option value="1"${sel(String(o.dir||1),"1")}>ارتفاع</option><option value="-1"${sel(String(o.dir||1),"-1")}>انخفاض (غياب، تأخر…)</option></select></label></div><label class="fu-f">مصدر الرقم (إلزامي ليقبله المشرف)<input class="in" data-kf="from" value="${esc(o.from||"")}" placeholder="مثال: نظام نور — تقرير الغياب الشهري"></label>`;
+  const ext=mp.ext?fuExt():[];
+  return `<div class="fu-c" data-kk="${esc(kk)}"><div class="fu-h"><b>${esc(it.no||"—")}</b><span>${esc(fuShort(fuEl(it),80))}</span>${fuResEm(k)}</div>
+   <div class="fu-g"><label class="fu-f">أداة القياس<select class="in" data-kf="kind">${kinds.map(([v,l])=>`<option value="${v}"${sel(k.kind,v)}>${l}</option>`).join("")}</select></label><label class="fu-f">نوع المستهدف<select class="in" data-kf="mode"><option value="abs"${sel(k.mode,"abs")}>بلوغ نسبة</option><option value="delta"${sel(k.mode,"delta")}>زيادة بمقدار (نقطة)</option><option value="num"${sel(k.mode,"num")}>بلوغ عدد</option></select></label><label class="fu-f">المستهدف<input class="in" data-kf="tv" inputmode="decimal" value="${esc(fuHas(o.tv)?o.tv:(k.tv??""))}" placeholder="${k.tv===null?"تحسّن عن القبلي":""}"></label></div>
+   <label class="fu-f">مؤشر القياس<input class="in" data-kf="ind" value="${esc(k.ind)}"></label>${k.clause?`<div class="sub fu-fx">من الخطة: ${esc(fuShort(k.clause,140))}</div>`:""}
+   ${body}${ext.length?`<div class="fu-ext">📈 مؤشر خارجي مساند من ملف الإنجاز: ${ext.map(x=>`${esc(x.n)} ${x.y0}هـ ← ${x.y1}هـ: ${x.a} ← ${x.b} (${x.d>0?"+":""}${x.d})`).join(" · ")}</div>`:""}
+   <small class="fu-src" data-live="src">${k.from?"المصدر: "+esc(k.from):esc(k.wait||"")}</small></div>`; }
+function fuResEm(k){ return `<em class="${k.res===true?"st-ok":k.res===false?"st-mid":""}" data-live="res">${k.res===true?"✅ تحقق":k.res===false?"⏳ لم يتحقق بعد":"بانتظار القياس"}</em>`; }
+function fuUiKpi(){ fuSvPull(); const A=fuAll(), caps=fuCaps();
+  return `${fuIndBox(fuInd(A))}${caps.length?`<div class="fu-c fu-cap"><b>📥 أرقام أثر ملتقطة من استماراتك — اعتمدها بضغطة</b>${caps.slice(0,8).map(c=>`<div class="fu-capr" data-cid="${esc(c.id)}"><span>المبادرة ${esc(c.it.no||"")}: «${esc(fuShort(c.l,90))}» ← ${c.pre!=null?`قبلي ${c.pre}%، `:""}بعدي ${c.post}% <small>(${esc(fuWL(c.k))})</small></span><div class="fu-a"><button class="btn sm pri" data-fua="capok">✓ اعتمد</button><button class="btn sm ghost" data-fua="capno">تجاهل</button></div></div>`).join("")}</div>`:""}
+  <p class="sub">لكل مبادرة أداة قياس مقترحة من مؤشرها في الخطة؛ غيّرها متى شئت. لا يُحتسب رقم بلا مصدر، ويظهر مصدر كل رقم في تقرير المشرف.</p>
+  <div class="fu-list">${A.map(p=>fuKpiCard(p.it,A)).join("")}</div>`; }
+function fuKpiLive(kc){ const it=SCHOOL.items.find(x=>fuK(x)===kc.dataset.kk); if(!it) return; const k=fuKpi(it), q=s=>kc.querySelector(`[data-live="${s}"]`);
+  const em=q("res"); if(em) em.outerHTML=fuResEm(k); ["pre","post"].forEach(ph=>{ const e=q(ph); if(e) e.textContent=fuV(k[ph],k.unit); }); const s=q("src"); if(s) s.textContent=k.from?"المصدر: "+k.from:(k.wait||"");
+  const ib=$("#fuBody .fu-ind"); if(ib) ib.outerHTML=fuIndBox(fuInd()); }
+/* صفحة الأثر في تقرير المشرف: المؤشران المنفصلان + مصدر كل رقم */
+function fuKpiPage(A,word){ A=A||fuAll(); const I=fuInd(A), rows=A.map(p=>({p,k:fuKpi(p.it,A)}));
+  const res=x=>x.k.res===true?'<span class="st-ok">✅ تحقق</span>':x.k.res===false?'<span class="st-mid">⏳ لم يتحقق بعد</span>':'<span style="color:#8a9480">بانتظار القياس</span>';
+  const tg=x=>x.k.tv===null?(x.k.pre!==null?"تحسّن عن القبلي":"—"):x.k.mode==="delta"?`+${x.k.tv} نقطة`:x.k.mode==="num"?`${x.k.tv}`:`${x.k.tv}%`;
+  const tiles=[[fuV(I.exe,"%"),"نسبة تقدم التنفيذ",I.d?`${I.c} من ${I.d} موعداً مستحقاً`:"—"],[fuV(I.imp,"%"),"نسبة تحقق الأثر",I.meas?`${I.ach} من ${I.meas} مستهدفات مقيسة`:"لم يكتمل قياس بعد"],[`${I.meas} / ${I.tot}`,"مبادرات اكتمل قياسها",""]];
+  const kp=word?`<table><tr>${tiles.map(x=>`<td style="text-align:center"><b style="font-size:18pt;color:#3f7d17">${x[0]}</b><br>${x[1]}<br><small>${x[2]}</small></td>`).join("")}</tr></table>`:`<div class="kp">${tiles.map(x=>`<div><b>${x[0]}</b><span>${x[1]}${x[2]?`<br><small>${x[2]}</small>`:""}</span></div>`).join("")}</div>`;
+  const ext=fuExt().filter(x=>x.d>=0);
+  return `${fuHead("قياس أثر مبادرات خطة التحسين مقارنةً بالمستهدف")}<h4>ثالثاً: مؤشرا التنفيذ والأثر:</h4>${kp}<h4>الأثر مقابل المستهدف التشغيلي:</h4><table><tr><th>م</th><th>المبادرة</th><th>مؤشر القياس</th><th>المستهدف</th><th>القبلي</th><th>البعدي</th><th>التغيّر</th><th>مصدر القياس</th><th>النتيجة</th></tr>${rows.map(x=>`<tr><td class="d">${esc(x.p.it.no||"—")}</td><td style="text-align:right">${esc(fuShort(fuEl(x.p.it),46))}</td><td style="text-align:right;font-size:12px">${esc(fuShort(x.k.ind,95))}</td><td>${tg(x)}</td><td>${fuV(x.k.pre,x.k.unit)}</td><td>${fuV(x.k.post,x.k.unit)}</td><td>${x.k.diff===null?"—":(x.k.diff>0?"+":"")+x.k.diff}</td><td style="text-align:right;font-size:11.5px">${esc(fuShort(x.k.from,85))||"—"}</td><td>${res(x)}</td></tr>`).join("")}</table>
+  ${ext.length?`<p style="font-weight:700;margin:6px 0">مؤشر خارجي مساند: ${ext.map(x=>`${esc(x.n)} ${x.y0}هـ ← ${x.y1}هـ: ${x.a} ← ${x.b}`).join(" · ")}</p>`:""}
+  <p class="fu-n">نسبة تقدم التنفيذ = المواعيد المستحقة المنفذة ÷ المواعيد المستحقة حتى تاريخه. نسبة تحقق الأثر = المستهدفات المتحققة ÷ المستهدفات التي اكتمل قياسها، من مصادرها المذكورة فقط.</p>`; }
+window.IPF_FU={caps:()=>fuCaps(),recs:()=>fuWeekRecs(),kpi:no=>{ const it=SCHOOL.items.find(x=>fuK(x)===no); return it?fuKpi(it):null; },ind:()=>fuInd()};
+/* أحداث */
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-fua]"); if(!b||!b.closest("#ovFU")) return; const a=b.dataset.fua;
+  if(a==="svmk"){ const kk=b.closest("[data-kk]").dataset.kk; return fuSvMake(kk,b.dataset.ph); }
+  if(a==="svpull"){ FU_SVT=0; const ok=await fuSvPull(true); fuDraw(); toast(ok?"🔄 حُدّثت النتائج":"تعذّر التحديث — تحقق من الاتصال وتسجيل الدخول",3000); return; }
+  if(a==="svcp"){ try{ await navigator.clipboard.writeText(b.dataset.u); toast("📋 نُسخ الرابط"); }catch(er){ prompt("انسخ الرابط:",b.dataset.u); } return; }
+  if(a==="svwa"){ window.open("https://wa.me/?text="+encodeURIComponent(`${b.dataset.n} — ${ST.school||""}\n${b.dataset.u}`),"_blank"); return; }
+  if(a==="capok"||a==="capno"){ const id=b.closest("[data-cid]").dataset.cid, c=fuCaps().find(x=>x.id===id); FU.capD[id]=a==="capok"?"ok":"no";
+    if(c&&a==="capok"){ const o=FU.kpi[fuK(c.it)]=FU.kpi[fuK(c.it)]||{}; o.kind="m"; if(c.pre!=null) o.pre=c.pre; o.post=c.post; o.from=`ما وُثّق في استمارة الأسبوع ${fuWL(c.k)}: «${fuShort(c.l,70)}»`; toast(`✓ اعتُمد رقم الأثر للمبادرة ${c.it.no||""}`); }
+    fuSave(); fuDraw(); return; }
+  if(a==="go"){ FU_TAB=b.dataset.t; fuDraw(); return; } });
+document.addEventListener("change",e=>{ const el=e.target; if(!el.dataset||!el.dataset.fwr||!el.closest("#ovFU")) return; const id=el.closest("[data-wid]").dataset.wid, ck=fuCurK(); FU.wr[ck]=FU.wr[ck]||{}; if(el.checked) FU.wr[ck][id]=1; else delete FU.wr[ck][id]; fuSave(); fuDraw(); });
 
 })();
 </script>

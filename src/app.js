@@ -128,7 +128,9 @@ function planBridge() {
   try {
     const ex = (S.days || []).filter(d => d && d.g).map(d => ({ g: d.g, s: [...new Set((d.p || []).flatMap(p => Object.values(p.s || {})).map(x => String(x || '').trim()).filter(Boolean))].slice(0, 6) }));
     const act = {}; if (typeof actWeeks === 'function') [1, 2].forEach(s => { act[s] = (actWeeks(s) || []).map(w => ({ a: w.a, p: (w.p || []).slice(0, 6) })); });
-    localStorage.setItem('balat-plan-bridge', JSON.stringify({ at: Date.now(), ex, act, com: (S.com || []).length, tch: (S.ta ? new Set(S.ta.map(x => x.t)).size : 0) }));
+    const po = S.port && S.port.out, oy = o => { if (!o || !o.y) return null; const ys = Object.keys(o.y).filter(y => o.y[y] !== '' && o.y[y] != null && !isNaN(+o.y[y])).map(Number).sort((a, b) => a - b); return ys.length > 1 ? { ys, v: ys.map(y => +o.y[y]) } : null; };
+    const out = po ? { t: oy(po.t), q: oy(po.q) } : null;
+    localStorage.setItem('balat-plan-bridge', JSON.stringify({ at: Date.now(), ex, act, out, com: (S.com || []).length, tch: (S.ta ? new Set(S.ta.map(x => x.t)).size : 0) }));
   } catch (e) { }
 }
 function setSaved(ok) { LOCAL_OK = ok; syncBadge(); }
