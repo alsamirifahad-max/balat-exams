@@ -572,6 +572,7 @@ textarea.el{min-height:50px}
 .ep-g figure{margin:0;display:flex;flex-direction:column;border:1px solid #dfe8dc;border-radius:12px;overflow:hidden;min-height:0}.ep-g figure>div{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#f6f8f5;overflow:hidden}.ep-g img{display:block}
 .ep-g figcaption{padding:6px 10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}.ep-g figcaption small{color:#777;font-weight:500}
 .ep-ft{text-align:center;color:#888;font-size:11px;padding-top:8px}
+.pdoms .pmiss{border:1.5px dashed #65a30d;background:#f7fee7;color:#3f6212;border-radius:999px;padding:6px 12px;font:inherit;font-size:.86em;cursor:pointer;text-align:right;max-width:100%}.pdoms .pmiss0{opacity:.55}
 </style>
 </head>
 <body>
@@ -3565,13 +3566,46 @@ const PASTE_RULES=[
 function pasteRule(l){ const t=" "+norm(l)+" "; for(const r of PASTE_RULES) if(r[1].test(t)) return r; return null; }
 function pasteDomain(l){ const r=pasteRule(l); return r?r[0]:null; }
 function pasteWhy(l){ const r=pasteRule(l); return r?"🎓 "+r[2]:null; }
+/* ⚖️ توزيع متوازن على المجالات الخمسة: لكل سطر درجة مواءمة مع كل مجال (قاعدة صريحة 3، قاعدة أخرى للمجال 2، مكتبة الخطة 2، تلميح لفظي 1)،
+   ثم تعيين أمثل يغطي أكبر عدد من المجالات الخمسة دون وضع سطر في مجال لا صلة له به، والباقي للأنسب مع موازنة الأعداد */
+const PASTE_SOFT={"نواتج التعلم":[/طلاب|الطلاب|مهار|قراء|كتاب|رياضيات|علوم|علمي|ذكاء|اصطناعي|سيبراني|تقني|برمج|استكشاف|مستوي|تعلم/,"مهارات وتعلّم الطلاب"],
+  "التدريس":[/حصص|حص[ةه]|صف|تدريس|درس|دروس|منهج|معلم|زيار|لغ[ةه]|عربي[ةه]|قران|قرآن|رياضيات|علوم|ماد[ةه]|مقرر/,"ممارسات صفية"],
+  "التطوير المهني":[/معلمين|المعلمين|منسوب|زيار|رخص|تطوير|مهني|خبر|كفاء|تدريب|استبان|خط[ةه]|تقويم|جود[ةه]|تميز/,"تطوير المنسوبين"],
+  "التوجيه الطلابي":[/انضباط|التزام|سلوك|قيم|زي|غياب|اسر|اولياء|توعي|مبادر|عز|هوي[ةه]|انتماء|نفسي|صحي/,"قيم وانضباط وتوجيه"],
+  "النشاط الطلابي":[/نشاط|انشط|مبادر|تطوع|اذاع|فعالي|مسابق|نادي|احتفال|معرض|فضاء|ذكاء|رحل/,"نشاط ومبادرات طلابية"]};
+function pasteAff(l){ const t=" "+norm(l)+" ", A={}, W={}; CORE_DOMS.forEach(d=>{A[d]=0;W[d]=null;});
+  const r0=pasteRule(l); if(r0&&A[r0[0]]!=null){ A[r0[0]]=3; W[r0[0]]="🎓 "+r0[2]; }
+  PASTE_RULES.forEach(r=>{ if(A[r[0]]!=null&&A[r[0]]<2&&r[1].test(t)){ A[r[0]]=2; W[r[0]]=W[r[0]]||"🎓 "+r[2]; } });
+  try{ rankEntries(l,null).slice(0,12).forEach(x=>{ if(x.score>=4&&A[x.e.d]!=null&&A[x.e.d]<2){ A[x.e.d]=2; W[x.e.d]=W[x.e.d]||x.e.t; } }); }catch(e){}
+  DOM_HINTS.forEach(([d,ks])=>{ if(A[d]!=null&&A[d]<1&&ks.some(k=>t.includes(k))){ A[d]=1; W[d]=W[d]||PASTE_SOFT[d][1]; } });
+  CORE_DOMS.forEach(d=>{ if(A[d]<1&&PASTE_SOFT[d][0].test(t)){ A[d]=1; W[d]=W[d]||PASTE_SOFT[d][1]; } });
+  return {A,W}; }
+function pasteBalance(lines){
+  const F=lines.map(pasteAff), n=lines.length, K=CORE_DOMS.length, B=2, full=(1<<K)-1;
+  /* المرحلة ١: برمجة ديناميكية — كل مجال يأخذ سطراً واحداً على الأكثر بمواءمة ≥1، لتعظيم (المواءمة + مكافأة التغطية) */
+  const NEG=-1e9, dp=Array.from({length:n+1},()=>new Array(full+1).fill(NEG)), ch=Array.from({length:n+1},()=>new Array(full+1).fill(-1)); dp[0][0]=0;
+  for(let i=0;i<n;i++) for(let m=0;m<=full;m++){ if(dp[i][m]===NEG) continue;
+    if(dp[i][m]>dp[i+1][m]){ dp[i+1][m]=dp[i][m]; ch[i+1][m]=-1; }
+    for(let k=0;k<K;k++){ if(m&(1<<k)) continue; const a=F[i].A[CORE_DOMS[k]]; if(a<1) continue; const v=dp[i][m]+a+B, m2=m|(1<<k); if(v>dp[i+1][m2]){ dp[i+1][m2]=v; ch[i+1][m2]=k; } } }
+  let bm=0; for(let m=0;m<=full;m++) if(dp[n][m]>dp[n][bm]) bm=m;
+  const D=new Array(n).fill(null); for(let i=n,m=bm;i>0;i--){ const k=ch[i][m]; if(k>=0){ D[i-1]=CORE_DOMS[k]; m&=~(1<<k); } }
+  /* المرحلة ٢: البقية للأنسب، ومع التساوي للمجال الأقل عدداً */
+  const cnt={}; CORE_DOMS.forEach(d=>cnt[d]=0); D.forEach(d=>{ if(d) cnt[d]++; });
+  for(let i=0;i<n;i++){ if(D[i]) continue; const best=CORE_DOMS.slice().sort((a,b)=>(F[i].A[b]-F[i].A[a])||(cnt[a]-cnt[b]))[0]; D[i]=F[i].A[best]>0?best:null; if(D[i]) cnt[D[i]]++; }
+  return D.map((d,i)=>d?{d,t:F[i].W[d]||null,a:F[i].A[d]}:null); }
+/* مجال بلا عنصر مناسب: لا يُحشر فيه عنصر غريب — بل يُقترح عنصر من مكتبة الخطة مواءم لما لصقته */
+function pasteSuggest(d){ const txt=PASTE.map(p=>p.l).join(" "), have=new Set(PASTE.map(p=>norm(p.l)));
+  let L=[]; try{ L=rankEntries(txt,d).filter(x=>x.e.d===d).map(x=>x.e); }catch(e){}
+  const all=KB.filter(e=>e.d===d).sort((a,b)=>(b.w||1)-(a.w||1)); for(const e of [...L,...all]){ const t=String(e.t||"").trim(); if(t&&!have.has(norm(t))) return t; } return null; }
 function analyzePaste(manual){
   const lines=$("#pasteTx").value.split(/\n/).map(cleanEl).filter(x=>x.length>1);
   if(!lines.length){ $(".pastedlg").classList.remove("has"); $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="لم يُكتب شيء بعد"; if(manual) toast("الصق العناصر أولاً"); return; }
   /* اللصق مُقنَّن: كل سطر يبقى بنصه كما لُصق تماماً (لا يُستبدل بصياغة الخطة ولا يُضاف غيره)، ويُوزَّع على أحد المجالات الخمسة الأساسية */
-  PASTE=lines.map(l=>{ const rd=pasteDomain(l); if(rd) return {l,d:rd,t:pasteWhy(l)};
-    const si=schoolItemFor(l,null); if(si&&CORE_DOMS.includes(rowDomain(si))) return {l,d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")};
+  const BAL=pasteBalance(lines);
+  PASTE=lines.map((l,i)=>{ const si=schoolItemFor(l,null); if(si&&CORE_DOMS.includes(rowDomain(si))) return {l,d:rowDomain(si),t:"🏫 مبادرة "+(si.no||"")};
     const ue=userEntryFor(l,null); if(ue&&CORE_DOMS.includes(ue.d)) return {l,d:ue.d,t:"📁 "+ue.src};
+    const b=BAL[i]; if(b) return {l,d:b.d,t:b.t||null};
+    const rd=pasteDomain(l); if(rd) return {l,d:rd,t:pasteWhy(l)};
     const c=classify(l); return {l,d:CORE_DOMS.includes(c.d)?c.d:"التوجيه الطلابي",t:c.t||null}; });
   drawPaste();
   $("#pasteRes").classList.remove("hide");
@@ -3582,10 +3616,12 @@ function drawPaste(){
   const by={}; PASTE.forEach(p=>by[p.d]=(by[p.d]||0)+1);
   { const n=PASTE.length, m=Object.keys(by).length, E=n===1?"عنصر واحد":n===2?"عنصران":n<=10?n+" عناصر":n+" عنصراً", D=m===1?"مجال واحد":m===2?"مجالين":m+" مجالات"; $("#pasteCt").textContent=`✓ ${E} — ستوزَّع على ${D}`; }
   let el=$("#pdoms"); if(!el){ el=document.createElement("div"); el.id="pdoms"; el.className="pdoms"; $("#pasteList").before(el); }
-  el.innerHTML=Object.entries(by).map(([d,n])=>`<span>${esc(d)} · ${n}</span>`).join(""); { const w=document.querySelector(".pdoms-w"); if(w&&el.parentNode!==w) w.appendChild(el); }
+  const miss=CORE_DOMS.filter(d=>!by[d]);
+  el.innerHTML=CORE_DOMS.filter(d=>by[d]).concat(Object.keys(by).filter(d=>!CORE_DOMS.includes(d))).map(d=>`<span>${esc(d)} · ${by[d]}</span>`).join("")+miss.map(d=>{ const sg=pasteSuggest(d); return sg?`<button type="button" class="pmiss" data-sg="${esc(d)}" data-t="${esc(sg)}" title="لا يوجد بين ما لصقته عنصر يناسب هذا المجال — أضف المقترح">＋ ${esc(d)}: ${esc(sg)}</button>`:`<span class="pmiss0">${esc(d)} · 0</span>`; }).join(""); { const w=document.querySelector(".pdoms-w"); if(w&&el.parentNode!==w) w.appendChild(el); }
   $("#bApplyPaste").disabled=!PASTE.length;
 }
 $("#bAnalyze").onclick=()=>analyzePaste(true);
+document.addEventListener("click",e=>{ const b=e.target.closest(".pmiss"); if(!b) return; PASTE.push({l:b.dataset.t,d:b.dataset.sg,t:"💡 مقترح لتغطية المجال"}); drawPaste(); toast("أُضيف عنصر لمجال "+b.dataset.sg); });
 let pasteT; $("#pasteTx").addEventListener("input",()=>{ clearTimeout(pasteT); pasteT=setTimeout(()=>analyzePaste(false),450); });
 $("#pasteTx").addEventListener("paste",()=>{ clearTimeout(pasteT); pasteT=setTimeout(()=>analyzePaste(false),80); });
 $("#pasteList").addEventListener("click",e=>{ const x=e.target.closest("[data-rm]"); if(!x) return; PASTE.splice(+x.dataset.rm,1); if(!PASTE.length){ $("#pasteRes").classList.add("hide"); $("#pasteCt").textContent="استُبعدت كل الأسطر"; } else drawPaste(); });
