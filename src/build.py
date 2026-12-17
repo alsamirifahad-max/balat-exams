@@ -61,6 +61,12 @@ _pp = d.parent / 'site' / 'plan' / 'index.html'; _ph = _pp.read_text(encoding='u
 _vx = (d / 'vxui.js').read_text(encoding='utf-8')
 _ph2 = _re.sub(r'/\*VXUI\*/.*?/\*/VXUI\*/', lambda m: '/*VXUI*/\n' + _vx + '\n/*/VXUI*/', _ph, flags=_re.S)
 if _ph2 != _ph: _pp.write_text(_ph2, encoding='utf-8')
+# بصمة نسخة الاستمارة: تتغير تلقائياً مع أي تعديل فيها — تُظهر شريط «يتوفر تحديث» للصفحات المفتوحة
+_ph3 = _pp.read_text(encoding='utf-8'); _blank = _re.sub(r'<meta name="pv" content="[^"]*">', '<meta name="pv" content="">', _ph3)
+import hashlib as _hl0
+_pv = _hl0.sha1(_blank.encode('utf-8')).hexdigest()[:12]
+_ph4 = _blank.replace('<meta name="pv" content="">', '<meta name="pv" content="' + _pv + '">', 1)
+if _ph4 != _ph3: _pp.write_text(_ph4, encoding='utf-8')
 
 # عامل الخدمة للعمل بدون إنترنت
 import json as _j
