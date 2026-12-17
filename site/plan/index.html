@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" style="--acc: var(--c-sch);"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="pv" content="9004d353d1b5">
+<meta name="pv" content="370e4bb3a3c3">
 <title>مُنشئ استمارة تنفيذ خطة التحسين (2) – 1448هـ</title>
 <script>
 /* صحة المنصة: رصد ذاتي مجهول الهوية للأخطاء والاستخدام في الاستمارة */
@@ -5534,6 +5534,24 @@ const fuSrcDot=x=>x.star?"⭐":x.src.has("sup")?"🔵":x.src.has("sch")?"🟢":"
       const b=document.createElement("div"); b.className="upd-bar"; b.innerHTML='<span>✨ يتوفر تحديث جديد للاستمارة</span><button type="button">تحديث الآن</button><button type="button" class="x" aria-label="لاحقاً">✕</button>';
       b.querySelector("button").onclick=()=>{ try{ save(); }catch(e){} location.reload(); }; b.querySelector(".x").onclick=()=>b.remove(); document.body.appendChild(b); }catch(e){} }
   setTimeout(chk,4000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); }); setInterval(chk,10*60000); })();
+
+/* ===== المجالات الخمسة دائماً (حسب توجيه المشرف): نواتج التعلم · التدريس · التوجيه الطلابي · النشاط الطلابي · التطوير المهني =====
+   كل استمارة تشمل المجالات الخمسة؛ المجال الفارغ يُكمَّل آلياً من مبادرة الخطة الأنسب له هذا الأسبوع (المستحقة ← المتأخرة ← الأقل تنفيذاً) */
+function fiveMissing(){ return CORE_DOMS.filter(d=>!ROWS.some(r=>r.d===d&&String(r.el||"").trim())); }
+function fivePick(d){ const its=SCHOOL.items.filter(it=>it.on!==false&&rowDomain(it)===d); if(!its.length) return null; const k=key(); let A=null; try{ A=fuAll(); }catch(e){}
+  const st=it=>{ const p=A&&A.find(x=>x.it===it); return p||{st:"soon",m:{weeks:new Set()},due:[]}; }, due=new Set((typeof schoolDueThisWeek==="function"?schoolDueThisWeek(k):[]));
+  const sc=it=>{ const p=st(it); return (due.has(it)?100:0)+(p.st==="late"?60:p.st==="none"?50:p.st==="run"?20:0)-p.m.weeks.size*3; };
+  return its.slice().sort((a,b)=>sc(b)-sc(a))[0]; }
+function fiveFill(quiet){ if(!SCHOOL.items.length) return 0; const miss=fiveMissing(); let n=0;
+  miss.forEach(d=>{ const it=fivePick(d); if(!it) return; let i=ROWS.findIndex(r=>r.d===d); if(i<0){ ROWS.push(newRow(d)); i=ROWS.length-1; } const ls=splitLines(ROWS[i].el||""), l=schoolElLine(it); if(!ls.includes(l)) ls.push(l); ROWS[i].el=ls.join("\n"); ROWS[i].man={}; regenRow(i); n++; });
+  ROWS.sort((a,b)=>{ const x=CORE_DOMS.indexOf(a.d), y=CORE_DOMS.indexOf(b.d); return (x<0?99:x)-(y<0?99:y); });
+  if(n){ try{ polishRows(ROWS); finishFill(); }catch(e){} renderRows(); renderPrev(); save(); if(!quiet) toast(`✓ اكتملت المجالات الخمسة — أُضيف ${n===1?"مجال واحد":n===2?"مجالان":n+" مجالات"} من خطة المدرسة`); }
+  return n; }
+{ const _s2=$("#bSmart").onclick; $("#bSmart").onclick=e=>{ _s2(e); setTimeout(()=>{ const n=fiveFill(true); if(n) toast(`✓ اكتملت المجالات الخمسة — أُكمل ${n===1?"مجال":n===2?"مجالان":n+" مجالات"} من خطة المدرسة حسب الأولوية`,3500); },120); }; }
+{ const _sc=supChecks; supChecks=function(){ const out=_sc.apply(this,arguments); if(ROWS.some(r=>String(r.el||"").trim())&&SCHOOL.items.length){ const m=fiveMissing(); if(m.length) out.unshift({i:-1,lv:"bad",fx:"five",msg:`المجالات الخمسة غير مكتملة — ينقص: ${m.join("، ")}.`}); } return out; };
+  const _sf=supFix; supFix=function(){ const n=fiveFill(true); return n+_sf.apply(this,arguments); }; }
+
+{ const _ap=applyPaste; applyPaste=function(){ const r=_ap.apply(this,arguments); setTimeout(()=>{ const m=fiveMissing(), n=fiveFill(true); if(n) toast(`✓ وُزّع ما لصقته، وأُكمل ${m.length===1?"مجال «"+m[0]+"»":"مجالات: "+m.join("، ")} من خطة المدرسة لتكتمل المجالات الخمسة`,4500); },150); return r; }; }
 
 })();
 </script>
