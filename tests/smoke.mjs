@@ -1,4 +1,4 @@
-// فحص آلي شامل سريع — يُشغَّل محلياً:  node tests/smoke.mjs   (يتطلب: npm i -D playwright && npx playwright install chromium)
+// فحص آلي شامل سريع — يُشغَّل محلياً:  node tests/smoke.mjs   (وللاستمارة بالتفصيل: node tests/plan.mjs)   (يتطلب: npm i -D playwright && npx playwright install chromium)
 // يفتح المنصة (الملفين) والاستمارة بخادم ثابت محلي، ويتحقق من: عدم وجود أخطاء برمجية، بناء كل النماذج دون فراغ أو نص معطوب،
 // تعبئة أسابيع الخطة آلياً كاملة، وتوليد التقرير الفصلي والسنوي. لا يعتمد على أي بيانات خاصة.
 import { chromium } from 'playwright';

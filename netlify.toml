@@ -25,3 +25,13 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/plan/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/plan/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
