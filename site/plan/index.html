@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" style="--acc: var(--c-sch);"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="pv" content="da9c2a72442f">
+<meta name="pv" content="a045583969c4">
 <title>مُنشئ استمارة تنفيذ خطة التحسين (2) – 1448هـ</title>
 <script>
 /* صحة المنصة: رصد ذاتي مجهول الهوية للأخطاء والاستخدام في الاستمارة */
@@ -603,6 +603,9 @@ body:has(.ov.on) #vxFab{display:none}
 .mbar #mExport.gd-dup{opacity:0;pointer-events:none;transform:scale(.9);transition:.2s}
 .toast .tundo{border:0;background:#fff;color:#1f3d0c;border-radius:9px;padding:5px 10px;margin-inline-start:8px;font:inherit;font-weight:800;cursor:pointer}
 @media (max-width:640px){.btn.sm{min-height:38px;padding:7px 12px}.row textarea.f{max-height:11.5em;overflow:auto}.row textarea.f:focus{max-height:none}.sub{color:#56604f}.toast{bottom:calc(92px + env(safe-area-inset-bottom));font-size:14px;padding:9px 14px;width:max-content;max-width:calc(100vw - 28px);line-height:1.7}}
+.deepbar{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:13px 14px;border:1px solid #dfe6d6;border-radius:16px;background:#fff;font:inherit;text-align:right;cursor:pointer;box-shadow:0 2px 10px -6px #0002;min-height:56px}
+.deepbar .db-i{font-size:20px;width:38px;height:38px;border-radius:12px;background:#eef6e3;display:grid;place-items:center;flex:none}.deepbar .db-t{flex:1;display:flex;flex-direction:column;gap:2px}.deepbar b{font-size:15px;color:#1f3d0c}.deepbar small{color:#56604f;font-size:12.5px;line-height:1.6}.deepbar .db-c{font-size:16px;color:#3f6212;font-weight:800}
+body.deep-off #compass,body.deep-off .tools,body.deep-off #vEdit,body.deep-off #vPrev{display:none!important}
 .fu-wkh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fu-wkh b{font-size:1.1em}.fu-wkh span{background:#f3f6ef;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85em}.fu-wt{display:flex;gap:10px;align-items:flex-start;font-weight:700;line-height:1.7;cursor:pointer}.fu-wt input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:#54A021}.fu-wr.done{background:#f3f9ec;border-color:#bfe3a8}.fu-wr.done .fu-wt span{text-decoration:line-through;color:#6b7a60}
 .fu-d{color:#3f6212;font-weight:700}.fu-empty{text-align:center;padding:24px 10px;color:#4b5a40;background:#f6f9f2;border-radius:14px;line-height:1.9}.fu-link{display:flex;gap:6px;margin:8px 0}.fu-link .in{flex:1;direction:ltr;font-size:.8em}
 .st-ok{color:#2f7d17}.st-mid{color:#a16207}.st-no{color:#b91c1c}.st-soon{color:#6b7280}.sheet.rep .st-soon{color:#6b7280}.sheet.rep .fu-n{font-size:12px;color:#5b6652;margin:4px 0}.sheet.rep small{font-size:11px}
@@ -680,6 +683,7 @@ body:has(.ov.on) #vxFab{display:none}
   </section>
   </details>
 
+  <button type="button" class="deepbar" id="deepBar" aria-expanded="false"><span class="db-i">✍️</span><span class="db-t"><b>الاستمارة التفصيلية</b><small class="db-s">التعديل سطراً بسطر · بوصلة الأسبوع · المعاينة الكاملة</small></span><span class="db-c">▾</span></button>
   <section class="card compass min" id="compass" style="--ph: #c0392b;"><div class="cp-h"><div style="flex:1;min-width:240px"><div class="cp-t">🧭 بوصلة الأسبوع 12 · <span class="ph" style="background:#c0392b">قبل إجازة الخريف</span></div>
     <div class="cp-head">الأسبوع الذي يسبق إجازة الخريف: لا غياب حتى آخر يوم</div></div>
     <div style="display:flex;gap:6px;align-items:center"><button class="btn sm pri" id="cpApply">✨ اعتماد أولويات الأسبوع</button><button class="cp-tog" id="cpTog">عرض ▾</button></div></div>
@@ -801,10 +805,10 @@ body:has(.ov.on) #vxFab{display:none}
 <div class="ov" id="ovSch"><div class="card dlg wide">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h3>🏫 التقويم الخاص بالمدرسة</h3><p class="sub" style="margin:0">خطة المدرسة المعتمدة (الاستمارة 1 و2) مرجعاً للبناء: المجالات، والعناصر، والاحتياج، والإجراءات، والأساليب، ومدة الإنجاز، والمسؤولية، والشواهد.</p></div><button class="btn" data-close="">إغلاق</button></div>
   <div class="acts" id="schStat" style="margin:10px 0 4px"></div>
-  <div class="seg" id="schTabs" style="margin:8px 0"><button data-st="items">📋 البنود</button><button data-st="analysis">📊 تحليل الواقع</button><button data-st="files">📁 الملفات</button><button data-st="cfg">⚙️ الضبط والتقيد</button></div>
+  <div class="seg" id="schTabs" style="margin:8px 0"><button data-st="items">📋 المبادرات</button><button data-st="analysis">📊 تحليل الواقع</button><button data-st="files">📁 الملفات</button><button data-st="cfg">⚙️ الضبط والتقيد</button></div>
   <div class="schPane" data-st="items">
     <div class="acts" style="margin-top:0"><input class="f" id="schQ" placeholder="🔍 ابحث في الخطة: عنصر، إجراء، مسؤول، شاهد…" style="flex:1;min-width:200px"><select class="f" id="schDom" style="width:auto"></select></div>
-    <div class="acts"><div class="seg" id="schFilt"><button data-f="due">مستحقة هذا الأسبوع</button><button data-f="all">الكل</button><button data-f="todo">لم تُنفذ</button><button data-f="off">موقوفة</button></div><span class="spacer"></span><button class="btn sm" id="schAddNew">＋ بند جديد</button></div>
+    <div class="acts"><div class="seg" id="schFilt"><button data-f="due">مستحقة هذا الأسبوع</button><button data-f="all">الكل</button><button data-f="todo">لم تُنفذ</button><button data-f="off">موقوفة</button></div><span class="spacer"></span><button class="btn sm" id="schAddNew">＋ مبادرة جديدة</button></div>
     <div class="list" id="schItems"></div>
   </div>
   <div class="schPane hide" data-st="analysis"><div id="schAnalysis"></div></div>
@@ -4338,7 +4342,7 @@ function drawSch(){
 }
 function drawSchItems(cov){
   const all=SCHOOL.all, wkKey=key();
-  if(!all.length){ $("#schItems").innerHTML='<div class="empty"><div class="big">🏫</div><h3>لا توجد بنود بعد</h3>ارفع خطة المدرسة من تبويب «الملفات» أو أضف بنداً يدوياً.</div>'; return; }
+  if(!all.length){ $("#schItems").innerHTML='<div class="empty"><div class="big">🏫</div><h3>لا توجد مبادرات بعد</h3>ارفع خطة المدرسة من تبويب «الملفات» أو أضف مبادرة يدوياً.</div>'; return; }
   const doms=CORE_DOMS.filter(d=>all.some(it=>rowDomain(it)===d)); $("#schDom").innerHTML='<option value="">كل المجالات</option>'+doms.map(d=>`<option${d===schDom?" selected":""}>${esc(d)}</option>`).join("");
   $$("#schFilt button").forEach(b=>b.classList.toggle("on",b.dataset.f===schFilter));
   const q=norm(schQ);
@@ -4371,7 +4375,7 @@ function drawSchItems(cov){
         <button class="btn sm" data-sa="del">حذف</button>
       </div>
       <div class="sman hide"><label>من الأسبوع <select data-mf></select></label><label>إلى <select data-mt></select></label><button class="btn sm pri" data-sa="mset">حفظ الجدولة</button></div>
-    </div></details>`; }).join(""):'<div class="empty" style="padding:16px">لا توجد بنود مطابقة لهذا التصفية.</div>';
+    </div></details>`; }).join(""):'<div class="empty" style="padding:16px">لا توجد مبادرات مطابقة لهذه التصفية.</div>';
 }
 function drawSchAnalysis(){
   const m=SCHOOL.meta;
@@ -4412,8 +4416,8 @@ $("#schTabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]")
 $("#schFilt").addEventListener("click",e=>{const b=e.target.closest("[data-f]"); if(!b) return; schFilter=b.dataset.f; drawSch();});
 $("#schQ").addEventListener("input",e=>{schQ=e.target.value; drawSch();});
 $("#schDom").addEventListener("change",e=>{schDom=e.target.value; drawSch();});
-$("#schAddNew").onclick=()=>{ let p=SCH.plans.find(x=>x.id==="manual"); if(!p){ p={id:"manual",name:"بنود مضافة يدوياً",ts:Date.now(),items:[]}; SCH.plans.push(p); }
-  const it={id:"m"+Date.now().toString(36),no:"",d:DOMAINS[0],dplan:DOMAINS[0],el:"بند جديد",need:"",proc:"",meth:"",dur:"",comm:"",sup:"",evid:"",target:"",notes:"",on:true};
+$("#schAddNew").onclick=()=>{ let p=SCH.plans.find(x=>x.id==="manual"); if(!p){ p={id:"manual",name:"مبادرات مضافة يدوياً",ts:Date.now(),items:[]}; SCH.plans.push(p); }
+  const it={id:"m"+Date.now().toString(36),no:"",d:DOMAINS[0],dplan:DOMAINS[0],el:"مبادرة جديدة",need:"",proc:"",meth:"",dur:"",comm:"",sup:"",evid:"",target:"",notes:"",on:true};
   p.items.push(it); schSave("manual"); applySchool(); schFilter="all"; drawSch(); const d=document.querySelector(`.si[data-id="${it.id}"]`); if(d){ d.open=true; d.scrollIntoView({block:"center"}); } };
 let schEditT;
 $("#schItems").addEventListener("input",e=>{ const t=e.target.closest("[data-sf]"); if(!t) return; const id=t.closest(".si").dataset.id; const it=SCHOOL.all.find(x=>x.id===id); if(!it) return;
@@ -4423,7 +4427,7 @@ $("#schItems").addEventListener("click",e=>{
   if(a==="add"){ e.preventDefault(); addSchoolToWeek(it); toast(`أُضيفت المبادرة ${it.no||""} إلى استمارة هذا الأسبوع ✓`); drawSch(); }
   if(a==="del"){ if(b.textContent!=="تأكيد الحذف"){ b.textContent="تأكيد الحذف"; return; } const p=SCH.plans.find(x=>x.id===it._plan); p.items=p.items.filter(x=>x.id!==id); schSave(p.id); applySchool(); drawSch(); }
   if(a==="manual"){ const m=det.querySelector(".sman"); m.classList.toggle("hide"); const opts=allWeekKeys().map(k=>{const[t,w]=k.split("-");return `<option value="${k}">ف${t} · الأسبوع ${w}</option>`;}).join(""); m.querySelector("[data-mf]").innerHTML=opts; m.querySelector("[data-mt]").innerHTML=opts; const w=itemWeeks(it); if(w&&w.keys.length){ m.querySelector("[data-mf]").value=w.keys[0]; m.querySelector("[data-mt]").value=w.keys[w.keys.length-1]; } }
-  if(a==="mset"){ const m=det.querySelector(".sman"), seq=allWeekKeys(), f=seq.indexOf(m.querySelector("[data-mf]").value), t=seq.indexOf(m.querySelector("[data-mt]").value); it.wmode="manual"; it.weeks=seq.slice(Math.min(f,t),Math.max(f,t)+1); schSave(it._plan); applySchool(); drawSch(); renderCompass(); toast("تم حفظ جدولة البند"); }
+  if(a==="mset"){ const m=det.querySelector(".sman"), seq=allWeekKeys(), f=seq.indexOf(m.querySelector("[data-mf]").value), t=seq.indexOf(m.querySelector("[data-mt]").value); it.wmode="manual"; it.weeks=seq.slice(Math.min(f,t),Math.max(f,t)+1); schSave(it._plan); applySchool(); drawSch(); renderCompass(); toast("تم حفظ جدولة المبادرة"); }
   if(a==="auto"){ it.wmode="auto"; delete it.weeks; schSave(it._plan); applySchool(); drawSch(); renderCompass(); }
 });
 $("#schItems").addEventListener("change",e=>{ const c=e.target.closest('[data-sa="on"]'); if(!c) return; const it=SCHOOL.all.find(x=>x.id===c.closest(".si").dataset.id); it.on=c.checked; schSave(it._plan); applySchool(); drawSch(); renderCompass(); });
@@ -4477,7 +4481,7 @@ async function schAddFiles(files){
   const items=mergeItems(got);
   const docs=[]; try{ const AS=await claude.use("assets"); if(AS&&items.length) for(const f of list){ busy(`حفظ النسخة الأصلية: ${f.name}…`); try{ const r=await AS.upload(f); docs.push({id:r.id,url:r.url,name:f.name,size:r.sizeBytes}); }catch(e){} } }catch(e){} busy(null);
   if(items.length){ const p={id:"pl"+Date.now().toString(36),name:list.length===1?list[0].name:`خطة المدرسة (${list.length} ملفات)`,ts:Date.now(),files:list.length,items,docs}; SCH.plans.push(p); schSave(p.id); applySchool(); schTab="items"; schFilter="all"; drawSch(); renderCompass(); }
-  toast(items.length?`تمت إضافة ${items.length} بنداً من خطة المدرسة${skipped?` — تجاهلت ${skipped} صفحات ليست من الخطة`:""}`:(failed.length?"تعذرت القراءة: "+failed.join("، "):"لم يُعثر على جدول خطة في الملفات"),5000);
+  toast(items.length?`تمت إضافة ${items.length===1?"مبادرة واحدة":items.length===2?"مبادرتين":items.length<=10?items.length+" مبادرات":items.length+" مبادرة"} من خطة المدرسة${skipped?` — تجاهلت ${skipped} صفحات ليست من الخطة`:""}`:(failed.length?"تعذرت القراءة: "+failed.join("، "):"لم يُعثر على جدول خطة في الملفات"),5000);
 }
 
 /* ================= مصدر البناء (موحّد) ================= */
@@ -4840,7 +4844,7 @@ function renderGuide(){ const g=$("#guide"); if(!g) return; try{
   ${hv.length?`<div class="gd-rest">♻️ <span>لهذا الأسبوع استمارة محفوظة سابقاً (${new Date(hv[0].ts).toLocaleString("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short"})} · ${hv[0].rows.filter(r=>r.el.trim()).length} مجالات)</span><button class="btn sm pri" data-gd="rest" data-ts="${hv[0].ts}">استعادتها</button></div>`:""}
   ${occ.length||missed.length?`<div class="gd-occ"><span class="gd-occ-h">📅 مناسبات هذا الأسبوع</span>${occ.map((o,i)=>{ const inn=have.includes(norm(o.name).replace(/^اليوم (العالمي|الدولي) ل?/,"").split(" ").slice(-2).join(" ")); return `<button type="button" class="oc${o.core?" core":""}${o.inc?" inc":""}${inn?" in":""}" data-gd="occ" data-n="${esc(o.name)}" title="${inn?"موجودة في الاستمارة":"المس لإضافتها إلى الاستمارة"}"><b>${o.inc?"♿ ":o.core?"⭐ ":""}${esc(o.name)}</b><small>${occDay(o)} · ${inn?"✓ في الاستمارة":"＋ أضفها"}</small></button>`; }).join("")}${missed.map(o=>`<button type="button" class="oc late${o.inc?" inc":""}${o.core?" core":""}" data-gd="occLate" data-n="${esc(o.name)}" title="لم تُضف في أسبوعها — المس لإضافتها هنا"><b>${o.inc?"♿ ":o.core?"⭐ ":""}${esc(o.name)}</b><small>⏪ ${esc(o.why)} · ＋ أضفها</small></button>`).join("")}<button type="button" class="lnk gd-occ-all" data-gd="occAll">كل المناسبات المعتمدة للعام ←</button></div>`:`<div class="gd-occ"><button type="button" class="lnk gd-occ-all" data-gd="occAll">📅 كل المناسبات المعتمدة للعام ←</button></div>`}
   <ol class="gd-steps g3">
-   ${st(1,filled?"ok":"cur",filled?`<b>تمت التعبئة:</b> ${nEl} عناصر على ${doms} مجالات<div class="gd-sub"><button class="lnk" data-gd="paste">📋 لصق قائمة جديدة</button><button class="lnk" data-gd="fill">✨ تعبئة تلقائية</button></div>`
+   ${st(1,filled?"ok":"cur",filled?`<b>تمت التعبئة:</b> ${nEl===1?"عنصر واحد":nEl===2?"عنصران":nEl<=10?nEl+" عناصر":nEl+" عنصراً"} على ${doms===5?"المجالات الخمسة":doms===1?"مجال واحد":doms===2?"مجالين":doms+" مجالات"}<div class="gd-sub"><button class="lnk" data-gd="paste">📋 لصق قائمة جديدة</button><button class="lnk" data-gd="fill">✨ تعبئة تلقائية</button></div>`
      :`<b>الصق قائمة عناصر الأسبوع</b><small>انسخها من واتساب أو ملف — ونكتب الإجراءات واللجان ودور المشرف تلقائياً</small><button class="btn gd-paste" data-gd="paste">📋 الصق قائمتك</button><div class="gd-sub">ليس لديك قائمة؟ <button class="lnk" data-gd="fill">✨ تعبئة تلقائية من ${srcN}</button></div>`)}
    ${st(2,!filled?"wait":q>=100?"ok":"cur",`<b>راجع الاستمارة</b>${filled?`<button type="button" class="gd-pv" data-gd="pv" aria-label="معاينة الاستمارة كاملة"><span class="gd-pv-in" id="gdPv"></span><span class="gd-pv-cap">🔍 المس للمعاينة كاملة</span></button><div class="gd-sub">${q!=null?`<button class="gq ${q>=85?"ok":q>=65?"mid":"low"}" data-gd="qual">الجودة ${q}/100</button>`:""}<button class="lnk" data-gd="edit">✍️ تعديل سطر</button></div>`:`<small>تظهر هنا الاستمارة مصغّرة ودرجة جودتها بعد التعبئة</small>`}`)}
    ${st(3,filled?"cur":"wait",`<b>نزّل واطبع</b>${filled?`<button class="btn gd-dl" data-gd="dl">⬇️ تنزيل وطباعة</button>`:`<small>بعد التعبئة</small>`}`)}
@@ -5158,7 +5162,7 @@ $("#fuWordB").onclick=()=>fuWord(fuTabPages(true),fuTabName());
 const fuNw=n=>n===1?"ملاحظة واحدة":n===2?"ملاحظتان":n<=10?n+" ملاحظات":n+" ملاحظة";
 function supChecks(){ const out=[]; if(!ROWS.some(r=>String(r.el||"").trim())) return out; const on=schoolOn();
   ROWS.forEach((r,i)=>{ const ls=splitLines(r.el||""); if(!ls.length) return; const its=ls.map(l=>on?schoolItemFor(l,r.d):null);
-    if(on) ls.forEach((l,j)=>{ if(!its[j]) out.push({i,lv:"warn",msg:`«${fuShort(l,60)}» غير مرتبط بمبادرة من خطة المدرسة — أضِف بنداً من الخطة أو اقبله تنفيذاً إضافياً.`}); });
+    if(on) ls.forEach((l,j)=>{ if(!its[j]) out.push({i,lv:"warn",msg:`«${fuShort(l,60)}» غير مرتبط بمبادرة من خطة المدرسة — أضِف مبادرة من الخطة أو اقبله تنفيذاً إضافياً.`}); });
     const it=its.find(Boolean);
     if(!String(r.comm||"").trim()) out.push({i,lv:"bad",fx:"comm",msg:`مجال «${r.d}»: لجان المدرسة فارغة.`});
     if(!String(r.sup||"").trim()) out.push({i,lv:"bad",fx:"sup",msg:`مجال «${r.d}»: دور المشرف التربوي فارغ.`});
@@ -5576,6 +5580,24 @@ function fuSum(){ const r=ROWS.filter(x=>String(x.el||"").trim()), n=r.reduce((a
 const evLast=t=>{ const L=String(t||"").split("\n"); const ev=L.filter(l=>/^\s*الشواهد\s*:/.test(l)), pr=L.filter(l=>!/^\s*الشواهد\s*:/.test(l)); return ev.length&&pr.length?pr.concat(ev).join("\n"):t; };
 { const _rr=regenRow; regenRow=function(i){ const r=_rr.apply(this,arguments); try{ if(ROWS[i]&&!(ROWS[i].man||{}).proc) ROWS[i].proc=evLast(ROWS[i].proc); }catch(e){} return r; }; }
 { const _pr=polishRows; polishRows=function(R){ const r=_pr.apply(this,arguments); try{ (R||[]).forEach(x=>{ if(!(x.man||{}).proc) x.proc=evLast(x.proc); }); }catch(e){} return r; }; }
+
+/* الصفحة الرئيسية قصيرة: ما بعد الخطوات الثلاث (البوصلة والمحرر التفصيلي والمعاينة الكاملة) مطوي تحت «الاستمارة التفصيلية»
+   ويُفتح تلقائياً عند أي انتقال إليه (تعديل سطر، فحص الجودة، المعاينة، الأوامر الصوتية) — ويُحفظ اختيارك على هذا الجهاز */
+(function(){ const KEY="ipf2.deep", bar=$("#deepBar"); if(!bar) return;
+  const isOpen=()=>!document.body.classList.contains("deep-off");
+  const sum=()=>{ const r=ROWS.filter(x=>String(x.el||"").trim()); if(!r.length) return "فارغة — ابدأ من الخطوة ① أعلاه"; const n=r.reduce((a,x)=>a+splitLines(x.el).length,0), d=new Set(r.map(x=>x.d)).size;
+    return `${n===1?"عنصر واحد":n===2?"عنصران":n<=10?n+" عناصر":n+" عنصراً"} على ${d===5?"المجالات الخمسة":d===1?"مجال واحد":d===2?"مجالين":d+" مجالات"} · التعديل سطراً بسطر والبوصلة والمعاينة الكاملة`; };
+  const upd=()=>{ const e=bar.querySelector(".db-s"); if(e) e.textContent=sum(); bar.querySelector(".db-c").textContent=isOpen()?"▴":"▾"; };
+  function set(open,persist){ document.body.classList.toggle("deep-off",!open); bar.setAttribute("aria-expanded",String(open)); if(persist) try{ localStorage.setItem(KEY,open?"1":"0"); }catch(e){} upd(); if(open) setTimeout(()=>{ try{ growSoon(); }catch(e){} try{ fitPrev(); }catch(e){} },40); }
+  const saved=(()=>{ try{ return localStorage.getItem(KEY); }catch(e){ return null; } })();
+  set(saved?saved==="1":innerWidth>=1000,false);
+  bar.onclick=()=>{ const o=!isOpen(); set(o,true); if(o) setTimeout(()=>bar.scrollIntoView({behavior:"smooth",block:"start"}),60); };
+  const inDeep=el=>el&&el.closest&&el.closest("#compass,.tools,#vEdit,#vPrev");
+  const _si=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(){ if(!isOpen()&&inDeep(this)) set(true,false); return _si.apply(this,arguments); };
+  const _fo=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(){ if(!isOpen()&&inDeep(this)) set(true,false); return _fo.apply(this,arguments); };
+  const _sv=setView; setView=function(){ if(!isOpen()) set(true,false); return _sv.apply(this,arguments); };
+  const _rp=renderPrev; renderPrev=function(){ const r=_rp.apply(this,arguments); try{ upd(); }catch(e){} return r; };
+  window.IPF_DEEP=set; })();
 
 })();
 </script>
