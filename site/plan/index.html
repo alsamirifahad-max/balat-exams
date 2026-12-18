@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" style="--acc: var(--c-sch);"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="pv" content="c2864dc20caf">
+<meta name="pv" content="9d81efe033bb">
 <title>مُنشئ استمارة تنفيذ خطة التحسين (2) – 1448هـ</title>
 <script>
 /* صحة المنصة: رصد ذاتي مجهول الهوية للأخطاء والاستخدام في الاستمارة */
@@ -3018,7 +3018,7 @@ function phaseOf(it,key){ const w=itemWeeks(it); if(!w||!w.keys.includes(key)) r
     if (q$('#vxCss')) return; var s = document.createElement('style'); s.id = 'vxCss';
     s.textContent = '#vxFab{position:fixed;inset-inline-start:14px;bottom:calc(var(--vxb,84px) + env(safe-area-inset-bottom));z-index:60;width:54px;height:54px;border-radius:50%;border:0;font-size:24px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#6d4aff,#2457d6 60%,#0e9fb8);box-shadow:0 10px 24px -8px rgba(36,87,214,.7),0 0 0 3px rgba(255,255,255,.75);transition:transform .15s}#vxFab:active{transform:scale(.92)}#vxFab.live{background:linear-gradient(135deg,#e1306c,#be123c);animation:vxfp 1.2s ease-out infinite}@keyframes vxfp{0%{box-shadow:0 0 0 0 rgba(225,48,108,.55),0 0 0 3px #fff}100%{box-shadow:0 0 0 16px rgba(225,48,108,0),0 0 0 3px #fff}}' +
       '.vx-pg{display:block;font-size:.72rem;font-weight:700;color:#6d4aff;margin-top:2px}.vx-sg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:10px;border-radius:14px;background:linear-gradient(135deg,#f5f3ff,#eef2ff)}.vx-sg small{width:100%;font-weight:800;color:#6d4aff;font-size:.75rem}.vx-sg button{border:0;background:#6d4aff;color:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}' +
-      '@media print{#vxFab,#vxSheet{display:none!important}}body.vx-open #vxFab{display:none}' +
+      '@media print{#vxFab,#vxSheet{display:none!important}}body.vx-open #vxFab{display:none}#vxFab{transition:transform .25s,opacity .25s}#vxFab.vx-hid{transform:translateY(150%);opacity:0;pointer-events:none}body:has(.ov.on) #vxFab,body:has(.modal.on) #vxFab,body:has(dialog[open]) #vxFab{display:none}' +
       '#vxSheet{position:fixed;inset:0;z-index:2000;background:rgba(10,20,40,.45);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}#vxSheet.on{display:flex}' +
       '#vxSheet .vb{background:#fff;color:#0f172a;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);animation:vxup .22s ease;text-align:center}@media(min-width:700px){#vxSheet{align-items:center}#vxSheet .vb{border-radius:24px}}@keyframes vxup{from{transform:translateY(40px);opacity:0}}' +
       '.vx-h{display:flex;align-items:center;gap:8px}.vx-h b{flex:1;text-align:right;font-size:1.08rem}.vx-t{border:0;background:#eef2f7;border-radius:999px;height:34px;min-width:34px;padding:0 10px;font:inherit;font-size:.8rem;cursor:pointer;color:#334155}.vx-t.on{background:#e0e7ff;color:#3730a3;font-weight:700}' +
@@ -3151,6 +3151,8 @@ function phaseOf(it,key){ const w=itemWeeks(it); if(!w||!w.keys.includes(key)) r
   function fab() {
     if (q$('#vxFab') || !document.body) return; css(); var b = document.createElement('button'); b.id = 'vxFab'; b.type = 'button'; b.title = 'المساعد الذكي — اضغط مطولاً للتحدث فوراً'; b.setAttribute('aria-label', 'المساعد الصوتي'); b.textContent = '🎙️';
     document.documentElement.style.setProperty('--vxb', CFG.bottom); var t = null, long = false;
+    /* يختفي الزر أثناء التمرير للأسفل فلا يغطي المحتوى، ويعود عند التوقف أو التمرير للأعلى */
+    (function () { var ly = scrollY, it = null; addEventListener('scroll', function () { var y = scrollY; if (y > ly + 6 && y > 120) b.classList.add('vx-hid'); else if (y < ly - 6) b.classList.remove('vx-hid'); ly = y; clearTimeout(it); it = setTimeout(function () { b.classList.remove('vx-hid'); }, 1400); }, { passive: true }); })();
     b.addEventListener('pointerdown', function () { long = false; t = setTimeout(function () { long = true; open(true); }, 450); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(t); }); });
     b.addEventListener('click', function () { if (!long) open(!!SR()); }); document.body.appendChild(b);
@@ -4995,6 +4997,8 @@ if(window.visualViewport) visualViewport.addEventListener("resize",()=>{ if(AC.e
     tel:ev=>{ try{ IPF_TEL.ev(ev); }catch(e){} } });
 })();
 
+/*PLANX:follow*/
+// 📈 متابعة تنفيذ خطة المدرسة (نسخة المشرف): الحالة، التعثر، المحضر، توصيات المشرف، التقارير والتصدير، معايير المشرف
 /* ================= 📈 متابعة تنفيذ خطة المدرسة (نسخة المشرف) =================
    تقرير متابعة المبادرات · الأثر مقابل المستهدف · سجل التعثر والإجراء التصحيحي · المحضر الشهري · توصيات المشرف · رابط اطلاع للمشرف
    كل الحسابات من الاستمارات المحفوظة وخطة المدرسة المرفوعة — لا أرقام مخترعة. */
@@ -5184,7 +5188,9 @@ function supDraw(){ let box=$("#qSup"); if(!box){ box=document.createElement("di
   box.innerHTML=`<div class="qsup ${bad?"":"ok"}"><b>🧑‍🏫 معايير المشرف</b><span>${bad?`${fuNw(bad)} قبل الطباعة`:"✅ كل صف مرتبط بالخطة وله لجنة ومشرف وشاهد"}</span>${fx?`<button class="btn sm pri" id="qSupFix">🛠️ إصلاح ${fuNw(fx)}</button>`:""}</div>${L.slice(0,12).map(o=>`<div class="qi ${o.lv}"><span class="ic">${o.lv==="bad"?"⛔":o.lv==="warn"?"⚠️":"💡"}</span><span>${esc(o.msg)}</span></div>`).join("")}`;
   const f=$("#qSupFix"); if(f) f.onclick=()=>{ const n=supFix(); toast(n?`✓ أُصلحت ${fuNw(n)}${ST.showEvid!==true?" — الشواهد محفوظة؛ فعّل «الشواهد المطلوبة» من خيارات العرض لتظهر في المطبوع":""}`:"لا شيء يحتاج إصلاحاً",4500); supDraw(); }; }
 { const _oq=openQual; openQual=function(){ const r=_oq.apply(this,arguments); try{ supDraw(); }catch(e){} return r; }; }
-
+/*/PLANX:follow*/
+/*PLANX:impact*/
+// 🎯 قياس الأثر من مصادر حقيقية، الاستبانات وبطاقات الملاحظة، التقاط الأرقام، توصيات الأسبوع، واجهة الأثر
 /* ================= 🎯 قياس الأثر من مصادر حقيقية + 💡 توصيات الأسبوع =================
    لا رقم بلا مصدر: آلي من الاستمارات، أو عدد من عدد مُدخل، أو استبانة/بطاقة ملاحظة برابط، أو رقم ملتقط مما لُصق (يُعتمد بضغطة).
    نسبة تقدم التنفيذ ونسبة تحقق الأثر مؤشران منفصلان في تقرير المشرف. */
@@ -5356,7 +5362,9 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("[data-fua
     fuSave(); fuDraw(); return; }
   if(a==="go"){ FU_TAB=b.dataset.t; fuDraw(); return; } });
 document.addEventListener("change",e=>{ const el=e.target; if(!el.dataset||!el.dataset.fwr||!el.closest("#ovFU")) return; const id=el.closest("[data-wid]").dataset.wid, ck=fuCurK(); FU.wr[ck]=FU.wr[ck]||{}; if(el.checked) FU.wr[ck][id]=1; else delete FU.wr[ck][id]; fuSave(); fuDraw(); });
-
+/*/PLANX:impact*/
+/*PLANX:guide*/
+// 📚 دليل الأنشطة: الأمثلة التطبيقية، المصادر الثلاثة، الصياغة الكاملة، التوافق بالغرض، قراءة خطة تميز PDF
 /* ===== 🧩 أمثلة تطبيقية يسيرة لكل عنصر يطلب المشرف تحسينه (خبرة تربوية — مرتبطة بعناصر الخطة الخمسة عشر) ===== */
 const FU_EX={
  1:[["لوحة متابعة أسبوعية للمبادرات في غرفة المعلمين بألوان (منجز/جارٍ/متأخر)","منسق التميز"],["اجتماع لجنة التميز 15 دقيقة كل أحد لمراجعة مبادرات الأسبوع","مدير المدرسة"],["محضر شهري مختصر لمتابعة الخطة بقراراته ومسؤوليها","منسق التميز"],["تدقيق عينة من شواهد مبادرتين شهرياً والتأكد من اكتمالها","لجنة التميز"],["تعيين مسؤول واحد لكل مبادرة يرفع تحديثها أسبوعياً","مدير المدرسة"],["مقارنة نسبة الإنجاز بالمستهدف نهاية كل شهر واتخاذ إجراء للمتأخر","لجنة التميز"]],
@@ -5551,7 +5559,9 @@ const fuSrcDot=x=>x.star?"⭐":x.src.has("sup")?"🔵":x.src.has("sch")?"🟢":"
       const b=document.createElement("div"); b.className="upd-bar"; b.innerHTML='<span>✨ يتوفر تحديث جديد للاستمارة</span><button type="button">تحديث الآن</button><button type="button" class="x" aria-label="لاحقاً">✕</button>';
       b.querySelector("button").onclick=()=>{ try{ save(); }catch(e){} location.reload(); }; b.querySelector(".x").onclick=()=>b.remove(); document.body.appendChild(b); }catch(e){} }
   setTimeout(chk,4000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); }); setInterval(chk,10*60000); })();
-
+/*/PLANX:guide*/
+/*PLANX:form*/
+// 📝 الاستمارة: المجالات الخمسة، التراجع، الطيّ، تنبيه التحديث، ترتيب الإجراءات
 /* ===== المجالات الخمسة دائماً (حسب توجيه المشرف): نواتج التعلم · التدريس · التوجيه الطلابي · النشاط الطلابي · التطوير المهني =====
    كل استمارة تشمل المجالات الخمسة؛ المجال الفارغ يُكمَّل آلياً من مبادرة الخطة الأنسب له هذا الأسبوع (المستحقة ← المتأخرة ← الأقل تنفيذاً) */
 function fiveMissing(){ return CORE_DOMS.filter(d=>!ROWS.some(r=>r.d===d&&String(r.el||"").trim())); }
@@ -5604,7 +5614,9 @@ const evLast=t=>{ const L=String(t||"").split("\n"); const ev=L.filter(l=>/^\s*�
   const _sv=setView; setView=function(){ if(!isOpen()) set(true,false); return _sv.apply(this,arguments); };
   const _rp=renderPrev; renderPrev=function(){ const r=_rp.apply(this,arguments); try{ upd(); }catch(e){} return r; };
   window.IPF_DEEP=set; })();
-
+/*/PLANX:form*/
+/*PLANX:safety*/
+// 🛡️ أمان البيانات: النسخ الاحتياطية التلقائية، جلب المتابعة وخطة تميز من الحساب، واجهات الاختبار
 /* ===== 🛡️ أمان البيانات =====
    ١) نسخ احتياطية تلقائية على الجهاز (IndexedDB): نسخة عند الفتح إن مضى يومان، وقبل الاستعادة — تُحفظ آخر 8 نسخ وتُسترجع بضغطة.
    ٢) المتابعة وخطة تميز تُجلبان من حساب المدرسة عند فتح الاستمارة على جهاز آخر (الأحدث يغلب). */
@@ -5626,7 +5638,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("[data-bk]
   try{ const t=await CLOUD.db.doc("app/tmz").get(); if(t.exists){ const r=t.data()||{}; if(r.acts&&(r.at||0)>((TMZ&&TMZ.at)||0)){ TMZ=JSON.parse(JSON.stringify(r)); LS.set("ipf2.tmz",TMZ); } } else if(TMZ) cloudPut("app/tmz",TMZ); }catch(e){} })();
 
 Object.assign(window.IPF_FU||(window.IPF_FU={}),{fix:t=>fuFixText(t),parse:L=>fuParseTmz(L),bkAll:()=>bkAll(),bkSnap:w=>bkSnap(w),five:()=>fiveMissing(),guide:no=>{ const it=SCHOOL.items.find(x=>fuK(x)===no); return it?fuGuideActs(it).map(x=>({t:x.t,src:[...x.src],star:x.star,who:fuWho(x)})):[]; }});
-
+/*/PLANX:safety*/
 })();
 </script>
 
