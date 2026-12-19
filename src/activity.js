@@ -87,7 +87,7 @@ function actWeekly(r) { const o = A().subj[actSubKey(r)]; if (o && +o.w > 0) ret
   const secs = actSecs(r), cells = actCells(r); if (!cells.length) return { w: 0, src: '' };
   const n = secs.size || new Set(cells.map(x => x.s)).size; return { w: Math.round(cells.length / Math.max(1, n) * 10) / 10, src: 'من الجدول' }; }
 function actCalc(r) {
-  const a = A(), o = a.subj[actSubKey(r)] || {}, wk = actWeekly(r), weeks = +a.cfg.weeks || 18, pct = +a.cfg.pct || 10;
+  const a = A(), o = a.subj[actSubKey(r)] || {}, wk = actWeekly(r), weeks = typeof actcWeeks === 'function' ? (actSemN() === 2 ? actcWeeks().w2 : actcWeeks().w1) : (+a.cfg.weeks || 18), pct = +a.cfg.pct || 10;
   const tot = +o.tot > 0 ? +o.tot : Math.round(wk.w * weeks), max = tot ? Math.floor(tot * pct / 100) : 0, n = +r.n || 0;
   return { tot, max, n, pct: tot ? Math.round(n / tot * 1000) / 10 : null, over: !!tot && n > max, src: +o.tot > 0 ? 'يدوي' : wk.src, w: wk.w };
 }
@@ -161,7 +161,7 @@ function actProgress() { const a = A(), rows = a.rows, st = actStats(), tt = act
   const ex = rows.reduce((s, r) => s + Math.min(+r.ex || 0, +r.n || 0), 0), exT = rows.reduce((s, r) => s + (+r.n || 0), 0);
   return [
     { k: 0, t: 'المصادر', ok: !!tt && actTeachers().length > 0 && actTA().length > 0, s: tt ? `${tt.teachers.length} معلماً في الجدول` : 'الجدول غير مرفوع' },
-    { k: 1, t: 'الحسبة', ok: rows.length > 0 && rows.every(r => actCalc(r).tot), s: `${a.cfg.pct}% · ${a.cfg.weeks} أسبوعاً` },
+    { k: 1, t: 'الحاسبة', ok: rows.length > 0 && rows.every(r => actCalc(r).tot), s: `${a.cfg.pct}% من كل مادة` },
     { k: 2, t: 'البرامج', ok: a.doms.some(d => d.p.length), s: `${a.doms.reduce((s, d) => s + d.p.length, 0)} برنامجاً` },
     { k: 3, t: 'الإسناد', ok: rows.length > 0 && !st.over && rows.every(r => r.t && r.prog), s: `${rows.length} سطراً${st.over ? ' · ' + st.over + ' تجاوز' : ''}` },
     { k: 4, t: 'المواعيد', ok: rows.length > 0 && !st.noSlot && !st.conf, s: `${rows.length - st.noSlot} من ${rows.length}` },
@@ -170,7 +170,7 @@ function actProgress() { const a = A(), rows = a.rows, st = actStats(), tt = act
   ]; }
 function actFormsHub() {
   const q = [['actGrade', 'إسناد كل صف'], ['actPlan', 'جدول الإسناد (10%)'], ['actWkBul', 'نشرة هذا الأسبوع'], ['actExec', 'تقرير التنفيذ']];
-  return `<div class="ahub"><button type="button" class="ahubb pri pcgo" data-sub="8"><span>🖨</span><b>مركز المطبوعات</b><small>${PC_GROUPS.reduce((s, g) => s + g.f.length, 0)} نموذجاً · معاينة · PDF · Word · Excel</small></button>${q.map(([id, n]) => `<button type="button" class="ahubb" data-pcact="pv" data-id="${id}"><span>👁</span><b>${n}</b></button>`).join('')}</div>`;
+  return `<div class="ahub"><button type="button" class="ahubb calc" data-sub="1"><span>🧮</span><b>حاسبة النشاط</b><small>حصة كل صف · المواد · نصيب كل معلم ومجاله</small></button><button type="button" class="ahubb pri pcgo" data-sub="8"><span>🖨</span><b>مركز المطبوعات</b><small>${PC_GROUPS.reduce((s, g) => s + g.f.length, 0)} نموذجاً · معاينة · PDF · Word · Excel</small></button>${q.map(([id, n]) => `<button type="button" class="ahubb" data-pcact="pv" data-id="${id}"><span>👁</span><b>${n}</b></button>`).join('')}</div>`;
 }
 function actSrcCard(k) {
   const a = A(), s = a.src || {}, loc = !!(s[k] && (k === 'tt' ? s.tt.teachers : s[k]).length);
@@ -235,26 +235,17 @@ function vActivity() {
       <button type="button" class="btn sm" data-aact="xlsx">⬇ Excel قابل للتعديل</button><button type="button" class="btn sm ghost" data-aact="json">⬇ نسخة احتياطية</button>
       <label class="btn sm ghost" for="actJson">⬆ استرجاع نسخة</label><input type="file" id="actJson" accept=".json" hidden></div><small class="asrcf">PDF · Word · Excel</small></article>
   </section>`;
-  const calcStep = `<section class="card"><h2>الحسبة</h2>
-    <div class="aformula"><b>الحد الأعلى لحصص النشاط</b> = إجمالي حصص المادة في الفصل × <b>${a.cfg.pct}%</b><br><small>إجمالي حصص المادة = حصصها الأسبوعية للشعبة × ${a.cfg.weeks} أسبوعاً — تُحسب من الجدول الدراسي، واكتب الرقم الرسمي إن توفر لك.</small></div>
-    <div class="agrid">
-      <label class="plf">عدد أسابيع الفصل <input class="in" type="number" min="1" max="40" data-ac="weeks" value="${esc(a.cfg.weeks)}"></label>
-      <label class="plf">النسبة القصوى (%) <input class="in" type="number" min="1" max="100" data-ac="pct" value="${esc(a.cfg.pct)}"></label>
+  const calcCfg = `<div class="agrid">
       <label class="plf">مواعيد أسبوعية لكل برنامج <select class="in" data-ac="wk">${[['auto', 'تلقائي (موعدان إذا بلغت الحصص 10)'], ['1', 'موعد واحد'], ['2', 'موعدان'], ['3', 'ثلاثة']].map(([v, n]) => `<option value="${v}"${String(a.cfg.wk || 'auto') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
-    <div class="tw"><table class="et dense asubt"><tr><th>الصف</th><th>المادة</th><th>أسبوعياً للشعبة</th><th>إجمالي الفصل</th><th>الحد الأعلى</th></tr>
-    ${(() => { const seen = new Map(); a.rows.forEach(r => { const k = actSubKey(r); if (!seen.has(k)) seen.set(k, r); }); return [...seen.values()].sort((x, y) => x.g - y.g || x.sub.localeCompare(y.sub, 'ar')).map(r => { const k = actSubKey(r), o = a.subj[k] || {}, c = actCalc(r), w = actWeekly(r);
-      return `<tr><td><span class="gdot" style="--gc:var(--g${r.g})"></span>${GSHORT[r.g]}</td><td class="tnames">${esc(r.sub)}</td><td><input class="in" type="number" step="0.5" min="0" data-asw="${esc(k)}" value="${o.w || ''}" placeholder="${w.w && w.src === 'من الجدول' ? w.w : '—'}"></td><td><input class="in" type="number" min="0" data-ast="${esc(k)}" value="${o.tot || ''}" placeholder="${c.tot || '—'}"></td><td><b class="${c.max ? '' : 'mut'}">${c.max || '—'}</b></td></tr>`; }).join(''); })()}
-    </table></div>
-    <p class="hint">الخانة الفارغة تأخذ القيمة الرمادية المحسوبة تلقائياً.</p>
-    <details class="pladv"><summary>التواقيع ونص التكليف</summary><div class="agrid">
+    <div class="agrid">
       <label class="plf">رائد النشاط <input class="in" data-ac="lead" value="${esc(a.cfg.lead || '')}" list="tlist"></label>
       <label class="plf">وكيل المدرسة <input class="in" data-ac="vice" value="${esc(a.cfg.vice || '')}"></label>
       <label class="plf">مدير المدرسة <input class="in" data-ac="head" value="${esc(a.cfg.head || S.s.principal || '')}"></label>
       <label class="ck"><input type="checkbox" data-ac="sign"${a.cfg.sign !== false ? ' checked' : ''}> عمود توقيع المعلم في جدول الإسناد</label>
       <label class="ck"><input type="checkbox" data-ac="gcol"${a.cfg.gcol ? ' checked' : ''}> تلوين البرامج بألوانها في «إسناد كل صف»</label></div>
-      <label class="plf">نص التكليف — «{sem}» تُستبدل تلقائياً باسم الفصل<textarea class="in" rows="4" data-ac="intro">${esc(a.cfg.intro || ACT_INTRO)}</textarea></label></details>
-  </section>`;
+      <label class="plf">نص التكليف — «{sem}» تُستبدل تلقائياً باسم الفصل<textarea class="in" rows="4" data-ac="intro">${esc(a.cfg.intro || ACT_INTRO)}</textarea></label>`;
+  const calcStep = typeof actcStep === 'function' ? actcStep(calcCfg) : `<section class="card"><h2>الحسبة</h2>${calcCfg}</section>`;
   const catStep = `<section class="card"><h2>المجالات والبرامج</h2>
     <p class="hint">المجالات المعتمدة وبرامجها، وكل برنامج بلون يظهر في الجداول المطبوعة. تعديل اسم أو لون هنا يتحدث في كل الأسطر.</p>
     ${a.doms.map((d, di) => `<div class="adom" style="--dc:${d.c}"><div class="adomh"><input type="color" value="${d.c}" data-adc="${di}" aria-label="لون المجال"><input class="in" value="${esc(d.n)}" data-adn="${di}"><small>${a.rows.filter(r => normName(r.dom) === normName(d.n)).length} سطر</small><button type="button" class="x" data-aact="domDel" data-i="${di}" title="حذف المجال">×</button></div>
