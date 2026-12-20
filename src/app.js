@@ -3048,10 +3048,14 @@ function agreePage(se, grp) {
   grp = grp || sessionSubjects(se); const hasR = memFor('agree', se, grp).some(m => (m.r || '').trim());
   const rows = [[H('المعلم'), H('مادة التدريس', { w: '24%' }), ...(hasR ? [H('الصفة', { w: '13%' })] : []), H('التوقيع', { w: '24%' })]];
   const ts = memFor('agree', se, grp).map(m => [m.n, m.w || '', m.r || '']);
-  ts.forEach(r => rows.push([{ v: `<b>${esc(r[0])}</b>`, al: 'right' }, esc(r[1]), ...(hasR ? [esc(r[2])] : []), '']));
+  /* تمييز معدّ الأسئلة (من «المكلفون بوضع الأسئلة») بعلامة ولون */
+  const isSetter = r => { const w = normName(r[1] || ''); const subs = grp.filter(x => !w || normName(x.sub) === w || w.includes(normName(x.sub)) || normName(x.sub).includes(w)); return (subs.length ? subs : grp).some(x => settersOf(x.sub, x.g).some(t => typeof sameTeacher === 'function' ? sameTeacher([t])(r[0]) : personKey(t) === personKey(r[0]))); };
+  const SB = '#fff4cc'; let anyS = false;
+  ts.forEach(r => { const st = isSetter(r); if (st) anyS = true; const bg = st ? { bg: SB } : {};
+    rows.push([{ v: `<b>${esc(r[0])}</b>${st ? ' <span style="display:inline-block;border:1px solid #d4a514;background:#ffe58a;color:#6b4e00;border-radius:4px;padding:0 5px;font-size:8.5pt;font-weight:700;white-space:nowrap">★ معدّ الأسئلة</span>' : ''}`, al: 'right', ...bg }, { v: esc(r[1]), ...bg }, ...(hasR ? [{ v: esc(r[2]), ...bg }] : []), { v: '', ...bg }]); });
   for (let i = 0; i < memBlank('agree'); i++) rows.push(['&nbsp;', '', ...(hasR ? [''] : []), '']);
   return title('محضر اتفاقية التصحيح وسلامة الأسئلة ونموذج الإجابة من الأخطاء', yearLine()) + sesInfo(se, grp) + sp(10) +
-    `<p class="txt">تم مراجعة نموذج الأسئلة مع نموذج الإجابة وتبين لنا صحة وسلامة فقرات الأسئلة وفق جدول المواصفات وخلوها من الأخطاء وتوافقها مع المقرر الدراسي، وصحة نموذج الإجابة.</p><p class="txt">وعلى هذا تم تحرير هذا المحضر.</p>` + T(rows, { cls: 'tall' }) + sp(16) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]);
+    `<p class="txt">تم مراجعة نموذج الأسئلة مع نموذج الإجابة وتبين لنا صحة وسلامة فقرات الأسئلة وفق جدول المواصفات وخلوها من الأخطاء وتوافقها مع المقرر الدراسي، وصحة نموذج الإجابة.</p><p class="txt">وعلى هذا تم تحرير هذا المحضر.</p>` + T(rows, { cls: 'tall' }) + (anyS ? `<p class="note"><span style="background:#fff4cc;border:1px solid #d4a514;padding:0 6px;border-radius:3px">★</span> المظلَّل: معدّ الأسئلة (المكلف بوضعها).</p>` : '') + sp(16) + sigs([['وكيل الشؤون التعليمية', S.s.eduDep], ['مدير المدرسة', S.s.principal]]);
 }
 function envBox(rows) { return T(rows.map(r => r.map((c, i) => i % 2 === 0 ? L(c, { w: '22%' }) : { v: `<b>${c}</b>` }))); }
 /* ===== نماذج قابلة للتحرير بالكامل: ظرف أسئلة الطلاب، غلاف نموذج الأسئلة، غلاف نموذج الإجابة =====
