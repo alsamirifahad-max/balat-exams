@@ -21,3 +21,8 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("[data-bk]
 
 Object.assign(window.IPF_FU||(window.IPF_FU={}),{fix:t=>fuFixText(t),parse:L=>fuParseTmz(L),bkAll:()=>bkAll(),bkSnap:w=>bkSnap(w),five:()=>fiveMissing(),gdom:()=>fuGuideData().map(g=>[g.d,g.items.map(x=>fuK(x.it))]),tmz:()=>(TMZ&&TMZ.acts||[]).map(a=>({t:a.t||"",n:fuTmzLink(a),p:(a.procs||[]).slice(0,2)})),guide:no=>{ const it=SCHOOL.items.find(x=>fuK(x)===no); return it?fuGuideActs(it).map(x=>({t:x.t,src:[...x.src],star:x.star,who:fuWho(x)})):[]; }});
 
+/* ملخص الخطة للوحة المدير في الموقع الرئيسي (نفس المتصفح): أرقام فقط بلا نصوص المبادرات */
+function fuPubSum(){ try{ if(!SCHOOL||!SCHOOL.items||!SCHOOL.items.length){ localStorage.removeItem("ipf2.sum"); return; } const A=fuAll(), c={ok:0,run:0,late:0,none:0,soon:0}; A.forEach(p=>{ if(c[p.st]!=null) c[p.st]++; });
+  localStorage.setItem("ipf2.sum",JSON.stringify({at:Date.now(),n:A.length,c,wk:String(fuWL(fuCurK())||"")})); }catch(e){} }
+{ const _s=fuSave; fuSave=function(){ const r=_s.apply(this,arguments); setTimeout(fuPubSum,50); return r; }; }
+setTimeout(fuPubSum,2500); addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") fuPubSum(); });

@@ -84,6 +84,8 @@ chk(pr.length === 1 && pr[0].procs.length === 2 && pr[0].mech.length === 2 && pr
 // ٧) النسخ الاحتياطية التلقائية
 await p.evaluate(() => IPF_FU.bkSnap('اختبار')); await p.waitForTimeout(500);
 chk((await p.evaluate(() => IPF_FU.bkAll())).length >= 1, 'نسخة احتياطية تلقائية على الجهاز');
+{ await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(300); const sm = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('ipf2.sum')); } catch (e) { return null; } });
+  chk(sm && sm.n > 0 && sm.c && Object.values(sm.c).reduce((a, b) => a + b, 0) === sm.n && !JSON.stringify(sm).match(/[\u0600-\u06FF]{12,}/), 'ملخص الخطة للوحة المدير (أرقام فقط)'); }
 chk(errs.length === 0, 'لا أخطاء برمجية' + (errs.length ? ': ' + errs.join(' | ') : ''));
 // ٨) شريط التحديث
 const p2 = await ctx.newPage(); await p2.route(/\/plan\/\?pv=/, r => r.fulfill({ body: fs.readFileSync(path.join(ROOT, 'plan/index.html'), 'utf8').replace(/<meta name="pv" content="[^"]*">/, '<meta name="pv" content="x-new">'), contentType: 'text/html' }));
