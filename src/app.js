@@ -2224,9 +2224,9 @@ function statCard(n) {
 function fileCard(slot, o) {
   const u = S.uploads[slot], done = !!(u || o.has), fold = done && !FC_OPEN[slot];
   return `<article id="fc_${slot}" class="fcard${done ? ' done' : ''}${fold ? ' fold' : ''}" style="--fc:${o.c}">
-    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}${o.noUp ? '' : `<label class="btn sm fre" for="file_${slot}" role="button" tabindex="0" title="اختر ملفاً جديداً بدل الحالي">⟳ استبدال</label>`}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}" title="${fold ? 'عرض التفاصيل' : 'إخفاء التفاصيل'}">${fold ? '⌄' : '⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
+    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}${o.noUp ? '' : `<label class="btn sm fre" for="file_${slot}" role="button" tabindex="0" title="${IS_ADULT && ['stat', 'noor', 'tt', 'ta'].includes(slot) ? 'ارفع ملف مدرسة (مرحلة) أخرى أو حدّث مرحلة — تبقى بقية المراحل' : 'اختر ملفاً جديداً بدل الحالي'}">${IS_ADULT && ['stat', 'noor', 'tt', 'ta'].includes(slot) ? '➕ رفع ملف مرحلة' : '⟳ استبدال'}</label>`}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}" title="${fold ? 'عرض التفاصيل' : 'إخفاء التفاصيل'}">${fold ? '⌄' : '⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
     <div class="ffacts">${o.facts}</div>
-    ${o.noUp ? '' : dropZone(slot, u ? 'تحديث الملف' : 'رفع الملف', o.fmt, o.accept)}
+    ${IS_ADULT ? mPartsHtml(slot) : ''}${o.noUp ? '' : dropZone(slot, u ? (IS_ADULT && ['stat', 'noor', 'tt', 'ta'].includes(slot) ? 'رفع ملف مرحلة أخرى أو تحديث مرحلة' : 'تحديث الملف') : 'رفع الملف', IS_ADULT && ['stat', 'noor'].includes(slot) ? 'ملف لكل مدرسة (ابتدائي · متوسط · ثانوي) أو ملف واحد للجميع — كل ملف يحدّث مرحلته فقط. ' + o.fmt : o.fmt, o.accept)}
     ${o.out ? `<div class="fout"><span>تحميل:</span>${o.out}</div>` : ''}${o.after || ''}
   </article>`;
 }
@@ -2339,6 +2339,35 @@ function dropZone(slot, ttl, desc, accept) {
   </div>`;
 }
 function stamp() { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+/* ===== المجمع (تعليم مستمر): ثلاث مدارس — كل ملف يحدّث مرحلته فقط ويُبقي بقية المراحل ===== */
+const stgName = g => EDU_STAGES[gStage(g)].a;
+function mPart(slot, file, gs, info, prev) { /* سجل الملفات المرفوعة لكل مرحلة */
+  const u = prev || S.uploads[slot] || {}; let parts = (u.parts || []).filter(p => !(p.gs || []).some(g => gs.includes(g)) && p.name !== file.name);
+  parts.push({ name: file.name, at: stamp(), gs: [...new Set(gs)].sort((a, b) => a - b), info }); return parts.sort((a, b) => Math.min(...a.gs.map(gi)) - Math.min(...b.gs.map(gi))); }
+function mStages(gs) { return STG_ORDER.filter(st => stageG(st).some(g => gs.includes(g))).map(st => EDU_STAGES[st].a).join(' و'); }
+function mStatMerge(st) {
+  const ng = new Set(st.rows.map(r => +r.g)); if (!IS_ADULT || !S.stat || !S.stat.rows || !ng.size) return st;
+  const keep = S.stat.rows.filter(r => !ng.has(+r.g)); if (!keep.length) return st;
+  const rows = keep.concat(st.rows).sort((a, b) => gi(a.g) - gi(b.g) || (+a.sec || 0) - (+b.sec || 0));
+  const tracks = (S.stat.tracks || []).filter(t => !ng.has(+t.g)).concat(st.tracks || []).sort((a, b) => gi(a.g) - gi(b.g));
+  return Object.assign({}, S.stat, st, { rows, tracks, tot: rows.reduce((a, r) => a + (+r.tot || 0), 0), declared: null, merged: true }); }
+function mParts(slot) {
+  if (!IS_ADULT) return [];
+  if (slot === 'tt') { const T = D().tt; if (!T) return []; const m = new Map(); T.teachers.forEach(t => { const k = t.pt || T.src; m.set(k, (m.get(k) || 0) + 1); }); return m.size > 1 ? [...m].map(([name, n]) => ({ name, info: `${n} معلماً` })) : []; }
+  const P = ((S.uploads[slot] || {}).parts || []); if (slot === 'stat' && S.stat) return P.map(p => Object.assign({}, p, { live: S.stat.rows.filter(r => p.gs.includes(+r.g)).reduce((a, r) => a + (+r.tot || 0), 0) }));
+  if (slot === 'noor') return P.map(p => Object.assign({}, p, { live: S.students.filter(x => p.gs.includes(+x.g)).length })); return P; }
+function mPartsHtml(slot) {
+  const P = mParts(slot), miss = slot === 'tt' ? [] : STG_ORDER.filter(st => !P.some(p => (p.gs || []).some(g => stageG(st).includes(g))));
+  if (!P.length) return '';
+  return `<div class="mparts"><span class="mpl">ملفات المجمع:</span>${P.map((p, i) => `<span class="mpart"><b>${p.gs ? esc(mStages(p.gs)) : '📅'}</b><small>${esc(p.name)} · ${p.live != null ? arN(p.live, 'طالب واحد', 'طالبان', 'طلاب', 'طالباً') : esc(p.info || '')}</small><button type="button" class="mpx" data-act="mPartDel" data-slot="${slot}" data-i="${i}" title="حذف بيانات هذا الملف فقط" aria-label="حذف ${esc(p.name)}">✕</button></span>`).join('')}${miss.length ? `<span class="mpmiss">لم تُرفع بعد: ${miss.map(st => EDU_STAGES[st].a).join('، ')} — ارفع ملفها وستُضاف دون أن يتأثر المرفوع</span>` : ''}</div>`; }
+async function mPartDel(slot, i) {
+  const p = mParts(slot)[i]; if (!p) return;
+  if (!(await confirmBox(`حذف بيانات «${p.gs ? mStages(p.gs) : p.name}» (${p.name}) فقط؟ تبقى بقية المراحل كما هي.`))) return;
+  if (slot === 'tt') { const T = D().tt; T.teachers = T.teachers.filter(t => (t.pt || T.src) !== p.name); T.src = [...new Set(T.teachers.map(t => t.pt).filter(Boolean))].join(' + '); S.uploads.tt.info = `${T.teachers.length} معلماً`; try { TTR.delete(T); } catch (e) { } }
+  else { const u = S.uploads[slot]; u.parts = (u.parts || []).filter(x => x.name !== p.name || x.at !== p.at);
+    if (slot === 'stat') { S.stat.rows = S.stat.rows.filter(r => !p.gs.includes(+r.g)); S.stat.tracks = (S.stat.tracks || []).filter(t => !p.gs.includes(+t.g)); S.stat.tot = S.stat.rows.reduce((a, r) => a + (+r.tot || 0), 0); S.stat.declared = null; if (!S.stat.rows.length) { S.stat = null; delete S.uploads.stat; } else u.info = `${S.stat.tot} طالباً`; }
+    if (slot === 'noor') { S.students = S.students.filter(x => !p.gs.includes(+x.g)); S.distributed = false; S.students.forEach(x => { x.com = null; x.seat = null; }); if (!S.students.length) delete S.uploads.noor; else u.info = `${S.students.length} طالباً`; } }
+  save(true); render(); toast('حُذفت بيانات الملف — بقية المراحل كما هي ✓'); }
 async function processSlot(slot, file) {
   let msg = '', ok = true;
   try {
@@ -2347,11 +2376,15 @@ async function processSlot(slot, file) {
       const r = await readExcelFile(file);
       if (r.type !== 'roster') throw new Error('لم أجد في الملف عمودي «الصف» و«الفصل». ارفع «ملف الإرشاد الطلابي» كما يُصدَّر من نور (أو كشف الطلاب من نور).');
       const unk = rosterUnknown(r.list); if (unk.length) { const m = await codeMapBox(unk.slice(0, 12)); if (m) { S.s.codeMap = Object.assign(S.s.codeMap || {}, m); } }
-      const x = applyRoster(r.list, 'replace'); if (!S.students.length) throw new Error('لم يُقرأ أي طالب: رموز الصفوف في الملف غير محددة. أعد الرفع وحدد الصف لكل رمز.');
-      if (r.list.some(z => z.ph)) { S.guide = r.list.map(z => ({ n: z.n, ph: z.ph || '', id: z.id || '' })); S.gLink = {}; S.gIgn = []; S.uploads.guide = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.guide.length} اسماً` }; } const t = stuTotals();
+      const nG = new Set(r.list.map(z => gradeFromCode(z.gRaw)).filter(Boolean)), keepS = IS_ADULT ? S.students.filter(z => !nG.has(+z.g)) : [];
+      const prevU = S.uploads.noor; const x = applyRoster(r.list, 'replace'); if (keepS.length) { S.students = keepS.concat(S.students).sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec); S.students.forEach(z => { z.com = null; z.seat = null; }); }
+      if (!S.students.length) throw new Error('لم يُقرأ أي طالب: رموز الصفوف في الملف غير محددة. أعد الرفع وحدد الصف لكل رمز.');
+      if (r.list.some(z => z.ph)) { const ng2 = r.list.map(z => ({ n: z.n, ph: z.ph || '', id: z.id || '' })), gk = z => z.id ? 'i' + z.id : 'n' + normName(z.n), ks = new Set(ng2.map(gk));
+        S.guide = IS_ADULT && keepS.length ? S.guide.filter(z => !ks.has(gk(z))).concat(ng2) : ng2; S.gLink = {}; S.gIgn = []; S.uploads.guide = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.guide.length} اسماً` }; } const t = stuTotals();
       if (S.guide.length) mergeGuide();
       S.uploads.noor = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.students.length} طالباً` }; S.s.cntPin = false;
-      msg = `تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
+      if (IS_ADULT) { S.uploads.noor.parts = mPart('noor', file, [...nG], `${r.list.length} طالباً`, keepS.length ? prevU : null); if (keepS.length) S.uploads.noor.info = `${S.students.length} طالباً — ${S.uploads.noor.parts.length} ملفات`; }
+      msg = `${IS_ADULT && keepS.length ? `حُدّثت المرحلة (${mStages([...nG])}) وبقيت بقية المراحل كما هي — ` : ''}تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
     } else if (slot === 'guide') {
       const r = await readExcelFile(file);
       if (!r.list.length) throw new Error('لم يُعثر على أسماء وأرقام جوالات في الملف');
@@ -2381,8 +2414,12 @@ async function processSlot(slot, file) {
       if (nxt) { D().ttNext = { teachers: list, src: file.name, at: stamp() }; msg = `حُفظ جدول الفصل القادم (${list.length} معلماً). الجدول الحالي والانتظار لم يتأثرا — اعتمده بضغطة عند بداية الفصل.`; }
       else {
         if (D().tt) D().ttPrev = D().tt;
-        D().tt = { teachers: list, src: file.name, at: stamp() };
-        S.uploads.tt = { name: file.name, at: stamp(), info: `${list.length} معلماً` };
+        let addTT = false; if (IS_ADULT && D().tt && D().tt.teachers.length) addTT = await choiceBox(`في المجمع جدول مرفوع سابقاً (${D().tt.teachers.length} معلماً). هل هذا جدول مدرسة أخرى في المجمع؟`, 'إضافة إلى الجدول الحالي', 'استبداله بالكامل');
+        if (addTT) { const old = D().tt.teachers.filter(t => (t.pt || D().tt.src) !== file.name).map(t => Object.assign({}, t, { pt: t.pt || D().tt.src, c: Object.assign({}, t.c) }));
+          list.forEach(t => { t.pt = file.name; const o = old.find(x => normName(x.n) === normName(t.n)); if (o) Object.keys(t.c).forEach(k => { if (!o.c[k]) o.c[k] = t.c[k]; }); else old.push(t); });
+          D().tt = { teachers: old, src: [...new Set(old.map(t => t.pt).filter(Boolean))].join(' + '), at: stamp() }; }
+        else { if (IS_ADULT) list.forEach(t => t.pt = file.name); D().tt = { teachers: list, src: file.name, at: stamp() }; }
+        S.uploads.tt = { name: file.name, at: stamp(), info: `${D().tt.teachers.length} معلماً${addTT ? ` · ${new Set(D().tt.teachers.map(t => t.pt)).size} جداول` : ''}` };
         const na = taAuto();
         msg = `اعتُمد الجدول المدرسي العام: ${list.length} معلماً و${tot} حصة. تظهر الآن الحصص والمتاحون في «الانتظار والمناوبة».${na ? ` وعُبّئ الإسناد تلقائياً من الجدول: ${na} سطراً (مادة/معلم/عدد الحصص) — وتظهر الأسماء في إقرار إنهاء المنهج والتكليفات وبقية النماذج.` : ''}`;
       }
@@ -2391,9 +2428,10 @@ async function processSlot(slot, file) {
     } else if (slot === 'bell') {
       msg = await bellUpload(file);
     } else if (slot === 'stat') {
-      const st = await readStatFile(file); if (!st.rows.length) throw new Error('لم أجد في الملف أعداد الطلاب حسب الصف والفصل. تأكد أنه تقرير «إحصائيات عامة عن المدرسة» من نور.');
-      S.stat = st; S.s.cntPin = false; S.uploads.stat = { name: file.name, at: stamp(), ts: Date.now(), info: `${st.tot} طالباً${st.rdate ? ` · تقرير نور بتاريخ ${st.rdate}هـ` : ''}` }; FC_OPEN.stat = true;
-      const gs = statGs(); msg = `تم رفع إحصائية الطلاب: ${st.tot} طالباً في ${st.rows.length} فصلاً — ${gs.map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')}${st.declared && st.declared !== st.tot ? ` (تنبيه: المجموع المكتوب في التقرير ${st.declared})` : ' ✓ يطابق المجموع الكلي في التقرير'}. اختر ما تريد طباعته من البطاقة.`;
+      let st = await readStatFile(file); if (!st.rows.length) throw new Error('لم أجد في الملف أعداد الطلاب حسب الصف والفصل. تأكد أنه تقرير «إحصائيات عامة عن المدرسة» من نور.');
+      const sg = [...new Set(st.rows.map(r => +r.g))], one = st.tot, mg = mStatMerge(st), prevU = mg.merged ? S.uploads.stat : null; S.stat = mg; S.s.cntPin = false; S.uploads.stat = { name: file.name, at: stamp(), ts: Date.now(), info: `${mg.tot} طالباً${st.rdate ? ` · تقرير نور بتاريخ ${st.rdate}هـ` : ''}` }; FC_OPEN.stat = true;
+      if (IS_ADULT) S.uploads.stat.parts = mPart('stat', file, sg, `${one} طالباً`, prevU || {}); const st0 = st; st = mg;
+      const gs = statGs(); msg = `${IS_ADULT && st.merged ? `حُدّثت إحصائية ${mStages(sg)} (${one} طالباً) مع إبقاء بقية المراحل — ` : ''}تم رفع إحصائية الطلاب: ${st.tot} طالباً في ${st.rows.length} فصلاً — ${gs.map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')}${st.declared && st.declared !== st.tot ? ` (تنبيه: المجموع المكتوب في التقرير ${st.declared})` : ' ✓ يطابق المجموع الكلي في التقرير'}. اختر ما تريد طباعته من البطاقة.`;
     } else if (slot === 'tch') {
       const found = await readTeacherFile(file);
       if (!found.length) throw new Error('لم يُعثر على أسماء معلمين في الملف. اجعل الأسماء في عمود عنوانه «اسم المعلم» أو اسماً في كل سطر، أو نزّل القالب واملأه.');
@@ -2418,6 +2456,7 @@ async function processSlot(slot, file) {
         const r = await staffAssign(file); if (!r) throw new Error('لم أتعرف على محتوى الملف. يُقبل: كشف إسناد (المعلم/المادة/الشعبة) أو بيان معلمين (الاسم والتخصص) أو الجدول المدرسي.');
         S.uploads.ta = { name: file.name, at: stamp(), info: r.info }; msg = r.msg; list = null; }
       if (list) {
+      if (IS_ADULT && S.ta.length) { const ng = new Set(list.map(x => +x.g)); const keep = S.ta.filter(x => !ng.has(+x.g)); if (keep.length) list = keep.concat(list); }
       S.ta = list; const b = buildStFromTa();
       const tc = new Set(list.map(x => x.t)).size;
       S.uploads.ta = { name: file.name, at: stamp(), info: `${list.length} إسناداً لـ ${tc} معلماً` };
@@ -4789,6 +4828,7 @@ document.addEventListener('click', async e => {
       return openPreview([{ land: false, pages }], nm);
     }
     case 'stuPv': return openPreview([{ land: false, pages: stuPages() }], fname(SF.title.trim() || 'كشف الطلاب'));
+    case 'mPartDel': if (await unlock('حذف بيانات مرحلة')) mPartDel(b.dataset.slot, +b.dataset.i); return;
     case 'pvPrint': if (PV) printPages(PV.groups); return;
     case 'pvPdf': if (PV) downloadPdf(PV.groups, PV.name); return;
     case 'pvWord': if (PV) wordDoc(PV.groups, PV.name); return;

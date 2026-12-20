@@ -1256,6 +1256,13 @@ tr.now td{background:color-mix(in srgb,#0e7490 10%,transparent)}.nowtag{display:
 .ahub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .ahubb{font:inherit;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--ink);cursor:pointer;min-height:46px;text-align:start}
 .ahubb span{font-size:1rem}.ahubb b{font-size:.84rem;font-weight:700}.ahubb:hover{border-color:var(--ac)}
+.ovbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px;padding:6px 8px;border-radius:12px;background:var(--surface2,#f4f6fa);border:1px solid var(--line,#e2e8f0);font-size:.8rem}.ovbar .ovt{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:34px}.ovbar .ovt.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}.ovbar .ovh{color:var(--mut,#64748b);flex:1;min-width:160px}.ovbar .ovr0{border:0;background:#fee2e2;color:#991b1b;border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:34px}
+#pvModal .ovbar{margin:6px 12px;flex:none;position:relative;z-index:2}
+body.ov-on #pvBody .pbody td,body.ov-on #pvBody .pbody th,body.ov-on #pvBody .pbody p,body.ov-on #preview .pbody td,body.ov-on #preview .pbody th,body.ov-on #preview .pbody p{cursor:text}
+body.ov-on #pvBody .pbody td:hover,body.ov-on #pvBody .pbody th:hover,body.ov-on #preview .pbody td:hover,body.ov-on #preview .pbody th:hover{outline:2px dashed rgba(37,99,235,.55);outline-offset:-2px}
+#pvBody .ovr,#preview .ovr{box-shadow:inset 0 0 0 2px rgba(245,158,11,.75);background-image:linear-gradient(rgba(254,243,199,.55),rgba(254,243,199,.55))}
+.oved{outline:3px solid #2563eb!important;outline-offset:-3px;background:#fff!important;box-shadow:0 0 0 4px rgba(37,99,235,.18)!important;cursor:text}
+.mparts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.mpl{font-size:.75rem;color:var(--mut);font-weight:700}.mpart{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:4px 6px 4px 10px}.mpart b{font-size:.8rem;color:#065f46}.mpart small{font-size:.7rem;color:var(--mut)}.mpx{border:0;background:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;color:#b91c1c;font-weight:700}.mpmiss{font-size:.72rem;color:#92400e;background:#fffbeb;border:1px dashed #f59e0b;border-radius:8px;padding:3px 8px}
 .ahubb.calc{background:linear-gradient(135deg,#ecfdf5,#eff6ff);border-color:#a7f3d0}.ahubb.calc small{display:block;font-size:.7rem;color:var(--mut)}
 .acx-hero{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#ecfdf5,#eff6ff);border:1px solid #cfe9dc;margin-bottom:10px}.acx-ic{font-size:1.9rem;line-height:1}.acx-hero b{display:block;font-size:1rem}.acx-hero small{color:var(--mut);font-size:.8rem;line-height:1.6}
 .acx-st{margin-bottom:10px}
@@ -1718,7 +1725,7 @@ textarea.in{min-height:0}
 .seg button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
 details summary{color:var(--pri)}
 .hint{line-height:1.7}
-.modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}#confModal{z-index:80}
 .modal .box{border-radius:20px;box-shadow:var(--shadow2);border:0}
 .toast{border-radius:14px;box-shadow:var(--shadow2);background:linear-gradient(135deg,#0f2a4d,#133a66)}
 .toast.bad{background:linear-gradient(135deg,#9f1239,#be123c)}
@@ -4817,9 +4824,9 @@ function statCard(n) {
 function fileCard(slot, o) {
   const u = S.uploads[slot], done = !!(u || o.has), fold = done && !FC_OPEN[slot];
   return `<article id="fc_${slot}" class="fcard${done ? ' done' : ''}${fold ? ' fold' : ''}" style="--fc:${o.c}">
-    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}${o.noUp ? '' : `<label class="btn sm fre" for="file_${slot}" role="button" tabindex="0" title="اختر ملفاً جديداً بدل الحالي">⟳ استبدال</label>`}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}" title="${fold ? 'عرض التفاصيل' : 'إخفاء التفاصيل'}">${fold ? '⌄' : '⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
+    <div class="fhead"><span class="fnum">${done ? '✓' : o.n}</span><div><h3>${o.t}</h3><p>${o.d}</p></div>${done ? `<span class="fcob">${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot] ? `<button type="button" class="btn sm" data-act="qopen" data-form="${({ tt: 'srcTT', tch: 'srcT', ta: 'srcTA' })[slot]}">👁 معاينة وطباعة</button>` : ''}${o.noUp ? '' : `<label class="btn sm fre" for="file_${slot}" role="button" tabindex="0" title="${IS_ADULT && ['stat', 'noor', 'tt', 'ta'].includes(slot) ? 'ارفع ملف مدرسة (مرحلة) أخرى أو حدّث مرحلة — تبقى بقية المراحل' : 'اختر ملفاً جديداً بدل الحالي'}">${IS_ADULT && ['stat', 'noor', 'tt', 'ta'].includes(slot) ? '➕ رفع ملف مرحلة' : '⟳ استبدال'}</label>`}<button type="button" class="btn sm ghost fco" data-fco="${slot}" aria-expanded="${!fold}" title="${fold ? 'عرض التفاصيل' : 'إخفاء التفاصيل'}">${fold ? '⌄' : '⌃'}</button>${u && SLOT_DEL[slot] ? `<button type="button" class="btn sm ghost fdel" data-act="slotDel" data-slot="${slot}" title="حذف الملف وبياناته">🗑 حذف</button>` : ''}</span>` : ''}</div>
     <div class="ffacts">${o.facts}</div>
-    ${o.noUp ? '' : dropZone(slot, u ? 'تحديث الملف' : 'رفع الملف', o.fmt, o.accept)}
+    ${IS_ADULT ? mPartsHtml(slot) : ''}${o.noUp ? '' : dropZone(slot, u ? (IS_ADULT && ['stat', 'noor', 'tt', 'ta'].includes(slot) ? 'رفع ملف مرحلة أخرى أو تحديث مرحلة' : 'تحديث الملف') : 'رفع الملف', IS_ADULT && ['stat', 'noor'].includes(slot) ? 'ملف لكل مدرسة (ابتدائي · متوسط · ثانوي) أو ملف واحد للجميع — كل ملف يحدّث مرحلته فقط. ' + o.fmt : o.fmt, o.accept)}
     ${o.out ? `<div class="fout"><span>تحميل:</span>${o.out}</div>` : ''}${o.after || ''}
   </article>`;
 }
@@ -4932,6 +4939,35 @@ function dropZone(slot, ttl, desc, accept) {
   </div>`;
 }
 function stamp() { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+/* ===== المجمع (تعليم مستمر): ثلاث مدارس — كل ملف يحدّث مرحلته فقط ويُبقي بقية المراحل ===== */
+const stgName = g => EDU_STAGES[gStage(g)].a;
+function mPart(slot, file, gs, info, prev) { /* سجل الملفات المرفوعة لكل مرحلة */
+  const u = prev || S.uploads[slot] || {}; let parts = (u.parts || []).filter(p => !(p.gs || []).some(g => gs.includes(g)) && p.name !== file.name);
+  parts.push({ name: file.name, at: stamp(), gs: [...new Set(gs)].sort((a, b) => a - b), info }); return parts.sort((a, b) => Math.min(...a.gs.map(gi)) - Math.min(...b.gs.map(gi))); }
+function mStages(gs) { return STG_ORDER.filter(st => stageG(st).some(g => gs.includes(g))).map(st => EDU_STAGES[st].a).join(' و'); }
+function mStatMerge(st) {
+  const ng = new Set(st.rows.map(r => +r.g)); if (!IS_ADULT || !S.stat || !S.stat.rows || !ng.size) return st;
+  const keep = S.stat.rows.filter(r => !ng.has(+r.g)); if (!keep.length) return st;
+  const rows = keep.concat(st.rows).sort((a, b) => gi(a.g) - gi(b.g) || (+a.sec || 0) - (+b.sec || 0));
+  const tracks = (S.stat.tracks || []).filter(t => !ng.has(+t.g)).concat(st.tracks || []).sort((a, b) => gi(a.g) - gi(b.g));
+  return Object.assign({}, S.stat, st, { rows, tracks, tot: rows.reduce((a, r) => a + (+r.tot || 0), 0), declared: null, merged: true }); }
+function mParts(slot) {
+  if (!IS_ADULT) return [];
+  if (slot === 'tt') { const T = D().tt; if (!T) return []; const m = new Map(); T.teachers.forEach(t => { const k = t.pt || T.src; m.set(k, (m.get(k) || 0) + 1); }); return m.size > 1 ? [...m].map(([name, n]) => ({ name, info: `${n} معلماً` })) : []; }
+  const P = ((S.uploads[slot] || {}).parts || []); if (slot === 'stat' && S.stat) return P.map(p => Object.assign({}, p, { live: S.stat.rows.filter(r => p.gs.includes(+r.g)).reduce((a, r) => a + (+r.tot || 0), 0) }));
+  if (slot === 'noor') return P.map(p => Object.assign({}, p, { live: S.students.filter(x => p.gs.includes(+x.g)).length })); return P; }
+function mPartsHtml(slot) {
+  const P = mParts(slot), miss = slot === 'tt' ? [] : STG_ORDER.filter(st => !P.some(p => (p.gs || []).some(g => stageG(st).includes(g))));
+  if (!P.length) return '';
+  return `<div class="mparts"><span class="mpl">ملفات المجمع:</span>${P.map((p, i) => `<span class="mpart"><b>${p.gs ? esc(mStages(p.gs)) : '📅'}</b><small>${esc(p.name)} · ${p.live != null ? arN(p.live, 'طالب واحد', 'طالبان', 'طلاب', 'طالباً') : esc(p.info || '')}</small><button type="button" class="mpx" data-act="mPartDel" data-slot="${slot}" data-i="${i}" title="حذف بيانات هذا الملف فقط" aria-label="حذف ${esc(p.name)}">✕</button></span>`).join('')}${miss.length ? `<span class="mpmiss">لم تُرفع بعد: ${miss.map(st => EDU_STAGES[st].a).join('، ')} — ارفع ملفها وستُضاف دون أن يتأثر المرفوع</span>` : ''}</div>`; }
+async function mPartDel(slot, i) {
+  const p = mParts(slot)[i]; if (!p) return;
+  if (!(await confirmBox(`حذف بيانات «${p.gs ? mStages(p.gs) : p.name}» (${p.name}) فقط؟ تبقى بقية المراحل كما هي.`))) return;
+  if (slot === 'tt') { const T = D().tt; T.teachers = T.teachers.filter(t => (t.pt || T.src) !== p.name); T.src = [...new Set(T.teachers.map(t => t.pt).filter(Boolean))].join(' + '); S.uploads.tt.info = `${T.teachers.length} معلماً`; try { TTR.delete(T); } catch (e) { } }
+  else { const u = S.uploads[slot]; u.parts = (u.parts || []).filter(x => x.name !== p.name || x.at !== p.at);
+    if (slot === 'stat') { S.stat.rows = S.stat.rows.filter(r => !p.gs.includes(+r.g)); S.stat.tracks = (S.stat.tracks || []).filter(t => !p.gs.includes(+t.g)); S.stat.tot = S.stat.rows.reduce((a, r) => a + (+r.tot || 0), 0); S.stat.declared = null; if (!S.stat.rows.length) { S.stat = null; delete S.uploads.stat; } else u.info = `${S.stat.tot} طالباً`; }
+    if (slot === 'noor') { S.students = S.students.filter(x => !p.gs.includes(+x.g)); S.distributed = false; S.students.forEach(x => { x.com = null; x.seat = null; }); if (!S.students.length) delete S.uploads.noor; else u.info = `${S.students.length} طالباً`; } }
+  save(true); render(); toast('حُذفت بيانات الملف — بقية المراحل كما هي ✓'); }
 async function processSlot(slot, file) {
   let msg = '', ok = true;
   try {
@@ -4940,11 +4976,15 @@ async function processSlot(slot, file) {
       const r = await readExcelFile(file);
       if (r.type !== 'roster') throw new Error('لم أجد في الملف عمودي «الصف» و«الفصل». ارفع «ملف الإرشاد الطلابي» كما يُصدَّر من نور (أو كشف الطلاب من نور).');
       const unk = rosterUnknown(r.list); if (unk.length) { const m = await codeMapBox(unk.slice(0, 12)); if (m) { S.s.codeMap = Object.assign(S.s.codeMap || {}, m); } }
-      const x = applyRoster(r.list, 'replace'); if (!S.students.length) throw new Error('لم يُقرأ أي طالب: رموز الصفوف في الملف غير محددة. أعد الرفع وحدد الصف لكل رمز.');
-      if (r.list.some(z => z.ph)) { S.guide = r.list.map(z => ({ n: z.n, ph: z.ph || '', id: z.id || '' })); S.gLink = {}; S.gIgn = []; S.uploads.guide = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.guide.length} اسماً` }; } const t = stuTotals();
+      const nG = new Set(r.list.map(z => gradeFromCode(z.gRaw)).filter(Boolean)), keepS = IS_ADULT ? S.students.filter(z => !nG.has(+z.g)) : [];
+      const prevU = S.uploads.noor; const x = applyRoster(r.list, 'replace'); if (keepS.length) { S.students = keepS.concat(S.students).sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec); S.students.forEach(z => { z.com = null; z.seat = null; }); }
+      if (!S.students.length) throw new Error('لم يُقرأ أي طالب: رموز الصفوف في الملف غير محددة. أعد الرفع وحدد الصف لكل رمز.');
+      if (r.list.some(z => z.ph)) { const ng2 = r.list.map(z => ({ n: z.n, ph: z.ph || '', id: z.id || '' })), gk = z => z.id ? 'i' + z.id : 'n' + normName(z.n), ks = new Set(ng2.map(gk));
+        S.guide = IS_ADULT && keepS.length ? S.guide.filter(z => !ks.has(gk(z))).concat(ng2) : ng2; S.gLink = {}; S.gIgn = []; S.uploads.guide = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.guide.length} اسماً` }; } const t = stuTotals();
       if (S.guide.length) mergeGuide();
       S.uploads.noor = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.students.length} طالباً` }; S.s.cntPin = false;
-      msg = `تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
+      if (IS_ADULT) { S.uploads.noor.parts = mPart('noor', file, [...nG], `${r.list.length} طالباً`, keepS.length ? prevU : null); if (keepS.length) S.uploads.noor.info = `${S.students.length} طالباً — ${S.uploads.noor.parts.length} ملفات`; }
+      msg = `${IS_ADULT && keepS.length ? `حُدّثت المرحلة (${mStages([...nG])}) وبقيت بقية المراحل كما هي — ` : ''}تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
     } else if (slot === 'guide') {
       const r = await readExcelFile(file);
       if (!r.list.length) throw new Error('لم يُعثر على أسماء وأرقام جوالات في الملف');
@@ -4974,8 +5014,12 @@ async function processSlot(slot, file) {
       if (nxt) { D().ttNext = { teachers: list, src: file.name, at: stamp() }; msg = `حُفظ جدول الفصل القادم (${list.length} معلماً). الجدول الحالي والانتظار لم يتأثرا — اعتمده بضغطة عند بداية الفصل.`; }
       else {
         if (D().tt) D().ttPrev = D().tt;
-        D().tt = { teachers: list, src: file.name, at: stamp() };
-        S.uploads.tt = { name: file.name, at: stamp(), info: `${list.length} معلماً` };
+        let addTT = false; if (IS_ADULT && D().tt && D().tt.teachers.length) addTT = await choiceBox(`في المجمع جدول مرفوع سابقاً (${D().tt.teachers.length} معلماً). هل هذا جدول مدرسة أخرى في المجمع؟`, 'إضافة إلى الجدول الحالي', 'استبداله بالكامل');
+        if (addTT) { const old = D().tt.teachers.filter(t => (t.pt || D().tt.src) !== file.name).map(t => Object.assign({}, t, { pt: t.pt || D().tt.src, c: Object.assign({}, t.c) }));
+          list.forEach(t => { t.pt = file.name; const o = old.find(x => normName(x.n) === normName(t.n)); if (o) Object.keys(t.c).forEach(k => { if (!o.c[k]) o.c[k] = t.c[k]; }); else old.push(t); });
+          D().tt = { teachers: old, src: [...new Set(old.map(t => t.pt).filter(Boolean))].join(' + '), at: stamp() }; }
+        else { if (IS_ADULT) list.forEach(t => t.pt = file.name); D().tt = { teachers: list, src: file.name, at: stamp() }; }
+        S.uploads.tt = { name: file.name, at: stamp(), info: `${D().tt.teachers.length} معلماً${addTT ? ` · ${new Set(D().tt.teachers.map(t => t.pt)).size} جداول` : ''}` };
         const na = taAuto();
         msg = `اعتُمد الجدول المدرسي العام: ${list.length} معلماً و${tot} حصة. تظهر الآن الحصص والمتاحون في «الانتظار والمناوبة».${na ? ` وعُبّئ الإسناد تلقائياً من الجدول: ${na} سطراً (مادة/معلم/عدد الحصص) — وتظهر الأسماء في إقرار إنهاء المنهج والتكليفات وبقية النماذج.` : ''}`;
       }
@@ -4984,9 +5028,10 @@ async function processSlot(slot, file) {
     } else if (slot === 'bell') {
       msg = await bellUpload(file);
     } else if (slot === 'stat') {
-      const st = await readStatFile(file); if (!st.rows.length) throw new Error('لم أجد في الملف أعداد الطلاب حسب الصف والفصل. تأكد أنه تقرير «إحصائيات عامة عن المدرسة» من نور.');
-      S.stat = st; S.s.cntPin = false; S.uploads.stat = { name: file.name, at: stamp(), ts: Date.now(), info: `${st.tot} طالباً${st.rdate ? ` · تقرير نور بتاريخ ${st.rdate}هـ` : ''}` }; FC_OPEN.stat = true;
-      const gs = statGs(); msg = `تم رفع إحصائية الطلاب: ${st.tot} طالباً في ${st.rows.length} فصلاً — ${gs.map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')}${st.declared && st.declared !== st.tot ? ` (تنبيه: المجموع المكتوب في التقرير ${st.declared})` : ' ✓ يطابق المجموع الكلي في التقرير'}. اختر ما تريد طباعته من البطاقة.`;
+      let st = await readStatFile(file); if (!st.rows.length) throw new Error('لم أجد في الملف أعداد الطلاب حسب الصف والفصل. تأكد أنه تقرير «إحصائيات عامة عن المدرسة» من نور.');
+      const sg = [...new Set(st.rows.map(r => +r.g))], one = st.tot, mg = mStatMerge(st), prevU = mg.merged ? S.uploads.stat : null; S.stat = mg; S.s.cntPin = false; S.uploads.stat = { name: file.name, at: stamp(), ts: Date.now(), info: `${mg.tot} طالباً${st.rdate ? ` · تقرير نور بتاريخ ${st.rdate}هـ` : ''}` }; FC_OPEN.stat = true;
+      if (IS_ADULT) S.uploads.stat.parts = mPart('stat', file, sg, `${one} طالباً`, prevU || {}); const st0 = st; st = mg;
+      const gs = statGs(); msg = `${IS_ADULT && st.merged ? `حُدّثت إحصائية ${mStages(sg)} (${one} طالباً) مع إبقاء بقية المراحل — ` : ''}تم رفع إحصائية الطلاب: ${st.tot} طالباً في ${st.rows.length} فصلاً — ${gs.map(g => `${GSHORT[g]} ${statSum(g).tot}`).join('، ')}${st.declared && st.declared !== st.tot ? ` (تنبيه: المجموع المكتوب في التقرير ${st.declared})` : ' ✓ يطابق المجموع الكلي في التقرير'}. اختر ما تريد طباعته من البطاقة.`;
     } else if (slot === 'tch') {
       const found = await readTeacherFile(file);
       if (!found.length) throw new Error('لم يُعثر على أسماء معلمين في الملف. اجعل الأسماء في عمود عنوانه «اسم المعلم» أو اسماً في كل سطر، أو نزّل القالب واملأه.');
@@ -5011,6 +5056,7 @@ async function processSlot(slot, file) {
         const r = await staffAssign(file); if (!r) throw new Error('لم أتعرف على محتوى الملف. يُقبل: كشف إسناد (المعلم/المادة/الشعبة) أو بيان معلمين (الاسم والتخصص) أو الجدول المدرسي.');
         S.uploads.ta = { name: file.name, at: stamp(), info: r.info }; msg = r.msg; list = null; }
       if (list) {
+      if (IS_ADULT && S.ta.length) { const ng = new Set(list.map(x => +x.g)); const keep = S.ta.filter(x => !ng.has(+x.g)); if (keep.length) list = keep.concat(list); }
       S.ta = list; const b = buildStFromTa();
       const tc = new Set(list.map(x => x.t)).size;
       S.uploads.ta = { name: file.name, at: stamp(), info: `${list.length} إسناداً لـ ${tc} معلماً` };
@@ -7382,6 +7428,7 @@ document.addEventListener('click', async e => {
       return openPreview([{ land: false, pages }], nm);
     }
     case 'stuPv': return openPreview([{ land: false, pages: stuPages() }], fname(SF.title.trim() || 'كشف الطلاب'));
+    case 'mPartDel': if (await unlock('حذف بيانات مرحلة')) mPartDel(b.dataset.slot, +b.dataset.i); return;
     case 'pvPrint': if (PV) printPages(PV.groups); return;
     case 'pvPdf': if (PV) downloadPdf(PV.groups, PV.name); return;
     case 'pvWord': if (PV) wordDoc(PV.groups, PV.name); return;
@@ -7466,6 +7513,94 @@ document.addEventListener('click', async e => {
   else { await syncNow(); toast(SYNC_ST.state === 'ok' ? 'كل شيء محفوظ ومتزامن ✓' : 'لا يوجد اتصال — البيانات محفوظة على الجهاز وستُزامن تلقائياً', SYNC_ST.state !== 'ok'); }
 });
 document.addEventListener('keydown', e => { const l = e.target.closest && e.target.closest('label.btn[for]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const f = document.getElementById(l.htmlFor); if (f) f.click(); } });
+
+/* =====================================================================
+   التعديل المباشر من المعاينة: اضغط أي رقم أو اسم أو نص في النموذج وعدّله في مكانه.
+   يُحفظ التعديل لكل نموذج، ويظهر في المعاينة والطباعة وPDF وWord وExcel.
+   مفتاح التعديل مربوط بالنص الأصلي وموضعه؛ فإن تغيّرت البيانات الأصلية يسقط التعديل ولا يُطبَّق خطأً.
+   ===================================================================== */
+const OVR = () => { S.s.ovr = S.s.ovr || {}; return S.s.ovr; };
+let OV_ON = (() => { try { return localStorage.getItem(BASE_KEY + '-ovOn') !== '0'; } catch (e) { return true; } })();
+const ovN = t => String(t || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+function ovHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function ovOrig(el) { if (el.dataset && el.dataset.o != null) return el.dataset.o; if (!el.querySelector('[data-o]')) return ovN(el.textContent); const c = el.cloneNode(true); c.querySelectorAll('[data-o]').forEach(x => { x.textContent = x.dataset.o; }); return ovN(c.textContent); }
+function ovSig(root) { const t = root.querySelector('.dt'), tb = root.querySelector('table'); return ovHash((t ? ovOrig(t) : '') + '¦' + (tb ? ovOrig(tb).slice(0, 400) : '')); }
+const OV_SKIP = 'table,img,svg,input,select,textarea,button,canvas,.fidm';
+/* كل عنصر قابل للتعديل في الصفحة مع مفتاحه الثابت */
+function ovTargets(root) {
+  const out = [], sig = ovSig(root);
+  [...root.querySelectorAll('table')].forEach((tb, ti) => {
+    const rows = [...tb.rows]; if (!rows.length) return; const pos = tr => { let p = 0; return [...tr.cells].map(c => { const x = p; p += +c.colSpan || 1; return x; }); };
+    const h0 = rows[0], hp = pos(h0), hdr = {}; [...h0.cells].forEach((c, i) => { hdr[hp[i]] = ovOrig(c).slice(0, 40); });
+    rows.forEach((tr, ri) => { const ps = pos(tr), cells = [...tr.cells], rk = cells[0] ? ovOrig(cells[0]).slice(0, 60) : '';
+      cells.forEach((c, ci) => { if (c.closest('table') !== tb || c.querySelector(OV_SKIP)) return; const o = ovOrig(c); if (!o && ri === 0) return;
+        out.push([c, `${sig}|t${ti}|${ci === 0 || !rk ? 'r' + ri : rk}|${hdr[ps[ci]] != null && ri ? hdr[ps[ci]] : 'c' + ps[ci]}|${o}`]); }); });
+  });
+  const seen = {}; root.querySelectorAll('p,li,h1,h2,h3,h4').forEach(el => { if (el.closest('table') || el.querySelector(OV_SKIP)) return; const o = ovOrig(el); if (!o || /^[\s.]*$/.test(o)) return; const k = el.tagName + '|' + o; seen[k] = (seen[k] || 0) + 1; out.push([el, `${sig}|p|${k}|${seen[k]}`]); });
+  return out;
+}
+function ovApply(html, O) {
+  const tp = document.createElement('template'); tp.innerHTML = html; let n = 0;
+  ovTargets(tp.content).forEach(([el, k]) => { const v = O[k]; if (!v) return; el.dataset.o = ovOrig(el); el.innerHTML = v.h; el.classList.add('ovr'); n++; });
+  return n ? tp.innerHTML : html;
+}
+/* كل صفحة من buildForm تحمل علامة النموذج، والتعديلات تُطبَّق في المرحلة التي تمر بها كل المخرجات */
+{ const _bf = buildForm; buildForm = function (f, o) { const P = _bf(f, o); if (!f || !Array.isArray(P)) return P; const m = `<i class="fidm" data-fid="${esc(f.id)}" hidden></i>`; return P.map(p => typeof p === 'string' && p && !p.startsWith('<!--raw-->') && !p.includes('class="fidm"') ? p + m : p); }; }
+{ const _bh = benHtml; benHtml = function (h) { const r = _bh(h), m = /class="fidm" data-fid="([^"]+)"/.exec(r); if (!m) return r; const O = (S.s.ovr || {})[m[1]]; return O && Object.keys(O).length ? ovApply(r, O) : r; }; }
+/* تنظيف ما يُكتب: نص وتنسيق بسيط فقط */
+function ovClean(el) {
+  const ok = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'SPAN', 'SMALL', 'SUP', 'SUB']);
+  const walk = n => [...n.childNodes].forEach(c => { if (c.nodeType === 1) { walk(c); if (!ok.has(c.tagName)) { c.replaceWith(...c.childNodes); return; } [...c.attributes].forEach(a => { if (!(c.tagName === 'SPAN' && a.name === 'style')) c.removeAttribute(a.name); }); if (c.tagName === 'SPAN' && /url\(|expression/i.test(c.getAttribute('style') || '')) c.removeAttribute('style'); } else if (c.nodeType !== 3) c.remove(); });
+  const x = el.cloneNode(true); walk(x); return x.innerHTML.replace(/(<br>\s*)+$/, '').trim();
+}
+let OV_ED = null;
+function ovPageOf(el) { const pb = el.closest('.pbody'); if (!pb) return null; const m = pb.querySelector('.fidm'); return m ? { pb, fid: m.dataset.fid } : null; }
+function ovKeyOf(el, pb) { const hit = ovTargets(pb).find(x => x[0] === el); return hit ? hit[1] : null; }
+function ovStart(el) {
+  if (OV_ED) ovCommit(); const pg = ovPageOf(el); if (!pg) return; const key = ovKeyOf(el, pg.pb); if (!key) return;
+  OV_ED = { el, key, fid: pg.fid, html0: el.innerHTML, orig: ovOrig(el) };
+  el.setAttribute('contenteditable', 'true'); el.classList.add('oved'); el.focus();
+  try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) { }
+}
+function ovCommit(cancel) {
+  const E = OV_ED; if (!E) return; OV_ED = null; const el = E.el; el.removeAttribute('contenteditable'); el.classList.remove('oved');
+  if (cancel) { el.innerHTML = E.html0; return; }
+  const h = ovClean(el), t = ovN(el.textContent), O = OVR(); O[E.fid] = O[E.fid] || {};
+  if (t === E.orig) { delete O[E.fid][E.key]; el.classList.remove('ovr'); if (el.dataset.o != null) { delete el.dataset.o; } }
+  else { O[E.fid][E.key] = { h, at: Date.now() }; el.dataset.o = E.orig; el.classList.add('ovr'); }
+  if (!Object.keys(O[E.fid]).length) delete O[E.fid];
+  if (h !== E.html0) { save(); ovBars(); toast(t === E.orig ? 'أُعيد النص الأصلي' : 'حُفظ التعديل ✓ — يظهر في الطباعة وPDF وWord وExcel'); }
+}
+const OV_ZONES = '#pvBody, #preview';
+document.addEventListener('click', e => {
+  if (!OV_ON || OV_ED && OV_ED.el.contains(e.target)) return;
+  const el = e.target.closest && e.target.closest('td,th,p,li,h1,h2,h3,h4'); if (!el || !el.closest(OV_ZONES)) { if (OV_ED) ovCommit(); return; }
+  if (el.closest('.raw,[data-pe],a,button,select,input') || el.querySelector(OV_SKIP)) return;
+  e.preventDefault(); ovStart(el);
+}, true);
+document.addEventListener('keydown', e => { if (!OV_ED) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ovCommit(true); } else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ovCommit(); } else if (e.key === 'Tab') { e.preventDefault(); const pg = ovPageOf(OV_ED.el), L = pg ? ovTargets(pg.pb).map(x => x[0]) : [], i = L.indexOf(OV_ED.el); ovCommit(); const nx = L[i + (e.shiftKey ? -1 : 1)]; if (nx) ovStart(nx); } }, true);
+document.addEventListener('focusout', e => { if (OV_ED && e.target === OV_ED.el) setTimeout(() => { if (OV_ED && document.activeElement !== OV_ED.el) ovCommit(); }, 0); });
+document.addEventListener('paste', e => { if (!OV_ED || !OV_ED.el.contains(e.target)) return; e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
+/* شريط التحكم فوق المعاينة */
+function ovFids(zone) { return [...new Set([...document.querySelectorAll(zone + ' .fidm')].map(x => x.dataset.fid))]; }
+function ovBar(zone, anchor) {
+  const host = document.querySelector(anchor); if (!host) return; let bar = host.parentNode.querySelector(':scope > .ovbar[data-z="' + zone + '"]');
+  const fids = ovFids(zone); if (!fids.length) { if (bar) bar.remove(); return; }
+  const n = fids.reduce((a, f) => a + Object.keys((S.s.ovr || {})[f] || {}).length, 0);
+  if (!bar) { bar = document.createElement('div'); bar.className = 'ovbar'; bar.dataset.z = zone; host.parentNode.insertBefore(bar, host); }
+  bar.innerHTML = `<button type="button" class="ovt${OV_ON ? ' on' : ''}" data-ov="tog" aria-pressed="${OV_ON}">✏️ ${OV_ON ? 'التعديل بالضغط مفعّل' : 'التعديل بالضغط متوقف'}</button><span class="ovh">${OV_ON ? 'اضغط أي رقم أو اسم لتعديله · Enter حفظ · Esc إلغاء' : 'فعّله لتعديل الأرقام والأسماء من المعاينة'}</span>${n ? `<button type="button" class="ovr0" data-ov="reset" data-fids="${esc(fids.join(','))}">↺ إلغاء تعديلاتي (${n})</button>` : ''}`;
+  document.body.classList.toggle('ov-on', OV_ON);
+}
+function ovBars() { ovBar('#pvBody', '#pvBody'); ovBar('#preview', '#preview'); }
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-ov]'); if (!b) return;
+  if (b.dataset.ov === 'tog') { OV_ON = !OV_ON; try { localStorage.setItem(BASE_KEY + '-ovOn', OV_ON ? '1' : '0'); } catch (x) { } if (OV_ED) ovCommit(); return ovBars(); }
+  if (b.dataset.ov === 'reset') { if (!(await confirmBox('إلغاء كل تعديلاتك اليدوية على هذا النموذج والعودة للبيانات الأصلية؟'))) return; b.dataset.fids.split(',').forEach(f => { delete OVR()[f]; }); save();
+    if (PV && !$('#pvModal').hidden) { const y = $('#pvBody').scrollTop; openPreview(PV.orig, PV.name); $('#pvBody').scrollTop = y; } else if (typeof renderPreview === 'function' && $('#preview')) renderPreview(); ovBars(); toast('أُعيدت البيانات الأصلية ✓'); }
+});
+{ const _op = openPreview; openPreview = function () { if (OV_ED) ovCommit(); const r = _op.apply(this, arguments); ovBars(); return r; }; }
+{ const _rp = renderPreview; renderPreview = function () { if (OV_ED) ovCommit(); const r = _rp.apply(this, arguments); ovBars(); return r; }; }
+{ const _cp = closePreview; closePreview = function () { if (OV_ED) ovCommit(); return _cp.apply(this, arguments); }; }
 
 /* ===================== لوحة القيادة ===================== */
 const DAY_ITEMS = [
@@ -9513,7 +9648,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797754095';
+var BUILD_ID = '1797757699';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
