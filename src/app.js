@@ -1477,6 +1477,7 @@ var LAST_EX_TAB = '';
 function renderNav() { updSetChip(); if (typeof updWeekChip === 'function') updWeekChip(); if (typeof updRoleChip === 'function') updRoleChip();
   const RF = roleFlow();
   /* أقسام مستقلة (ملف الإنجاز، النشاط، الانتظار، لوحة المدير، الإعدادات): لا تظهر مراحل الاختبارات — بل شريط القسم نفسه */
+  { const dt = $('#dashTop'); if (dt) { dt.hidden = typeof roleAllows === 'function' && !roleAllows('dash'); dt.classList.toggle('on', TAB === 'dash'); } }
   const SEC = ['port', 'activity', 'daily', 'dash', 'settings', 'backup'], su = SEC.includes(TAB) ? UTILS.find(u => u.k === TAB) : null;
   if (su) { const back = RF.find(s => s.k === LAST_EX_TAB) || RF[0];
     $('#nav').innerHTML = `<div class="steps secm"><span class="secb" style="--uc:${su.c}">${svgI(su.ic, 18)}<b>${su.t}</b></span>${back && typeof roleAllows === 'function' && roleAllows(back.k) ? `<button type="button" class="secx" data-tab="${back.k}" title="العودة إلى مراحل الاختبارات">↩ <span>الاختبارات</span></button>` : ''}</div>
