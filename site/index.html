@@ -1747,7 +1747,8 @@ details summary{color:var(--pri)}
 .drop{border-radius:14px}
 .dic{background:linear-gradient(135deg,var(--pri),var(--pri2))}
 .vplist{max-height:46vh;overflow:auto;padding:2px;border-radius:12px;overscroll-behavior:contain}
-.vibox,.vicbox{border-radius:var(--r)}.vibox.ysb{border-color:#a7f3d0;background:#ecfdf5}.vicbox.ysb{border-color:#a7f3d0}.vst.oth{opacity:.7;border-style:dashed}.sspk{margin-bottom:6px}
+.vibox,.vicbox{border-radius:var(--r)}.eximp{border:1.5px solid #fcd34d;background:#fffbeb;border-radius:14px;padding:10px 12px;margin:8px 0 12px}.eiro{background:#fff;border:1px solid #fde68a;border-radius:12px;padding:8px 10px;margin:6px 0}.eih{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.eih small{color:var(--muted)}.eih span{margin-inline-start:auto;font-size:.85rem}.eis{display:block;color:var(--muted);font-size:.75rem;margin:3px 0 6px}.eiall{margin-top:8px}.exfz{flex-wrap:wrap}.exfz small{flex-basis:100%;font-size:.75rem}.vicgym{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f0fdf4;border:1px dashed #86efac;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.85rem}.vicgym span{flex:1}
+.vibox.ysb{border-color:#a7f3d0;background:#ecfdf5}.vicbox.ysb{border-color:#a7f3d0}.vst.oth{opacity:.7;border-style:dashed}.sspk{margin-bottom:6px}
 .vst.on{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 10%,#fff)}.vst.on i{background:var(--vio)}
 table.et th{background:color-mix(in srgb,var(--pri) 7%,var(--surface2))}
 ::selection{background:color-mix(in srgb,var(--pri) 25%,transparent)}
@@ -3086,6 +3087,7 @@ function distributeStudents() {
     let i = 0, seat = +S.s.seatStart[g] || g * 1000 + 1;
     S.com.forEach(c => { for (let k = 0; k < (+c.c[g] || 0); k++) { const st = list[i++]; st.com = c.no; st.seat = seat++; } });
   });
+  S.students.forEach(x => { delete x.com0; delete x.seat0; }); S.s.exImp = [];
   S.distributed = true; save(true);
   return { ok: true };
 }
@@ -4484,6 +4486,7 @@ function viStatG(p) { const r = {}; ((S.stat || {}).tracks || []).filter(x => PR
 function viGap(p) { const sn = viStatN(p); if (!sn || !S.students.length) return null; const vg = viStatG(p), by = Object.keys(vg).filter(g => +g && G.includes(+g)).map(g => ({ g: +g, st: vg[g], n: viList(p).filter(x => x.g === +g).length })).filter(z => z.st !== z.n), n = viList(p).length; return n === sn && !by.length ? null : { st: sn, n, by }; }
 function viStatN(p) { return ((S.stat || {}).tracks || []).filter(x => PRG[p || 'vi'].re.test(x.name)).reduce((a, x) => a + (x.v || []).reduce((p, q) => p + (+q || 0), 0), 0); }
 function viApply() {
+  const sig0 = S.students.map(x => (x.ex ? 1 : 0) + (x.exWhy || '')).join('|');
   S.students.forEach(x => {
     if (x.vi && x.ys) delete x.ys;
     const pk = pkOf(x); if (x.ex && !PWHY.has(x.exWhy)) return;
@@ -4494,7 +4497,7 @@ function viApply() {
   PRK.forEach(p => { const P = PRG[p]; let sl = S.special.find(l => P.re.test(l.title || ''));
     const vl = viList(p); if (!sl && vl.length) { sl = { title: P.sp, kind: 'sign', rows: [] }; S.special.push(sl); }
     if (sl) { const man = sl.rows.filter(r => r.n && r.n.trim() && !S.students.some(s => normName(s.n) === normName(r.n))); sl.rows = vl.map(s => ({ n: s.n, g: s.g })).concat(man); } });
-  S.distributed = false;
+  if (S.students.map(x => (x.ex ? 1 : 0) + (x.exWhy || '')).join('|') !== sig0) S.distributed = false;
 }
 /* ===== نطاق الاستبعاد لكل طالب: في اللجان / خارجها كامل الاختبار (الأساس) / خارجها في أيام أو مواد محددة ===== */
 function slotK(d, pi) { return d.g + '#' + pi; }
@@ -4533,6 +4536,7 @@ function vicBox(p) {
   const rwIn = (x, f) => `<input class="in" list="vicT" data-vp="${p}" data-vic="rw" data-vk="${esc(sKey(x))}" data-f="${f}" value="${esc(((V.rw[sKey(x)] || {})[f]) || '')}" placeholder="${f === 'r' ? 'القارئ' : 'الكاتب'}">`;
   return `<div class="vicbox${p === 'ys' ? ' ysb' : ''}"><div class="vih"><b>🏫 لجنة ${P.t}</b><span>${all.length} طالباً · ${ss.length} فترة</span></div>
     <div class="vicf"><label><span>رقم/اسم اللجنة</span><input class="in" data-vp="${p}" data-vic="no" value="${esc(V.no)}"></label><label><span>المقر</span><input class="in" data-vp="${p}" data-vic="place" value="${esc(V.place || '')}" placeholder="${p === 'ys' ? 'مثل: غرفة مصادر التعلم' : 'مثل: غرفة الإرشاد'}"></label><label><span>الوقت الإضافي (دقيقة)</span><input class="in" type="number" min="0" data-vp="${p}" data-vic="ext" value="${esc(V.ext || '')}" placeholder="—"></label></div>
+    ${(ov => ov.length ? `<div class="vicgym"><span>🏟 ${V.gym ? `مرتبطة بلجان ${esc(comPlace(ov[0]) || 'الصالة')} (${ov.map(c => c.no).join('، ')}) — مقرها معها` : `ربطها بلجان ${esc(comPlace(ov[0]) || 'الصالة الرياضية')} (${ov.map(c => c.no).join('، ')})؟`}</span><button type="button" class="btn sm${V.gym ? ' ghost' : ''}" data-act="vicGym" data-p="${p}">${V.gym ? 'إلغاء الربط' : '🔗 ربط'}</button></div>` : '')(S.com.filter(comIsOv))}
     <div class="vicl"><b>${P.rw ? 'الطلاب والقارئ والكاتب' : 'الطلاب'}</b>${all.map(x => `<div class="vicr"><span class="vicn"><b>${esc(x.n)}</b><small>${GSHORT[x.g]}/${secLbl(x)}${stuSeat(x, M) ? ` · جلوس ${stuSeat(x, M)}` : ''} · ${scopeTxt(x)}</small></span>${P.rw ? rwIn(x, 'r') + rwIn(x, 'w') : ''}</div>`).join('')}</div>
     ${ss.length ? `<div class="vicl"><b>الملاحظ في كل فترة</b>${ss.map(z => { const nm = V.obs[z.k] || '', bz = obsBusy(nm, z.se); return `<div class="vicr"><span class="vicn"><b>${dayName(z.se.day)} ${dateShort(z.se.day)}</b><small>${esc(z.se.per.n || '')} · ${z.st.map(x => `${esc(x.n.split(' ')[0])}: ${esc(z.se.per.s[x.g].trim())}`).join('، ')}</small></span><input class="in${bz ? ' warn' : ''}" list="vicT" data-vp="${p}" data-vic="obs" data-vk="${esc(z.k)}" value="${esc(nm)}" placeholder="اسم الملاحظ"${bz ? ` title="${bz}"` : ''}>${bz ? `<small class="vicw">⚠ ${bz}</small>` : ''}</div>`; }).join('')}</div>` : '<p class="hint">لا توجد فترات في جدول الاختبارات بعد.</p>'}
     <datalist id="vicT">${T2.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
@@ -4554,10 +4558,10 @@ function vicPages(p) {
 }
 /* ===== التراجع عن آخر تغيير في الاستبعاد ===== */
 let EX_UNDO = null;
-function exMark() { EX_UNDO = { n: S.students.length, st: JSON.stringify(S.students.map(x => [x.vi, x.vm, x.ex, x.exWhy, x.pt, x.ptWhy, x.com, x.seat, x.ys])), com: JSON.stringify(S.com.map(c => c.c)), viEx: S.s.viEx, ysEx: S.s.ysEx, dist: S.distributed, sp: JSON.stringify(S.special) }; }
+function exMark() { EX_UNDO = { n: S.students.length, st: JSON.stringify(S.students.map(x => [x.vi, x.vm, x.ex, x.exWhy, x.pt, x.ptWhy, x.com, x.seat, x.ys])), com: JSON.stringify(S.com.map(c => c.c)), viEx: S.s.viEx, ysEx: S.s.ysEx, imp: JSON.stringify(S.s.exImp || []), c0: JSON.stringify(S.students.map(x => [x.com0, x.seat0])), dist: S.distributed, sp: JSON.stringify(S.special) }; }
 function exUndo() { const u = EX_UNDO; if (!u || u.n !== S.students.length) return toast('لا يوجد ما يُتراجع عنه', true);
   const F = ['vi', 'vm', 'ex', 'exWhy', 'pt', 'ptWhy', 'com', 'seat', 'ys']; JSON.parse(u.st).forEach((a, i) => { const x = S.students[i]; F.forEach((f, j) => { if (a[j] == null || a[j] === false && f !== 'com') delete x[f]; else x[f] = a[j]; }); if (x.com === undefined) x.com = null; if (x.seat === undefined) x.seat = null; });
-  JSON.parse(u.com).forEach((c, i) => { if (S.com[i]) S.com[i].c = c; }); S.s.viEx = u.viEx; S.s.ysEx = u.ysEx; S.distributed = u.dist; S.special = JSON.parse(u.sp); EX_UNDO = null; save(true); render(); toast('↶ تم التراجع وأُعيد كل شيء كما كان'); }
+  JSON.parse(u.com).forEach((c, i) => { if (S.com[i]) S.com[i].c = c; }); S.s.viEx = u.viEx; S.s.ysEx = u.ysEx; S.distributed = u.dist; S.s.exImp = JSON.parse(u.imp || '[]'); JSON.parse(u.c0 || '[]').forEach((a, i) => { const x = S.students[i]; if (!x) return; if (a[0] == null) { delete x.com0; delete x.seat0; } else { x.com0 = a[0]; x.seat0 = a[1]; } }); S.special = JSON.parse(u.sp); EX_UNDO = null; save(true); render(); toast('↶ تم التراجع وأُعيد كل شيء كما كان'); }
 function toastU(msg) { const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="tundo" data-act="exUndo">↶ تراجع</button>`; t.className = 'toast show tu'; clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 9000); }
 /* ===== بطاقة الطالب: تُفتح بلمس اسمه من أي قائمة ===== */
 function stuSheet(k) {
@@ -4596,7 +4600,36 @@ function stuSheet(k) {
   });
 }
 var VIG = {}, VISEC = {};
-function exAfterChange() { const wasDist = S.distributed || S.students.some(x => x.seat);
+/* ===== تثبيت التوزيع المطبوع: الاستبعاد بعد الطباعة يُخرج الطالب من لجنته فقط دون إعادة توزيع أحد،
+   ويُسجَّل ما تغيّر في كل لجنة مع المطبوعات التي يلزم إعادة طباعتها لتلك اللجان فقط ===== */
+function exFreezeOn() { return S.s.exFreeze !== false; }
+function exFreezeApply() {
+  const u = EX_UNDO, prev = u && u.n === S.students.length ? JSON.parse(u.st) : null, imp = S.s.exImp = S.s.exImp || [];
+  S.students.forEach((x, i) => { const pc = prev ? prev[i][6] : null, ps = prev ? prev[i][7] : null;
+    if (x.ex) { if (pc != null) { x.com0 = pc; x.seat0 = ps; imp.push({ c: pc, g: x.g, d: -1, n: x.n, why: exWhyOf(x) }); } x.com = null; x.seat = null; }
+    else if (x.com == null) { const c = x.com0 != null ? x.com0 : pc; if (c != null && S.com.some(k => k.no === c)) { x.com = c; x.seat = x.seat0 != null ? x.seat0 : ps; imp.push({ c, g: x.g, d: 1, n: x.n }); } delete x.com0; delete x.seat0; } });
+  /* أعداد كل لجنة = الطلاب المسكَّنون فيها فعلاً */
+  S.com.forEach(c => { G.forEach(g => c.c[g] = 0); }); S.students.forEach(x => { if (!x.ex && x.com != null) { const c = S.com.find(k => k.no === x.com); if (c) c.c[x.g] = (+c.c[x.g] || 0) + 1; } });
+  const lost = S.students.filter(x => !x.ex && x.com == null); S.distributed = !lost.length;
+  /* حركة الطالب ذهاباً وإياباً تُلغي بعضها */
+  const m = new Map(); imp.forEach(r => { const k = r.c + '|' + r.g + '|' + normName(r.n); m.set(k, (m.get(k) || 0) + r.d); });
+  S.s.exImp = imp.filter(r => m.get(r.c + '|' + r.g + '|' + normName(r.n)) !== 0);
+  if (lost.length) return ` — ⚠ ${lost.length} طالباً بلا لجنة سابقة، أعد التوزيع لهم`;
+  const cs = [...new Set(S.s.exImp.map(r => r.c))]; return cs.length ? ` — ثُبّت التوزيع، وتغيّرت ${cs.length === 1 ? 'لجنة واحدة' : cs.length === 2 ? 'لجنتان' : cs.length + ' لجان'}: انظر «ما يجب إعادة طباعته»` : ' — ثُبّت التوزيع';
+}
+function exImpBox() {
+  const imp = S.s.exImp || []; if (!imp.length) return '';
+  const by = new Map(); imp.forEach(r => { const e = by.get(r.c) || { c: r.c, out: [], in: [], g: {} }; (r.d < 0 ? e.out : e.in).push(r); e.g[r.g] = (e.g[r.g] || 0) + r.d; by.set(r.c, e); });
+  const L = [...by.values()].sort((a, b) => (+a.c) - (+b.c)), btn = (f, c, t) => `<button type="button" class="btn sm" data-act="qopen" data-form="${f}" data-o='${esc(JSON.stringify({ from: c, to: c }))}'>${t}</button>`;
+  return `<div class="eximp"><div class="vih"><b>📋 ما يجب إعادة طباعته بعد الاستبعاد</b><span>${L.length === 1 ? 'لجنة واحدة' : L.length + ' لجان'} · التوزيع مثبّت ولم يتغير رقم جلوس أحد</span></div>
+    ${L.map(e => { const c = S.com.find(k => k.no === e.c); return `<div class="eiro"><div class="eih"><b>لجنة ${esc(e.c)}</b><small>${c ? esc(comPlace(c)) : ''}</small><span>${Object.entries(e.g).filter(([, d]) => d).map(([g, d]) => `${GSHORT[g]}: ${c ? (+c.c[g] || 0) - d : '?'} ← <b>${c ? +c.c[g] || 0 : '?'}</b>`).join(' · ') || 'بلا تغيير في العدد'}</span></div>
+      <small class="eis">${e.out.length ? 'خرج: ' + e.out.map(r => esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}${e.in.length ? (e.out.length ? ' · ' : '') + 'عاد: ' + e.in.map(r => esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}</small>
+      <div class="acts wrap">${btn('callSheet', e.c, '📄 كشف المناداة')}${btn('sticker', e.c, '🗺 الكروكي')}${btn('comSchedule', e.c, '🚪 جدول باب اللجنة')}${btn('qFile', e.c, '📁 ملف توزيع الأسئلة')}${btn('qEnv', e.c, '✉ ظرف الأسئلة')}</div></div>`; }).join('')}
+    <div class="eiall"><b>ومرة واحدة للمدرسة كلها:</b><div class="acts wrap"><button type="button" class="btn sm" data-act="qopen" data-form="comCounts">📊 أعداد الطلاب في اللجان</button><button type="button" class="btn sm" data-act="qopen" data-form="aEnv">✉ ظروف أوراق الإجابات (الأعداد)</button><button type="button" class="btn sm" data-act="qopen" data-form="exList">🚫 كشف المستبعدين</button></div></div>
+    <div class="acts"><button type="button" class="btn sm pri" data-act="exImpDone">✓ طبعتُها — أخفِ القائمة</button></div></div>`;
+}
+function exAfterChange() { if (exFreezeOn() && S.com && S.com.length && (S.distributed || S.students.some(x => x.seat != null || x.com0 != null))) return exFreezeApply();
+  const wasDist = S.distributed || S.students.some(x => x.seat);
   if (S.com && S.com.length) { autoCounts(); if (wasDist) { const r = distributeStudents(); return r.ok ? ' — وأُعيد توزيع الطلاب وأرقام الجلوس تلقائياً' : ' — طابقتُ مقاعد اللجان؛ ' + r.msg; } return ' — وطوبقت مقاعد اللجان تلقائياً'; } return ''; }
 function viClassPicker(p) {
   p = p || 'vi'; const P = PRG[p], gs = G.filter(g => S.students.some(x => x.g === g)); if (!gs.length) return '';
@@ -4615,7 +4648,7 @@ function viBox(p) {
     ${viClassPicker(p)}
     ${res.length ? `<div class="exres">${res.map(x => `<button type="button" class="chip" data-act="viAdd" data-p="${p}" data-k="${esc(sKey(x))}">＋ ${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}${pkOf(x) ? ' · ' + PRG[pkOf(x)].ic + ' ' + PRG[pkOf(x)].one : ''}</small></button>`).join('')}</div>` : Q.length >= 2 ? '<p class="hint">لا نتائج</p>' : ''}
     ${vl.length ? `<div class="exl">${vl.map(x => `<span class="chip on vic${exScope(x) === 'part' ? ' pt' : ''}"><button type="button" class="vicx" data-act="stuAct" data-k="${esc(sKey(x))}" title="تحديد الأيام والمواد والقارئ والكاتب">${esc(x.n)} <small>${GSHORT[x.g]}/${secLbl(x)} · ${exScope(x) === 'in' ? 'في اللجان العامة' : exScope(x) === 'full' ? 'خارج اللجان: كامل الاختبار' : `خارج لجنته في ${scopeTxt(x)}`}</small> <i>⚙</i></button><button type="button" class="x" data-act="viDel" data-p="${p}" data-k="${esc(sKey(x))}" title="ليس من ${P.t}">✕</button></span>`).join('')}</div>
-    <div class="vieff"><b>${on ? 'ينعكس تلقائياً على:' : 'الآن يبقون في اللجان العامة، وأسماؤهم في:'}</b><ul>${on ? '<li>أعداد اللجان ومقاعدها: تُحسب بدونهم وتُطابق تلقائياً</li><li>توزيع الطلاب وأرقام الجلوس وكشوف المناداة: بدونهم ويُعاد التوزيع تلقائياً</li>' : ''}<li>«${P.sp}» يوماً بيوم مع مواد كل يوم</li>${on || vl.some(exOut) ? `<li>«بيان لجنة ${P.one}»: أرقام جلوسهم${P.rw ? '، القارئ والكاتب' : ''}، والملاحظ في كل فترة</li><li>«كشف المستبعدين» مع السبب والمواد</li>` : ''}${vl.some(x => exScope(x) === 'part') ? '<li>المستبعد في مواد محددة: يبقى في لجنته برقم جلوسه، ويُكتب «لجنة خاصة» في كشف المناداة لتلك الأيام، ويُطرح من أعداد اللجنة وظرف الأسئلة في تلك الفترات فقط</li>' : ''}</ul><p class="hint">💡 الأساس: الاستبعاد لكامل الاختبار. للمرونة المس ⚙ عند اسم الطالب واختر «خارجها: مواد محددة» ثم حدد المواد.</p></div>
+    <div class="vieff"><b>${on ? 'ينعكس تلقائياً على:' : 'الآن يبقون في اللجان العامة، وأسماؤهم في:'}</b><ul>${on ? (exFreezeOn() && S.com.length && (S.distributed || S.students.some(x => x.seat != null || x.com0 != null)) ? '<li>يُخرَجون من لجانهم فقط — يبقى توزيع بقية الطلاب وأرقام جلوسهم كما طُبعت</li><li>تظهر في «ما يجب إعادة طباعته» اللجان التي تغيّرت ومطبوعاتها فقط</li>' : '<li>أعداد اللجان ومقاعدها: تُحسب بدونهم وتُطابق تلقائياً</li><li>توزيع الطلاب وأرقام الجلوس وكشوف المناداة: بدونهم ويُعاد التوزيع تلقائياً</li>') : ''}<li>«${P.sp}» يوماً بيوم مع مواد كل يوم</li>${on || vl.some(exOut) ? `<li>«بيان لجنة ${P.one}»: أرقام جلوسهم${P.rw ? '، القارئ والكاتب' : ''}، والملاحظ في كل فترة</li><li>«كشف المستبعدين» مع السبب والمواد</li>` : ''}${vl.some(x => exScope(x) === 'part') ? '<li>المستبعد في مواد محددة: يبقى في لجنته برقم جلوسه، ويُكتب «لجنة خاصة» في كشف المناداة لتلك الأيام، ويُطرح من أعداد اللجنة وظرف الأسئلة في تلك الفترات فقط</li>' : ''}</ul><p class="hint">💡 الأساس: الاستبعاد لكامل الاختبار. للمرونة المس ⚙ عند اسم الطالب واختر «خارجها: مواد محددة» ثم حدد المواد.</p></div>
     <div class="stl"><button type="button" class="btn sm" data-act="qopen" data-form="special" data-o='${esc(JSON.stringify({ li: Math.max(0, S.special.findIndex(l => P.re.test(l.title || ''))) }))}'>${P.ic} كشف حضورهم اليومي</button>${on ? qbtn('exList') : ''}</div>` : ''}</div>`;
 }
 function exPanel(forceOpen) {
@@ -4624,6 +4657,7 @@ function exPanel(forceOpen) {
   const why = `<select class="in exwhy" id="exWhy">${EX_WHY.map(w => `<option>${w}</option>`).join('')}</select>`;
   return `<details class="expn" id="expn"${forceOpen || ex.length || EXQ || VIQ.vi || VIQ.ys || S.students.some(x => x.vi || x.ys) ? ' open' : ''}><summary><b>🚫 طلاب خارج اللجان والتوزيع</b><span>${ex.length ? `${ex.length} طالباً` : 'لا أحد'} — مثل العوق البصري وبرنامج يسير والأمريكي السنوي</span></summary>
   ${tr.length ? `<p class="hint">في الإحصائية العامة: ${tr.map(x => `${esc(x.name)} (${GSHORT[x.g] || ''}): ${x.v.reduce((a, b) => a + b, 0)}`).join(' · ')}</p>` : ''}
+  ${S.com && S.com.length && (S.distributed || S.students.some(x => x.seat != null || x.com0 != null)) ? `<div class="vitog exfz"><span>بعد الطباعة، عند استبعاد طالب أو إرجاعه:</span><div class="seg"><button type="button" class="${exFreezeOn() ? 'on' : ''}" data-act="exFz" data-v="1">ثبّت التوزيع (أخرجه من لجنته فقط)</button><button type="button" class="${exFreezeOn() ? '' : 'on'}" data-act="exFz" data-v="0">أعد التوزيع كاملاً</button></div><small class="mut">${exFreezeOn() ? 'لا يتغير رقم جلوس أحد ولا لجنته — وتظهر لك اللجان والمطبوعات التي تغيّرت فقط.' : 'تُعاد أعداد اللجان وأرقام الجلوس للجميع — يلزم إعادة طباعة كل شيء.'}</small></div>` : ''}${exImpBox()}
   ${viBox('vi')}${viBox('ys')}
   <div class="exadd"><input class="in" id="exQ" placeholder="ابحث باسم الطالب لاستبعاده لسبب آخر…" value="${esc(EXQ)}" autocomplete="off"><span>السبب:</span>${why}</div>
   ${res.length ? `<div class="exres">${res.map(x => `<button type="button" class="chip" data-act="exAdd" data-k="${esc(sKey(x))}">＋ ${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}</small></button>`).join('')}</div>` : EXQ.length >= 2 ? '<p class="hint">لا نتائج</p>' : ''}
@@ -7424,6 +7458,9 @@ document.addEventListener('click', async e => {
     case 'hlthLoad': { HLTH = 'load'; render(); await TEL.flush(); try { const r = await fetch(API + '?tel&days=14', { cache: 'no-store', headers: { 'x-code': SYNC_CODE } }); if (!r.ok) throw 0; HLTH = await r.json(); } catch (e) { HLTH = 'err'; } return render(); }
     case 'exUndo': return exUndo();
     case 'viEx': { const pk = b.dataset.p || 'vi', P = PRG[pk]; exMark(); S.s[P.ex] = b.dataset.v === '1'; S.students.forEach(x => { if (x[P.f] && x.vm && x.vm !== 'part') delete x.vm; }); viApply(); const m = exAfterChange(); save(true); render(); return toastU((S.s[P.ex] ? `استُبعد ${viList(pk).filter(x => exScope(x) === 'full').length} من ${P.t} من اللجان العامة` : `أُرجع ${P.t} إلى لجانهم`) + m); }
+    case 'vicGym': { const pk = b.dataset.p || 'vi', V = vic(pk), ov = S.com.filter(comIsOv); if (V.gym) { delete V.gym; if (V.place === V.gymPl) V.place = ''; delete V.gymPl; } else if (ov.length) { V.gym = ov.map(c => c.no); V.gymPl = (comPlace(ov[0]) || 'الصالة الرياضية') + ' — بجوار اللجان ' + V.gym.join('، '); V.place = V.gymPl; } save(); render(); return toast(V.gym ? `رُبطت لجنة ${PRG[pk].one} بلجان الصالة ✓` : 'أُلغي الربط'); }
+    case 'exFz': { S.s.exFreeze = b.dataset.v === '1'; save(); render(); return toast(S.s.exFreeze ? 'ثبّتُّ التوزيع المطبوع ✓' : 'سيُعاد التوزيع كاملاً عند أي استبعاد'); }
+    case 'exImpDone': { S.s.exImp = []; save(); render(); return toast('✓ أُخفيت القائمة'); }
     case 'viG': { const pk = b.dataset.p || 'vi'; VIG[pk] = +b.dataset.v; VISEC[pk] = 0; return render(); }
     case 'viSec': { const pk = b.dataset.p || 'vi'; VISEC[pk] = +b.dataset.v; return render(); }
     case 'viAdd': { const s = S.students.find(x => sKey(x) === b.dataset.k); if (!s) return; const pk = b.dataset.p || 'vi', P = PRG[pk], was = pkOf(s); exMark(); delete s.vi; delete s.ys; if (was && was !== pk) { delete s.vm; delete s.pt; } s[P.f] = true; VIQ[pk] = ''; viApply(); const m = S.s[P.ex] || (was && S.s[PRG[was].ex]) ? exAfterChange() : ''; save(true); render(); return toastU(`أُضيف «${s.n}» إلى ${P.t}${was && was !== pk ? ` (نُقل من ${PRG[was].one})` : ''}${S.s[P.ex] ? ' واستُبعد من اللجان' : ''}${m}`); }
@@ -9680,7 +9717,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797851811';
+var BUILD_ID = '1797852422';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
