@@ -1535,7 +1535,17 @@ function subReveal(card) { if (!card || !card.hidden || !SUBP.includes(TAB)) ret
   if (k < 0) return card; SUB[TAB] = k; render(); return null; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sub]'); if (b) subGo(b.dataset.sub); });
 /* مطابقة أعداد اللجان مع أعداد الطلاب تلقائياً: كلما تغيّر عدد طلاب أي صف (رفع كشف، استبعاد كفيف، نقل…) تُعاد أعداد اللجان حسب سعة كل لجنة، ويُعاد توزيع الطلاب وأرقام الجلوس إن كانوا موزّعين — ولا تُمس تعديلاتك اليدوية ما دام عدد الطلاب لم يتغير */
+/* تصحيح مقر لجنة 24 في ثانوية بلاط الشهداء: الدور الأول – قاعة 27 (اللجان 25–30 وحدها في الصالة الرياضية) — مرة واحدة */
+function comFix24() {
+  if (IS_ADULT || S.s.fix24 || !S.com || S.com.length !== 30) return;
+  const c = S.com.find(k => +k.no === 24), gym = x => /صال[هة]/.test(String(x.fl || '') + String(x.rm || ''));
+  if (!c || !gym(c) || !S.com.filter(k => +k.no >= 25).every(gym) || S.com.some(k => String(k.rm) === '27' && k !== c)) { S.s.fix24 = 1; return; }
+  c.fl = 'الدور الأول'; c.rm = '27'; c.ov = false; S.s.fix24 = 2;
+  const imp = S.s.exImp = S.s.exImp || []; imp.push({ c: 24, g: G[0], d: 0, n: 'تغيّر المقر إلى الدور الأول – ش 27', nm: 1, why: 'مقر' });
+  save(true); setTimeout(() => { try { toast('✓ صُحّح مقر لجنة 24: الدور الأول – ش 27، ولجان الصالة الرياضية 25–30'); } catch (e) { } }, 600);
+}
 function comAutoSync() {
+  comFix24();
   if (!S.com || !S.com.length || exReadOnly()) return;
   const tot = comBase(), sig = G.map(g => +tot[g] || 0).join(','); if (!G.some(g => +tot[g] > 0)) return;
   if (S.comSig === sig) { if (!S.comMig2 && S.com.length > 1 && S.com.some(c => !comSum(c)) && S.com.some(c => comSum(c) > 0)) { S.comMig2 = 1; const m = exAfterChange(); save(true); setTimeout(() => { try { toast('🔄 وزّعتُ الطلاب على كل اللجان (' + S.com.length + ' لجنة) بعد أن كانت إحداها فارغة' + m); } catch (e) { } }, 400); } else if (!S.comMig2) S.comMig2 = 1; return; }
@@ -2073,9 +2083,9 @@ function exImpBox() {
   const L = [...by.values()].sort((a, b) => (+a.c) - (+b.c)), btn = (f, c, t) => `<button type="button" class="btn sm" data-act="qopen" data-form="${f}" data-o='${esc(JSON.stringify({ from: c, to: c }))}'>${t}</button>`;
   return `<div class="eximp"><div class="vih"><b>📋 ما يجب إعادة طباعته بعد الاستبعاد</b><span>${L.length === 1 ? 'لجنة واحدة' : L.length + ' لجان'} · التوزيع مثبّت ولم يتغير رقم جلوس أحد</span></div>
     ${L.map(e => { const c = S.com.find(k => k.no === e.c); return `<div class="eiro"><div class="eih"><b>لجنة ${esc(e.c)}</b><small>${c ? esc(comPlace(c)) : ''}</small><span>${Object.entries(e.g).filter(([, d]) => d).map(([g, d]) => `${GSHORT[g]}: ${c ? (+c.c[g] || 0) - d : '?'} ← <b>${c ? +c.c[g] || 0 : '?'}</b>`).join(' · ') || 'بلا تغيير في العدد'}</span></div>
-      <small class="eis">${e.out.length ? 'خرج: ' + e.out.map(r => r.cnt ? `${r.cnt} من ${GSHORT[r.g]} (${r.why === 'منقول' ? 'منقول' : 'يسير بالعدد'})` : esc(r.n.split(' ').slice(0, 3).join(' ')) + (r.nm ? (r.why === YS_WHY ? ' (يسير — يُحذف اسمه فقط، والعدد من الصالة)' : ' (نُقل — يُحذف اسمه فقط)') : '')).join('، ') : ''}${e.in.length ? (e.out.length ? ' · ' : '') + 'عاد: ' + e.in.map(r => esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}</small>
+      <small class="eis">${e.out.length ? (e.out.every(r => r.why === 'مقر') ? '' : 'خرج: ') + e.out.map(r => r.cnt ? `${r.cnt} من ${GSHORT[r.g]} (${r.why === 'منقول' ? 'منقول' : 'يسير بالعدد'})` : (r.why === 'مقر' ? esc(r.n) : esc(r.n.split(' ').slice(0, 3).join(' ')) + (r.nm ? (r.why === YS_WHY ? ' (يسير — يُحذف اسمه فقط، والعدد من الصالة)' : ' (نُقل — يُحذف اسمه فقط)') : ''))).join('، ') : ''}${e.in.length ? (e.out.length ? ' · ' : '') + 'عاد: ' + e.in.map(r => esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}</small>
       <div class="acts wrap">${[...e.out, ...e.in].some(r => !r.cnt) ? btn('callSheet', e.c, '📄 كشف المناداة') : ''}${btn('sticker', e.c, '🗺 الكروكي')}${btn('comSchedule', e.c, '🚪 جدول باب اللجنة')}${btn('qFile', e.c, '📁 ملف توزيع الأسئلة')}${btn('qEnv', e.c, '✉ ظرف الأسئلة')}</div></div>`; }).join('')}
-    <div class="eiall"><b>ومرة واحدة للمدرسة كلها:</b><div class="acts wrap"><button type="button" class="btn sm" data-act="qopen" data-form="comCounts">📊 أعداد الطلاب في اللجان</button><button type="button" class="btn sm" data-act="qopen" data-form="aEnv">✉ ظروف أوراق الإجابات (الأعداد)</button><button type="button" class="btn sm" data-act="qopen" data-form="exList">🚫 كشف المستبعدين</button></div></div>
+    <div class="eiall"><b>ومرة واحدة للمدرسة كلها:</b><div class="acts wrap"><button type="button" class="btn sm" data-act="qopen" data-form="comCounts">📊 أعداد الطلاب في اللجان</button>${imp.some(r => r.why === 'مقر') ? '<button type="button" class="btn sm" data-act="qopen" data-form="comPlaces">📍 مقرات اللجان</button>' : ''}<button type="button" class="btn sm" data-act="qopen" data-form="aEnv">✉ ظروف أوراق الإجابات (الأعداد)</button><button type="button" class="btn sm" data-act="qopen" data-form="exList">🚫 كشف المستبعدين</button></div></div>
     <div class="acts"><button type="button" class="btn sm pri" data-act="exImpDone">✓ طبعتُها — أخفِ القائمة</button></div></div>`;
 }
 function exAfterChange() { if (exFreezeOn() && S.com && S.com.length && (S.distributed || S.students.some(x => x.seat != null || x.com0 != null))) return exFreezeApply();
