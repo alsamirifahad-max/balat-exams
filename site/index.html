@@ -3090,7 +3090,7 @@ function distributeStudents() {
     let i = 0, seat = +S.s.seatStart[g] || g * 1000 + 1;
     S.com.forEach(c => { for (let k = 0; k < (+c.c[g] || 0); k++) { const st = list[i++]; st.com = c.no; st.seat = seat++; } });
   });
-  S.students.forEach(x => { delete x.com0; delete x.seat0; }); S.s.exImp = [];
+  S.students.forEach(x => { delete x.com0; delete x.seat0; }); S.s.exImp = []; S.s.trOut = []; S.s.trCut = {};
   S.distributed = true; save(true);
   return { ok: true };
 }
@@ -3234,6 +3234,8 @@ function applyRoster(list, mode) {
     const off = +S.s.secOff[g] || 0; if (sec < off || (off && sec <= 9)) sec += off;
     out.push({ n: r.n, id: r.id, g, sec, ph: r.ph, com: null, seat: null });
   });
+  const keepDist = mode === 'replace' && typeof exFreezeOn === 'function' && exFreezeOn() && S.com.length && S.students.some(x => x.seat != null), prevR = keepDist ? rosterPrev() : null;
+  if (S.students.some(x => x.seat != null)) try { localStorage.setItem(LS_KEY + '-preRoster', JSON.stringify({ at: stamp(), st: rosterPrev(), com: S.com.map(c => ({ no: c.no, c: Object.assign({}, c.c) })) })); } catch (e) { }
   if (mode === 'replace') { /* الملف الجديد يُعتمد كاملاً، مع الإبقاء على قراراتك السابقة لكل طالب (العوق البصري، الاستبعاد لغير النقل) */
     const k = x => x.id ? 'i' + String(x.id).replace(/\D/g, '') : 'n' + normName(x.n), prev = new Map(S.students.map(x => [k(x), x]));
     out.forEach(x => { const o = prev.get(k(x)) || prev.get('n' + normName(x.n)); if (!o) return; if (o.vi) x.vi = true; else if (o.ys) x.ys = true; ['vm', 'pt', 'ptWhy'].forEach(f => { if (o[f] != null) x[f] = o[f]; }); if (o.ex && !/منقول/.test(o.exWhy || '')) { x.ex = true; x.exWhy = o.exWhy; } });
@@ -3242,6 +3244,7 @@ function applyRoster(list, mode) {
     const ids = new Set(S.students.map(x => x.id || normName(x.n)));
     out.forEach(x => { if (!ids.has(x.id || normName(x.n))) S.students.push(x); });
   }
+  if (keepDist) { const rec = rosterReconcile(prevR, null); return { added: out.length, skipped, rec }; }
   S.distributed = false; S.students.forEach(x => { x.com = null; x.seat = null; });
   return { added: out.length, skipped };
 }
@@ -4612,14 +4615,46 @@ function exFreezeApply() {
     if (x.ex) { if (pc != null) { x.com0 = pc; x.seat0 = ps; imp.push({ c: pc, g: x.g, d: -1, n: x.n, why: exWhyOf(x) }); } x.com = null; x.seat = null; }
     else if (x.com == null) { const c = x.com0 != null ? x.com0 : pc; if (c != null && S.com.some(k => k.no === c)) { x.com = c; x.seat = x.seat0 != null ? x.seat0 : ps; imp.push({ c, g: x.g, d: 1, n: x.n }); } delete x.com0; delete x.seat0; } });
   /* أعداد كل لجنة = الطلاب المسكَّنون فيها فعلاً */
-  S.com.forEach(c => { G.forEach(g => c.c[g] = 0); }); S.students.forEach(x => { if (!x.ex && x.com != null) { const c = S.com.find(k => k.no === x.com); if (c) c.c[x.g] = (+c.c[x.g] || 0) + 1; } });
-  Object.entries(S.s.ysCut || {}).forEach(([no, o]) => { const c = S.com.find(k => String(k.no) === String(no)); if (c) Object.entries(o).forEach(([g, n]) => c.c[g] = Math.max(0, (+c.c[g] || 0) - (+n || 0))); });
+  /* تعديل الأعداد بالفرق فقط: لجنة من خرج −1 ولجنة من عاد +1 — فلا يمس أي خصم بالعدد أو مقعد منقول */
+  if (prev) S.students.forEach((x, i) => { const pc = prev[i][6], nc = x.ex ? null : x.com; if (pc === nc) return; const a = pc != null && S.com.find(k => k.no === pc), b = nc != null && S.com.find(k => k.no === nc); if (a) a.c[x.g] = Math.max(0, (+a.c[x.g] || 0) - 1); if (b) b.c[x.g] = (+b.c[x.g] || 0) + 1; });
   const lost = S.students.filter(x => !x.ex && x.com == null); S.distributed = !lost.length;
   /* حركة الطالب ذهاباً وإياباً تُلغي بعضها */
   const m = new Map(), kk = r => r.c + '|' + r.g + '|' + (r.cnt ? '#cnt' : normName(r.n)); imp.forEach(r => { if (!r.cnt) m.set(kk(r), (m.get(kk(r)) || 0) + r.d); });
   S.s.exImp = imp.filter(r => r.cnt || m.get(kk(r)) !== 0);
   if (lost.length) return ` — ⚠ ${lost.length} طالباً بلا لجنة سابقة، أعد التوزيع لهم`;
   const cs = [...new Set(S.s.exImp.map(r => r.c))]; return cs.length ? ` — ثُبّت التوزيع، وتغيّرت ${cs.length === 1 ? 'لجنة واحدة' : cs.length === 2 ? 'لجنتان' : cs.length + ' لجان'}: انظر «ما يجب إعادة طباعته»` : ' — ثُبّت التوزيع';
+}
+/* ===== تحديث ملف الطلاب بعد الطباعة: يبقى كل طالب في لجنته ورقم جلوسه، والمنقول يُخصم من لجان الصالة حسب صفه، والجديد يُضاف إليها ===== */
+function rosterPrev() { return S.students.map(x => ({ id: x.id, n: x.n, g: x.g, com: x.com, seat: x.seat, ex: !!x.ex })); }
+function gymFor(g, need) { const ov = S.com.filter(comIsOv).sort((a, b) => (+b.no) - (+a.no)); return need ? ov.find(c => (+c.c[g] || 0) > 0) : (ov.find(c => (+c.c[g] || 0) > 0) || ov[0]); }
+function rosterReconcile(prev, prevCom) {
+  const key = x => x.id ? 'i' + String(x.id).replace(/\D/g, '') : 'n' + normName(x.n), pm = new Map(), pn = new Map(); prev.forEach(o => { pm.set(key(o), o); pn.set('n' + normName(o.n), o); });
+  if (prevCom) S.com.forEach(c => { const o = prevCom.find(z => String(z.no) === String(c.no)); if (o && o.c) c.c = Object.assign({}, o.c); });
+  const seen = new Set(), arr = [], imp = S.s.exImp = S.s.exImp || [], cut = S.s.trCut = S.s.trCut || {}, out = S.s.trOut = S.s.trOut || [], R = { keep: 0, out: [], inn: [], noGym: 0 };
+  S.students.forEach(x => { x.com = null; x.seat = null; if (x.ex) return; const o = pm.get(key(x)) || pn.get('n' + normName(x.n)); if (o) seen.add(o);
+    if (o && !o.ex && o.com != null && o.g === x.g && S.com.some(c => c.no === o.com)) { x.com = o.com; x.seat = o.seat; R.keep++; } else arr.push(x); });
+  prev.filter(o => !seen.has(o) && !o.ex && o.com != null).forEach(o => { const gy = gymFor(o.g, true);
+    if (gy) { gy.c[o.g] = (+gy.c[o.g] || 0) - 1; (cut[gy.no] = cut[gy.no] || {})[o.g] = ((cut[gy.no] || {})[o.g] || 0) + 1; imp.push({ c: gy.no, g: o.g, d: -1, cnt: 1, why: 'منقول' }); out.push({ n: o.n, g: o.g, com: o.com, seat: o.seat, at: stamp() }); imp.push({ c: o.com, g: o.g, d: 0, n: o.n, why: 'منقول', nm: 1 }); }
+    else { const c = S.com.find(k => k.no === o.com); if (c) c.c[o.g] = Math.max(0, (+c.c[o.g] || 0) - 1); imp.push({ c: o.com, g: o.g, d: -1, n: o.n, why: 'منقول' }); R.noGym++; }
+    R.out.push(o); });
+  arr.forEach(x => { const gy = gymFor(x.g) || S.com.slice().reverse().find(c => (+c.c[x.g] || 0) > 0) || S.com[S.com.length - 1]; if (!gy) return;
+    gy.c[x.g] = (+gy.c[x.g] || 0) + 1; const mx = Math.max(0, ...S.students.filter(z => z.g === x.g && z.seat != null).map(z => +z.seat || 0), ...out.filter(z => z.g === x.g).map(z => +z.seat || 0)); x.com = gy.no; x.seat = mx ? mx + 1 : (+S.s.seatStart[x.g] || x.g * 1000 + 1); imp.push({ c: gy.no, g: x.g, d: 1, n: x.n, why: 'جديد' }); R.inn.push(x); });
+  S.distributed = !S.students.some(x => !x.ex && x.com == null); return R;
+}
+function rosterMsg(R) { if (!R) return ''; const a = []; if (R.out.length) a.push(`نُقل ${R.out.length === 1 ? 'طالب واحد' : R.out.length + ' طلاب'}: ${R.out.map(o => `${o.n.split(' ').slice(0, 3).join(' ')} (${GSHORT[o.g]})`).join('، ')}${R.noGym ? '' : ' — خُصم من لجان الصالة حسب صفه'}`); if (R.inn.length) a.push(`طالب جديد ${R.inn.length}: أُضيف إلى لجان الصالة`); return a.length ? ` — ثُبّت التوزيع المطبوع. ${a.join(' · ')}. انظر «ما يجب إعادة طباعته»` : ' — ثُبّت التوزيع المطبوع ولم يتغير أحد'; }
+/* استرجاع التوزيع المطبوع بعد رفع ملف أعاد ضبطه: من النسخة المحلية السابقة أو من سجل السحابة */
+async function rosterRecover() {
+  let snap = null; try { snap = JSON.parse(localStorage.getItem(LS_KEY + '-preRoster') || 'null'); } catch (e) { }
+  if (!(snap && snap.st && snap.st.some(x => x.seat != null)) && SYNC_CODE) {
+    toast('جارٍ البحث عن آخر توزيع محفوظ في السحابة…');
+    try { const list = await (await api('GET', '?sec=ex&hist')).json();
+      for (const h of list.slice(0, 15)) { const r = await api('GET', '?sec=ex&ver=' + encodeURIComponent(h.at)); if ((r.headers.get('content-type') || '').includes('json')) continue; const d = JSON.parse(await ungz(new Uint8Array(await r.arrayBuffer()), r.headers.get('x-enc') || 'gzip'));
+        if (d && Array.isArray(d.students) && d.students.some(x => x.seat != null)) { snap = { at: fmtAt(h.at), st: d.students.map(x => ({ id: x.id, n: x.n, g: x.g, com: x.com, seat: x.seat, ex: !!x.ex })), com: (d.com || []).map(c => ({ no: c.no, c: c.c })) }; break; } }
+    } catch (e) { return toast('تعذّر الوصول إلى سجل السحابة — تحقق من الاتصال', true); } }
+  if (!snap || !snap.st || !snap.st.some(x => x.seat != null)) return toast('لم أجد توزيعاً سابقاً محفوظاً — يلزم توزيع جديد', true);
+  const nSeat = snap.st.filter(x => x.seat != null).length;
+  if (!(await confirmBox(`وُجد توزيع محفوظ (${snap.at || ''}) فيه ${nSeat} طالباً بأرقام جلوسهم.\nاسترجاعه كما طُبع، مع خصم المنقولين من لجان الصالة حسب صفوفهم وإضافة الجدد إليها؟`))) return;
+  exMark(); const R2 = rosterReconcile(snap.st, snap.com); save(true); render(); toastU('استُرجع التوزيع المطبوع ✓' + rosterMsg(R2));
 }
 function ysCntBox() {
   if (!S.com || !S.com.length) return ''; const ov = S.com.filter(comIsOv), cut = S.s.ysCut || {}, cg = ysCutG(), tot = Object.values(cg).reduce((a, b) => a + b, 0), gs = G.filter(g => S.com.some(c => +c.c[g] > 0) || cg[g]);
@@ -4636,11 +4671,11 @@ function ysCutApply(N) {
   S.s.ysCut = cut; return miss; }
 function exImpBox() {
   const imp = S.s.exImp || []; if (!imp.length) return '';
-  const by = new Map(); imp.forEach(r => { const e = by.get(r.c) || { c: r.c, out: [], in: [], g: {} }; (r.d < 0 ? e.out : e.in).push(r); e.g[r.g] = (e.g[r.g] || 0) + r.d; by.set(r.c, e); });
+  const by = new Map(); imp.forEach(r => { const e = by.get(r.c) || { c: r.c, out: [], in: [], g: {} }; (r.d < 0 || r.nm ? e.out : e.in).push(r); e.g[r.g] = (e.g[r.g] || 0) + r.d; by.set(r.c, e); });
   const L = [...by.values()].sort((a, b) => (+a.c) - (+b.c)), btn = (f, c, t) => `<button type="button" class="btn sm" data-act="qopen" data-form="${f}" data-o='${esc(JSON.stringify({ from: c, to: c }))}'>${t}</button>`;
   return `<div class="eximp"><div class="vih"><b>📋 ما يجب إعادة طباعته بعد الاستبعاد</b><span>${L.length === 1 ? 'لجنة واحدة' : L.length + ' لجان'} · التوزيع مثبّت ولم يتغير رقم جلوس أحد</span></div>
     ${L.map(e => { const c = S.com.find(k => k.no === e.c); return `<div class="eiro"><div class="eih"><b>لجنة ${esc(e.c)}</b><small>${c ? esc(comPlace(c)) : ''}</small><span>${Object.entries(e.g).filter(([, d]) => d).map(([g, d]) => `${GSHORT[g]}: ${c ? (+c.c[g] || 0) - d : '?'} ← <b>${c ? +c.c[g] || 0 : '?'}</b>`).join(' · ') || 'بلا تغيير في العدد'}</span></div>
-      <small class="eis">${e.out.length ? 'خرج: ' + e.out.map(r => r.cnt ? `${r.cnt} من ${GSHORT[r.g]} (يسير بالعدد)` : esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}${e.in.length ? (e.out.length ? ' · ' : '') + 'عاد: ' + e.in.map(r => esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}</small>
+      <small class="eis">${e.out.length ? 'خرج: ' + e.out.map(r => r.cnt ? `${r.cnt} من ${GSHORT[r.g]} (${r.why === 'منقول' ? 'منقول' : 'يسير بالعدد'})` : esc(r.n.split(' ').slice(0, 3).join(' ')) + (r.nm ? ' (نُقل — يُحذف اسمه فقط)' : '')).join('، ') : ''}${e.in.length ? (e.out.length ? ' · ' : '') + 'عاد: ' + e.in.map(r => esc(r.n.split(' ').slice(0, 3).join(' '))).join('، ') : ''}</small>
       <div class="acts wrap">${[...e.out, ...e.in].some(r => !r.cnt) ? btn('callSheet', e.c, '📄 كشف المناداة') : ''}${btn('sticker', e.c, '🗺 الكروكي')}${btn('comSchedule', e.c, '🚪 جدول باب اللجنة')}${btn('qFile', e.c, '📁 ملف توزيع الأسئلة')}${btn('qEnv', e.c, '✉ ظرف الأسئلة')}</div></div>`; }).join('')}
     <div class="eiall"><b>ومرة واحدة للمدرسة كلها:</b><div class="acts wrap"><button type="button" class="btn sm" data-act="qopen" data-form="comCounts">📊 أعداد الطلاب في اللجان</button><button type="button" class="btn sm" data-act="qopen" data-form="aEnv">✉ ظروف أوراق الإجابات (الأعداد)</button><button type="button" class="btn sm" data-act="qopen" data-form="exList">🚫 كشف المستبعدين</button></div></div>
     <div class="acts"><button type="button" class="btn sm pri" data-act="exImpDone">✓ طبعتُها — أخفِ القائمة</button></div></div>`;
@@ -4674,7 +4709,7 @@ function exPanel(forceOpen) {
   const why = `<select class="in exwhy" id="exWhy">${EX_WHY.map(w => `<option>${w}</option>`).join('')}</select>`;
   return `<details class="expn" id="expn"${forceOpen || ex.length || EXQ || VIQ.vi || VIQ.ys || S.students.some(x => x.vi || x.ys) ? ' open' : ''}><summary><b>🚫 طلاب خارج اللجان والتوزيع</b><span>${ex.length ? `${ex.length} طالباً` : 'لا أحد'} — مثل العوق البصري وبرنامج يسير والأمريكي السنوي</span></summary>
   ${tr.length ? `<p class="hint">في الإحصائية العامة: ${tr.map(x => `${esc(x.name)} (${GSHORT[x.g] || ''}): ${x.v.reduce((a, b) => a + b, 0)}`).join(' · ')}</p>` : ''}
-  ${S.com && S.com.length && (S.distributed || S.students.some(x => x.seat != null || x.com0 != null)) ? `<div class="vitog exfz"><span>بعد الطباعة، عند استبعاد طالب أو إرجاعه:</span><div class="seg"><button type="button" class="${exFreezeOn() ? 'on' : ''}" data-act="exFz" data-v="1">ثبّت التوزيع (أخرجه من لجنته فقط)</button><button type="button" class="${exFreezeOn() ? '' : 'on'}" data-act="exFz" data-v="0">أعد التوزيع كاملاً</button></div><small class="mut">${exFreezeOn() ? 'لا يتغير رقم جلوس أحد ولا لجنته — وتظهر لك اللجان والمطبوعات التي تغيّرت فقط.' : 'تُعاد أعداد اللجان وأرقام الجلوس للجميع — يلزم إعادة طباعة كل شيء.'}</small></div>` : ''}${exImpBox()}
+  ${S.com && S.com.length && (S.distributed || S.students.some(x => x.seat != null || x.com0 != null)) ? `<div class="vitog exfz"><span>بعد الطباعة، عند استبعاد طالب أو إرجاعه:</span><div class="seg"><button type="button" class="${exFreezeOn() ? 'on' : ''}" data-act="exFz" data-v="1">ثبّت التوزيع (أخرجه من لجنته فقط)</button><button type="button" class="${exFreezeOn() ? '' : 'on'}" data-act="exFz" data-v="0">أعد التوزيع كاملاً</button></div><small class="mut">${exFreezeOn() ? 'لا يتغير رقم جلوس أحد ولا لجنته — وتظهر لك اللجان والمطبوعات التي تغيّرت فقط.' : 'تُعاد أعداد اللجان وأرقام الجلوس للجميع — يلزم إعادة طباعة كل شيء.'}</small></div>` : ''}${S.com && S.com.length && !S.students.some(x => x.seat != null) && S.students.length && (SYNC_CODE || localStorage.getItem(LS_KEY + '-preRoster')) ? `<div class="eximp"><div class="vih"><b>♻ هل طبعت التوزيع قبل رفع ملف الطلاب الجديد؟</b></div><p class="ysh">أعاد رفع الملف ضبط اللجان. استرجع التوزيع كما طُبع: يبقى كل طالب في لجنته ورقم جلوسه، ويُخصم المنقول من لجان الصالة حسب صفه، ويُضاف الجديد إليها.</p><div class="acts"><button type="button" class="btn sm pri" data-act="rosterRec">♻ استرجاع التوزيع المطبوع</button></div></div>` : ''}${exImpBox()}
   ${viBox('vi')}${ysCntBox()}${viBox('ys')}
   <div class="exadd"><input class="in" id="exQ" placeholder="ابحث باسم الطالب لاستبعاده لسبب آخر…" value="${esc(EXQ)}" autocomplete="off"><span>السبب:</span>${why}</div>
   ${res.length ? `<div class="exres">${res.map(x => `<button type="button" class="chip" data-act="exAdd" data-k="${esc(sKey(x))}">＋ ${esc(x.n)} <small>${GSHORT[x.g]}/${x.sec}</small></button>`).join('')}</div>` : EXQ.length >= 2 ? '<p class="hint">لا نتائج</p>' : ''}
@@ -5061,7 +5096,7 @@ async function processSlot(slot, file) {
       if (S.guide.length) mergeGuide();
       S.uploads.noor = { name: file.name, at: stamp(), ts: Date.now(), info: `${S.students.length} طالباً` }; S.s.cntPin = false;
       if (IS_ADULT) { S.uploads.noor.parts = mPart('noor', file, [...nG], `${r.list.length} طالباً`, keepS.length ? prevU : null); if (keepS.length) S.uploads.noor.info = `${S.students.length} طالباً — ${S.uploads.noor.parts.length} ملفات`; }
-      msg = `${IS_ADULT && keepS.length ? `حُدّثت المرحلة (${mStages([...nG])}) وبقيت بقية المراحل كما هي — ` : ''}تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».`;
+      msg = `${IS_ADULT && keepS.length ? `حُدّثت المرحلة (${mStages([...nG])}) وبقيت بقية المراحل كما هي — ` : ''}تم رفع ملف الطلاب: ${S.students.length} طالباً${S.guide.length ? ` · 📱 ${S.students.filter(s => s.ph || s.ph2).length} بجوال` : ''} — ${G.filter(g => t[g]).map(g => `${GSHORT[g]} ${t[g]}`).join('، ')}${x.skipped.length ? ` (تم تجاهل ${x.skipped.length} سطراً بلا صف أو فصل واضح)` : ''}. الخطوة التالية: صفحة «اللجان والأعداد».${x.rec ? rosterMsg(x.rec) : ''}`;
     } else if (slot === 'guide') {
       const r = await readExcelFile(file);
       if (!r.list.length) throw new Error('لم يُعثر على أسماء وأرقام جوالات في الملف');
@@ -7481,6 +7516,7 @@ document.addEventListener('click', async e => {
       const miss = ysCutApply(N); save(true); render(); return toast(miss.length ? `⚠ لم يكفِ طلاب الصالة لـ: ${miss.join('، ')}` : `خُصم ${n} من لجان الصالة ✓ — انظر «ما يجب إعادة طباعته»`, !!miss.length); }
     case 'ysCutUndo': { if (!(await confirmBox('إلغاء خصم طلاب يسير وإرجاع أعداد لجان الصالة كما كانت؟'))) return; Object.entries(S.s.ysCut || {}).forEach(([no, o]) => { const c = S.com.find(k => String(k.no) === String(no)); if (c) Object.entries(o).forEach(([g, n]) => c.c[g] = (+c.c[g] || 0) + (+n || 0)); });
       S.s.exImp = (S.s.exImp || []).filter(r => !r.cnt); S.s.ysCut = {}; save(true); render(); return toast('أُرجعت أعداد لجان الصالة كما كانت ✓'); }
+    case 'rosterRec': return rosterRecover();
     case 'exFz': { S.s.exFreeze = b.dataset.v === '1'; save(); render(); return toast(S.s.exFreeze ? 'ثبّتُّ التوزيع المطبوع ✓' : 'سيُعاد التوزيع كاملاً عند أي استبعاد'); }
     case 'exImpDone': { S.s.exImp = []; save(); render(); return toast('✓ أُخفيت القائمة'); }
     case 'viG': { const pk = b.dataset.p || 'vi'; VIG[pk] = +b.dataset.v; VISEC[pk] = 0; return render(); }
@@ -9739,7 +9775,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797853149';
+var BUILD_ID = '1797868541';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
