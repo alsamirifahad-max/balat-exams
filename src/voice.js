@@ -257,7 +257,7 @@
   }
   function stuAns(x, ctx) {
     ctx.stu = x.n; const com = stuComTxt(x), seat = stuSeat(x);
-    return { t: `${x.n}: ${GNAME[x.g] || ''} فصل ${secLbl(x)}${com != null && com !== '' ? `، لجنة ${com}، رقم الجلوس ${seat}` : '، لم يُوزَّع على لجنة بعد'}${x.vi ? '، من طلاب العوق البصري' : ''}.`, ok: 1, acts: [{ l: '🪪 بطاقة الطالب', p: 1, close: 1, f: () => stuSheet(sKey(x)) }] };
+    return { t: `${x.n}: ${GNAME[x.g] || ''} فصل ${secLbl(x)}${com != null && com !== '' ? `، لجنة ${com}، رقم الجلوس ${seat}` : '، لم يُوزَّع على لجنة بعد'}${x.vi ? '، من طلاب العوق البصري' : x.ys ? '، من طلاب برنامج يسير' : ''}.`, ok: 1, acts: [{ l: '🪪 بطاقة الطالب', p: 1, close: 1, f: () => stuSheet(sKey(x)) }] };
   }
   function catalog() {
     const C = [
