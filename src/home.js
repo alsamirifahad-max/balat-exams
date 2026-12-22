@@ -180,6 +180,7 @@ function vHome() {
     <p class="hint">كل حقيبة ملف واحد مرتب بغلاف وفهرس بأرقام الصفحات. اختيارات «حقيبة اليوم» أعلاه تنطبق على أوراق كل الأيام.</p>
     <div class="blist">
       <div class="bcard star"><div class="bct"><b>الملف الشامل لأعمال الاختبارات</b><small>كل المراحل وكل الأيام في ملف واحد للتقديم للإدارة</small></div>${bagBtns('full')}</div>
+      <div class="bcard star sup"><div class="bct"><b>📁 ملف اطلاع المشرف</b><small>صفحة واحدة من كل نموذج تختاره (توزيع اللجان، الغش، الغياب، الجدول، الكروكي، التصحيح، يسير، العوق…) في ملف واحد</small></div><div class="acts"><button class="btn pri" data-act="supOpen" type="button">اختيار النماذج والطباعة</button></div></div>
       ${[['alldays', null, 'حقيبة كل الأيام', `أوراق أيام الاختبار (${S.days.length} أيام)`], ...STAGES.map((st, i) => ['stage', st.k, `${i + 1}. ${st.t}`, st.d])].map(([k, a, t, d]) => `<div class="brow"><div class="bct"><b>${t}</b><small>${d}</small></div>${bagBtns(k, a)}</div>`).join('')}
     </div>
   </section>
