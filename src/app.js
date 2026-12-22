@@ -5018,13 +5018,24 @@ document.addEventListener('click', async e => {
     case 'vicGym': { const pk = b.dataset.p || 'vi', V = vic(pk), ov = S.com.filter(comIsOv); if (V.gym) { delete V.gym; if (V.place === V.gymPl) V.place = ''; delete V.gymPl; } else if (ov.length) { V.gym = ov.map(c => c.no); V.gymPl = (comPlace(ov[0]) || 'الصالة الرياضية') + ' — بجوار اللجان ' + V.gym.join('، '); V.place = V.gymPl; } save(); render(); return toast(V.gym ? `رُبطت لجنة ${PRG[pk].one} بلجان الصالة ✓` : 'أُلغي الربط'); }
     case 'ysCut': { const N = {}; G.forEach(g => { const el = document.getElementById('ysN_' + g); if (el && +el.value > 0) N[g] = Math.floor(+el.value); }); const n = Object.values(N).reduce((a, b) => a + b, 0); if (!n) return toast('اكتب عدد طلاب يسير في صف واحد على الأقل', true);
       if (!(await confirmBox(`خصم ${n} من طلاب يسير (${G.filter(g => N[g]).map(g => `${GSHORT[g]} ${N[g]}`).join('، ')}) من لجان الصالة الرياضية؟ لا تتغير بقية اللجان، وتظهر لك المطبوعات التي يلزم إعادتها.`))) return;
+      if ((S.s.xCut || []).some(e => /يسير/.test(e.why))) return toast('طلاب يسير مسجّلون مسبقاً في «استبعاد بالعدد» — لن أخصمهم مرة ثانية. عدّل العدد من هناك أو من «حدّد الأعداد الصحيحة».', true);
       const miss = ysCutApply(N); S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render(); return toast(miss.length ? `⚠ لم يكفِ طلاب الصالة لـ: ${miss.join('، ')}` : `خُصم ${n} من لجان الصالة ✓ — انظر «ما يجب إعادة طباعته»`, !!miss.length); }
     case 'ysCutUndo': { if (!(await confirmBox('إلغاء خصم طلاب يسير وإرجاع أعداد لجان الصالة كما كانت؟'))) return; Object.entries(S.s.ysCut || {}).forEach(([no, o]) => { const c = S.com.find(k => String(k.no) === String(no)); if (c) Object.entries(o).forEach(([g, n]) => c.c[g] = (+c.c[g] || 0) + (+n || 0)); });
       S.s.exImp = (S.s.exImp || []).filter(r => !r.cnt); S.s.ysCut = {}; S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render(); return toast('أُرجعت أعداد لجان الصالة كما كانت ✓'); }
     case 'rosterRec': return rosterRecover();
     case 'xCut': { const N = {}; G.forEach(g => { const el = document.getElementById('xN_' + g); if (el && +el.value > 0) N[g] = Math.floor(+el.value); }); const n = Object.values(N).reduce((a, b) => a + b, 0); if (!n) return toast('اكتب العدد أمام صف واحد على الأقل', true);
-      const why = (document.getElementById('xWhy') || {}).value || 'أخرى';
-      if (!(await confirmBox(`استبعاد ${n} (${G.filter(g => N[g]).map(g => `${GSHORT[g]} ${N[g]}`).join('، ')}) — السبب: ${why} — بالخصم من لجان الصالة الرياضية؟ لا تتغير بقية اللجان.`))) return;
+      const why = (document.getElementById('xWhy') || {}).value || 'أخرى', tx = o => G.filter(g => o[g]).map(g => `${GSHORT[g]} ${o[g]}`).join('، ');
+      if (/يسير/.test(why)) { /* يسير له سجلّ واحد فقط — لا يُخصم مرتين */
+        const cur = ysCutG(), had = G.reduce((a, g) => a + (cur[g] || 0), 0);
+        if (had) { const m = (await choiceBox(`طلاب يسير مخصومون مسبقاً (${tx(cur)}). هل الأعداد الجديدة (${tx(N)}) تصحيحٌ لهم أم طلاب جدد إضافيون؟`, 'تصحيح (استبدال)', 'طلاب جدد (إضافة)')) ? 'rep' : 'add';
+          if (!(await confirmBox(m === 'rep' ? `يصبح يسير ${tx(N)} فقط (${n}) بدل ${had} — والفرق يُعاد/يُخصم في لجان الصالة.` : `يُضاف ${n} إلى يسير فيصبح المجموع ${had + n}.`))) return;
+          if (m === 'rep') { Object.entries(S.s.ysCut || {}).forEach(([no, o]) => { const c = S.com.find(k => String(k.no) === String(no)); if (c) Object.entries(o).forEach(([g, k]) => c.c[g] = (+c.c[g] || 0) + (+k || 0)); }); S.s.exImp = (S.s.exImp || []).filter(r => !(r.cnt && r.why === YS_WHY)); S.s.ysCut = {}; } }
+        else if (!(await confirmBox(`خصم ${n} من طلاب يسير (${tx(N)}) من لجان الصالة الرياضية؟ يُسجَّل في «برنامج يسير» مرة واحدة.`))) return;
+        exMark(); const miss = ysCutApply(N); S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render();
+        return toast(miss.length ? `⚠ لم يكفِ طلاب الصالة لـ: ${miss.join('، ')}` : `سُجّل يسير: ${tx(ysCutG())} — مرة واحدة دون تكرار ✓`, !!miss.length); }
+      const same = (S.s.xCut || []).find(e => e.why === why && G.every(g => (+(e.g || {})[g] || 0) === (N[g] || 0)));
+      if (same && !(await confirmBox(`⚠ يوجد استبعاد مسجّل بنفس السبب ونفس الأعداد (${why}: ${tx(N)}). هل هؤلاء طلاب آخرون غيرهم؟ اختر «لا» إن كان تكراراً.`))) return;
+      if (!same && !(await confirmBox(`استبعاد ${n} (${G.filter(g => N[g]).map(g => `${GSHORT[g]} ${N[g]}`).join('، ')}) — السبب: ${why} — بالخصم من لجان الصالة الرياضية؟ لا تتغير بقية اللجان.`))) return;
       const ov = S.com.filter(comIsOv).sort((a, b) => (+b.no) - (+a.no)), cut = {}, imp = S.s.exImp = S.s.exImp || [], miss = [];
       G.forEach(g => { let k = +N[g] || 0; for (const c of ov) { if (!k) break; const t = Math.min(k, +c.c[g] || 0); if (!t) continue; c.c[g] -= t; k -= t; (cut[c.no] = cut[c.no] || {})[g] = t; imp.push({ c: c.no, g, d: -t, cnt: t, why: 'استبعاد' }); } if (k) { miss.push(`${GSHORT[g]} ${k}`); N[g] -= k; } });
       const got = Object.values(N).reduce((a, b) => a + b, 0); if (got) (S.s.xCut = S.s.xCut || []).push({ at: stamp(), why, n: got, g: N, cut });
