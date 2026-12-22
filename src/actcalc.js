@@ -179,7 +179,7 @@ function actcStep(cfgHtml) {
 }
 /* ----- تقرير الحاسبة (معاينة · PDF · Word · طباعة) ----- */
 function actcPages() {
-  const wk = actcWeeks(), pct = +A().cfg.pct || 10, Rs = actcGs().map(actcGrade), T = actcTeachers().filter(e => e.y), sem = actcSem();
+  const wk = actcWeeks(), pct = +A().cfg.pct || 10, Rs = actcGs().map(actcGrade), TT = actcTeachers().filter(e => e.y), sem = actcSem();
   const T1 = [[H('الصف', { w: '12%' }), H('المسار'), H('الشعب', { w: '8%' }), H('الحد الأعلى للشعبة سنوياً', { w: '14%' }), H('الموزَّع على المواد', { w: '14%' }), H('إجمالي الصف سنوياً', { w: '14%' })]];
   Rs.forEach(R => T1.push([GSHORT[R.g] + (IS_ADULT ? '' : ' ثانوي'), actcTrack(R.g) ? actcTrack(R.g)[1] : '—', R.secs.v, R.tgt, R.sum, `<b>${R.sum * R.secs.v}</b>`]));
   let p1 = title('حاسبة النشاط الطلابي — حصص النشاط ومصادرها', `العام الدراسي ${esc(S.s.yearTxt)} · ${wk.y} أسبوعاً دراسياً (الأول ${wk.w1} · الثاني ${wk.w2})`) + T(T1) + sp(6);
@@ -189,8 +189,8 @@ function actcPages() {
     p1 += `<p style="margin:6px 0 2px;font-weight:700">${esc(GNAME[R.g])}</p>` + T(T2); });
   p1 += `<p style="font-size:9pt;margin-top:6px">المرجع: ${ACTC_REF} — لا تتجاوز الحصص المأخوذة ${pct}% من الحد الأعلى المعتمد لكل مادة، ولا تُنقل حصص مادة إلى أخرى.</p>`;
   const T3 = [[H('م', { w: '5%' }), H('المعلم', { w: '22%' }), H('المجال والبرنامج'), H('المواد والشعب', { w: '30%' }), H('سنوياً', { w: '8%' }), H(`الفصل ${sem === 2 ? 'الثاني' : 'الأول'}`, { w: '9%' })]];
-  T.forEach((e, i) => T3.push([i + 1, { v: esc(e.t), al: 'right' }, { v: esc([...e.dom, ...e.prog.slice(0, 2)].join(' · ') || '—'), al: 'right', fs: '9pt' }, { v: esc(e.l.filter(z => z.y).map(z => `${GSHORT[z.g]} ${z.sub} (${z.sec})`).join('، ')), al: 'right', fs: '9pt' }, e.y, `<b>${sem === 2 ? e.s2 : e.s1}</b>`]));
-  T3.push([{ v: '<b>المجموع</b>', cs: 4, bg: LCOL }, { v: `<b>${T.reduce((s, e) => s + e.y, 0)}</b>`, bg: LCOL }, { v: `<b>${T.reduce((s, e) => s + (sem === 2 ? e.s2 : e.s1), 0)}</b>`, bg: LCOL }]);
+  TT.forEach((e, i) => T3.push([i + 1, { v: esc(e.t), al: 'right' }, { v: esc([...e.dom, ...e.prog.slice(0, 2)].join(' · ') || '—'), al: 'right', fs: '9pt' }, { v: esc(e.l.filter(z => z.y).map(z => `${GSHORT[z.g]} ${z.sub} (${z.sec})`).join('، ')), al: 'right', fs: '9pt' }, e.y, `<b>${sem === 2 ? e.s2 : e.s1}</b>`]));
+  T3.push([{ v: '<b>المجموع</b>', cs: 4, bg: LCOL }, { v: `<b>${TT.reduce((s, e) => s + e.y, 0)}</b>`, bg: LCOL }, { v: `<b>${TT.reduce((s, e) => s + (sem === 2 ? e.s2 : e.s1), 0)}</b>`, bg: LCOL }]);
   return [p1 + sp(8) + actSigs(), title('نصيب المعلمين من حصص النشاط ومجالاتهم', `الفصل الدراسي ${sem === 2 ? 'الثاني' : 'الأول'} ${esc(S.s.yearTxt)}`) + T(T3) + sp(10) + actSigs()];
 }
 FORMS.push({ id: 'actCalcR', grp: 'النشاط الطلابي', t: 'تقرير حاسبة النشاط الطلابي', build: () => actcPages() });

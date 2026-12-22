@@ -2226,6 +2226,7 @@ function exListPages() { const ex = S.students.filter(exOut).sort((a, b) => gi(a
   return [title('كشف الطلاب المختبَرين خارج اللجان العامة', yearLine()) + T(rows) + sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']])]; }
 function rcTot() { const v = {}; document.querySelectorAll('.rcin').forEach(i => { const g = i.dataset.g; v[g] = v[g] || {}; v[g][i.dataset.rk] = +i.value || 0; }); let all = 0; document.querySelectorAll('.rcout').forEach(o => { const g = o.dataset.g, x = v[g] || {}, n = +o.dataset.f - (x.vi || 0) - (x.ys || 0) - (x.ot || 0); o.textContent = n; all += n; }); document.querySelectorAll('.rct').forEach(t => { const k = t.dataset.rk; t.innerHTML = '<b>' + (k === 'all' ? all : Object.values(v).reduce((a, x) => a + (x[k] || 0), 0)) + '</b>'; }); }
 document.addEventListener('input', e => { if (e.target && e.target.classList && e.target.classList.contains('rcin')) return rcTot(); });
+document.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.sf) { const b = e.target.closest('.supb'), n = b.querySelectorAll('[data-sf]:checked').length; b.querySelectorAll('.supn b').forEach(x => x.textContent = n); S.s.supSel = [...b.querySelectorAll('[data-sf]:checked')].map(x => x.dataset.sf); save(); } });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('recon')) rcTot(); }, true);
 document.addEventListener('input', e => { if (e.target && e.target.id === 'flQ') { FL.q = e.target.value; flFilter(); const L = document.getElementById('flist'); if (L && FL.q) L.scrollTop = 0; return; } });
 document.addEventListener('keydown', e => {
@@ -3942,6 +3943,30 @@ function formGo(id) {
   const L2 = document.getElementById('flist'); if (L2) { L2.scrollTop = st; flReveal(true); }
   const m = document.querySelector('.fmain'); if (m) { const t = m.getBoundingClientRect().top; if (t < 0 || wy > 0) window.scrollTo({ top: Math.max(0, scrollY + t - 70), behavior: 'auto' }); }
 }
+/* ===== ملف اطلاع المشرف: صفحة واحدة من كل نموذج في ملف واحد ===== */
+const SUP_DEF = ['comCounts', 'cheat', 'dailyAbs', 'obsTable', 'absence', 'schedule', 'sticker', 'agree', 'ysCom', 'viCom'];
+let SUP_OPEN = false;
+function supSel() { return S.s.supSel || SUP_DEF.filter(id => FORMS.some(f => f.id === id && !f.hide)); }
+function supOk(f) { return !(f.needs === 'dist' && !S.distributed); }
+function supBox() {
+  if (!SUP_OPEN) return ''; const sel = new Set(supSel()), grps = []; FORMS.filter(f => !f.hide).forEach(f => { let g = grps.find(x => x.key === f.grp); if (!g) grps.push(g = { key: f.grp, items: [] }); g.items.push(f); });
+  const so = S.s.supOpt || { cov: 1, num: 1 };
+  return `<div class="card supb"><div class="suph"><b>📁 ملف اطلاع المشرف</b><small>صفحة واحدة فقط من كل نموذج تختاره — في ملف واحد مرتب</small><button type="button" class="mpx" data-act="supToggle" title="إغلاق">✕</button></div>
+    <div class="acts wrap"><button type="button" class="btn sm ghost" data-act="supPick" data-v="def">★ الأساسية للمشرف</button><button type="button" class="btn sm ghost" data-act="supPick" data-v="all">☑ الكل</button><button type="button" class="btn sm ghost" data-act="supPick" data-v="none">☐ لا شيء</button><span class="supn"><b id="supN">${sel.size}</b> نموذج = <b>${sel.size}</b> صفحة${so.cov ? ' + الغلاف' : ''}</span></div>
+    <div class="supg">${grps.map(g => `<fieldset><legend>${esc(g.key)} <button type="button" class="lnk" data-act="supGrp" data-g="${esc(g.key)}">الكل</button></legend>${g.items.map(f => `<label class="eick${supOk(f) ? '' : ' off'}"${supOk(f) ? '' : ' title="يحتاج توزيع الطلاب بالأسماء"'}><input type="checkbox" data-sf="${f.id}"${sel.has(f.id) ? ' checked' : ''}${supOk(f) ? '' : ' disabled'}> ${esc(f.t)}</label>`).join('')}</fieldset>`).join('')}</div>
+    <div class="acts wrap"><label class="eick"><input type="checkbox" id="supCov"${so.cov ? ' checked' : ''}> غلاف بفهرس النماذج</label><label class="eick"><input type="checkbox" id="supNum"${so.num ? ' checked' : ''}> ترقيم النماذج (نموذج 1، 2…)</label></div>
+    <div class="acts wrap"><button type="button" class="btn pri" data-act="supGo" data-m="pv">👁 معاينة الملف</button><button type="button" class="btn" data-act="supGo" data-m="print">🖨 طباعة مباشرة</button><button type="button" class="btn" data-act="supGo" data-m="pdf">⬇ PDF واحد</button></div></div>`;
+}
+function supGroups(ids, so) {
+  const c0 = (S.com && S.com[0]) ? S.com[0].no : 1, G2 = [], done = [];
+  ids.forEach(id => { const f = FORMS.find(x => x.id === id); if (!f || !supOk(f)) return; const op = f.opts || [], o = {};
+    if (op.includes('com')) { o.from = c0; o.to = c0; } if (op.includes('copies')) o.copies = 1;
+    let g; try { g = groupsOf(id, o); } catch (e) { console.error(e); return; }
+    const pg = (g[0] && g[0].pages || []).find(x => x && String(x).replace(/<[^>]+>/g, '').trim()); if (!pg) return;
+    done.push(f); const n = done.length; G2.push({ land: f.land, t: f.t, pages: [(so.num ? `<p class="supno">نموذج ${n}</p>` : '') + pg], __fid: id }); });
+  if (so.cov && done.length) G2.unshift({ t: 'الغلاف', pages: [title('ملف اطلاع المشرف', 'نماذج أعمال الاختبارات — ' + yearLine()) + T([[H('م'), H('النموذج'), H('المجال')], ...done.map((f, i) => [L(i + 1), { v: esc(f.t) }, L(esc(f.grp))])], { cls: 'dense' })] });
+  return { G2, n: done.length };
+}
 function vForms() {
   /* تجميع كل نماذج المجموعة الواحدة تحت عنوان واحد (بترتيب أول ظهور) بدل تكرار العنوان */
   const grps = []; FORMS.filter(f => !f.hide).forEach(f => { let g = grps.find(x => x.key === f.grp); if (!g) grps.push(g = { key: f.grp, items: [] }); g.items.push(f); });
@@ -3967,9 +3992,11 @@ function vForms() {
           <button class="btn" data-act="word" type="button">تحميل Word</button>
           <button class="btn" data-act="excel" type="button">تصدير Excel</button>
           <button class="btn ghost" data-act="printAll" type="button">طباعة الملف الشامل (كل النماذج الأساسية)</button>
+          <button class="btn ghost${SUP_OPEN ? ' on' : ''}" data-act="supToggle" type="button">📁 ملف اطلاع المشرف</button>
           <span class="hint" id="pgCount"></span>
         </div>
       </div>
+      ${supBox()}
       <div id="preview" class="preview"></div>
     </div></div>`;
 }
@@ -3998,9 +4025,9 @@ function triName(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n ||
 function triUnique(list) { const seen = new Set(), out = []; (list || []).forEach(n => { const t = triName(n); const k = normName(t); if (!t || seen.has(k)) return; seen.add(k); out.push(t); }); return out; }
 function benName(n) {
   n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || /(^| )(بن|ابن|بنت|ين)( |$)/.test(n)) return n;
+  { const m = n.match(/^((?:د|أ|ا|م)\s*[./]\s*|(?:د|أ|ا|م|ت)\s+|(?:الدكتور|الأستاذ|الاستاذ|المهندس|الشيخ|دكتور|أستاذ|استاذ|الدكتورة|الأستاذة|المعلم|سعادة|فضيلة)\s+)/); if (m) return m[0] + benName(n.slice(m[0].length)); }
   /* نص وصفي وليس اسم شخص (مثل «معلم عن كل مادة دراسية» أو «ممثل أولياء الأمور»): يبقى كما كُتب حرفياً */
   if (/[\d()\/\-:،,؛«»"]/.test(n) || /(^| )(عن|من|في|على|الى|إلى|مع|او|أو|و|كل|لكل|حسب|غير|عدد|أي|اي|معلم|معلمي|معلمو|معلمة|مدير|وكيل|وكيلة|مرشد|موجه|مشرف|رئيس|عضو|ممثل|مندوب|منسق|مسؤول|مسئول|سكرتير|كاتب|حارس|محضر|مختص|أخصائي|اخصائي|مادة|ماده|مواد|دراسية|دراسيه|المدرسة|المدرسه|الطلاب|طلاب|الصف|صف|لجنة|اللجنة|قسم|فريق|ولي|أولياء|اولياء|الأمر|الامر|الأمور|الامور|التخصص|تخصص|إداري|اداري|الإدارة|الادارة|المرحلة|المرحله)( |$)/.test(n)) return n;
-  { const m = n.match(/^((?:د|أ|ا|م)\s*[./]\s*|الدكتور |الأستاذ |الاستاذ |المهندس |الشيخ )/); if (m) return m[0] + benName(n.slice(m[0].length)); }
   let t = n.split(' '); const j = [];
   for (let i = 0; i < t.length; i++) { const w = t[i];
     if ((w === 'عبد' || w === 'أبو' || w === 'ابو') && t[i + 1]) { j.push(w + ' ' + t[++i]); continue; }
@@ -5066,6 +5093,14 @@ document.addEventListener('click', async e => {
     case 'gymBal': { const P = gymBalancePlan(); if (!P || !P.ch.length) return toast('لجان الصالة متوازنة ✓'); if (!(await confirmBox(`موازنة أعداد ${arN(P.ch.length, 'لجنة واحدة', 'لجنتين', 'لجان', 'لجنة')} في الصالة الرياضية (${P.ch.map(o => o.c.no).join('، ')})؟ يبقى مجموع كل صف كما هو، ولا تتغير اللجان 1–24.`))) return;
       exMark(); const imp = S.s.exImp = S.s.exImp || []; P.ch.forEach(o => G.forEach(g => { const d = (o.n[g] || 0) - (+o.c.c[g] || 0); if (d) imp.push({ c: o.c.no, g, d, cnt: Math.abs(d), why: 'موازنة' }); o.c.c[g] = o.n[g] || 0; }));
       S.s.recAt = S.s.recAt || Date.now(); S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render(); return toast(`وُزِّنت لجان الصالة ✓ — ${P.ch.map(o => o.c.no).join('، ')}: انظر «ما يجب إعادة طباعته»`); }
+    case 'supToggle': SUP_OPEN = !SUP_OPEN; render(); if (SUP_OPEN) setTimeout(() => { const e = document.querySelector('.supb'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return;
+    case 'supPick': { const v = b.dataset.v; S.s.supSel = v === 'def' ? SUP_DEF.filter(id => FORMS.some(f => f.id === id && !f.hide)) : v === 'all' ? FORMS.filter(f => !f.hide && supOk(f)).map(f => f.id) : []; save(); render(); return; }
+    case 'supGrp': { const set = new Set(supSel()), its = FORMS.filter(f => !f.hide && f.grp === b.dataset.g && supOk(f)), all = its.every(f => set.has(f.id)); its.forEach(f => all ? set.delete(f.id) : set.add(f.id)); S.s.supSel = FORMS.filter(f => set.has(f.id)).map(f => f.id); save(); render(); return; }
+    case 'supGo': { const box = b.closest('.supb'), ids = [...box.querySelectorAll('[data-sf]:checked')].map(x => x.dataset.sf), so = { cov: box.querySelector('#supCov').checked ? 1 : 0, num: box.querySelector('#supNum').checked ? 1 : 0 };
+      S.s.supSel = ids; S.s.supOpt = so; save(); if (!ids.length) return toast('اختر نموذجاً واحداً على الأقل', true);
+      const { G2, n } = supGroups(ids, so); if (!n) return toast('لا توجد صفحات — تأكد من رفع البيانات', true); const nm = fname('ملف اطلاع المشرف');
+      if (b.dataset.m === 'print') return printPages(applyCols(G2, nm)); if (b.dataset.m === 'pdf') return downloadPdf(applyCols(G2, nm), nm);
+      openPreview(G2, nm); return toast(`${n} نموذج — صفحة واحدة لكل نموذج${so.cov ? ' + الغلاف' : ''} ✓`); }
     case 'batPrint': { const box = b.closest('.eibat'); if (!box) return; const coms = [...box.querySelectorAll('[data-bc]:checked')].map(x => x.dataset.bc), fs = [...box.querySelectorAll('[data-bf]:checked')].map(x => ({ id: x.dataset.bf, per: !!x.dataset.per })), ord = (box.querySelector('[name=bord]:checked') || {}).value || 'f';
       if (!fs.length) return toast('اختر نموذجاً واحداً على الأقل', true); if (fs.some(f => f.per) && !coms.length) return toast('اختر لجنة واحدة على الأقل', true);
       const cv = c => isNaN(+c) ? c : +c, per = fs.filter(f => f.per), one = fs.filter(f => !f.per), G2 = [];
