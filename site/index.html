@@ -1748,7 +1748,8 @@ details summary{color:var(--pri)}
 .dic{background:linear-gradient(135deg,var(--pri),var(--pri2))}
 .vplist{max-height:46vh;overflow:auto;padding:2px;border-radius:12px;overscroll-behavior:contain}
 .vibox,.vicbox{border-radius:var(--r)}.yscf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.yscf label{display:flex;flex-direction:column;gap:2px;width:96px}.yscf span{font-weight:700;font-size:.85rem}.yscf small{color:var(--muted);font-size:.7rem}.ysh{font-size:.82rem;color:#065f46;line-height:1.7;margin:6px 0}.yscl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.eximp{border:1.5px solid #fcd34d;background:#fffbeb;border-radius:14px;padding:10px 12px;margin:8px 0 12px}.eiro{background:#fff;border:1px solid #fde68a;border-radius:12px;padding:8px 10px;margin:6px 0}.eih{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.eih small{color:var(--muted)}.eih span{margin-inline-start:auto;font-size:.85rem}.eis{display:block;color:var(--muted);font-size:.75rem;margin:3px 0 6px}.eiall{margin-top:8px}.exfz{flex-wrap:wrap}.exfz small{flex-basis:100%;font-size:.75rem}.vicgym{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f0fdf4;border:1px dashed #86efac;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.85rem}.vicgym span{flex:1}
+.eximp{border:1.5px solid #fcd34d;background:#fffbeb;border-radius:14px;padding:10px 12px;margin:8px 0 12px}.eibat{background:#fff;border:1.5px solid #93c5fd;border-radius:12px;padding:8px 10px;margin:8px 0}.eibat>summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.eibat>summary small{color:var(--muted);font-size:.75rem}.eibg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0}.eibg>b{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.eick{display:inline-flex;align-items:center;gap:5px;font-size:.84rem;font-weight:500;cursor:pointer;min-height:32px}.eick input{width:18px;height:18px}
+.eiro{background:#fff;border:1px solid #fde68a;border-radius:12px;padding:8px 10px;margin:6px 0}.eih{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.eih small{color:var(--muted)}.eih span{margin-inline-start:auto;font-size:.85rem}.eis{display:block;color:var(--muted);font-size:.75rem;margin:3px 0 6px}.eiall{margin-top:8px}.exfz{flex-wrap:wrap}.exfz small{flex-basis:100%;font-size:.75rem}.vicgym{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f0fdf4;border:1px dashed #86efac;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.85rem}.vicgym span{flex:1}
 .vibox.ysb{border-color:#a7f3d0;background:#ecfdf5}.vicbox.ysb{border-color:#a7f3d0}.vst.oth{opacity:.7;border-style:dashed}.sspk{margin-bottom:6px}
 .vst.on{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 10%,#fff)}.vst.on i{background:var(--vio)}
 table.et th{background:color-mix(in srgb,var(--pri) 7%,var(--surface2))}
@@ -4752,7 +4753,15 @@ function exImpBox() {
   const imp = S.s.exImp || []; if (!imp.length) return '';
   const by = new Map(); imp.forEach(r => { const e = by.get(r.c) || { c: r.c, out: [], in: [], g: {} }; (r.d < 0 || (r.nm && (r.v || 1) > 0) ? e.out : e.in).push(r); e.g[r.g] = (e.g[r.g] || 0) + r.d; by.set(r.c, e); });
   const L = [...by.values()].sort((a, b) => (+a.c) - (+b.c)), btn = (f, c, t) => `<button type="button" class="btn sm" data-act="qopen" data-form="${f}" data-o='${esc(JSON.stringify({ from: c, to: c }))}'>${t}</button>`;
+  const per = [['callSheet', '📄 كشف المناداة', L.some(e => [...e.out, ...e.in].some(r => !r.cnt))], ['sticker', '🗺 الكروكي', 1], ['comSchedule', '🚪 جدول باب اللجنة', 1], ['qFile', '📁 ملف توزيع الأسئلة', 1], ['qEnv', '✉ ظرف الأسئلة', 1]].filter(x => x[2]),
+    all = [['comCounts', '📊 أعداد الطلاب في اللجان'], ...(imp.some(r => r.why === 'مقر') ? [['comPlaces', '📍 مقرات اللجان']] : []), ['aEnv', '✉ ظروف أوراق الإجابات'], ['obsTable', '📥 بيان استلام أوراق الإجابات'], ['daily', '✍ كشف الملاحظين واستلام الأوراق'], ['deliver', '🗂 لوحات تسليم اللجان'], ['exList', '🚫 كشف المستبعدين']];
   return `<div class="eximp"><div class="vih"><b>📋 ما يجب إعادة طباعته بعد الاستبعاد</b><span>${L.length === 1 ? 'لجنة واحدة' : L.length + ' لجان'} · التوزيع مثبّت ولم يتغير رقم جلوس أحد</span></div>
+    <details class="eibat" open><summary><b>🖨 طباعة الكل دفعة واحدة</b><small>اختر ما تريد، ثم معاينة واحدة تطبعها أو تحفظها PDF/Word</small></summary>
+      <div class="eibg"><b>لكل لجنة من: ${L.map(e => `<label class="eick"><input type="checkbox" data-bc="${esc(e.c)}" checked> ${esc(e.c)}</label>`).join('')}</b></div>
+      <div class="eibg">${per.map(x => `<label class="eick"><input type="checkbox" data-bf="${x[0]}" data-per="1" checked> ${x[1]}</label>`).join('')}</div>
+      <div class="eibg"><b>للمدرسة كلها:</b>${all.map(x => `<label class="eick"><input type="checkbox" data-bf="${x[0]}"${['comCounts', 'comPlaces', 'aEnv'].includes(x[0]) ? ' checked' : ''}> ${x[1]}</label>`).join('')}</div>
+      <div class="acts"><label class="eick"><input type="radio" name="bord" value="f" checked> ترتيب: نوع النموذج ثم اللجنة</label><label class="eick"><input type="radio" name="bord" value="c"> اللجنة ثم نماذجها</label></div>
+      <div class="acts"><button type="button" class="btn pri" data-act="batPrint" data-m="pv">👁 معاينة الكل</button><button type="button" class="btn" data-act="batPrint" data-m="print">🖨 طباعة مباشرة</button><button type="button" class="btn" data-act="batPrint" data-m="pdf">⬇ PDF واحد</button></div></details>
     ${L.map(e => { const c = S.com.find(k => k.no === e.c); return `<div class="eiro"><div class="eih"><b>لجنة ${esc(e.c)}</b><small>${c ? esc(comPlace(c)) : ''}</small><span>${Object.entries(e.g).filter(([, d]) => d).map(([g, d]) => `${GSHORT[g]}: ${c ? (+c.c[g] || 0) - d : '?'} ← <b>${c ? +c.c[g] || 0 : '?'}</b>`).join(' · ') || 'بلا تغيير في العدد'}</span></div>
       <small class="eis">${e.out.length ? (e.out.every(r => r.why === 'مقر') ? '' : 'خرج: ') + e.out.map(r => r.cnt ? `${r.cnt} من ${GSHORT[r.g]} (${r.why === 'منقول' ? 'منقول' : r.why === 'استبعاد' ? 'مستبعد' : r.why === 'موازنة' ? 'موازنة' : 'يسير بالعدد'})` : (r.why === 'مقر' ? esc(r.n) : esc(r.n.split(' ').slice(0, 3).join(' ')) + (r.nm ? (r.why === YS_WHY ? ' (يسير — يُحذف اسمه فقط، والعدد من الصالة)' : ' (نُقل — يُحذف اسمه فقط)') : ''))).join('، ') : ''}${e.in.length ? (e.out.length ? ' · ' : '') + 'زاد: ' + e.in.map(r => r.cnt ? `${r.cnt} من ${GSHORT[r.g]} (${r.why === 'جديد' ? 'جديد' : r.why === 'موازنة' ? 'موازنة' : 'عائد'})` : esc((r.n || '').split(' ').slice(0, 3).join(' '))).join('، ') : ''}</small>
       <div class="acts wrap">${[...e.out, ...e.in].some(r => !r.cnt) ? btn('callSheet', e.c, '📄 كشف المناداة') : ''}${btn('sticker', e.c, '🗺 الكروكي')}${btn('comSchedule', e.c, '🚪 جدول باب اللجنة')}${btn('qFile', e.c, '📁 ملف توزيع الأسئلة')}${btn('qEnv', e.c, '✉ ظرف الأسئلة')}</div></div>`; }).join('')}
@@ -7609,6 +7618,15 @@ document.addEventListener('click', async e => {
     case 'gymBal': { const P = gymBalancePlan(); if (!P || !P.ch.length) return toast('لجان الصالة متوازنة ✓'); if (!(await confirmBox(`موازنة أعداد ${arN(P.ch.length, 'لجنة واحدة', 'لجنتين', 'لجان', 'لجنة')} في الصالة الرياضية (${P.ch.map(o => o.c.no).join('، ')})؟ يبقى مجموع كل صف كما هو، ولا تتغير اللجان 1–24.`))) return;
       exMark(); const imp = S.s.exImp = S.s.exImp || []; P.ch.forEach(o => G.forEach(g => { const d = (o.n[g] || 0) - (+o.c.c[g] || 0); if (d) imp.push({ c: o.c.no, g, d, cnt: Math.abs(d), why: 'موازنة' }); o.c.c[g] = o.n[g] || 0; }));
       S.s.recAt = S.s.recAt || Date.now(); S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render(); return toast(`وُزِّنت لجان الصالة ✓ — ${P.ch.map(o => o.c.no).join('، ')}: انظر «ما يجب إعادة طباعته»`); }
+    case 'batPrint': { const box = b.closest('.eibat'); if (!box) return; const coms = [...box.querySelectorAll('[data-bc]:checked')].map(x => x.dataset.bc), fs = [...box.querySelectorAll('[data-bf]:checked')].map(x => ({ id: x.dataset.bf, per: !!x.dataset.per })), ord = (box.querySelector('[name=bord]:checked') || {}).value || 'f';
+      if (!fs.length) return toast('اختر نموذجاً واحداً على الأقل', true); if (fs.some(f => f.per) && !coms.length) return toast('اختر لجنة واحدة على الأقل', true);
+      const cv = c => isNaN(+c) ? c : +c, per = fs.filter(f => f.per), one = fs.filter(f => !f.per), G2 = [];
+      try { const gp = (id, o) => { const f = FORMS.find(x => x.id === id); if (!f) return []; return groupsOf(id, o).filter(g => g.pages && g.pages.length); };
+        if (ord === 'c') coms.forEach(c => per.forEach(f => G2.push(...gp(f.id, { from: cv(c), to: cv(c) })))); else per.forEach(f => coms.forEach(c => G2.push(...gp(f.id, { from: cv(c), to: cv(c) }))));
+        one.forEach(f => G2.push(...gp(f.id, {}))); } catch (e) { console.error(e); return toast('تعذّر تجهيز أحد النماذج: ' + (e.message || e), true); }
+      if (!G2.length) return toast('لا توجد صفحات للطباعة', true); const nm = fname('إعادة طباعة اللجان ' + coms.join('،'));
+      const n = G2.reduce((a, g) => a + g.pages.length, 0); if (b.dataset.m === 'print') return printPages(applyCols(G2, nm)); if (b.dataset.m === 'pdf') return downloadPdf(applyCols(G2, nm), nm);
+      openPreview(G2, nm); return toast(`${n} صفحة جاهزة — اطبع أو حمّل PDF/Word من أعلى المعاينة`); }
     case 'exFz': { S.s.exFreeze = b.dataset.v === '1'; save(); render(); return toast(S.s.exFreeze ? 'ثبّتُّ التوزيع المطبوع ✓' : 'سيُعاد التوزيع كاملاً عند أي استبعاد'); }
     case 'exImpDone': { S.s.exImp = []; save(); render(); return toast('✓ أُخفيت القائمة'); }
     case 'viG': { const pk = b.dataset.p || 'vi'; VIG[pk] = +b.dataset.v; VISEC[pk] = 0; return render(); }
@@ -9867,7 +9885,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797917402';
+var BUILD_ID = '1797917944';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
