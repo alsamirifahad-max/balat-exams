@@ -2102,14 +2102,28 @@ function comRecon() {
     ys = Math.max(0, (yc[g] || 0) - named), xs = xc[g] || 0, exp = file - exN - ys - xs, act = S.com.reduce((a, c) => a + (+c.c[g] || 0), 0); return { g, file, exN, ys, xs, exp, act, d: act - exp }; });
   return { rows, bad: rows.some(r => r.d) };
 }
+/* الأعداد الحالية لكل فئة (بالأسماء + بالعدد) — لعرضها وتحديدها نهائياً */
+function reconCats() {
+  const cat = w => w === VI_WHY ? 'vi' : w === YS_WHY ? 'ys' : 'ot', r = { vi: {}, ys: {}, ot: {}, nm: { vi: {}, ys: {}, ot: {} } };
+  G.forEach(g => { ['vi', 'ys', 'ot'].forEach(k => { r[k][g] = 0; r.nm[k][g] = 0; }); });
+  S.students.forEach(x => { if (!x.ex || r.vi[x.g] == null) return; const k = cat(exWhyOf(x)); r[k][x.g]++; r.nm[k][x.g]++; });
+  const yc = ysCutG(); G.forEach(g => { const pend = S.students.filter(z => z.g === g && z.ex && z.ysH === 'pend').length; r.ys[g] += Math.max(0, (yc[g] || 0) - pend); });
+  (S.s.xCut || []).forEach(e => { const k = /بصري/.test(e.why) ? 'vi' : /يسير/.test(e.why) ? 'ys' : 'ot'; G.forEach(g => { r[k][g] += +((e.g || {})[g]) || 0; }); });
+  return r;
+}
 function comReconBox() {
-  if (!S.com || !S.com.length || !S.students.length) return ''; const R = comRecon(), L = S.s.xCut || [], yct = Object.values(ysCutG()).reduce((a, b) => a + b, 0); if (!R.bad && !L.length && !yct) return '';
+  if (!S.com || !S.com.length || !S.students.length) return ''; const R = comRecon(), L = S.s.xCut || [], yct = Object.values(ysCutG()).reduce((a, b) => a + b, 0);
   const T = k => R.rows.reduce((a, r) => a + r[k], 0);
-  return `<details class="vibox recon${R.bad ? ' bad' : ''}"${R.bad ? ' open' : ''}><summary class="vih"><b>🧮 مطابقة مجموع اللجان</b><span>${R.bad ? `⚠ فرق ${T('d') > 0 ? '+' : ''}${T('d')} — افتح للتفاصيل` : `✓ مطابق (${T('act')})`}</span></summary>
+  return `${(() => { const dup = yct && L.some(e => /يسير/.test(e.why)); return `<details class="vibox recon${R.bad || dup ? ' bad' : ''}"${R.bad || dup ? ' open' : ''}>`; })()}<summary class="vih"><b>🧮 مطابقة مجموع اللجان</b><span>${(C => { const t = k => G.reduce((a, g) => a + C[k][g], 0); return `في اللجان ${T('act')} · عوق بصري ${t('vi')} · يسير ${t('ys')} · أخرى ${t('ot')}`; })(reconCats())}${R.bad ? ` · ⚠ فرق ${T('d') > 0 ? '+' : ''}${T('d')}` : ''} — اضغط للتحديد</span></summary>
     <div class="tw"><table class="et dense"><tr><th>الصف</th><th>في ملف الطلاب</th><th>خارج اللجان بالأسماء</th><th>يسير بالعدد</th><th>استبعاد بالعدد</th><th>المتوقع في اللجان</th><th>الموجود في اللجان</th><th>الفرق</th></tr>
     ${R.rows.map(r => `<tr${r.d ? ' class="hl"' : ''}><td><b>${GSHORT[r.g]}</b></td><td>${r.file}</td><td>${r.exN ? '−' + r.exN : 0}</td><td>${r.ys ? '−' + r.ys : 0}</td><td>${r.xs ? '−' + r.xs : 0}</td><td><b>${r.exp}</b></td><td><b>${r.act}</b></td><td>${r.d ? `<b class="warnt">${r.d > 0 ? '+' : ''}${r.d}</b>` : '✓'}</td></tr>`).join('')}
     <tr class="acx-tot"><td>المجموع</td><td>${T('file')}</td><td>${T('exN') ? '−' + T('exN') : 0}</td><td>${T('ys') ? '−' + T('ys') : 0}</td><td>${T('xs') ? '−' + T('xs') : 0}</td><td><b>${T('exp')}</b></td><td><b>${T('act')}</b></td><td>${T('d') || '✓'}</td></tr></table></div>
     ${yct || L.length ? `<p class="ysh"><b>الخصومات بالعدد المسجلة:</b></p><div class="yscl">${yct ? `<span class="chip on">🌱 يسير بالعدد: ${G.filter(g => ysCutG()[g]).map(g => `${GSHORT[g]} ${ysCutG()[g]}`).join('، ')} <button type="button" class="mpx" data-act="ysCutUndo" title="إلغاء">✕</button></span>` : ''}${L.map((e, i) => `<span class="chip on">➖ ${esc(e.why)}: ${G.filter(g => e.g[g]).map(g => `${GSHORT[g]} ${e.g[g]}`).join('، ')} <button type="button" class="mpx" data-act="xCutDel" data-i="${i}" title="إلغاء">✕</button></span>`).join('')}</div>${yct && L.some(e => /يسير/.test(e.why)) ? '<p class="warnt">⚠ طلاب يسير مسجّلون مرتين: في «يسير بالعدد» وفي «استبعاد بالعدد» — احذف أحدهما (✕) لتُرجَع أعدادهم.</p>' : ''}` : ''}
+    ${(() => { const C = reconCats(), fl = R.rows.reduce((o, r) => (o[r.g] = r.file, o), {}); return `<div class="rcset"><p class="ysh"><b>✍ حدّد الأعداد الصحيحة النهائية</b> — اكتب العدد الحقيقي لكل فئة في كل صف (المكتوب الآن هو ما يسجّله النظام). عند «اعتماد» يُعاد بناء السجل كاملاً بهذه الأعداد فقط ويُضبط مجموع كل صف = ملف الطلاب − المستبعدين، والفرق يُعالج في لجان الصالة (25–30) وحدها.</p>
+      <div class="tw"><table class="et dense"><tr><th>الصف</th><th>👁 عوق بصري</th><th>🌱 يسير</th><th>أخرى (منقول…)</th><th>المجموع في اللجان</th></tr>
+      ${G.filter(g => fl[g]).map(g => `<tr><td><b>${GSHORT[g]}</b></td>${['vi', 'ys', 'ot'].map(k => `<td><input class="in rcin" type="number" min="${C.nm[k][g]}" data-rk="${k}" data-g="${g}" value="${C[k][g]}"${C.nm[k][g] ? ` title="منهم ${C.nm[k][g]} بالأسماء"` : ''}></td>`).join('')}<td><b class="rcout" data-g="${g}" data-f="${fl[g]}">${fl[g] - C.vi[g] - C.ys[g] - C.ot[g]}</b></td></tr>`).join('')}
+      <tr class="acx-tot"><td>المجموع</td>${['vi', 'ys', 'ot'].map(k => `<td class="rct" data-rk="${k}"><b>${G.reduce((a, g) => a + (fl[g] ? C[k][g] : 0), 0)}</b></td>`).join('')}<td class="rct" data-rk="all"><b>${G.reduce((a, g) => a + (fl[g] ? fl[g] - C.vi[g] - C.ys[g] - C.ot[g] : 0), 0)}</b></td></tr></table></div>
+      <div class="acts"><button type="button" class="btn sm pri" data-act="reconSet">✓ اعتماد هذه الأعداد</button></div></div>`; })()}
     ${R.bad ? `<p class="ysh">«الموجود في اللجان» يختلف عن المتوقع. التصحيح يُضيف الفرق أو يخصمه من لجان الصالة فقط (25–30) ولا يمس بقية اللجان.</p><div class="acts"><button type="button" class="btn sm pri" data-act="reconFix">⚖ تصحيح الفرق من لجان الصالة</button></div>` : ''}</details>`;
 }
 function gymBalancePlan() {
@@ -2210,6 +2224,9 @@ function qbtn(id) { return `<button type="button" class="btn sm" data-act="qopen
 function exListPages() { const ex = S.students.filter(exOut).sort((a, b) => gi(a.g) - gi(b.g) || a.sec - b.sec); if (!ex.length) return []; const M = vicSeats();
   const rows = [[H('م', { w: '5%' }), H('اسم الطالب'), H('الصف', { w: '12%' }), H('الفصل', { w: '7%' }), H('السبب', { w: '15%' }), H('خارج اللجان في', { w: '30%' })]]; ex.forEach((x, i) => rows.push([i + 1, { v: `<b>${esc(x.n)}</b>`, al: 'right' }, Gc(x.g, GSHORT[x.g]), secLbl(x), esc(exWhyOf(x)), { v: exScope(x) === 'full' ? 'كامل الاختبار' : `${ptTxt(x, '<br>')}<br><small>وفي بقية المواد: لجنة ${x.com != null ? x.com : '—'} · جلوس ${x.seat != null ? x.seat : '—'}</small>`, fs: '8.5pt' }]));
   return [title('كشف الطلاب المختبَرين خارج اللجان العامة', yearLine()) + T(rows) + sp(14) + sigs([['وكيل شؤون الطلاب', S.s.stuDep || ''], ['مدير المدرسة', S.s.principal || '']])]; }
+function rcTot() { const v = {}; document.querySelectorAll('.rcin').forEach(i => { const g = i.dataset.g; v[g] = v[g] || {}; v[g][i.dataset.rk] = +i.value || 0; }); let all = 0; document.querySelectorAll('.rcout').forEach(o => { const g = o.dataset.g, x = v[g] || {}, n = +o.dataset.f - (x.vi || 0) - (x.ys || 0) - (x.ot || 0); o.textContent = n; all += n; }); document.querySelectorAll('.rct').forEach(t => { const k = t.dataset.rk; t.innerHTML = '<b>' + (k === 'all' ? all : Object.values(v).reduce((a, x) => a + (x[k] || 0), 0)) + '</b>'; }); }
+document.addEventListener('input', e => { if (e.target && e.target.classList && e.target.classList.contains('rcin')) return rcTot(); });
+document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('recon')) rcTot(); }, true);
 document.addEventListener('input', e => { if (e.target && e.target.id === 'flQ') { FL.q = e.target.value; flFilter(); const L = document.getElementById('flist'); if (L && FL.q) L.scrollTop = 0; return; } });
 document.addEventListener('keydown', e => {
   const t = e.target; if (!t || !t.closest || !t.closest('#flist')) return;
@@ -5015,6 +5032,22 @@ document.addEventListener('click', async e => {
     case 'xCutDel': { const L = S.s.xCut || [], e = L[+b.dataset.i]; if (!e) return; if (!(await confirmBox(`إلغاء استبعاد «${e.why}» (${e.n}) وإرجاع العدد إلى لجان الصالة؟`))) return;
       const imp = S.s.exImp = S.s.exImp || []; Object.entries(e.cut).forEach(([no, o]) => { const c = S.com.find(k => String(k.no) === String(no)); if (c) Object.entries(o).forEach(([g, n]) => { c.c[g] = (+c.c[g] || 0) + (+n || 0); imp.push({ c: c.no, g: +g, d: +n, cnt: +n, why: 'إرجاع' }); }); });
       L.splice(+b.dataset.i, 1); S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render(); return toast('أُرجع العدد إلى لجان الصالة ✓'); }
+    case 'reconSet': {
+      const N = { vi: {}, ys: {}, ot: {} }; document.querySelectorAll('.rcin').forEach(i => { N[i.dataset.rk][+i.dataset.g] = Math.max(0, Math.round(+i.value || 0)); });
+      const C = reconCats(), bad = []; G.forEach(g => ['vi', 'ys', 'ot'].forEach(k => { if ((N[k][g] || 0) < C.nm[k][g]) bad.push(`${GSHORT[g]}: ${C.nm[k][g]} مستبعدون بالأسماء في «${k === 'vi' ? 'عوق بصري' : k === 'ys' ? 'يسير' : 'أخرى'}»`); }));
+      if (bad.length) return toast('لا يمكن أن يقل العدد عن المسجّلين بالأسماء — ' + bad.join('، ') + '. أعد الطالب من قائمة الأسماء أولاً.', true);
+      const fileN = g => S.students.filter(x => x.g === g).length, tgt = {}; G.forEach(g => tgt[g] = fileN(g) - (N.vi[g] || 0) - (N.ys[g] || 0) - (N.ot[g] || 0));
+      const ov = S.com.filter(comIsOv).sort((a, b) => (+b.no) - (+a.no)); if (!ov.length) return toast('لا توجد لجان صالة', true);
+      const act = g => S.com.reduce((a, c) => a + (+c.c[g] || 0), 0), dl = G.filter(g => act(g) !== tgt[g]).map(g => `${GSHORT[g]} ${act(g)} ← ${tgt[g]}`);
+      const sum = k => G.reduce((a, g) => a + (N[k][g] || 0), 0);
+      if (!(await confirmBox(`اعتماد: عوق بصري ${sum('vi')}، يسير ${sum('ys')}، أخرى ${sum('ot')}. ${dl.length ? 'تتغير لجان الصالة فقط: ' + dl.join('، ') : 'أعداد اللجان مطابقة أصلاً — يُصحَّح السجل فقط.'}`))) return;
+      exMark(); const last = ov[0].no;
+      S.students.forEach(x => { if (x.ysH === 'pend') delete x.ysH; });
+      const ysR = {}; G.forEach(g => { const n = (N.ys[g] || 0) - C.nm.ys[g]; if (n > 0) ysR[g] = n; }); S.s.ysCut = Object.keys(ysR).length ? { [last]: ysR } : {};
+      const xs = []; [['vi', VI_WHY], ['ot', 'أخرى (منقول وغيره)']].forEach(([k, why]) => { const g2 = {}; G.forEach(g => { const n = (N[k][g] || 0) - C.nm[k][g]; if (n > 0) g2[g] = n; }); const n = Object.values(g2).reduce((a, b) => a + b, 0); if (n) xs.push({ at: stamp(), why, n, g: g2, cut: { [last]: g2 } }); }); S.s.xCut = xs;
+      const imp = S.s.exImp = S.s.exImp || []; G.forEach(g => { let df = tgt[g] - act(g); if (!df) return; if (df < 0) { for (const c of ov) { if (!df) break; const t = Math.min(-df, +c.c[g] || 0); if (!t) continue; c.c[g] -= t; df += t; imp.push({ c: c.no, g, d: -t, cnt: t, why: 'تصحيح' }); } } else { while (df > 0) { const c = ov.slice().sort((a, b) => comSum(a) - comSum(b))[0]; c.c[g] = (+c.c[g] || 0) + 1; df--; const e = imp.find(r => r.c === c.no && r.g === g && r.why === 'تصحيح' && r.d > 0); if (e) { e.d++; e.cnt++; } else imp.push({ c: c.no, g, d: 1, cnt: 1, why: 'تصحيح' }); } } });
+      S.comSig = G.map(g => +comBase()[g] || 0).join(','); save(true); render(); const ok = !comRecon().bad;
+      return toast(ok ? `اعتُمدت الأعداد ✓ — المجموع في اللجان ${G.reduce((a, g) => a + act(g), 0)}${dl.length ? '، وانظر «ما يجب إعادة طباعته»' : ''}` : 'تعذّر الضبط الكامل — لجان الصالة لا تكفي', !ok); }
     case 'reconFix': { const R = comRecon(); if (!R.bad) return toast('المجموع مطابق ✓'); const ov = S.com.filter(comIsOv).sort((a, b) => (+b.no) - (+a.no)); if (!ov.length) return toast('لا توجد لجان صالة', true);
       if (!(await confirmBox(`تصحيح الفرق في لجان الصالة: ${R.rows.filter(r => r.d).map(r => `${GSHORT[r.g]} ${r.d > 0 ? '−' + r.d : '+' + (-r.d)}`).join('، ')}؟`))) return;
       exMark(); const imp = S.s.exImp = S.s.exImp || []; R.rows.forEach(r => { let df = -r.d; if (!df) return; if (df < 0) { for (const c of ov) { if (!df) break; const t = Math.min(-df, +c.c[r.g] || 0); if (!t) continue; c.c[r.g] -= t; df += t; imp.push({ c: c.no, g: r.g, d: -t, cnt: t, why: 'تصحيح' }); } } else { const c = ov.slice().sort((a, b) => comSum(a) - comSum(b))[0]; c.c[r.g] = (+c.c[r.g] || 0) + df; imp.push({ c: c.no, g: r.g, d: df, cnt: df, why: 'تصحيح' }); } });
