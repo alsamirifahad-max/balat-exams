@@ -9663,7 +9663,7 @@ function obsSlots(se, c, key, list, busy, cnt, load) {
   const slots = Math.max(list.length, obsNeed(c.no)); let h = '';
   for (let i = 0; i < slots; i++) {
     const n = list[i] || '', on = OBS_T && OBS_T.key === key && OBS_T.i === i, dup = n && cnt[normName(n)] > 1, bz = n && busy.has(normName(n)), sw = SWAP && SWAP.key === key && SWAP.i === i;
-    h += n ? `<span class="ob${dup ? ' dup' : ''}${bz ? ' busy' : ''}${sw ? ' sw' : ''}${on ? ' tgt' : ''}"><button type="button" class="obn" data-tact="obsT" data-k="${key}" data-i="${i}" title="${dup ? 'مكرر في نفس الفترة — ' : bz ? 'معلم مادة مختبرة في هذه الفترة — ' : ''}المس للتغيير">${esc(n)}</button>${c.no !== 'R' ? `<button type="button" class="ic rep" data-tact="obsRep" data-k="${key}" data-i="${i}" title="غائب ← استبدال من الاحتياط">↺</button>` : ''}<button type="button" class="ic" data-act="obsSwap" data-k="${key}" data-i="${i}" title="تبديل مع ملاحظ آخر">⇅</button><button type="button" class="ic x" data-act="obsDel" data-k="${key}" data-i="${i}" title="حذف">×</button></span>`
+    h += n ? `<span class="ob${dup ? ' dup' : ''}${bz ? ' busy' : ''}${sw ? ' sw' : ''}${on ? ' tgt' : ''}"><button type="button" class="obn" data-tact="obsT" data-k="${key}" data-i="${i}" title="${dup ? 'مكرر في نفس الفترة — ' : bz ? 'معلم مادة مختبرة في هذه الفترة — ' : ''}المس للتغيير — ${esc(n)}">${esc(name3(n) || n)}</button>${c.no !== 'R' ? `<button type="button" class="ic rep" data-tact="obsRep" data-k="${key}" data-i="${i}" title="غائب ← استبدال من الاحتياط">↺</button>` : ''}<button type="button" class="ic" data-act="obsSwap" data-k="${key}" data-i="${i}" title="تبديل مع ملاحظ آخر">⇅</button><button type="button" class="ic x" data-act="obsDel" data-k="${key}" data-i="${i}" title="حذف">×</button></span>`
       : `<button type="button" class="obe${on ? ' on' : ''}" data-tact="obsT" data-k="${key}" data-i="${i}">＋ الملاحظ ${i + 1}</button>`;
   }
   return h + `<button type="button" class="btn sm ghost" data-act="obsAdd" data-k="${key}">+ ملاحظ</button>`;
@@ -9675,7 +9675,7 @@ function obsPickRow(key, busy, cnt, load) {
   const sug = new Set(avail.slice().sort((a, b) => (L[normName(a)] || 0) - (L[normName(b)] || 0) || AR.compare(normName(a), normName(b))).slice(0, 3));
   const com = key.split('_').pop();
   return `<tr class="obpick"><td colspan="5"><div class="wpick"><small>${cur ? `تغيير «${esc(cur)}» في` : 'اختر الملاحظ'} ${i + 1} للجنة ${esc(com)} — المتاحون في هذه الفترة (${avail.length})، والأقل ملاحظةً بنجمة ★. بعد الاختيار ينتقل التحديد تلقائياً للخانة الفارغة التالية.</small>
-    <div class="wchips">${avail.map(n => `<button type="button" class="wchip${sug.has(n) ? ' sug' : ''}" data-tact="obsPick" data-n="${esc(n)}">${esc(n)}<i class="ld">${L[normName(n)] || 0}</i></button>`).join('') || '<span class="hint">لا يوجد معلم متاح في هذه الفترة</span>'}</div>
+    <div class="wchips">${avail.map(n => `<button type="button" class="wchip${sug.has(n) ? ' sug' : ''}" data-tact="obsPick" data-n="${esc(n)}" title="${esc(n)}">${esc(name3(n) || n)}<i class="ld">${L[normName(n)] || 0}</i></button>`).join('') || '<span class="hint">لا يوجد معلم متاح في هذه الفترة</span>'}</div>
     <div class="acts wrap" style="margin:0"><details class="wother"><summary>اسم آخر من كل المعلمين…</summary>${pickSel(`obs.${key}.${i}`, cur, [{ label: 'جميع المعلمين', items: tchAll() }], { ph: '— كل المعلمين —' })}</details><button type="button" class="btn sm ghost" data-tact="obsT0" type="button">إنهاء الاختيار</button></div></div></td></tr>`;
 }
 function obsNextEmpty(key, i) {
@@ -9765,9 +9765,9 @@ var EX_DAY = true;
 function obsExBlock(se) {
   const ex = exAll()[se.key] || [], exs = exSet(se.key), all = tchAll().slice().sort((a, b) => AR.compare(normName(a), normName(b)));
   return `<div class="obres obex"><div class="obrh"><b>المعتذرون في هذه الفترة</b><small class="hint">لا يظهرون ضمن المتاحين ولا يضعهم التوزيع التلقائي.</small></div>
-    <div class="wchips">${ex.length ? ex.map(n => `<span class="exn">${esc(n)}<button type="button" data-tact="exDel" data-v="${se.key}" data-n="${esc(n)}" aria-label="إزالة">×</button></span>`).join('') : '<span class="hint">لا يوجد معتذرون.</span>'}</div>
+    <div class="wchips">${ex.length ? ex.map(n => `<span class="exn" title="${esc(n)}">${esc(name3(n) || n)}<button type="button" data-tact="exDel" data-v="${se.key}" data-n="${esc(n)}" aria-label="إزالة">×</button></span>`).join('') : '<span class="hint">لا يوجد معتذرون.</span>'}</div>
     <details class="wrest"><summary>+ إضافة معتذر</summary><label class="ck" style="margin:6px 0"><input type="checkbox" id="exDay" ${EX_DAY ? 'checked' : ''}> لكل فترات يوم ${dayName(se.day)} ${dateShort(se.day)}</label>
-    <div class="wchips">${all.filter(n => !exs.has(normName(n))).map(n => `<button type="button" class="wchip" data-tact="exAdd" data-v="${se.key}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></details></div>`;
+    <div class="wchips">${all.filter(n => !exs.has(normName(n))).map(n => `<button type="button" class="wchip" data-tact="exAdd" data-v="${se.key}" data-n="${esc(n)}" title="${esc(n)}">${esc(name3(n) || n)}</button>`).join('')}</div></details></div>`;
 }
 function obsLogBlock(se) {
   const lg = obsLog(se.key); if (!lg.length) return '';
@@ -9993,7 +9993,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1797927123';
+var BUILD_ID = '1798146952';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
