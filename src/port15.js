@@ -409,7 +409,7 @@ function pfEvmItems() {
   const base = PF_EVM.map((r, i) => ({ k: 'e' + i, id: r[0], w0: r[1], t0: r[2], rx: r[3], ex0: PF_EVM_EX[i] || '', src: PF_EVM_SRC[i] || 'x', doc: PF_EVM_DOC[i] || '' })).concat(C.add.map(a => ({ k: a.k, id: a.id, w0: a.w, t0: a.t, rx: null, own: 1, ex0: a.ex || '', src: 'u', doc: '' })));
   return base.filter(it => !C.off[it.k]).map(it => { const x = X.L.find(z => z.id === it.id); if (!x) return null;
     const Lk = (C.link[it.k] || []).map(id => P.files.find(f => f.id === id)).filter(Boolean), M = it.rx ? [...x.E.filter(f => it.rx.test(tx(f))), ...live.filter(f => it.rx.test(nm(f)))] : [];
-    const F = [...new Set([...Lk, ...M])], ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
+    const KZc = C.kz || {}, un = (KZc.unl || {})[it.k] || [], F = [...new Set([...Lk, ...M])].filter(f => !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
     return Object.assign(it, { x, t: C.tt[it.k] || it.t0, ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, Lk, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); }).filter(Boolean);
 }
 const pfEvmWhos = L => { const M = new Map(); L.forEach(it => pfWhoList(it.w).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); };
