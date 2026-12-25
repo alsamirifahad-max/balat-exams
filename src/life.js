@@ -71,7 +71,7 @@ async function lhUndo(i) { const e = LH.list[i]; if (!e) return; const later = L
   Object.entries(e.k).forEach(([k, v]) => { if (v[0] == null) delete S[k]; else S[k] = JSON.parse(v[0]); }); LH.lbl = '↩ تراجع عن: ' + e.label; try { if (typeof EX_UNDO !== 'undefined') EX_UNDO = null; } catch (x) { } save(true); render(); lfHist(); toast('↩ تم التراجع'); }
 function lfHist() { lhLoad().then(() => { const L = LH.list.slice().reverse();
   lfModal(`<h2>🕘 سجل التغييرات</h2><p class="lfsub">كل تغيير مع وقته — والتراجع يعيد البيانات كما كانت قبله. يُحفظ آخر 40 تغييراً على هذا الجهاز.</p>
-    ${L.length ? `<ol class="lhl">${L.map((e, j) => { const i = LH.list.length - 1 - j; return `<li><div><b>${esc(e.label)}</b><small>${lfDayT(e.at)}${e.d ? ' · ' + esc(e.d) : ''} · ${Object.keys(e.k).map(k => `<i class="chip">${LH_NM[k] || k}</i>`).join('')}</small></div><button type="button" class="btn sm" data-lh="${i}">↩ تراجع</button></li>`; }).join('')}</ol>` : '<p class="lfsub">لا تغييرات مسجلة بعد في هذه الجلسة.</p>'}`, 'lfwide'); }); }
+    ${L.length ? `<ol class="lhl">${L.map((e, j) => { const i = LH.list.length - 1 - j; return `<li><div><b>${esc(e.label)}</b><small>${lfDayT(e.at)}${e.d ? ' · ' + esc(e.d) : ''} · ${Object.keys(e.k).map(k => `<i class="chip">${LH_NM[k] || k}</i>`).join('')}</small></div><button type="button" class="btn sm" data-lh="${i}">↩ تراجع</button></li>`; }).join('')}</ol>` : '<p class="lfsub">لا تغييرات مسجلة بعد في هذه الجلسة.</p>'}${L.length ? '<div class="acts"><button type="button" class="btn sm" data-lf2="prHist">🖨 طباعة السجل</button></div>' : ''}`, 'lfwide'); }); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lh]'); if (b) lhUndo(+b.dataset.lh); });
 
 /* ---------- ٣) فحص الجاهزية ---------- */
@@ -98,9 +98,14 @@ function lfReadyData() {
 function lfReady() { const R = lfReadyData(), bad = R.filter(r => !r.ok && !r.warn).length, wn = R.filter(r => !r.ok && r.warn).length;
   lfModal(`<h2>🩺 فحص الجاهزية</h2><div class="lfsum ${bad ? 'bad' : wn ? 'wn' : 'ok'}">${bad ? `⚠ ${bad} ${bad === 1 ? 'ملاحظة تحتاج معالجة' : 'ملاحظات تحتاج معالجة'}` : wn ? '✓ جاهز — مع تنبيه بسيط' : '✅ كل شيء جاهز'}</div>
     <ul class="lfrl">${R.map(r => `<li class="${r.ok ? 'ok' : r.warn ? 'wn' : 'bad'}"><div><b>${r.ok ? '✅' : r.warn ? '🟡' : '❌'} ${esc(r.t)}</b>${r.det.length ? `<small>${r.det.slice(0, 6).map(esc).join('<br>')}${r.det.length > 6 ? `<br>… و${r.det.length - 6} أخرى` : ''}</small>` : ''}</div>${!r.ok && r.go ? `<button type="button" class="btn sm" data-lfgo="${r.go}">اذهب ←</button>` : ''}</li>`).join('')}</ul>
-    <div class="acts"><button type="button" class="btn sm" data-lf2="ready">↻ أعد الفحص</button></div>`, 'lfwide'); }
+    <div class="acts"><button type="button" class="btn sm" data-lf2="ready">↻ أعد الفحص</button><button type="button" class="btn sm" data-lf2="prReady">🖨 طباعة التقرير</button></div>`, 'lfwide'); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lfgo],[data-lf2]'); if (!b) return; if (b.dataset.lfgo) { lfModalX(); go(b.dataset.lfgo); return; } const a = b.dataset.lf2;
-  if (a === 'ready') lfReady(); else if (a === 'hist') lfHist(); else if (a === 'sum') lfSumOpen(); });
+  if (a === 'ready') lfReady(); else if (a === 'hist') lfHist(); else if (a === 'sum') lfSumOpen();
+  const lab = v => ({ v: String(v), bg: LCOL, b: true }), c = (v, al) => ({ v: v == null ? '' : String(v), al: al || 'center' });
+  if (a === 'prReady') { const R = lfReadyData(); lfModalX(); return openPreview(kzTblG('تقرير فحص الجاهزية للاختبارات', (S.s.school || '') + ' — ' + lfDayT(Date.now()), ['م', 'البند', 'النتيجة', 'التفاصيل'], R.map((r, i) => [lab(i + 1), c(r.t, 'right'), c(r.ok ? '✓ جاهز' : r.warn ? 'تنبيه' : '✗ يحتاج معالجة'), c(r.det.slice(0, 12).map(esc).join('<br>'), 'right')]), { per: 14 }), fname('تقرير فحص الجاهزية')); }
+  if (a === 'prHist') { const L = LH.list.slice().reverse(); lfModalX(); return openPreview(kzTblG('سجل التغييرات', S.s.school || '', ['م', 'الوقت', 'التغيير', 'التفاصيل'], L.map((e, i) => [lab(i + 1), c(lfDayT(e.at)), c(esc(e.label), 'right'), c(esc(e.d || Object.keys(e.k).map(k => LH_NM[k] || k).join('، ')), 'right')])), fname('سجل التغييرات')); }
+  if (a === 'prRecon' && typeof comRecon === 'function') { const R = comRecon(); return openPreview(kzTblG('مطابقة مجموع اللجان', (S.s.school || '') + ' — ' + lfDayT(Date.now()), ['الصف', 'في ملف الطلاب', 'مستبعدون بالأسماء', 'يسير بالعدد', 'استبعاد بالعدد', 'المتوقع في اللجان', 'الموجود في اللجان', 'الفرق'], [...R.rows.map(r => [lab(GSHORT[r.g]), c(r.file), c(r.exN), c(r.ys), c(r.xs), c(r.exp), c(r.act), c(r.d || '✓')]), [lab('المجموع'), ...['file', 'exN', 'ys', 'xs', 'exp', 'act', 'd'].map(k => c(R.rows.reduce((x, r) => x + r[k], 0)))]]), fname('مطابقة مجموع اللجان')); }
+});
 
 /* ---------- ٤) حركة خفيفة ---------- */
 const LF_RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
