@@ -1031,6 +1031,11 @@ async function ensureLib(id, file, ok) {
   if (!ok()) throw new Error('تعذر تشغيل مكتبة PDF');
 }
 let PDF_BUSY = false;
+/* html2canvas لا يفهم ألوان CSS الحديثة (color-mix / color() / oklch / lab) التي يحسبها Safari — نحوّلها إلى rgba قبل الرسم */
+const H2C_RX = /(?:color-mix|color|oklch|oklab|lab|lch|hwb)\((?:[^()]|\([^()]*\))*\)/g, H2C_C = {};
+function h2cRgb(v) { if (H2C_C[v]) return H2C_C[v]; let out = 'rgba(0,0,0,0)'; try { const c = h2cRgb.c || (h2cRgb.c = document.createElement('canvas')); c.width = c.height = 1; const x = c.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = v; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; out = `rgba(${d[0]},${d[1]},${d[2]},${(d[3] / 255).toFixed(3)})`; } catch (e) { } return (H2C_C[v] = out); }
+function h2cFix(doc, root) { try { const win = doc.defaultView || window, P = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'column-rule-color', 'caret-color', 'fill', 'stroke', 'box-shadow', 'text-shadow', 'background-image'];
+  const els = [root, ...root.querySelectorAll('*')]; for (const el of els) { const cs = win.getComputedStyle(el); for (const p of P) { const v = cs.getPropertyValue(p); if (v && /(?:color-mix|color|oklch|oklab|lab|lch|hwb)\(/.test(v)) { const nv = v.replace(H2C_RX, m => h2cRgb(m)); el.style.setProperty(p, /(?:color-mix|color|oklch|oklab|lab|lch|hwb)\(/.test(nv) ? (p.includes('shadow') || p === 'background-image' ? 'none' : 'inherit') : nv, 'important'); } } } } catch (e) { console.warn('h2cFix', e); } }
 async function downloadPdf(groups, name, opt) {
   if (PDF_BUSY) return; PDF_BUSY = true; let OUT = null;
   const pages = groups.flatMap(g => g.pages.map(pg => ({ pg, land: !!g.land })));
@@ -1052,7 +1057,7 @@ async function downloadPdf(groups, name, opt) {
         nl.forEach(t => { const f = document.createDocumentFragment(); t.nodeValue.split('\n').forEach(l => { if (!l.trim()) return; const d = document.createElement('div'); d.textContent = l.trim(); f.appendChild(d); }); t.replaceWith(f); }); }
       const imgs = $$('img', el); await Promise.all(imgs.map(im => im.complete ? 1 : new Promise(r => { im.onload = r; im.onerror = r; })));
       layoutPages([el]); if (window.portAutoFit) portAutoFit(el);
-      const cv = await html2canvas(el, { scale: (opt && opt.scale) || 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
+      const cv = await html2canvas(el, { scale: (opt && opt.scale) || 2, backgroundColor: '#ffffff', logging: false, useCORS: true, onclone: h2cFix });
       const land = pages[i].land, W = land ? 297 : 210, Hh = land ? 210 : 297;
       if (!doc) doc = new window.jspdf.jsPDF({ orientation: land ? 'l' : 'p', unit: 'mm', format: 'a4', compress: true });
       else doc.addPage('a4', land ? 'l' : 'p');
