@@ -168,7 +168,7 @@ document.addEventListener('click', async e => { const b = e.target.closest && e.
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || !el.dataset.lfs) return; const o = lfSum(el.dataset.sk); if (el.dataset.lfs === 'abs') { const v = Math.max(0, +toWestern(el.value) || 0); if (v) o.abs[el.dataset.g] = v; else delete o.abs[el.dataset.g]; } if (el.dataset.lfs === 'absN') o.absN = el.value.trim(); save(); });
 
 /* ---------- الربط بالصفحات والرأس ---------- */
-const lfTopBtns = () => `<div class="lftop"><button type="button" class="btn sm" data-lf2="ready">🩺 فحص الجاهزية</button><button type="button" class="btn sm" data-lf2="hist">🕘 سجل التغييرات</button></div>`;
+const lfTopBtns = () => `<div class="lftop">${typeof kzMini === 'function' ? kzMini() : ''}<button type="button" class="btn sm" data-lf2="ready">🩺 فحص الجاهزية</button><button type="button" class="btn sm" data-lf2="hist">🕘 سجل التغييرات</button></div>`;
 if (typeof vHome === 'function') { const _vh = vHome; vHome = function () { return lfTopBtns() + lfPrintCard() + _vh.apply(this, arguments); }; }
 if (typeof vDash === 'function') { const _vd = vDash; vDash = function () { return lfTopBtns() + lfPrintCard() + _vd.apply(this, arguments); }; }
 if (typeof vToday === 'function') { const _vt = vToday; vToday = function () { const h = _vt.apply(this, arguments); if (TODAY_DI == null || !S.days[TODAY_DI]) return h; return lfPrintCard() + h + lfSumCard(TODAY_DI); }; }
