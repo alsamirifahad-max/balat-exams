@@ -459,7 +459,7 @@ function pfEvmItems() {
     AMB.push({ f, opts: sc.slice(0, 5).filter((z, i) => i === 0 || z[1] >= b0[1] * 0.45).map(z => z[0]), best: strong ? b0[0] : undefined, sim: sc.slice(0, 5) }); });
   const byK = new Map(); home.forEach((ks, id) => ks.forEach(k => { if (!byK.has(k)) byK.set(k, []); byK.get(k).push(id); }));
   const KZc = C.kz || {};
-  return raw.map(it => { const un = (KZc.unl || {})[it.k] || [], F = (byK.get(it.k) || []).map(id => P.files.find(f => f.id === id)).filter(f => f && !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
+  return raw.map(it => { const un = (KZc.unl || {})[it.k] || [], F = (byK.get(it.k) || []).map(id => P.files.find(f => f.id === id)).filter(f => f && (!un.includes(f.id) || f.kzHome === it.k) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
     delete it._c; PF_EVM_AMB = AMB.filter(a2 => !a2.f.kzNone && P.files.includes(a2.f)); PF_EVM_HOW = HOW; PF_EVM_DOUBT = DOUBT; return Object.assign(it, { ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); });
 }
 const pfEvmWhos = L => { const M = new Map(); L.forEach(it => pfWhoList(it.w).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); };
