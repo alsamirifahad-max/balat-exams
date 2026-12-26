@@ -10076,7 +10076,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1798279404';
+var BUILD_ID = '1798279920';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -16804,7 +16804,7 @@ function portKzCard() {
     <div class="kzpbar"><b>الإخراج:</b><select class="in sm" data-kz="out"><option value="pdf"${O.out !== 'pv' ? ' selected' : ''}>PDF</option><option value="pv"${O.out === 'pv' ? ' selected' : ''}>معاينة</option></select>
       <label class="eick"><input type="checkbox" data-kz="opt" data-o="cov"${O.cov ? ' checked' : ''}> أغلفة</label><label class="eick"><input type="checkbox" data-kz="opt" data-o="idx"${O.idx ? ' checked' : ''}> فهرس</label><label class="eick"><input type="checkbox" data-kz="opt" data-o="qr"${O.qr ? ' checked' : ''}> باركود</label><label class="eick"><input type="checkbox" data-kz="opt" data-o="note"${O.note ? ' checked' : ''}> ملاحظاتي الداخلية</label>
       <button type="button" class="btn sm${ev ? ' pri' : ''}" data-kz="ev">${ev ? '✓ أعرض ما يراه المقيّم' : '👁 اعرض الخزانة كما يراها المقيّم'}</button></div>`;
-  const setP = KZ.set ? `<div class="kzset"><div class="acts wrap"><button type="button" class="btn sm${ed ? ' pri' : ''}" data-kz="ed">${ed ? '✓ إنهاء التنظيم' : '✏️ تنظيم المجلدات والرفوف'}</button><button type="button" class="btn sm" data-kz="audit">🗂 مراجعة شاملة لأماكن كل الملفات</button><button type="button" class="btn sm ghost" data-kz="adv">🧰 الأقسام المتقدّمة (المصفوفة والروابط والمواعيد…)</button></div>${shMgr}${kzPanels(L)}</div>` : '';
+  const setP = KZ.set ? `<div class="kzset"><div class="acts wrap"><button type="button" class="btn sm${ed ? ' pri' : ''}" data-kz="ed">${ed ? '✓ إنهاء التنظيم' : '✏️ تنظيم المجلدات والرفوف'}</button><button type="button" class="btn sm" data-kz="audit">🗂 مراجعة شاملة لأماكن كل الملفات</button><button type="button" class="btn sm pri" data-kz="exp">📤 تصدير الملفات لمراجعة Claude</button><label class="btn sm">📥 استيراد تصنيف Claude<input type="file" accept=".json,application/json" hidden data-kz="imp"></label>${kzCfg().impUndo ? '<button type="button" class="btn sm ghost" data-kz="impx">↩ إلغاء التصنيف المستورد</button>' : ''}<button type="button" class="btn sm ghost" data-kz="adv">🧰 الأقسام المتقدّمة (المصفوفة والروابط والمواعيد…)</button></div>${shMgr}${kzPanels(L)}</div>` : '';
   return `<div class="kz${ev ? ' kzev' : ''}${ed ? ' kzedm' : ''}">
     ${nx}
     ${!ev && (PF_EVM_DOUBT || []).length ? `<div class="kznx wn"><span><b>🗂 ${(n3 => n3 === 1 ? 'ملف سابق واحد مكانه محل شك' : n3 === 2 ? 'ملفان سابقان مكانهما محل شك' : n3 + ' ملفات سابقة أماكنها محل شك')((PF_EVM_DOUBT || []).length)}</b><small>فحصتُ كل الملفات الموجودة؛ هذه وحدها تحتاج تأكيدك</small></span><button type="button" class="btn pri" data-kz="audit">🗂 مراجعة الملفات السابقة</button></div>` : ''}
@@ -17122,6 +17122,19 @@ function kzPick(fid, cb) { const f = PO().files.find(z => z.id === fid); if (!f)
   const box = el.querySelector('#kzPkL'), draw = q => { const nq = normName(q || ''), A = (nq ? list.filter(it => normName(it.t + ' ' + it.x.t + ' ' + it.w + ' ' + it.D.d + ' ' + it.x.id).includes(nq)) : list).slice(0, nq ? 80 : 10);
     box.innerHTML = (nq ? '' : '<small class="kzpkh">⭐ الأنسب حسب اسم الملف ومحتواه — أو اكتب للبحث في كل المجلدات:</small>') + (A.map((it, i) => { const r = Math.round((sim.get(it.k) || 0) / top * 100); return `<button type="button" class="kzpki" data-kzpk="${it.k}"><b>${!nq && i < 3 && r >= 45 ? '⭐ ' : ''}${esc(it.x.id.toUpperCase())} · ${esc(it.t)}</b><small>${it.D.ic} ${esc(it.D.d)} · 👤 ${esc(it.w)}</small>${r > 0 ? `<em class="kzbar sm"><i style="width:${r}%"></i></em>` : ''}</button>`; }).join('') || '<p class="lfsub">لا نتائج — جرّب كلمة أخرى</p>'); };
   draw(''); const q = el.querySelector('#kzPkQ'); q.addEventListener('input', () => draw(q.value)); setTimeout(() => { try { q.focus({ preventScroll: true }); } catch (e) { } }, 50); }
+/* ---------- 📤📥 تصدير الملفات لمراجعة Claude ثم استيراد التصنيف ---------- */
+function kzExport() { const { L } = kzData(), P = PO(), H = PF_EVM_HOW || {}, where = new Map(); L.forEach(it => it.F.forEach(f => where.set(f.id, it.k)));
+  const DS = new Set(portDoms().map(d => d.id)), files = P.files.filter(f => DS.has(f.dom) || where.has(f.id) || f.evk || f.kzHome);
+  const J = { v: 1, kind: 'balat-evidence-review', at: new Date().toISOString(), year: P.year || '', items: L.map(it => ({ k: it.k, code: it.x.id.toUpperCase(), t: it.t, ind: it.x.t, dom: it.D.d, who: it.w, ex: it.ex || '' })),
+    files: files.map(f => { const t = String(f.txt || '').replace(/\s+/g, ' ').trim(), th = (P.thumbs || {})[f.id]; return { id: f.id, name: f.name, type: f.type || '', cur: where.get(f.id) || null, how: H[f.id] || '', txt: t.slice(0, 2500), thumb: (!t || t.length < 60) && th && th[0] ? th[0] : undefined }; }) };
+  download(new Blob([JSON.stringify(J)], { type: 'application/json' }), fname('مراجعة الشواهد') + '.json');
+  toast(`📤 صُدّر ${J.files.length} ${pfW(J.files.length, 'ملف')} — أرسل الملف لـ Claude في المحادثة ليصنّفها، ثم استورد ملف التصنيف الذي يعيده`); }
+async function kzImport(file) { let J; try { J = JSON.parse(await file.text()); } catch (e) { return toast('ملف غير صالح — يلزم ملف التصنيف (JSON)', true); }
+  const M = J.map || J.assign || {}; const { L } = kzData(), P = PO(), K = kzCfg(), ok = new Set(L.map(it => it.k)), undo = []; let n = 0, z = 0, bad = 0;
+  Object.entries(M).forEach(([id, v]) => { const f = P.files.find(x => x.id === id); const k = typeof v === 'object' && v ? v.k : v; if (!f) { bad++; return; } undo.push({ id, h: f.kzHome, n: f.kzNone, s: f.kzSure });
+    if (k === '__none' || k === null) { f.kzNone = 1; delete f.kzHome; z++; } else if (ok.has(k)) { f.kzHome = k; f.kzSure = k; delete f.kzNone; n++; } else bad++; });
+  K.impUndo = undo; save(); kzRe(); toast(`📥 طُبّق التصنيف: ${n} ${pfW(n, 'ملف')} في مجلداتها${z ? ` · ${z} ليس شاهداً` : ''}${bad ? ` · تعذّر ${bad}` : ''} — يمكن التراجع من ⚙️`); }
+function kzImportUndo() { const K = kzCfg(), P = PO(); (K.impUndo || []).forEach(u => { const f = P.files.find(x => x.id === u.id); if (!f) return; ['h', 'n', 's'].forEach((a, i) => { const key = ['kzHome', 'kzNone', 'kzSure'][i]; if (u[a] == null) delete f[key]; else f[key] = u[a]; }); }); delete K.impUndo; save(); kzRe(); toast('↩ أُلغي التصنيف المستورد'); }
 /* ---------- 🤖 «قرّر عني»: قرار مدروس لكل ما ينتظر — مع سجل وتراجع ---------- */
 async function kzDecide(silent) {
   if (KZA.dec) return; KZA.dec = 1; const C = pfEvmCfg(), K = kzCfg(), st = { ap: 0, rt: 0, mv: 0, ok: 0, ex: 0 };
@@ -17209,6 +17222,8 @@ document.addEventListener('click', async e => {
   if (a === 'adv') { const d = document.getElementById('kzAdv'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
   if (a === 'review') return kzReview();
   if (a === 'verify') return kzVerify();
+  if (a === 'exp') return kzExport();
+  if (a === 'impx') return kzImportUndo();
   if (a === 'pkrow') { const sel = document.querySelector(`#lfM [data-${b.dataset.sel}="${b.dataset.i}"]`); return kzPick(b.dataset.id, to => { if (!sel) return; if (![...sel.options].some(o => o.value === to)) { const it = kzData().L.find(z => z.k === to), o = document.createElement('option'); o.value = to; o.textContent = it ? it.x.id.toUpperCase() + ' · ' + it.t : to; sel.insertBefore(o, sel.firstChild); } sel.value = to; const cb = document.querySelector(`#lfM [data-${b.dataset.sel === 'vs' ? 'vi' : 'di'}="${b.dataset.i}"]`); if (cb) cb.checked = true; }); }
   if (a === 'audit') return kzAudit();
   if (a === 'audGo') { const D = KZA.aud || []; let n = 0; document.querySelectorAll('#lfM [data-di]').forEach(x => { if (!x.checked) return; const i = +x.dataset.di, d = D[i], v = (document.querySelector(`#lfM [data-ds="${i}"]`) || {}).value; if (!d || !v) return; if (v === '__none') { d.f.kzNone = 1; delete d.f.kzHome; } else { d.f.kzHome = v; d.f.kzSure = v; delete d.f.kzNone; } n++; }); save(); toast(`✓ حُسم مكان ${n} ${pfW(n, 'ملف')}`); return kzAudit(); }
@@ -17246,6 +17261,7 @@ function kzQ(v) { const q = normName(v || ''); document.querySelectorAll('.kz .k
 document.addEventListener('input', e => { if (e.target && e.target.id === 'kzQ') kzQ(e.target.value); });
 document.addEventListener('change', async e => { const el = e.target; if (!el.dataset || !el.dataset.kz) return; const a = el.dataset.kz, K = kzCfg(), C = pfEvmCfg();
   if (a === 'up') { const fl = [...(el.files || [])]; if (!fl.length) return; const k = el.dataset.k; toast(`⏳ أضيف ${fl.length} ${pfW(fl.length, 'ملف')}…`); try { const n = await pfEvmAddLinked(fl, k, { kzMine: 1 }); toast(n ? `➕ أُضيف ${n} ${pfW(n, 'ملف')} إلى المجلد` : 'لم يُضف شيء — قد يكون الملف مكرراً', !n); } catch (x) { toast('تعذّرت الإضافة', true); } el.value = ''; if (KZV && KZV.k === k) kzVRefresh(); else kzRe(); return; }
+  if (a === 'imp') { const f2 = el.files && el.files[0]; el.value = ''; if (f2) kzImport(f2); return; }
   if (TAB !== 'port') return;
   if (a === 'sel') { el.checked ? KZ.sel.add(el.dataset.k) : KZ.sel.delete(el.dataset.k); return kzRe(); }
   if (a === 'view') { KZ.v = el.value; return kzRe(); }
