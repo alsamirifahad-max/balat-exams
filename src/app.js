@@ -1083,8 +1083,8 @@ async function ensurePdfJs() {
     await load('pdf.worker.min.js'); await load('pdf.min.js');
   }
   if (!window.pdfjsLib) throw new Error('تعذر تشغيل قارئ PDF');
-  /* خرائط الأحرف والخطوط القياسية: تمنع تداخل الحروف العربية واختفاءها في ملفات PDF التي لا تضمّن خطوطها */
-  if (!pdfjsLib.__kzOpt) { const g0 = pdfjsLib.getDocument.bind(pdfjsLib), base = new URL('pdfjs/', location.href).href; pdfjsLib.getDocument = function (src) { const o = (src && typeof src === 'object' && !(src instanceof Uint8Array) && !(src instanceof ArrayBuffer)) ? src : { data: src }; return g0(Object.assign({ cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', useSystemFonts: true, fontExtraProperties: true }, o)); }; pdfjsLib.__kzOpt = 1; }
+  /* خرائط الأحرف والخطوط القياسية + رسم الحروف من مخططاتها مباشرة (disableFontFace): يمنع تداخل الحروف العربية واختفاءها حين يرفض Safari خطوط الملف */
+  if (!pdfjsLib.__kzOpt) { const g0 = pdfjsLib.getDocument.bind(pdfjsLib), base = new URL('pdfjs/', location.href).href; pdfjsLib.getDocument = function (src) { const o = (src && typeof src === 'object' && !(src instanceof Uint8Array) && !(src instanceof ArrayBuffer)) ? src : { data: src }; return g0(Object.assign({ cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', useSystemFonts: true, disableFontFace: true, fontExtraProperties: true }, o)); }; pdfjsLib.__kzOpt = 1; }
 }
 function spaceNum(t) { return String(t || '').replace(/([\u0600-\u06FF])(\d)/g, '$1 $2').replace(/\s+/g, ' ').trim(); }
 function progOf(t) { t = String(t || ''); return /بصري/.test(t) ? 'عوق بصري' : /فكري/.test(t) ? 'فكري' : /النشاط|نشاط/.test(t) ? 'نشاط' : null; }
