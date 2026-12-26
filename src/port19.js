@@ -46,12 +46,12 @@ const kzIcon = f => kzIsPdf(f) ? '📄' : kzIsDoc(f) ? '📝' : kzIsXls(f) ? '�
 const kzThumb = f => { const t = (PO().thumbs || {})[f.id]; return t && t[0] ? `<img src="${t[0]}" alt="" loading="lazy"${f.rot ? ` style="transform:rotate(${f.rot}deg)"` : ''}>` : `<i class="kzic">${kzIcon(f)}</i>`; };
 function kzEvFiles(it) { const F = it.F.filter(f => !f.kzPii && !f.kzOld), s = F.filter(f => f.star); return s.length ? s : F.slice().sort((a, b) => it.sc[b.id].s - it.sc[a.id].s).slice(0, 3); }
 function kzFolder(it, ev, nb) {
-  const s = KZ_ST[it.st], files = ev ? kzEvFiles(it) : it.F, sel = KZ.sel.has(it.k), avg = it.F.length ? Math.round(it.F.reduce((a, f) => a + it.sc[f.id].s, 0) / it.F.length) : 0, K = kzCfg();
+  const s = KZ_ST[it.stx || it.st], files = ev ? kzEvFiles(it) : it.F, sel = KZ.sel.has(it.k), avg = it.F.length ? Math.round(it.F.reduce((a, f) => a + it.sc[f.id].s, 0) / it.F.length) : 0, K = kzCfg();
   const ed = KZ.ed && !ev ? `<div class="kzed"><input class="in sm" data-kz="tt" data-k="${it.k}" value="${esc(it.t)}" aria-label="اسم المجلد">
       <button type="button" class="btn sm" data-kz="mv" data-k="${it.k}" data-d="-1" ${nb[0] ? '' : 'disabled'} title="تقديم">▲</button><button type="button" class="btn sm" data-kz="mv" data-k="${it.k}" data-d="1" ${nb[1] ? '' : 'disabled'} title="تأخير">▼</button>
       ${K.sh.length ? `<select class="in sm" data-kz="shOf" data-k="${it.k}"><option value="">رف خاص…</option>${K.sh.map(h => `<option value="${h.id}"${K.shOf[it.k] === h.id ? ' selected' : ''}>${esc(h.ic + ' ' + h.t)}</option>`).join('')}</select>` : ''}
       <button type="button" class="btn sm ghost" data-kz="hide" data-k="${it.k}" title="إخفاء المجلد">🙈</button></div>` : '';
-  return `<div class="kzf st-${it.st}${sel ? ' on' : ''}" data-s="${esc(normName(it.t + ' ' + it.w + ' ' + it.x.t + ' ' + it.F.map(f => f.name).join(' ')))}">
+  return `<div class="kzf st-${it.stx || it.st}${sel ? ' on' : ''}" data-s="${esc(normName(it.t + ' ' + it.w + ' ' + it.x.t + ' ' + it.F.map(f => f.name).join(' ')))}">
     <div class="kzfr"><label class="kzck"><input type="checkbox" data-kz="sel" data-k="${it.k}"${sel ? ' checked' : ''}></label>
     <button type="button" class="kzfb" data-kz="open" data-k="${it.k}">
       <span class="kzth">${files.slice(0, 2).map(kzThumb).join('') || `<i class="kzic">${s[0]}</i>`}</span>
@@ -62,7 +62,7 @@ function kzFolder(it, ev, nb) {
 function kzGroups(L) {
   const K = kzCfg();
   if (KZ.v === 'who') { const M = new Map(); L.forEach(it => { const w = pfWhoList(it.w)[0] || it.w; if (!M.has(w)) M.set(w, []); M.get(w).push(it); }); return [...M].map(([w, A]) => ({ k: 'w:' + w, t: '👤 ' + w, A, c: '#0f766e' })); }
-  if (KZ.v === 'st') return Object.keys(KZ_ST).map(k => ({ k: 's:' + k, t: KZ_ST[k][0] + ' ' + KZ_ST[k][1], A: L.filter(it => it.st === k), c: KZ_ST[k][2] })).filter(g => g.A.length);
+  if (KZ.v === 'st') return Object.keys(KZ_ST).map(k => ({ k: 's:' + k, t: KZ_ST[k][0] + ' ' + KZ_ST[k][1], A: L.filter(it => (it.stx || it.st) === k), c: KZ_ST[k][2] })).filter(g => g.A.length);
   if (KZ.v === 'new') { const A = L.filter(it => it.F.length).sort((a, b) => Math.max(...b.F.map(f => f.ts || 0)) - Math.max(...a.F.map(f => f.ts || 0))); return [{ k: 'n', t: '🕘 الأحدث وصولاً', A, c: '#7c3aed' }]; }
   if (KZ.v === 'own') { const G = K.sh.map(h => ({ k: 'h:' + h.id, t: h.ic + ' ' + h.t, A: L.filter(it => K.shOf[it.k] === h.id), c: h.c })); const rest = L.filter(it => !K.sh.some(h => h.id === K.shOf[it.k])); if (rest.length) G.push({ k: 'h:', t: '📦 غير مصنّف في رفوفك', A: rest, c: '#94a3b8' }); return G.filter(g => g.A.length || KZ.ed); }
   return PF_STD.map(D => ({ k: 'd:' + D.k, t: D.ic + ' ' + D.d, D, A: L.filter(it => it.D === D), c: D.c })).filter(g => g.A.length || KZ.ed);
@@ -101,11 +101,11 @@ function portKzCard() {
       <button type="button" class="btn sm${ev ? ' pri' : ''}" data-kz="ev">${ev ? '✓ أعرض ما يراه المقيّم' : '👁 اعرض الخزانة كما يراها المقيّم'}</button></div>`;
   const setP = KZ.set ? `<div class="kzset"><div class="acts wrap"><button type="button" class="btn sm${ed ? ' pri' : ''}" data-kz="ed">${ed ? '✓ إنهاء التنظيم' : '✏️ تنظيم المجلدات والرفوف'}</button><button type="button" class="btn sm" data-kz="audit">🗂 مراجعة شاملة لأماكن كل الملفات</button><button type="button" class="btn sm pri" data-kz="exp">📤 تصدير الملفات لمراجعة Claude</button><label class="btn sm">📥 استيراد تصنيف Claude<input type="file" accept=".json,application/json" hidden data-kz="imp"></label>${kzCfg().impUndo ? '<button type="button" class="btn sm ghost" data-kz="impx">↩ إلغاء التصنيف المستورد</button>' : ''}<button type="button" class="btn sm ghost" data-kz="adv">🧰 الأقسام المتقدّمة (المصفوفة والروابط والمواعيد…)</button></div>${shMgr}${kzPanels(L)}</div>` : '';
   return `<div class="kz${ev ? ' kzev' : ''}${ed ? ' kzedm' : ''}">
-    ${nx}
+    ${nx}${khBanner()}
     ${!ev && (PF_EVM_DOUBT || []).length ? `<div class="kznx wn"><span><b>🗂 ${(n3 => n3 === 1 ? 'ملف سابق واحد مكانه محل شك' : n3 === 2 ? 'ملفان سابقان مكانهما محل شك' : n3 + ' ملفات سابقة أماكنها محل شك')((PF_EVM_DOUBT || []).length)}</b><small>فحصتُ كل الملفات الموجودة؛ هذه وحدها تحتاج تأكيدك</small></span><button type="button" class="btn pri" data-kz="audit">🗂 مراجعة الملفات السابقة</button></div>` : ''}
-    <div class="kztabs"><button type="button" class="${tab === 'cab' ? 'on' : ''}" data-kz="tab" data-t="cab">🗄 الخزانة</button><button type="button" class="${tab === 'out' ? 'on' : ''}" data-kz="tab" data-t="out">🖨 المخرجات</button><button type="button" class="kzgear${KZ.set ? ' on' : ''}" data-kz="set" title="الإعدادات والأدوات">⚙️</button></div>
+    <div class="kztabs"><button type="button" class="${tab === 'cab' ? 'on' : ''}" data-kz="tab" data-t="cab">🗄 الخزانة</button><button type="button" class="${tab === 'hub' ? 'on' : ''}" data-kz="tab" data-t="hub">🎯 المتابعة</button><button type="button" class="${tab === 'out' ? 'on' : ''}" data-kz="tab" data-t="out">🖨 المخرجات</button><button type="button" class="kzgear${KZ.set ? ' on' : ''}" data-kz="set" title="الإعدادات والأدوات">⚙️</button></div>
     ${setP}
-    ${tab === 'out' ? outs : `${banner}${kpi}
+    ${tab === 'hub' && !ev ? khHub() : tab === 'out' ? outs : `${banner}${kpi}
     <div class="kzt"><input class="in" type="search" id="kzQ" placeholder="🔎 ابحث: اسم شاهد، مسؤول، مؤشر، ملف…">${views}</div>
     ${ev ? '<p class="kzh">👁 هكذا يراها المقيّم: المميز ⭐ فقط (أو الأقوى إن لم تميّز)، بلا حالات ولا نواقص. <button type="button" class="lnk" data-kz="ev">رجوع للعرض الكامل</button></p>' : `<div class="kzfl">${KZ_F.map(([f, t]) => `<button type="button" class="chip${KZ.f === f ? ' on' : ''}" data-kz="flt" data-f="${f}">${t}</button>`).join('')}</div>`}
     <div class="kzb">${body}</div>`}</div>`;
@@ -131,68 +131,6 @@ async function kzReview() {
   KZV = { rv: 1, k: Q[0].k, i: 0, E: Q, url: {}, tok: 0, z: 1, crop: 0, ret: 0, qb: {} };
   let el = document.getElementById('kzV'); if (!el) { el = document.createElement('div'); el.id = 'kzV'; el.className = 'kzv'; document.body.appendChild(el); }
   try { history.pushState({ kzv: 1 }, ''); } catch (e) { } document.body.classList.add('kzv-on'); kzVDraw(); }
-/* ---------- 👥 متابعة المكلفين: اختيار مرن + نسب + إشعارات استكمال مطبوعة ---------- */
-let KZR = null;
-const kzRW = n => n === 1 ? 'مسؤول' : n === 2 ? 'مسؤولَين' : n <= 10 ? 'مسؤولين' : 'مسؤولاً';
-const KZR_ST = [['ok', '✅', 'مكتمل', '#16a34a'], ['inb', '📥', 'وصل — بانتظار مراجعتك', '#2563eb'], ['fix', '↩', 'يحتاج تعديل', '#ea580c'], ['miss', '⏳', 'لم يُرسل', '#94a3b8'], ['late', '🔴', 'متأخر', '#dc2626']];
-const KZR_PRE = { lack: ['miss', 'late', 'fix'], got: ['ok', 'inb', 'fix'], all: ['ok', 'inb', 'fix', 'miss', 'late'], miss: ['miss', 'late'] };
-function kzRSt(A) { const c = { ok: 0, inb: 0, fix: 0, miss: 0, late: 0 }; A.forEach(it => c[it.st]++); const n = A.length, pc = v => n ? Math.round(v / n * 100) : 0;
-  return { c, n, done: pc(c.ok), have: pc(c.ok + c.inb + c.fix), lack: n ? 100 - pc(c.ok + c.inb + c.fix) : 0, fixP: pc(c.fix), inbP: pc(c.inb) }; }
-function kzRBar(R, h) { if (!R.n) return ''; return `<span class="kzrbar" style="height:${h || 10}px">${KZR_ST.map(z => R.c[z[0]] ? `<i style="width:${R.c[z[0]] / R.n * 100}%;background:${z[3]}" title="${z[2]}: ${R.c[z[0]]}"></i>` : '').join('')}</span>`; }
-function kzRemAll(only) { const { L } = kzData(), W = pfEvmWhos(L), K = kzCfg();
-  if (!W.length) return toast('لا يوجد مسؤولون مسندة إليهم شواهد');
-  const lackW = W.filter(w => pfEvmOf(L, w).some(it => ['miss', 'late', 'fix'].includes(it.st)));
-  KZR = { sel: new Set(only ? [only] : (lackW.length ? lackW : W)), st: new Set((K.remSt && K.remSt.length) ? K.remSt : KZR_PRE.lack), sum: 1 };
-  lfModal(`<h2>👥 متابعة المكلفين وإشعارات الاستكمال</h2><p class="lfsub">اختر المسؤولين والحالات التي تريدها — تتحدث النسب فوراً، ثم اطبع لكل مسؤول ورقته أو ذكّره عبر واتساب.</p><div id="kzRB"></div>`, 'lfwide');
-  kzRDraw(); }
-function kzRData() { const { L } = kzData(), W = pfEvmWhos(L); const P = W.map(w => { const A = pfEvmOf(L, w); return { w, A, R: kzRSt(A), F: A.filter(it => KZR.st.has(it.st)) }; }).sort((a, b) => a.R.done - b.R.done || a.R.have - b.R.have || b.A.length - a.A.length);
-  const U = new Map(); P.filter(p => KZR.sel.has(p.w)).forEach(p => p.A.forEach(it => U.set(it.k, it))); return { L, P, R: kzRSt([...U.values()]) }; }
-function kzRDraw() { const el = document.getElementById('kzRB'); if (!el || !KZR) return; const { P, R } = kzRData(), K = kzCfg(), ns = KZR.sel.size, pr = P.filter(p => KZR.sel.has(p.w) && p.F.length).length;
-  const chip = z => `<button type="button" class="kzrc${KZR.st.has(z[0]) ? ' on' : ''}" data-kzr="st" data-s="${z[0]}" style="--c:${z[3]}"><span>${z[1]} ${z[2]}</span><b>${R.c[z[0]]}</b></button>`;
-  el.innerHTML = `<div class="kzrsum"><div class="kzrk"><b>${R.have}%</b><small>التوفّر<br>وصل منها شيء</small></div><div class="kzrk ok"><b>${R.done}%</b><small>الاكتمال<br>معتمد ومكتمل</small></div><div class="kzrk bad"><b>${R.lack}%</b><small>النقص<br>لم يصل بعد</small></div>
-      <div class="kzrw">${kzRBar(R, 14)}<small>${ns ? `${ns} ${ns === 1 ? 'مسؤول محدد' : ns === 2 ? 'مسؤولان محددان' : ns <= 10 ? 'مسؤولين محددين' : 'مسؤولاً محدداً'} · ${R.n} ${pfW(R.n, 'شاهد')}` : 'لم تحدد أحداً'}</small></div></div>
-    <div class="kzrsec"><b>الشواهد المشمولة في الورقة والرسالة</b><div class="kzrcs">${KZR_ST.map(chip).join('')}</div>
-      <div class="kzrq"><button type="button" class="btn sm" data-kzr="pre" data-p="lack">النواقص وما يحتاج تعديل</button><button type="button" class="btn sm" data-kzr="pre" data-p="miss">ما لم يُرسل فقط</button><button type="button" class="btn sm" data-kzr="pre" data-p="got">ما وصل</button><button type="button" class="btn sm" data-kzr="pre" data-p="all">الكل</button></div></div>
-    <div class="kzrsec"><div class="kzrhd"><b>المسؤولون</b><span><button type="button" class="btn sm ghost" data-kzr="sa">الكل</button><button type="button" class="btn sm ghost" data-kzr="sl">من لديهم نواقص</button><button type="button" class="btn sm ghost" data-kzr="sn">لا أحد</button></span></div>
-      <ul class="kzrl">${P.map(p => `<li class="${KZR.sel.has(p.w) ? 'on' : ''}"><label class="kzrn"><input type="checkbox" data-kzr="sel" data-w="${esc(p.w)}"${KZR.sel.has(p.w) ? ' checked' : ''}><span><b>${esc(p.w)}</b><small>${p.A.length} ${pfW(p.A.length, 'شاهد')} · مكتمل ${p.R.done}% · متوفر ${p.R.have}%${p.R.c.fix ? ` · ↩ ${p.R.c.fix}` : ''}${p.R.c.miss + p.R.c.late ? ` · ناقص ${p.R.c.miss + p.R.c.late}` : ''}</small>${kzRBar(p.R, 8)}</span></label>
-        <span class="kzra"><em title="عدد الشواهد المطابقة للحالات المختارة">${p.F.length}</em><button type="button" class="btn sm" data-kzr="pr1" data-w="${esc(p.w)}" title="طباعة ورقته"${p.F.length ? '' : ' disabled'}>🖨</button><button type="button" class="btn sm pri" data-kzr="wa" data-w="${esc(p.w)}" title="واتساب"${p.F.length ? '' : ' disabled'}>💬</button><button type="button" class="btn sm" data-kzr="cp" data-w="${esc(p.w)}" title="نسخ الرسالة"${p.F.length ? '' : ' disabled'}>📋</button></span></li>`).join('')}</ul></div>
-    <div class="kzrsec kzro"><label>مهلة الاستكمال (اختياري) <input class="in sm" data-kzr="due" value="${esc(K.remDue || '')}" placeholder="مثال: الخميس 1448/7/15هـ"></label><label class="kzrck"><input type="checkbox" data-kzr="sum"${KZR.sum ? ' checked' : ''}> صفحة ملخص بنسب المحددين في البداية</label>
-      <label>المخرج <select class="in sm" data-kzr="out"><option value="pdf"${kzOutOp() === 'pdf' ? ' selected' : ''}>📄 PDF</option><option value="pv"${kzOutOp() === 'pv' ? ' selected' : ''}>👁 معاينة وطباعة</option></select></label></div>
-    <div class="kzrgo"><button type="button" class="btn pri" data-kzr="prAll"${pr ? '' : ' disabled'}>🖨 طباعة إشعارات ${pr} ${kzRW(pr)}</button><small>${ns && pr < ns ? `${ns - pr} محدد بلا شواهد بالحالات المختارة — لن تُطبع له ورقة` : 'لكل مسؤول ورقة مستقلة فيها نسبه وجدول شواهده وسطر توقيعه'}</small></div>`; }
-function kzRText(w, F) { const C = pfEvmCfg(), lab = it => KZR_ST.find(z => z[0] === it.st), due = kzCfg().remDue, by = {}; F.forEach(it => (by[it.st] = by[it.st] || []).push(it));
-  const lines = [`السلام عليكم ورحمة الله — ${w}`, `نفيدكم بحالة الشواهد المسندة إليكم في ملف إنجاز ${S.s.school || 'المدرسة'}:`];
-  KZR_ST.forEach(z => { const A = by[z[0]]; if (!A) return; lines.push('', `${z[1]} ${z[2]} (${A.length}):`, ...A.map(it => `▫️ ${it.t}${it.fixF && it.fixF.length && it.st === 'fix' ? ' — ' + it.fixF.map(f => (f.fix && f.fix.n) || 'يحتاج تعديل').join('، ') : ''}`)); });
-  const R = kzRSt(F.length ? pfEvmOf(kzData().L, w) : []); lines.push('', `نسبة التوفر ${R.have}% · نسبة الاكتمال ${R.done}%`);
-  if (due) lines.push(`نأمل الاستكمال في موعد أقصاه: ${due}`);
-  const tok = C.tok && C.tok[w]; if (tok) { try { const base = pfEvmRemind(w).match(/https?:\/\/\S+/); if (base) lines.push('', 'رابط الرفع الخاص بكم:', base[0]); } catch (e) { } }
-  lines.push('', 'شاكرين تعاونكم'); return lines.join('\n'); }
-function kzRSheet(p, first) { const K = kzCfg(), R = p.R, F = p.F, due = K.remDue, per = 16, G = [], n = Math.max(1, Math.ceil(F.length / per)), lab = it => KZR_ST.find(z => z[0] === it.st);
-  const stat = `<table style="width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.5pt;text-align:center"><tr>${['المطلوب', 'مكتمل', 'بانتظار المراجعة', 'يحتاج تعديل', 'لم يُرسل / متأخر', 'نسبة التوفر', 'نسبة الاكتمال'].map(h => `<th style="border:1px solid #94a3b8;background:${LCOL};padding:1.5mm">${h}</th>`).join('')}</tr><tr>${[R.n, R.c.ok, R.c.inb, R.c.fix, R.c.miss + R.c.late, R.have + '%', R.done + '%'].map((v, i) => `<td style="border:1px solid #94a3b8;padding:1.5mm;font-weight:${i > 4 ? 800 : 600}">${v}</td>`).join('')}</tr></table>
-    <div style="display:flex;height:4mm;border-radius:2mm;overflow:hidden;border:1px solid #cbd5e1;margin-bottom:3mm">${KZR_ST.map(z => R.c[z[0]] ? `<div style="width:${R.c[z[0]] / R.n * 100}%;background:${z[3]}"></div>` : '').join('')}</div>`;
-  const intro = `<p style="margin:0 0 2mm;font-size:11.5pt"><b>إلى: ${esc(p.w)}</b> — وفقه الله</p><p style="margin:0 0 2mm;font-size:11pt;line-height:1.7">السلام عليكم ورحمة الله وبركاته، نفيدكم بحالة الشواهد المسندة إليكم في ملف إنجاز المدرسة، ونأمل استكمال ما يلزم${due ? ` في موعد أقصاه <b>${esc(due)}</b>` : ' في أقرب وقت'}، شاكرين تعاونكم.</p>`;
-  const sh = [...new Set(F.map(it => it.st))].map(s2 => KZR_ST.find(z => z[0] === s2)[2]).join('، ');
-  for (let i = 0; i < n; i++) { const rows = F.slice(i * per, (i + 1) * per).map((it, j) => [kzLab(i * per + j + 1), kzC(it.t, 'right'), kzC(it.x.id.toUpperCase()), kzC(lab(it)[1] + ' ' + lab(it)[2]), kzC(it.st === 'fix' && it.fixF && it.fixF.length ? it.fixF.map(f => (f.fix && f.fix.n) || 'يحتاج تعديل').join('، ') : (['miss', 'late'].includes(it.st) ? String(it.ex || '').split(/[،,\n]/)[0].slice(0, 70) : it.st === 'ok' ? (it.F.length + ' ' + pfW(it.F.length, 'ملف')) : ''), 'right'), kzC('☐')]);
-    const last = i === n - 1;
-    G.push({ land: false, t: 'إشعار استكمال الشواهد — ' + p.w, pages: [(i ? `<p style="font-weight:800;margin:0 0 2mm">إشعار استكمال الشواهد — ${esc(p.w)} (تابع)</p>` : title('إشعار استكمال الشواهد', (S.s.school || '') + ' — ' + pfHij(Date.now())) + intro + stat + `<p style="margin:0 0 1.5mm;font-weight:800">الشواهد المشمولة: ${esc(sh)} (${F.length})</p>`)
-      + T([['م', 'الشاهد المطلوب', 'المؤشر', 'الحالة', 'المطلوب / الملاحظة', 'تم'].map(h => H(h)), ...rows], { cls: 'dense' })
-      + (last ? `<div style="display:flex;justify-content:space-between;margin-top:9mm;font-size:11pt"><span>المسؤول: ${esc(p.w)}<br>التوقيع: ................ &nbsp; التاريخ: ..../..../....هـ</span><span style="text-align:center">مدير المدرسة<br>${esc(S.s.principal || '')}</span></div>` : '')] }); }
-  return G; }
-function kzRPrint(ws) { const { P } = kzRData(), sel = P.filter(p => ws.includes(p.w) && p.F.length); if (!sel.length) return toast('لا توجد شواهد بالحالات المختارة لدى المحددين', true);
-  const G = []; if (KZR.sum && sel.length > 1) { const U = new Map(); sel.forEach(p => p.A.forEach(it => U.set(it.k, it))); const T0 = kzRSt([...U.values()]);
-    G.push(...kzTblG('ملخص استكمال الشواهد', (S.s.school || '') + ' — ' + pfHij(Date.now()) + ` — الإجمالي: التوفر ${T0.have}% · الاكتمال ${T0.done}% · النقص ${T0.lack}%`, ['م', 'المسؤول', 'المطلوب', 'مكتمل', 'بانتظار المراجعة', 'يحتاج تعديل', 'لم يُرسل / متأخر', 'التوفر', 'الاكتمال'], sel.map((p, i) => [kzLab(i + 1), kzC(p.w, 'right'), kzC(p.R.n), kzC(p.R.c.ok), kzC(p.R.c.inb || '—'), kzC(p.R.c.fix || '—'), kzC(p.R.c.miss + p.R.c.late || '—'), kzC(p.R.have + '%'), kzC(p.R.done + '%')]))); }
-  sel.forEach(p => G.push(...kzRSheet(p))); if (kzOutOp() !== 'pdf') lfModalX(); return pfOut(G, fname(sel.length === 1 ? 'إشعار استكمال الشواهد - ' + sel[0].w : 'إشعارات استكمال الشواهد'), kzOutOp()); }
-document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-kzr]'); if (!b || !KZR || b.tagName === 'INPUT' || b.tagName === 'SELECT') return; const a = b.dataset.kzr, K = kzCfg();
-  if (a === 'st') { KZR.st.has(b.dataset.s) ? KZR.st.delete(b.dataset.s) : KZR.st.add(b.dataset.s); K.remSt = [...KZR.st]; save(); return kzRDraw(); }
-  if (a === 'pre') { KZR.st = new Set(KZR_PRE[b.dataset.p]); K.remSt = [...KZR.st]; save(); return kzRDraw(); }
-  if (a === 'sa' || a === 'sn' || a === 'sl') { const { P } = kzRData(); KZR.sel = new Set(a === 'sn' ? [] : P.filter(p => a === 'sa' || p.A.some(it => ['miss', 'late', 'fix'].includes(it.st))).map(p => p.w)); return kzRDraw(); }
-  if (a === 'pr1') return kzRPrint([b.dataset.w]);
-  if (a === 'prAll') return kzRPrint([...KZR.sel]);
-  if (a === 'wa' || a === 'cp') { const p = kzRData().P.find(z => z.w === b.dataset.w); if (!p) return; const t = kzRText(p.w, p.F); if (a === 'cp') { try { await navigator.clipboard.writeText(t); toast('📋 نُسخت الرسالة'); } catch (x) { toast('تعذّر النسخ', true); } return; } window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } });
-document.addEventListener('change', e => { const el = e.target; if (!el.dataset || !el.dataset.kzr || !KZR) return; const a = el.dataset.kzr, K = kzCfg();
-  if (a === 'sel') { el.checked ? KZR.sel.add(el.dataset.w) : KZR.sel.delete(el.dataset.w); return kzRDraw(); }
-  if (a === 'sum') { KZR.sum = el.checked ? 1 : 0; return; }
-  if (a === 'due') { K.remDue = el.value.trim(); save(); return; }
-  if (a === 'out') { K.opt.out = el.value; const s2 = document.querySelector('[data-kz="out"]'); if (s2) s2.value = el.value; save(); } });
 /* ---------- اللوحات ---------- */
 function kzPanels(L) {
   const C = pfEvmCfg(), K = kzCfg(), W = pfEvmWhos(L), byF = new Map(); L.forEach(it => it.F.forEach(f => { const w = it.wn[f.id]; if (w.length) byF.set(f.id, { it, f, W: w }); }));
