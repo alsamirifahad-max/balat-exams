@@ -401,7 +401,7 @@ const PF_EVM_ROLES = ['مدير المدرسة', 'وكيل الشؤون التع
 const PF_EVM_SRCN = { p: '📋 خطة التحسين', g: '📘 الدليل الاسترشادي', m: '📗 أدلة إشرافية', x: '💡 مقترح تربوي', u: '✍️ أضفته أنت' };
 function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off', 'ex', 'tt', 'link', 'tok', 'ph', 'dueK', 'dueW', 'ack', 'asgW'].forEach(k => { if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; if (!C.dueM) C.dueM = 'gap'; if (C.lnkP == null) C.lnkP = 1; if (C.asgOn == null) C.asgOn = 1; if (C.rev == null || C.rev === 1 && !C.revSet) C.rev = 2; if (C.autoRet == null) C.autoRet = 1; C.cols = Object.assign({ ex: 1, ind: 1, dom: 1, due: 1, st: 1, doc: 0 }, C.cols || {}); return C; }
 /* كل الشواهد المطلوبة مع حالتها: متوفر إن رُبط به ملف، أو وُجد شاهد مرتبط بالمؤشر يطابق وصفه، أو أي شاهد يطابقه باسمه */
-let PF_EVM_AMB = [], PF_EVM_HOW = {};
+let PF_EVM_AMB = [], PF_EVM_HOW = {}, PF_EVM_DOUBT = [];
 function pfEvmItems() {
   const C = pfEvmCfg(), X = pfStd(), P = PO(), DS = new Set(portDoms().map(d => d.id)), live = P.files.filter(f => DS.has(f.dom)), nm = f => normName(String(f.name || '').replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ')), tx = f => nm(f) + ' ' + normName(String(f.txt || '').slice(0, 1500));
   const T = typeof pfGapPlan === 'function' ? pfGapPlan() : [], gdue = id => { const t = T.find(z => z.x.id === id); return t ? t.g.due : null; }, now = Date.now(), PRI = new Set(T.filter(t => !t.done).map(t => t.x.id));
@@ -425,12 +425,19 @@ function pfEvmItems() {
   const hit = (W, set) => W.filter(w => set.has(w)).reduce((a2, w) => a2 + wt(w), 0);
   P.files.forEach(f => { if (!cand.has(f.id) && (f.kzHome || pref(f))) cand.set(f.id, { f, its: [] }); });
   live.forEach(f => { if (f.kzNone) return; const ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))); raw.forEach(it => { if (hit(TW.get(it.k), ns) >= 0.5) { if (!cand.has(f.id)) cand.set(f.id, { f, its: [] }); const c = cand.get(f.id); if (!c.its.includes(it)) c.its.push(it); } }); });
-  const home = new Map(), AMB = [], HOW = {};
+  const home = new Map(), AMB = [], HOW = {}, DOUBT = [], AWc = new Map(raw.map(it => [it.k, allW(it.t)]));
+  /* مراجعة الملفات السابقة: كل ملف وُضع بربط أو اعتماد يُفحص — فإن ناقضه مجلد آخر بوضوح، أو لم يكن له أي صلة بمجلده، يُرفع لك للتأكيد */
+  const scoreAll = f => { const nmf = nm(f), txf = tx(f), ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))), ts = new Set(words(String(f.txt || '').slice(0, 1500))), fw = new Set(allW(String(f.name || '').replace(/\.[^.]+$/, '')));
+    return raw.map(it => { const W = TW.get(it.k) || [], nr = it.rx ? it.rx.test(nmf) : false, tw = hit(W, ns), tt = hit(W, ts), AW = AWc.get(it.k), cov = AW.length ? AW.filter(w => fw.has(w)).length / AW.length : 0;
+      return [it.k, (nr ? 2 : 0) + (it.rx && it.rx.test(txf) ? 0.5 : 0) + tw * 2 + Math.min(tt, 3) * 0.4 + (cov >= 0.6 ? 4 : cov >= 0.45 ? 1.5 : 0), tw >= 1.5 || (nr && tw >= 0.8) || cov >= 0.6]; }).sort((a2, b2) => b2[1] - a2[1]); };
+  const chk = (f, cur) => { if (f.kzSure === cur) return; const sc = scoreAll(f), cs = (sc.find(z => z[0] === cur) || [cur, 0])[1], b = sc.find(z => z[2]);
+    if (b && b[0] !== cur && b[1] - cs >= 2) DOUBT.push({ f, cur, best: b[0], why: 'مجلد آخر يطابقه أوضح من مجلده الحالي', opts: [b[0], cur, ...sc.filter(z => z[0] !== b[0] && z[0] !== cur && z[1] > 0.5).slice(0, 2).map(z => z[0])] });
+    else if (cs < 0.3 && sc[0] && sc[0][1] < 0.3) DOUBT.push({ f, cur, best: cur, why: 'لا صلة ظاهرة بين اسمه أو نصه وبين مجلده', opts: [cur, ...sc.filter(z => z[0] !== cur && z[1] > 0.3).slice(0, 3).map(z => z[0])] }); };
   cand.forEach(({ f, its }) => {
     if (f.kzHome && has(f.kzHome)) { HOW[f.id] = 'u'; return home.set(f.id, [f.kzHome]); }
     const p = pref(f); if (p) { HOW[f.id] = 'r'; return home.set(f.id, [p]); }
-    if (f.evk && has(f.evk)) { HOW[f.id] = 'a'; return home.set(f.id, [f.evk]); }
-    const lk = its.filter(it => (C.link[it.k] || []).includes(f.id)); if (lk.length) { HOW[f.id] = 'l'; return home.set(f.id, lk.map(it => it.k)); }
+    if (f.evk && has(f.evk)) { HOW[f.id] = 'a'; chk(f, f.evk); return home.set(f.id, [f.evk]); }
+    const lk = its.filter(it => (C.link[it.k] || []).includes(f.id)); if (lk.length) { HOW[f.id] = 'l'; chk(f, lk[0].k); return home.set(f.id, lk.map(it => it.k)); }
     if (!its.length || f.kzNone) return; const nmf = nm(f), txf = tx(f), ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))), ts = new Set(words(String(f.txt || '').slice(0, 1500)));
     /* المطابقة بالنص وحده لا تكفي: يلزم أن يطابق النمطُ اسمَ الملف، أو يشترك اسمُ الملف مع عنوان الشاهد في كلمتين دالتين على الأقل — وإلا يبقى الملف بلا مجلد بدل أن يوضع خطأً */
     const sc = its.map(it => { const W = TW.get(it.k) || [], nr = it.rx ? it.rx.test(nmf) : false, tw = hit(W, ns), tt = hit(W, ts);
@@ -446,7 +453,7 @@ function pfEvmItems() {
   const byK = new Map(); home.forEach((ks, id) => ks.forEach(k => { if (!byK.has(k)) byK.set(k, []); byK.get(k).push(id); }));
   const KZc = C.kz || {};
   return raw.map(it => { const un = (KZc.unl || {})[it.k] || [], F = (byK.get(it.k) || []).map(id => P.files.find(f => f.id === id)).filter(f => f && !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
-    delete it._c; PF_EVM_AMB = AMB.filter(a2 => !a2.f.kzNone && P.files.includes(a2.f)); PF_EVM_HOW = HOW; return Object.assign(it, { ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); });
+    delete it._c; PF_EVM_AMB = AMB.filter(a2 => !a2.f.kzNone && P.files.includes(a2.f)); PF_EVM_HOW = HOW; PF_EVM_DOUBT = DOUBT; return Object.assign(it, { ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); });
 }
 const pfEvmWhos = L => { const M = new Map(); L.forEach(it => pfWhoList(it.w).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); };
 const pfEvmOf = (L, w) => L.filter(it => pfWhoList(it.w).includes(w));
