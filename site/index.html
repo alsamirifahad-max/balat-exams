@@ -1779,6 +1779,7 @@ body.pf-adult{--pri:#7c3aed;--pri2:#c026d3;--accent:#a855f7}body.pf-adult .btn.p
 .kzqb.wn{background:#78350f;color:#fef3c7}.kzrva{display:inline-flex;gap:5px;margin-inline-start:8px;flex-wrap:wrap}
 .kzmini{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #99f6e4;background:linear-gradient(90deg,#f0fdfa,#ecfeff);border-radius:12px;padding:6px 11px;font:inherit;cursor:pointer;margin-inline-end:auto}.kzmini i{font-style:normal;font-size:1.2rem}.kzmini span{display:flex;flex-direction:column;text-align:right}.kzmini b{font-size:.88rem}.kzmini small{font-size:.74rem;color:#475569}.kzmini .kzbar{width:60px}
 :root[data-theme="dark"] .kzob,:root[data-theme="dark"] .kzf{background:var(--surface)}:root[data-theme="dark"] .kznx small{color:#cbd5e1}:root[data-theme="dark"] .kznx.rv,:root[data-theme="dark"] .kznx.ms,:root[data-theme="dark"] .kznx.wn,:root[data-theme="dark"] .kznx.ok{background:var(--surface2)}
+.kzamb{display:flex;flex-direction:column;gap:5px;margin-top:6px}.kzamb .btn{text-align:right;white-space:normal}
 .kzempty{text-align:center;padding:18px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b}.kzprt{border-top:1px dashed #e2e8f0;padding-top:7px}
 .kzlog{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}.kzlog>div{display:flex;gap:7px;align-items:center;flex-wrap:wrap;border:1px solid #e2e8f0;border-radius:9px;padding:5px 8px;font-size:.84rem}.kzlog>div small{color:#64748b;flex:1 1 100%}.kzlog>div b{flex:1}.kzlog>div button{margin-inline-start:auto}.kzsg{border-color:#bfdbfe!important;background:#eff6ff!important}
 .kzp table.et{min-width:640px}
@@ -3775,6 +3776,8 @@ async function ensurePdfJs() {
     await load('pdf.worker.min.js'); await load('pdf.min.js');
   }
   if (!window.pdfjsLib) throw new Error('تعذر تشغيل قارئ PDF');
+  /* خرائط الأحرف والخطوط القياسية: تمنع تداخل الحروف العربية واختفاءها في ملفات PDF التي لا تضمّن خطوطها */
+  if (!pdfjsLib.__kzOpt) { const g0 = pdfjsLib.getDocument.bind(pdfjsLib), base = new URL('pdfjs/', location.href).href; pdfjsLib.getDocument = function (src) { const o = (src && typeof src === 'object' && !(src instanceof Uint8Array) && !(src instanceof ArrayBuffer)) ? src : { data: src }; return g0(Object.assign({ cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', useSystemFonts: true, fontExtraProperties: true }, o)); }; pdfjsLib.__kzOpt = 1; }
 }
 function spaceNum(t) { return String(t || '').replace(/([\u0600-\u06FF])(\d)/g, '$1 $2').replace(/\s+/g, ' ').trim(); }
 function progOf(t) { t = String(t || ''); return /بصري/.test(t) ? 'عوق بصري' : /فكري/.test(t) ? 'فكري' : /النشاط|نشاط/.test(t) ? 'نشاط' : null; }
@@ -10070,7 +10073,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1798242518';
+var BUILD_ID = '1798274302';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -15498,16 +15501,49 @@ const PF_EVM_ROLES = ['مدير المدرسة', 'وكيل الشؤون التع
 const PF_EVM_SRCN = { p: '📋 خطة التحسين', g: '📘 الدليل الاسترشادي', m: '📗 أدلة إشرافية', x: '💡 مقترح تربوي', u: '✍️ أضفته أنت' };
 function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off', 'ex', 'tt', 'link', 'tok', 'ph', 'dueK', 'dueW', 'ack', 'asgW'].forEach(k => { if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; if (!C.dueM) C.dueM = 'gap'; if (C.lnkP == null) C.lnkP = 1; if (C.asgOn == null) C.asgOn = 1; if (C.rev == null || C.rev === 1 && !C.revSet) C.rev = 2; if (C.autoRet == null) C.autoRet = 1; C.cols = Object.assign({ ex: 1, ind: 1, dom: 1, due: 1, st: 1, doc: 0 }, C.cols || {}); return C; }
 /* كل الشواهد المطلوبة مع حالتها: متوفر إن رُبط به ملف، أو وُجد شاهد مرتبط بالمؤشر يطابق وصفه، أو أي شاهد يطابقه باسمه */
+let PF_EVM_AMB = [];
 function pfEvmItems() {
   const C = pfEvmCfg(), X = pfStd(), P = PO(), DS = new Set(portDoms().map(d => d.id)), live = P.files.filter(f => DS.has(f.dom)), nm = f => normName(String(f.name || '').replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ')), tx = f => nm(f) + ' ' + normName(String(f.txt || '').slice(0, 1500));
   const T = typeof pfGapPlan === 'function' ? pfGapPlan() : [], gdue = id => { const t = T.find(z => z.x.id === id); return t ? t.g.due : null; }, now = Date.now(), PRI = new Set(T.filter(t => !t.done).map(t => t.x.id));
   /* الموعد: الخاص بالشاهد، ثم الخاص بالمسؤول، ثم الإعداد العام (من خطة الفجوات / موحد / بدون) — والصفر يعني «بدون موعد» */
   const due = it => { const dk = C.dueK[it.k]; if (dk === 0) return null; if (dk) return dk; for (const w of pfWhoList(C.who[it.k] || it.w0)) { const dw = C.dueW[w]; if (dw === 0) return null; if (dw) return dw; } return C.dueM === 'none' ? null : C.dueM === 'one' ? (C.dueAll || null) : gdue(it.id); };
   const base = PF_EVM.map((r, i) => ({ k: 'e' + i, id: r[0], w0: r[1], t0: r[2], rx: r[3], ex0: PF_EVM_EX[i] || '', src: PF_EVM_SRC[i] || 'x', doc: PF_EVM_DOC[i] || '' })).concat(C.add.map(a => ({ k: a.k, id: a.id, w0: a.w, t0: a.t, rx: null, own: 1, ex0: a.ex || '', src: 'u', doc: '' })));
-  return base.filter(it => !C.off[it.k]).map(it => { const x = X.L.find(z => z.id === it.id); if (!x) return null;
+  /* لكل ملف «بيت» واحد فقط، بقرار حاسم بهذا الترتيب:
+     ١) نقلٌ يدويٌّ من المدير  ٢) اسم الملف يبدأ بعنوان الشاهد الذي رُفع له من رابط المسؤول  ٣) الشاهد الذي اعتُمد له
+     ٤) ربط صريح  ٥) أعلى مطابقة بين اسم الملف ونصه وبين عنوان الشاهد ونمطه — ولا يُضاف الملف أبداً لأكثر من مجلد تلقائياً */
+  const raw = base.filter(it => !C.off[it.k]).map(it => { const x = X.L.find(z => z.id === it.id); if (!x) return null;
     const Lk = (C.link[it.k] || []).map(id => P.files.find(f => f.id === id)).filter(Boolean), M = it.rx ? [...x.E.filter(f => it.rx.test(tx(f))), ...live.filter(f => it.rx.test(nm(f)))] : [];
-    const KZc = C.kz || {}, un = (KZc.unl || {})[it.k] || [], F = [...new Set([...Lk, ...M])].filter(f => !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
-    return Object.assign(it, { x, t: C.tt[it.k] || it.t0, ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, Lk, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); }).filter(Boolean);
+    return Object.assign(it, { x, t: C.tt[it.k] || it.t0, Lk, _c: [...new Set([...Lk, ...M])] }); }).filter(Boolean);
+  const ttl = raw.map(it => ({ k: it.k, n: [normName(String(it.t || '')), normName(String(it.t0 || ''))].filter(z => z.length >= 6) })), has = k => raw.some(it => it.k === k);
+  const pref = f => { const n = normName(String(f.name || '').replace(/[_]+/g, ' ')); let b = null, bl = 0; ttl.forEach(t => t.n.forEach(z => { if (z.length > bl && (n === z || n.startsWith(z + ' ') || n.startsWith(z + '-') || n.startsWith(z))) { b = t.k; bl = z.length; } })); return b; };
+  const cand = new Map(); raw.forEach(it => it._c.forEach(f => { if (!cand.has(f.id)) cand.set(f.id, { f, its: [] }); cand.get(f.id).its.push(it); }));
+  const GEN = /^(تقارير|تقرير|سجل|سجلات|صور|نماذج|نموذج|خطه|خطط|توثيق|متابعه|ومتابعتها|ومتابعته|المدرسه|المدرسيه|مدرسه|الطلاب|طلاب|المعلمين|المعلم|قرار|تشكيل|فريق|وتوزيع|المهام|اجتماعات|محاضر|محضر|برامج|برنامج|نتايج|ونتايجها|وصور|عينه|الاداره|اليوميه|اليومي|العام|الدراسي)$/;
+  const GEN2 = /^(معلمين|معلم|طلاب|طالب|مدرس|منسوبين|عام|شامل)$/, stem = w => { let x = w.replace(/^(وال|بال|كال|فال|لل|ال)/, ''); if (x.length >= 5) x = x.replace(/^و/, ''); const y = x.replace(/(ات|ها|يه|ه|ي)$/, ''); return y.length >= 3 ? y : x; }, words = t => [...new Set(normName(String(t || '')).split(/[\s\-_]+/).filter(w => w.length >= 4 && !GEN.test(w)).map(stem).filter(w => w.length >= 3 && !GEN2.test(w)))];
+  const allW = t => normName(String(t || '')).split(/[\s\-_]+/).filter(w => w.length >= 3).map(stem);
+  const TW = new Map(raw.map(it => [it.k, words(it.t)])), DF = new Map(); TW.forEach(ws => ws.forEach(w => DF.set(w, (DF.get(w) || 0) + 1)));
+  const wt = w => { const d = DF.get(w) || 1; return d === 1 ? 1.5 : d === 2 ? 0.8 : d <= 4 ? 0.4 : 0.15; };
+  const hit = (W, set) => W.filter(w => set.has(w)).reduce((a2, w) => a2 + wt(w), 0);
+  P.files.forEach(f => { if (!cand.has(f.id) && (f.kzHome || pref(f))) cand.set(f.id, { f, its: [] }); });
+  live.forEach(f => { if (f.kzNone) return; const ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))); raw.forEach(it => { if (hit(TW.get(it.k), ns) >= 0.5) { if (!cand.has(f.id)) cand.set(f.id, { f, its: [] }); const c = cand.get(f.id); if (!c.its.includes(it)) c.its.push(it); } }); });
+  const home = new Map(), AMB = [];
+  cand.forEach(({ f, its }) => {
+    if (f.kzHome && has(f.kzHome)) return home.set(f.id, [f.kzHome]);
+    const p = pref(f); if (p) return home.set(f.id, [p]);
+    if (f.evk && has(f.evk)) return home.set(f.id, [f.evk]);
+    const lk = its.filter(it => (C.link[it.k] || []).includes(f.id)); if (lk.length) return home.set(f.id, lk.map(it => it.k));
+    if (!its.length || f.kzNone) return; const nmf = nm(f), txf = tx(f), ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))), ts = new Set(words(String(f.txt || '').slice(0, 1500)));
+    /* المطابقة بالنص وحده لا تكفي: يلزم أن يطابق النمطُ اسمَ الملف، أو يشترك اسمُ الملف مع عنوان الشاهد في كلمتين دالتين على الأقل — وإلا يبقى الملف بلا مجلد بدل أن يوضع خطأً */
+    const sc = its.map(it => { const W = TW.get(it.k) || [], nr = it.rx ? it.rx.test(nmf) : false, tw = hit(W, ns), tt = hit(W, ts);
+      const AW = allW(it.t), fw = new Set(allW(String(f.name || '').replace(/\.[^.]+$/, ''))), cov = AW.length ? AW.filter(w => fw.has(w)).length / AW.length : 0;
+      return [it.k, (nr ? 2 : 0) + (it.rx && it.rx.test(txf) ? 0.5 : 0) + tw * 2 + Math.min(tt, 3) * 0.4 + (cov >= 0.6 ? 4 : cov >= 0.45 ? 1.5 : 0), tw >= 1.5 || (nr && tw >= 0.8) || cov >= 0.6]; }).sort((a2, b2) => b2[1] - a2[1]);
+    const ok2 = sc.filter(z => z[2]);
+    /* يُوضع الملف فقط عند اليقين: مطابقة دالة وفارق واضح عن البديل التالي — وإلا يُعرض عليك لتختار مرة واحدة */
+    if (ok2.length && (!ok2[1] || ok2[0][1] - ok2[1][1] >= 1.2) && (!sc[1] || sc[0][0] === ok2[0][0])) return home.set(f.id, [ok2[0][0]]);
+    if (sc.length && sc[0][1] > 0.5) AMB.push({ f, opts: sc.slice(0, 4).filter(z => z[1] > 0.3).map(z => z[0]) }); });
+  const byK = new Map(); home.forEach((ks, id) => ks.forEach(k => { if (!byK.has(k)) byK.set(k, []); byK.get(k).push(id); }));
+  const KZc = C.kz || {};
+  return raw.map(it => { const un = (KZc.unl || {})[it.k] || [], F = (byK.get(it.k) || []).map(id => P.files.find(f => f.id === id)).filter(f => f && !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
+    delete it._c; PF_EVM_AMB = AMB.filter(a2 => !a2.f.kzNone && P.files.includes(a2.f)); return Object.assign(it, { ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); });
 }
 const pfEvmWhos = L => { const M = new Map(); L.forEach(it => pfWhoList(it.w).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); };
 const pfEvmOf = (L, w) => L.filter(it => pfWhoList(it.w).includes(w));
@@ -16762,12 +16798,12 @@ function portKzCard() {
 function kzReadyEv(L) { const by = new Map(); L.forEach(it => { if (!by.has(it.x)) by.set(it.x, []); by.get(it.x).push(it); }); const miss = []; by.forEach((A, x) => { const ok = A.some(it => it.F.some(f => f.star || (it.sc[f.id] && it.sc[f.id].s >= 60))); if (!ok) miss.push(x); }); return { miss, tot: by.size }; }
 function kzQueue() { const { L } = kzData(), Q = []; const IN = typeof EVM_IN !== 'undefined' ? EVM_IN : [];
   IN.forEach(q => { if (L.some(it => it.k === q.k)) Q.push({ q: q.q, k: q.k }); });
-  (KZA.sug || []).forEach((z, i) => { if (PO().files.some(f => f.id === z.f.id)) Q.push({ f: z.f.id, k: z.from.k, sg: z }); });
+  (typeof PF_EVM_AMB !== 'undefined' ? PF_EVM_AMB : []).forEach(a => { const o = a.opts.filter(k => L.some(it => it.k === k)); if (o.length) Q.push({ f: a.f.id, k: o[0], amb: o }); });
   L.forEach(it => it.F.forEach(f => { if (it.wn[f.id].length && !Q.some(e => e.f === f.id)) Q.push({ f: f.id, k: it.k, wn: 1 }); }));
   return Q; }
-function kzNext(L) { if (KZ.ev) return ''; const inb = L.reduce((a, it) => a + it.inb, 0), sg = (KZA.sug || []).length, wn = L.reduce((a, it) => a + it.nw, 0), miss = L.filter(it => ['miss', 'late'].includes(it.st)).length, fx = L.filter(it => it.st === 'fix').length, R = kzReadyEv(L), pct = L.length ? Math.round(L.filter(it => it.F.length).length / L.length * 100) : 0;
+function kzNext(L) { if (KZ.ev) return ''; const inb = L.reduce((a, it) => a + it.inb, 0), sg = (typeof PF_EVM_AMB !== 'undefined' ? PF_EVM_AMB.length : 0), wn = L.reduce((a, it) => a + it.nw, 0), miss = L.filter(it => ['miss', 'late'].includes(it.st)).length, fx = L.filter(it => it.st === 'fix').length, R = kzReadyEv(L), pct = L.length ? Math.round(L.filter(it => it.F.length).length / L.length * 100) : 0;
   const rv = inb + sg + wn;
-  if (rv) return `<div class="kznx rv"><span><b>📥 ${rv} ${rv === 1 ? 'شيء ينتظر' : 'أشياء تنتظر'} قرارك</b><small>${[inb ? inb + ' وارد من المكلفين' : '', sg ? sg + ' اقتراح نقل' : '', wn ? wn + ' تنبيه' : ''].filter(Boolean).join(' · ')}</small></span><span class="kzrva"><button type="button" class="btn pri" data-kz="decide">🤖 قرّر عني</button><button type="button" class="btn" data-kz="review">▶ أراجعها بنفسي</button></span></div>`;
+  if (rv) return `<div class="kznx rv"><span><b>📥 ${rv} ${rv === 1 ? 'شيء ينتظر' : 'أشياء تنتظر'} قرارك</b><small>${[inb ? inb + ' وارد من المكلفين' : '', sg ? sg + ' ملف يحتاج تحديد مجلده' : '', wn ? wn + ' تنبيه' : ''].filter(Boolean).join(' · ')}</small></span><span class="kzrva"><button type="button" class="btn pri" data-kz="decide">🤖 قرّر عني</button><button type="button" class="btn" data-kz="review">▶ أراجعها بنفسي</button></span></div>`;
   if (miss || fx) return `<div class="kznx ms"><span><b>⏳ ${miss + fx} ${(n2 => n2 === 1 ? 'شاهد ناقص' : n2 === 2 ? 'شاهدان ناقصان' : n2 <= 10 ? 'شواهد ناقصة' : 'شاهداً ناقصاً')(miss + fx)} — الاكتمال ${pct}%</b><small>${miss ? miss + ' لم يُرسل' : ''}${miss && fx ? ' · ' : ''}${fx ? fx + ' يحتاج تعديل' : ''}</small></span><button type="button" class="btn pri" data-kz="remAll">💬 ذكّر الجميع</button></div>`;
   if (R.miss.length) return `<div class="kznx wn"><span><b>🟡 كل الشواهد وصلت — بقي ${R.miss.length} ${R.miss.length === 1 ? 'مؤشر' : 'مؤشرات'} بلا شاهد قوي أو مميز</b><small>${R.miss.slice(0, 4).map(x => x.id.toUpperCase()).join('، ')}${R.miss.length > 4 ? '…' : ''} — ميّز ⭐ أقوى شاهد في كل منها</small></span><button type="button" class="btn" data-kz="flt" data-f="ok">عرض المكتمل</button></div>`;
   return `<div class="kznx ok"><span><b>✅ الخزانة جاهزة للمقيّم</b><small>كل مؤشر له شاهد قوي أو مميز (${R.tot} مؤشر)</small></span><button type="button" class="btn pri" data-kz="prev">📘 ملف المقيّم</button></div>`; }
@@ -16871,6 +16907,7 @@ function kzVDraw() {
     acts = `<button type="button" class="btn sm pri" data-kz="qAp" data-q="${q.q}">✅ اعتماد</button><button type="button" class="btn sm" data-kz="qRt" data-q="${q.q}">↩ إعادة للمسؤول</button><button type="button" class="btn sm" data-kz="zm" data-d="1" title="تكبير">＋</button><button type="button" class="btn sm" data-kz="zm" data-d="-1" title="تصغير">－</button>`;
     if (KZV.ret) acts += `<div class="kzfxb"><textarea class="in" id="kzRtT" rows="2" placeholder="سبب الإعادة — يظهر للمسؤول بالأحمر في صفحته"></textarea><button type="button" class="btn sm pri" data-kz="qRtGo" data-q="${q.q}">إرسال</button></div>`; }
   else { const sc = it.sc[f.id] || pfEvScore(f), M = sc.M || [], W = it.wn[f.id] || [], fi = it.F.indexOf(f);
+    if (e.amb) { const { L: LL } = kzData(); info += `<div class="kzqb">❓ <b>لم أجزم بمجلد هذا الملف</b> — اختر مجلده الصحيح مرة واحدة وسأتذكره:<div class="kzamb">${e.amb.map(k => { const o = LL.find(z => z.k === k); return o ? `<button type="button" class="btn sm pri" data-kz="amb" data-to="${k}" data-id="${f.id}">${esc(o.x.id.toUpperCase())} · ${esc(o.t.slice(0, 60))}</button>` : ''; }).join('')}<button type="button" class="btn sm" data-kz="mvq">📂 مجلد آخر…</button><button type="button" class="btn sm ghost" data-kz="ambNo" data-id="${f.id}">ليس شاهداً لأي مجلد</button></div></div>`; }
     if (e.sg) info += `<div class="kzqb">💡 <b>اقتراح:</b> ${e.sg.to ? `انقله إلى «${esc(e.sg.to.t.slice(0, 70))}»` : `أخرجه من هذا المجلد؛ مكانه الأنسب «${esc((e.sg.keepIn || {}).t || '')}»`}<span class="kzrva"><button type="button" class="btn sm pri" data-kz="rvSgOk">✓ ${e.sg.to ? 'انقل' : 'أخرج'}</button><button type="button" class="btn sm" data-kz="rvSgNo">✕ اتركه مكانه</button></span></div>`;
     if (e.wn && W.length) info += `<div class="kzqb wn">⚠ <b>${esc(W.map(w => w[1]).join(' · '))}</b><span class="kzrva"><button type="button" class="btn sm pri" data-kz="rvOk" data-id="${f.id}">✓ سليم</button><button type="button" class="btn sm" data-kz="unl" data-k="${it.k}" data-id="${f.id}">✕ أخرجه من المجلد</button></span></div>`;
     info += ev ? '' : `<div class="kzvs"><span class="kzsc big" title="${esc(sc.why.join('، '))}">${sc.s}</span><span>${(sc.K || []).map(k => PF_EVKM[k] ? `<i class="chip on">${PF_EVKM[k].t}</i>` : '').join('')}${M.slice(0, 2).map(m => `<i class="chip on">📈 ${esc(pfMetricTx(m))}</i>`).join('')}${sc.why.length ? `<small>${esc(sc.why.join(' · '))}</small>` : ''}</span></div>
@@ -16881,7 +16918,7 @@ function kzVDraw() {
       ${ev ? '' : `${it.F.length > 1 ? `<button type="button" class="btn sm" data-kz="ford" data-id="${f.id}" data-d="-1" ${fi > 0 ? '' : 'disabled'} title="تقديم في الترتيب">⇢</button><button type="button" class="btn sm" data-kz="ford" data-id="${f.id}" data-d="1" ${fi < it.F.length - 1 ? '' : 'disabled'} title="تأخير في الترتيب">⇠</button>` : ''}
       <button type="button" class="btn sm" data-kz="fixq" data-id="${f.id}">${f.fix ? '↩ الملاحظة' : '↩ يحتاج تعديل'}</button>${f.fix ? `<button type="button" class="btn sm ghost" data-kz="fixx" data-id="${f.id}">✓ عُدّل</button>` : ''}
       <button type="button" class="btn sm" data-kz="mvq">📂 نقل</button>`}
-      <button type="button" class="btn sm" data-kz="prf" data-id="${f.id}" title="طباعة الملف">🖨</button><button type="button" class="btn sm" data-kz="dl" data-id="${f.id}" title="تنزيل">⬇</button>${ev ? '' : `<button type="button" class="btn sm ghost" data-kz="unl" data-k="${it.k}" data-id="${f.id}" title="إخراج من المجلد">✕</button>`}
+      ${kzIsPdf(f) ? `<button type="button" class="btn sm" data-kz="orig" data-id="${f.id}" title="فتح بقارئ الجهاز الأصلي — أدق للخطوط العربية">📄 الأصل</button>` : ''}<button type="button" class="btn sm" data-kz="prf" data-id="${f.id}" title="طباعة الملف">🖨</button><button type="button" class="btn sm" data-kz="dl" data-id="${f.id}" title="تنزيل">⬇</button>${ev ? '' : `<button type="button" class="btn sm ghost" data-kz="unl" data-k="${it.k}" data-id="${f.id}" title="إخراج من المجلد">✕</button>`}
       <div class="kzfxb" data-b="fix" hidden><textarea class="in" id="kzFxT" rows="2" placeholder="ما المطلوب تعديله؟ (تظهر في رسالة التذكير للمسؤول)">${esc((f.fix && f.fix.n) || '')}</textarea><button type="button" class="btn sm pri" data-kz="fixs" data-id="${f.id}">حفظ</button></div>
       <div class="kzfxb" data-b="mv" hidden><select class="in sm" id="kzMvS">${L.filter(z => z.k !== it.k).map(z => `<option value="${z.k}">${esc(z.x.id.toUpperCase() + ' · ' + z.t.slice(0, 70))}</option>`).join('')}</select><button type="button" class="btn sm pri" data-kz="mvGo" data-id="${f.id}">نقل</button></div>`; }
   el.innerHTML = `<div class="kzvh"><button type="button" class="kzx" data-kz="vx" aria-label="إغلاق">✕</button><div class="kzvt"><b>${esc(it.t)}</b><small>${esc(it.D.ic + ' ' + it.D.d)} › ${esc(it.x.t)} · 👤 ${esc(it.w)}</small></div>${ev ? '' : `<label class="btn sm kzvadd" title="أضف ملفاً لهذا المجلد">➕<input type="file" multiple hidden data-kz="up" data-k="${it.k}"></label>`}<span class="kzvn">${KZV.rv ? '📥 مراجعة ' : ''}${KZV.i + 1} / ${E.length}</span></div>
@@ -17003,7 +17040,7 @@ async function kzScan() {
   let hashed = 0; for (const A of bySize.values()) { if (A.length < 2) continue; for (const f of A) { if (!f.hs) { try { await kzHash(f); hashed++; } catch (e) { } } } }
   const linked = new Set(Object.values(C.link).flat()), byH = new Map(); files.forEach(f => { if (f.hs && f.size) { const k = f.hs + ':' + f.size; if (!byH.has(k)) byH.set(k, []); byH.get(k).push(f); } });
   const dup = []; byH.forEach(A => { if (A.length < 2) return; A.sort((a, b) => ((b.star ? 2 : 0) + (linked.has(b.id) ? 1 : 0)) - ((a.star ? 2 : 0) + (linked.has(a.id) ? 1 : 0)) || (a.ts || 0) - (b.ts || 0)); A.slice(1).forEach(f => dup.push({ f, keep: A[0], its: where.get(f.id) })); });
-  const dId = new Set(dup.map(d => d.f.id)), mv = [];
+  const dId = new Set(dup.map(d => d.f.id)), mv = []; if (true) { if (hashed) save(); return { dup, mv, at: Date.now() }; }
   files.forEach(f => { if (dId.has(f.id) || f.kzMan || f.kzOk) return; const ft = kzTok(f.name + ' ' + String(f.txt || '').slice(0, 2000)); if (ft.size < 2) return; const its = where.get(f.id);
     const all = L.map(it => [it, kzFit(f, it, ft)]).sort((a, b) => b[1] - a[1]), cur = its.map(it => [it, kzFit(f, it, ft)]).sort((a, b) => b[1] - a[1]), best = all[0], c0 = cur[0];
     if (best && !its.includes(best[0]) && best[1] >= 5 && best[1] >= c0[1] + 3) mv.push({ f, from: c0[0], to: best[0], s: best[1], s0: c0[1], h: best[1] >= 8 && c0[1] <= 2 });
@@ -17050,7 +17087,7 @@ async function kzDecide(silent) {
     const { L } = kzData();
     (KZA.sug || []).slice().forEach(z => { if (PO().files.some(f => f.id === z.f.id)) { kzApplyOne(z, true); st.mv++; } }); KZA.sug = [];
     const L2 = kzData().L; L2.forEach(it => it.F.forEach(f => { const W = it.wn[f.id]; if (!W.length) return; const ks = W.map(w => w[0]), prev = { kzOk: f.kzOk, kzOld: f.kzOld, kzPii: f.kzPii }, why = [];
-      if (ks.includes('mis') && !f.kzMan) { const ft = kzTok(f.name + ' ' + String(f.txt || '').slice(0, 2000)), cur = kzFit(f, it, ft), best = L2.map(o => [o, kzFit(f, o, ft)]).sort((a, b) => b[1] - a[1])[0];
+      if (false) { const ft = kzTok(f.name + ' ' + String(f.txt || '').slice(0, 2000)), cur = kzFit(f, it, ft), best = L2.map(o => [o, kzFit(f, o, ft)]).sort((a, b) => b[1] - a[1])[0];
         if (best && best[0] !== it && best[1] >= cur + 2 && best[1] >= 3) { kzMoveFile(f.id, it.k, best[0].k); f.kzMan = 0; kzLog({ t: 'mv', fid: f.id, name: f.name, from: it.k, to: best[0].k, ft: it.t, tt: best[0].t, auto: 1 }); st.mv++; return; } why.push('مكانه الحالي مقبول'); }
       if (ks.includes('pii')) { f.kzPii = 1; why.push('فيه بيانات شخصية: يبقى في الخزانة ويُستبعد من ملف المقيّم'); st.ex++; }
       if (ks.includes('old')) { f.kzOld = 1; why.push('من عام سابق: يبقى ويُستبعد من ملف المقيّم'); st.ex++; }
@@ -17060,7 +17097,7 @@ async function kzDecide(silent) {
       f.kzOk = 1; kzLog({ t: 'ok', fid: f.id, name: f.name, why: why.join(' · '), prev, auto: 1 }); st.ok++; }));
     save(); KZA.sig = kzSig();
     const tot = st.ap + st.rt + st.mv + st.ok; if (!silent || tot) toast(tot ? `🤖 قُرّر ${tot}: ${[st.ap ? `اعتُمد ${st.ap}` : '', st.rt ? `أُعيد ${st.rt} معيب` : '', st.mv ? `نُقل ${st.mv} لمجلده الأنسب` : '', st.ok ? `قُبل ${st.ok}` : '', st.ex ? `${st.ex} استُبعد من ملف المقيّم فقط` : ''].filter(Boolean).join(' · ')} — التفاصيل في سجل الترتيب ⚙️` : '✓ لا شيء ينتظر قراراً');
-    if (TAB === 'port') kzRe();
+    if (KZV && KZV.rv) kzVRefresh(); else if (TAB === 'port') kzRe();
   } catch (e) { console.warn('kzDecide', e); toast('تعذّر إكمال بعض القرارات — أعد المحاولة', true); } finally { KZA.dec = 0; } }
 /* ---------- الأحداث ---------- */
 function kzRemindText(w, L) {
@@ -17069,7 +17106,7 @@ function kzRemindText(w, L) {
   return [...base, '', '↩️ شواهد وصلت وتحتاج تعديلاً:', ...fx.flatMap(it => it.fixF.map(f => `▫️ ${it.t}${f.fix && f.fix.n ? ' — ' + f.fix.n : ''}`)), ...sig].join('\n');
 }
 function kzRe() { if (TAB !== 'port') return; const y = scrollY; render(); scrollTo(0, y); }
-function kzMoveFile(fid, from, to) { const K = kzCfg(), C = pfEvmCfg(); K.unl[from] = [...new Set([...(K.unl[from] || []), fid])]; if (C.link[from]) C.link[from] = C.link[from].filter(id => id !== fid); C.link[to] = [...new Set([...(C.link[to] || []), fid])]; if (K.unl[to]) K.unl[to] = K.unl[to].filter(id => id !== fid); const f = PO().files.find(z => z.id === fid); if (f) { f.evk = to; delete f.kzOk; f.kzMan = 1; } save(); }
+function kzMoveFile(fid, from, to) { const K = kzCfg(), C = pfEvmCfg(); K.unl[from] = [...new Set([...(K.unl[from] || []), fid])]; if (C.link[from]) C.link[from] = C.link[from].filter(id => id !== fid); C.link[to] = [...new Set([...(C.link[to] || []), fid])]; if (K.unl[to]) K.unl[to] = K.unl[to].filter(id => id !== fid); const f = PO().files.find(z => z.id === fid); if (f) { delete f.kzOk; f.kzMan = 1; } save(); }
 const kzOutOp = () => { const s = document.querySelector('[data-kz="out"]'); return s ? s.value : (kzCfg().opt.out || 'pdf'); };
 const kzVR = () => { KZV.z = 1; KZV.crop = 0; KZV.ret = 0; kzVDraw(); };
 document.addEventListener('click', async e => {
@@ -17079,6 +17116,8 @@ document.addEventListener('click', async e => {
     if (a === 'vx') return kzClose(); if (a === 'vp') { KZV.i--; return kzVR(); } if (a === 'vn') { KZV.i++; return kzVR(); } if (a === 'vg') { KZV.i = +b.dataset.i; return kzVR(); }
     if (a === 'rvSgOk' || a === 'rvSgNo') { const e2 = KZV.E[KZV.i]; if (!e2 || !e2.sg) return; const ix = (KZA.sug || []).indexOf(e2.sg); if (a === 'rvSgOk') { kzApplyOne(e2.sg, false); toast(e2.sg.to ? '📂 نُقل' : '✂ أُخرج'); } else { const g = PO().files.find(x => x.id === e2.f); if (g) g.kzMan = 1; } if (ix >= 0) KZA.sug.splice(ix, 1); save(); return kzVRefresh(); }
     if (a === 'rvOk' && f) { f.kzOk = 1; save(); return kzVRefresh(); }
+    if (a === 'amb' && f) { f.kzHome = b.dataset.to; delete f.kzNone; save(); toast('✓ حُفظ — سيبقى في هذا المجلد'); return kzVRefresh(); }
+    if (a === 'ambNo' && f) { f.kzNone = 1; delete f.kzHome; save(); return kzVRefresh(); }
     if (a === 'zm') { KZV.z = Math.min(4, Math.max(1, (KZV.z || 1) + (+b.dataset.d) * 0.5)); return kzVDraw(); }
     if (a === 'rot' && f) { f.rot = ((f.rot || 0) + 90) % 360; if (f.crop) { delete f.crop; toast('أُلغي القص السابق مع التدوير'); } save(); return kzVDraw(); }
     if (a === 'crop') { KZV.crop = KZV.crop ? 0 : 1; KZV.z = 1; return kzVDraw(); }
@@ -17087,12 +17126,13 @@ document.addEventListener('click', async e => {
     if (a === 'fixq' || a === 'mvq') { const x = document.querySelector(`#kzV .kzfxb[data-b="${a === 'fixq' ? 'fix' : 'mv'}"]`); if (x) { x.hidden = !x.hidden; if (!x.hidden && a === 'fixq') x.querySelector('textarea').focus(); } return; }
     if (a === 'fixs' && f) { const n = (document.getElementById('kzFxT') || {}).value || ''; f.fix = { n: n.trim(), at: Date.now() }; save(); kzVDraw(); return toast('↩ سُجّل أنه يحتاج تعديلاً — يظهر في رسالة تذكير المسؤول'); }
     if (a === 'fixx' && f) { delete f.fix; save(); kzVDraw(); return toast('✓ أُزيلت ملاحظة التعديل'); }
-    if (a === 'mvGo' && f) { const to = (document.getElementById('kzMvS') || {}).value; if (!to) return; kzMoveFile(f.id, KZV.k, to); const it = kzData().L.find(z => z.k === to); toast(`📂 نُقل إلى «${it ? it.t.slice(0, 50) : ''}»`); return kzVRefresh(); }
+    if (a === 'mvGo' && f) { const to = (document.getElementById('kzMvS') || {}).value; if (!to) return; kzMoveFile(f.id, KZV.k, to); f.kzHome = to; save(); const it = kzData().L.find(z => z.k === to); toast(`📂 نُقل إلى «${it ? it.t.slice(0, 50) : ''}»`); return kzVRefresh(); }
     if (a === 'ford' && f) { const it = kzData().L.find(z => z.k === KZV.k), ids = it.F.map(z => z.id), i = ids.indexOf(f.id), j = i + (+b.dataset.d); if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; kzCfg().ford[it.k] = ids; save(); KZV.E = kzEntries(kzData().L.find(z => z.k === KZV.k)); KZV.i = Math.max(0, KZV.E.findIndex(x => x.f === f.id)); return kzVDraw(); }
     if (a === 'qAp') { const q = EVM_IN.find(z => z.q === b.dataset.q); if (!q) return; b.disabled = true; const ok = await pfEvmApprove(q, true, KZV && KZV.qb[q.q] ? KZV.qb[q.q] : undefined); if (ok) { const C = pfEvmCfg(); C.alog = [{ at: Date.now(), w: q.w, k: q.k, s: q.s, name: q.name, act: 'auto', why: 'اعتمدته من الخزانة' }, ...(C.alog || [])].slice(0, 120); save(); toast('✅ اعتُمد ودخل المجلد'); } else toast('تعذّر الاعتماد — تحقق من الاتصال', true); return kzVRefresh(); }
     if (a === 'qRt') { KZV.ret = KZV.ret ? 0 : 1; kzVDraw(); setTimeout(() => { const t = document.getElementById('kzRtT'); if (t) t.focus(); }, 30); return; }
     if (a === 'qRtGo') { const q = EVM_IN.find(z => z.q === b.dataset.q), n = ((document.getElementById('kzRtT') || {}).value || '').trim(); if (!n) return toast('اكتب سبب الإعادة', true); if (!q) return; b.disabled = true; await pfEvmReturn(q, n, true); if (KZV) KZV.ret = 0; toast('↩️ أُعيد للمسؤول بملاحظتك'); return kzVRefresh(); }
   }
+  if (a === 'orig' && f) { const bl = await kzBlob(f); if (!bl) return toast('أصل الملف على جهاز آخر ولم يُنشر بعد', true); const u = URL.createObjectURL(new Blob([bl], { type: 'application/pdf' })); const w = window.open(u, '_blank'); if (!w) download(bl, f.name); setTimeout(() => URL.revokeObjectURL(u), 600000); return; }
   if (a === 'dl' && f) { const bl = await kzBlob(f); if (!bl) return toast('أصل الملف على جهاز آخر ولم يُنشر بعد', true); return download(bl, f.name); }
   if (a === 'prf' && f) { const it = kzData().L.find(z => z.F.some(g => g.id === f.id)); if (!it) return; it.only = [f]; return kzBuild([it], false, 'شاهد - ' + String(f.name).replace(/\.[^.]+$/, '').slice(0, 40), 'pv'); }
   if (a === 'unl' && f) { if (!(await confirmBox(`إخراج «${String(f.name).slice(0, 50)}» من هذا المجلد؟ يبقى الملف في ملف الإنجاز، ولا يُحسب لهذا الشاهد.`))) return; const K = kzCfg(), k = b.dataset.k, C = pfEvmCfg(); K.unl[k] = [...new Set([...(K.unl[k] || []), f.id])]; if (C.link[k]) C.link[k] = C.link[k].filter(id => id !== f.id); f.kzMan = 1; save(); if (KZV) kzVRefresh(); else kzRe(); return toast('✕ أُخرج من المجلد'); }
@@ -17175,8 +17215,12 @@ if (typeof portCards12 === 'function') { const _c19 = portCards12; portCards12 =
     if (rest.length) { const html = rest.map(k => map[k]).join(''); rest.forEach(k => { map[k] = ''; }); map.kz += `<details class="kzadvw" id="kzAdv"><summary>🧰 الأقسام المتقدّمة <small>(${rest.length}: الملفات، المصفوفة والروابط والمواعيد، المعايير، التقارير…) — للإعداد مرة في العام</small></summary>${html}</details>`; } } }; }
 if (typeof portGoCard === 'function') { const _pg19 = portGoCard; portGoCard = function (k) { const r = _pg19.apply(this, arguments); setTimeout(() => { const el = document.querySelector(`[data-pf="${k}"]`), d = el && el.closest('#kzAdv'); if (d && !d.open) { d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 90); return r; }; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kzm]'); if (!b) return; try { localStorage.setItem('pf-stage', 'ev'); } catch (x) { } go('port'); const { L } = kzData(); if (L.some(it => it.inb) || (KZA.sug || []).length || L.some(it => it.nw)) setTimeout(() => kzReview(), 200); else setTimeout(() => { try { portGoCard('kz'); } catch (x) { } }, 150); });
+/* ترحيل لمرة واحدة: إلغاء كل نقل/إخراج آلي سابق — فالبيت الآن يُحسم بقواعد صارمة لا بالتشابه اللفظي */
+function kzMig2() { try { const K = kzCfg(), C = pfEvmCfg(); if (K.mig2) return; const P = PO(); let n = 0;
+  (K.flog || []).forEach(e => { if (!e.auto || !(e.t === 'mv' || e.t === 'unl')) return; if (K.unl[e.from]) K.unl[e.from] = K.unl[e.from].filter(id => id !== e.fid); if (e.to && C.link[e.to]) C.link[e.to] = C.link[e.to].filter(id => id !== e.fid); const f = P.files.find(z => z.id === e.fid); if (f) { delete f.kzMan; if (f.evk === e.to) f.evk = e.from; } n++; });
+  K.flog = (K.flog || []).filter(e => !(e.auto && (e.t === 'mv' || e.t === 'unl'))); P.files.forEach(f => { if (f.kzMan && !f.kzHome) delete f.kzMan; }); K.mig2 = 1; KZA.sug = []; if (n) { save(); setTimeout(() => toast(`🔧 أُعيد ${n} ${pfW(n, 'ملف')} إلى مجلده الأصلي بعد تصحيح قواعد التصنيف`), 600); } } catch (e) { console.warn('kzMig2', e); } }
 /* أول زيارة: تُسجَّل نقطة البداية لتنبيه «الجديد» */
-if (typeof render === 'function') { const _r19 = render; render = function () { const r = _r19.apply(this, arguments); try { if (TAB === 'port' && kzOn()) { const K = kzCfg(); if (!K.seen) K.seen = Date.now(); if (K.auto !== 0 && document.querySelector('.kz')) { clearTimeout(KZA.t); KZA.t = setTimeout(() => kzAutoRun(false), 1500); } } } catch (e) { } return r; }; }
+if (typeof render === 'function') { const _r19 = render; render = function () { const r = _r19.apply(this, arguments); try { if (TAB === 'port' && kzOn()) { kzMig2(); const K = kzCfg(); if (!K.seen) K.seen = Date.now(); if (K.auto !== 0 && document.querySelector('.kz')) { clearTimeout(KZA.t); KZA.t = setTimeout(() => kzAutoRun(false), 1500); } } } catch (e) { } return r; }; }
 
 /* =====================================================================
    حيوية الموقع وراحته: «ماذا أطبع؟» · سجل التغييرات مع التراجع · فحص الجاهزية ·

@@ -401,16 +401,49 @@ const PF_EVM_ROLES = ['مدير المدرسة', 'وكيل الشؤون التع
 const PF_EVM_SRCN = { p: '📋 خطة التحسين', g: '📘 الدليل الاسترشادي', m: '📗 أدلة إشرافية', x: '💡 مقترح تربوي', u: '✍️ أضفته أنت' };
 function pfEvmCfg() { const P = PO(); P.evm = P.evm || {}; const C = P.evm; ['who', 'off', 'ex', 'tt', 'link', 'tok', 'ph', 'dueK', 'dueW', 'ack', 'asgW'].forEach(k => { if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {}; }); if (!Array.isArray(C.add)) C.add = []; if (!C.by) C.by = 'who'; if (C.pp == null) C.pp = 1; if (C.miss == null) C.miss = 0; if (!C.dueM) C.dueM = 'gap'; if (C.lnkP == null) C.lnkP = 1; if (C.asgOn == null) C.asgOn = 1; if (C.rev == null || C.rev === 1 && !C.revSet) C.rev = 2; if (C.autoRet == null) C.autoRet = 1; C.cols = Object.assign({ ex: 1, ind: 1, dom: 1, due: 1, st: 1, doc: 0 }, C.cols || {}); return C; }
 /* كل الشواهد المطلوبة مع حالتها: متوفر إن رُبط به ملف، أو وُجد شاهد مرتبط بالمؤشر يطابق وصفه، أو أي شاهد يطابقه باسمه */
+let PF_EVM_AMB = [];
 function pfEvmItems() {
   const C = pfEvmCfg(), X = pfStd(), P = PO(), DS = new Set(portDoms().map(d => d.id)), live = P.files.filter(f => DS.has(f.dom)), nm = f => normName(String(f.name || '').replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ')), tx = f => nm(f) + ' ' + normName(String(f.txt || '').slice(0, 1500));
   const T = typeof pfGapPlan === 'function' ? pfGapPlan() : [], gdue = id => { const t = T.find(z => z.x.id === id); return t ? t.g.due : null; }, now = Date.now(), PRI = new Set(T.filter(t => !t.done).map(t => t.x.id));
   /* الموعد: الخاص بالشاهد، ثم الخاص بالمسؤول، ثم الإعداد العام (من خطة الفجوات / موحد / بدون) — والصفر يعني «بدون موعد» */
   const due = it => { const dk = C.dueK[it.k]; if (dk === 0) return null; if (dk) return dk; for (const w of pfWhoList(C.who[it.k] || it.w0)) { const dw = C.dueW[w]; if (dw === 0) return null; if (dw) return dw; } return C.dueM === 'none' ? null : C.dueM === 'one' ? (C.dueAll || null) : gdue(it.id); };
   const base = PF_EVM.map((r, i) => ({ k: 'e' + i, id: r[0], w0: r[1], t0: r[2], rx: r[3], ex0: PF_EVM_EX[i] || '', src: PF_EVM_SRC[i] || 'x', doc: PF_EVM_DOC[i] || '' })).concat(C.add.map(a => ({ k: a.k, id: a.id, w0: a.w, t0: a.t, rx: null, own: 1, ex0: a.ex || '', src: 'u', doc: '' })));
-  return base.filter(it => !C.off[it.k]).map(it => { const x = X.L.find(z => z.id === it.id); if (!x) return null;
+  /* لكل ملف «بيت» واحد فقط، بقرار حاسم بهذا الترتيب:
+     ١) نقلٌ يدويٌّ من المدير  ٢) اسم الملف يبدأ بعنوان الشاهد الذي رُفع له من رابط المسؤول  ٣) الشاهد الذي اعتُمد له
+     ٤) ربط صريح  ٥) أعلى مطابقة بين اسم الملف ونصه وبين عنوان الشاهد ونمطه — ولا يُضاف الملف أبداً لأكثر من مجلد تلقائياً */
+  const raw = base.filter(it => !C.off[it.k]).map(it => { const x = X.L.find(z => z.id === it.id); if (!x) return null;
     const Lk = (C.link[it.k] || []).map(id => P.files.find(f => f.id === id)).filter(Boolean), M = it.rx ? [...x.E.filter(f => it.rx.test(tx(f))), ...live.filter(f => it.rx.test(nm(f)))] : [];
-    const KZc = C.kz || {}, un = (KZc.unl || {})[it.k] || [], F = [...new Set([...Lk, ...M])].filter(f => !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
-    return Object.assign(it, { x, t: C.tt[it.k] || it.t0, ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, Lk, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); }).filter(Boolean);
+    return Object.assign(it, { x, t: C.tt[it.k] || it.t0, Lk, _c: [...new Set([...Lk, ...M])] }); }).filter(Boolean);
+  const ttl = raw.map(it => ({ k: it.k, n: [normName(String(it.t || '')), normName(String(it.t0 || ''))].filter(z => z.length >= 6) })), has = k => raw.some(it => it.k === k);
+  const pref = f => { const n = normName(String(f.name || '').replace(/[_]+/g, ' ')); let b = null, bl = 0; ttl.forEach(t => t.n.forEach(z => { if (z.length > bl && (n === z || n.startsWith(z + ' ') || n.startsWith(z + '-') || n.startsWith(z))) { b = t.k; bl = z.length; } })); return b; };
+  const cand = new Map(); raw.forEach(it => it._c.forEach(f => { if (!cand.has(f.id)) cand.set(f.id, { f, its: [] }); cand.get(f.id).its.push(it); }));
+  const GEN = /^(تقارير|تقرير|سجل|سجلات|صور|نماذج|نموذج|خطه|خطط|توثيق|متابعه|ومتابعتها|ومتابعته|المدرسه|المدرسيه|مدرسه|الطلاب|طلاب|المعلمين|المعلم|قرار|تشكيل|فريق|وتوزيع|المهام|اجتماعات|محاضر|محضر|برامج|برنامج|نتايج|ونتايجها|وصور|عينه|الاداره|اليوميه|اليومي|العام|الدراسي)$/;
+  const GEN2 = /^(معلمين|معلم|طلاب|طالب|مدرس|منسوبين|عام|شامل)$/, stem = w => { let x = w.replace(/^(وال|بال|كال|فال|لل|ال)/, ''); if (x.length >= 5) x = x.replace(/^و/, ''); const y = x.replace(/(ات|ها|يه|ه|ي)$/, ''); return y.length >= 3 ? y : x; }, words = t => [...new Set(normName(String(t || '')).split(/[\s\-_]+/).filter(w => w.length >= 4 && !GEN.test(w)).map(stem).filter(w => w.length >= 3 && !GEN2.test(w)))];
+  const allW = t => normName(String(t || '')).split(/[\s\-_]+/).filter(w => w.length >= 3).map(stem);
+  const TW = new Map(raw.map(it => [it.k, words(it.t)])), DF = new Map(); TW.forEach(ws => ws.forEach(w => DF.set(w, (DF.get(w) || 0) + 1)));
+  const wt = w => { const d = DF.get(w) || 1; return d === 1 ? 1.5 : d === 2 ? 0.8 : d <= 4 ? 0.4 : 0.15; };
+  const hit = (W, set) => W.filter(w => set.has(w)).reduce((a2, w) => a2 + wt(w), 0);
+  P.files.forEach(f => { if (!cand.has(f.id) && (f.kzHome || pref(f))) cand.set(f.id, { f, its: [] }); });
+  live.forEach(f => { if (f.kzNone) return; const ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))); raw.forEach(it => { if (hit(TW.get(it.k), ns) >= 0.5) { if (!cand.has(f.id)) cand.set(f.id, { f, its: [] }); const c = cand.get(f.id); if (!c.its.includes(it)) c.its.push(it); } }); });
+  const home = new Map(), AMB = [];
+  cand.forEach(({ f, its }) => {
+    if (f.kzHome && has(f.kzHome)) return home.set(f.id, [f.kzHome]);
+    const p = pref(f); if (p) return home.set(f.id, [p]);
+    if (f.evk && has(f.evk)) return home.set(f.id, [f.evk]);
+    const lk = its.filter(it => (C.link[it.k] || []).includes(f.id)); if (lk.length) return home.set(f.id, lk.map(it => it.k));
+    if (!its.length || f.kzNone) return; const nmf = nm(f), txf = tx(f), ns = new Set(words(String(f.name || '').replace(/\.[^.]+$/, ''))), ts = new Set(words(String(f.txt || '').slice(0, 1500)));
+    /* المطابقة بالنص وحده لا تكفي: يلزم أن يطابق النمطُ اسمَ الملف، أو يشترك اسمُ الملف مع عنوان الشاهد في كلمتين دالتين على الأقل — وإلا يبقى الملف بلا مجلد بدل أن يوضع خطأً */
+    const sc = its.map(it => { const W = TW.get(it.k) || [], nr = it.rx ? it.rx.test(nmf) : false, tw = hit(W, ns), tt = hit(W, ts);
+      const AW = allW(it.t), fw = new Set(allW(String(f.name || '').replace(/\.[^.]+$/, ''))), cov = AW.length ? AW.filter(w => fw.has(w)).length / AW.length : 0;
+      return [it.k, (nr ? 2 : 0) + (it.rx && it.rx.test(txf) ? 0.5 : 0) + tw * 2 + Math.min(tt, 3) * 0.4 + (cov >= 0.6 ? 4 : cov >= 0.45 ? 1.5 : 0), tw >= 1.5 || (nr && tw >= 0.8) || cov >= 0.6]; }).sort((a2, b2) => b2[1] - a2[1]);
+    const ok2 = sc.filter(z => z[2]);
+    /* يُوضع الملف فقط عند اليقين: مطابقة دالة وفارق واضح عن البديل التالي — وإلا يُعرض عليك لتختار مرة واحدة */
+    if (ok2.length && (!ok2[1] || ok2[0][1] - ok2[1][1] >= 1.2) && (!sc[1] || sc[0][0] === ok2[0][0])) return home.set(f.id, [ok2[0][0]]);
+    if (sc.length && sc[0][1] > 0.5) AMB.push({ f, opts: sc.slice(0, 4).filter(z => z[1] > 0.3).map(z => z[0]) }); });
+  const byK = new Map(); home.forEach((ks, id) => ks.forEach(k => { if (!byK.has(k)) byK.set(k, []); byK.get(k).push(id); }));
+  const KZc = C.kz || {};
+  return raw.map(it => { const un = (KZc.unl || {})[it.k] || [], F = (byK.get(it.k) || []).map(id => P.files.find(f => f.id === id)).filter(f => f && !un.includes(f.id) && !(KZc.y0 && (f.ts || 0) < KZc.y0)), ok = F.length > 0 || !!(C.done || {})[it.k], du = due(it);
+    delete it._c; PF_EVM_AMB = AMB.filter(a2 => !a2.f.kzNone && P.files.includes(a2.f)); return Object.assign(it, { ex: C.ex[it.k] != null ? C.ex[it.k] : it.ex0, w: C.who[it.k] || it.w0, F, ok, due: du, late: !!(!ok && du && du < now), pri: PRI.has(it.id) }); });
 }
 const pfEvmWhos = L => { const M = new Map(); L.forEach(it => pfWhoList(it.w).forEach(w => M.set(w, (M.get(w) || 0) + 1))); return [...M].sort((a, b) => b[1] - a[1]).map(z => z[0]); };
 const pfEvmOf = (L, w) => L.filter(it => pfWhoList(it.w).includes(w));
