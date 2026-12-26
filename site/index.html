@@ -10140,7 +10140,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1798292453';
+var BUILD_ID = '1798293493';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -17542,6 +17542,7 @@ const KH_ST = [['ok', '✅', 'مكتمل', '#16a34a'], ['part', '◐', 'مكتم
 const KH_STM = {}; KH_ST.forEach(z => { KH_STM[z[0]] = z; });
 const KH_PRE = { lack: ['part', 'fix', 'miss', 'late'], miss: ['miss', 'late'], part: ['part'], got: ['ok', 'part', 'inb', 'fix'], all: KH_ST.map(z => z[0]) };
 const KH_TY = { p: ['📐', 'تخطيط', '#7c3aed'], e: ['⚙️', 'تنفيذ', '#0891b2'], i: ['📈', 'أثر', '#16a34a'] };
+const KH_TYX = { p: 'خطة البرنامج أو جدوله الزمني', e: 'تقرير تنفيذ أو صور أو كشف حضور', i: 'نتائج قبل/بعد أو استبانة أو مقارنة أرقام' };
 const KH_ONE = /^(قرار|شهادة)|الخطة التشغيلية المعتمدة|الشهادات الصحية/;
 KZ_ST.part = ['◐', 'مكتمل جزئياً', '#d97706'];
 
@@ -17556,14 +17557,14 @@ const khIso = t => { const d = new Date(t); return d.getFullYear() + '-' + Strin
 const khTs = iso => { const t = new Date(iso + 'T12:00:00').getTime(); return isFinite(t) ? t : 0; };
 const khOpt = (v, cur, t) => `<option value="${esc(String(v))}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
 const khDomK = it => (it.D && it.D.k) || (it.x && it.x.D && it.x.D.k) || 'gen';
-function khCfg() { const K = kzCfg(); ['also', 'minD', 'minI', 'rlog', 'nameW', 'peer'].forEach(k => { if (!K[k] || typeof K[k] !== 'object' || Array.isArray(K[k])) K[k] = {}; }); ['hist', 'sv', 'mock'].forEach(k => { if (!Array.isArray(K[k])) K[k] = []; }); if (!(K.minN >= 1)) K.minN = 2; return K; }
+function khCfg() { const K = kzCfg(); ['also', 'minD', 'minI', 'rlog', 'nameW', 'peer'].forEach(k => { if (!K[k] || typeof K[k] !== 'object' || Array.isArray(K[k])) K[k] = {}; }); ['hist', 'sv', 'mock'].forEach(k => { if (!Array.isArray(K[k])) K[k] = []; }); if (!(K.minN >= 1) || K.minV !== 3) { K.minN = 3; K.minV = 3; } return K; }
 function khDoms() { return (typeof PF_STD !== 'undefined' ? PF_STD : []).map(D => ({ k: D.k, d: D.d, c: D.c, ic: D.ic })); }
 
 /* ---------- الحد الأدنى والأنواع والإثراء ---------- */
 function khMin(it) { const K = khCfg(); if (K.minI[it.k] >= 1) return +K.minI[it.k]; if (KH_ONE.test(it.t)) return 1; const d = K.minD[khDomK(it)]; return d >= 1 ? +d : +K.minN; }
 function khTypes(f, it) { if (f.kzT && KH_TY[f.kzT]) return [f.kzT]; const s = it && it.sc && it.sc[f.id], Kd = (s && s.K) || (() => { try { return pfEvKinds(f); } catch (e) { return ['tanf']; } })(), T = new Set();
   Kd.forEach(k => { if (k === 'takh') T.add('p'); else if (k === 'qyas') T.add('i'); else T.add('e'); }); if (!T.size) T.add('e'); return [...T]; }
-function khNeedTxt(it) { const m = ['p', 'e', 'i'].filter(t => !it.pei.has(t)); const parts = []; if (it.F.length < it.min) parts.push(`${it.F.length} من ${it.min} ${pfW(it.min, 'شاهد')}`); if (m.length && it.F.length) parts.push('ينقصه: ' + m.map(t => KH_TY[t][1]).join('، ')); return parts.join(' — '); }
+function khNeedTxt(it) { const m = ['p', 'e', 'i'].filter(t => !it.pei.has(t)); const parts = []; if (it.F.length < it.min) parts.push(`${it.F.length} من ${it.min} ${pfW(it.min, 'شاهد')}`); if (m.length && it.F.length) parts.push('يُقترح إضافة: ' + m.map(t => KH_TY[t][1] + ' (' + KH_TYX[t] + ')').join('، ')); return parts.join(' — '); }
 function khEnrich(L) { const K = khCfg(), P = PO(), byId = new Map(P.files.map(f => [f.id, f]));
   L.forEach(it => { it.alsoIds = new Set();
     (K.also[it.k] || []).forEach(id => { const f = byId.get(id); if (!f || it.F.includes(f)) return; it.F.push(f); it.alsoIds.add(id); if (!it.sc[id]) it.sc[id] = pfEvScore(f); if (!it.wn[id]) it.wn[id] = []; });
