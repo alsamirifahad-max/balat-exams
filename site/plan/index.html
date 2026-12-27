@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" style="--acc: var(--c-sch);"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="pv" content="dba4850998a8">
+<meta name="pv" content="4f4bef4f0b71">
 <title>مُنشئ استمارة تنفيذ خطة التحسين (2) – 1448هـ</title>
 <script>
 /* صحة المنصة: رصد ذاتي مجهول الهوية للأخطاء والاستخدام في الاستمارة */
@@ -5693,6 +5693,8 @@ setTimeout(fuPubSum,2500); addEventListener("visibilitychange",()=>{ if(document
    المصادر بالترتيب: استمارات الأسابيع المحفوظة في الصفحة ← استمارات مرفوعة في «مكتبتي» يُعرف أسبوعها من «الفترة من … إلى …»
    ← بيانات الاختبارات في البرنامج الرئيسي (عدد اللجان والأيام). لا رقم بلا مصدر، ولا عبارة سلبية في المخرج: ما لم يُوثَّق لا يُذكر. */
 let FIN_T=null;
+/* قائمة بنقاط على يمين السطر (لا تعتمد على علامات القوائم التي تنقلب يساراً في الطباعة والتصدير) */
+const finUL=(arr,o)=>{ o=o||{}; return `<div style="display:flex;flex-direction:column;gap:${o.gap||2}px;text-align:right;direction:rtl;font-size:${o.fs||14}px;line-height:${o.lh||1.6};font-weight:${o.fw||700}">${arr.map(h=>`<div style="display:flex;gap:6px;align-items:flex-start"><span style="flex:none;color:${o.c||"#3f7d17"};font-weight:900">${o.m||"•"}</span><span style="flex:1">${h}</span></div>`).join("")}</div>`; };
 const FIN_EXAM=[
   {t:"حث الطلاب على الانضباط والحضور في أسابيع المراجعة والاختبارات",w:"الموجه الطلابي / وكيل شؤون الطلاب",e:"رسائل أولياء الأمور، كلمة الطابور والإذاعة",k:["انضباط","الانضباط","الحضور","المواظبه","الغياب"]},
   {t:"تفعيل منصة مدرستي ومتابعة دخول الطلاب والمعلمين وإسناد المراجعات والاختبارات القصيرة",w:"وكيل الشؤون التعليمية",e:"تقارير المنصة ونسب التفاعل",k:["منصه مدرستي","مدرستي","المنصه"]},
@@ -5712,7 +5714,21 @@ function finLibWeeks(t){ const out={}; (typeof LIB!=="undefined"?LIB:[]).forEach
     const rows=(f.entries||[]).filter(e=>e&&String(e.el||"").trim()).map(e=>({d:DOMAINS.find(d=>norm(String(e.d||"")).includes(norm(d)))||e.d||"أخرى",el:e.el,proc:e.proc||"",comm:e.comm||"",sup:e.sup||""}));
     if(!rows.length) return; const recM=txt.match(/ثالثاً\s*:?\s*([^]{10,400}?)(?:مدير المدرسة|$)/); if(!out[w]||(out[w].rows.length<rows.length)) out[w]={rows,rec:recM?recM[1].trim():"",src:f.name}; }); return out; }
 function finStudy(t){ const A=CAL[t].items.filter(x=>!x.brk), ex=A.find(x=>x.evt==="exam"); return ex?A.filter(x=>x.w<ex.w):A; }
-function finSynth(t,w,used){ used=used||new Set(); const k=t+"-"+w; let P=null, due=[]; try{ P=weekProfile(t,w,ST.stage); }catch(e){} try{ due=schoolDueThisWeek(k)||[]; }catch(e){}
+const FIN_PRE={
+  rev:{"التدريس":["المراجعة المنظمة واستكمال المناهج الدراسية","التأكد من اختتام المقررات وفق الخطة الزمنية ومعالجة أي تأخر بحصص تعويضية.","تنفيذ حصص مراجعة منظمة ونماذج اختبارات تجريبية في المقررات الأساسية."],
+    "نواتج التعلم":["الخطط العلاجية للطلاب المتعثرين قبل الاختبارات","حصر الطلاب المتعثرين من نتائج التقويم المستمر وتنفيذ خطط علاجية مركزة لهم.","تقديم نماذج اختبارات سابقة وتدريب الطلاب على أنماط الأسئلة."],
+    "التوجيه الطلابي":["متابعة الحضور والانضباط والتواصل مع أولياء الأمور","متابعة الحضور والغياب والتأخر يومياً والتواصل مع أولياء أمور المتغيبين.","إرسال رسائل توعوية لأولياء الأمور بأهمية الانتظام في أسابيع المراجعة."],
+    "النشاط الطلابي":["تفعيل منصة مدرستي والرصد الحضوري ومتابعة الطلاب والمعلمين","متابعة دخول الطلاب والمعلمين على منصة مدرستي وإسناد المراجعات والاختبارات القصيرة.","تفعيل الرصد الحضوري اليومي عبر المنصة ومتابعة تقاريره."],
+    "التطوير المهني":["إعداد جداول الاختبارات وتشكيل لجانها","إعداد جداول الاختبارات وجداول الملاحظة وإعلانها للطلاب وأولياء الأمور.","تشكيل لجان الاختبارات (التحكم والضبط، والمراقبة والملاحظة، والتصحيح والمراجعة) وتوزيع المهام."]},
+  pre:{"التوجيه الطلابي":["الحث على الحضور والانضباط والتهيئة النفسية للاختبارات","الحث على الحضور والانضباط حتى آخر يوم دراسي ومتابعة الغياب والتأخر يومياً.","تنفيذ برنامج إرشادي للتهيئة النفسية وخفض قلق الاختبار، وتوعية الطلاب بتعليمات الاختبارات وأنظمتها."],
+    "نواتج التعلم":["إنجاز أعمال الاختبارات ورصد درجات أعمال السنة في نظام نور","إعداد أسئلة الاختبارات وتصويرها وحفظها بسرية تامة وفق التعليمات.","رصد درجات أعمال السنة في نظام نور ومراجعتها والتحقق منها قبل الاعتماد."],
+    "التدريس":["اختتام المناهج والمراجعة المركزة","التأكد من اختتام جميع المناهج الدراسية وتوثيق ذلك في نماذج المتابعة.","تنفيذ المراجعة المركزة للمقررات وحل نماذج اختبارات تجريبية."],
+    "النشاط الطلابي":["توعية الطلاب بجدول الاختبارات وتعليماتها عبر الإذاعة ومنصة مدرستي","نشر جدول الاختبارات وتعليماتها عبر الإذاعة المدرسية ومنصة مدرستي وقنوات التواصل.","متابعة الرصد الحضوري عبر منصة مدرستي وتقارير دخول الطلاب والمعلمين."],
+    "التطوير المهني":["توزيع لجان الاختبارات والملاحظين وتهيئة القاعات","توزيع الملاحظين على لجان الاختبارات وتسليم التكليفات وتعليمات الملاحظة.","تهيئة قاعات اللجان وأرقام الجلوس والتأكد من جاهزية المرافق والسلامة."]}};
+const FIN_PRE_C={"التدريس":"وكيل الشؤون التعليمية / المعلمون","نواتج التعلم":"لجنة التحصيل الدراسي / المعلمون","التوجيه الطلابي":"الموجه الطلابي / وكيل شؤون الطلاب","النشاط الطلابي":"رائد النشاط / وكيل الشؤون التعليمية","التطوير المهني":"مدير المدرسة / لجنة الاختبارات"};
+const FIN_PRE_S={"التدريس":"متابعة اختتام المناهج وجودة المراجعة وتقديم التغذية الراجعة.","نواتج التعلم":"الاطلاع على خطط العلاج والرصد في نظام نور وتقديم الدعم.","التوجيه الطلابي":"متابعة مؤشرات الحضور والانضباط وبرنامج التهيئة النفسية.","النشاط الطلابي":"متابعة تفعيل المنصة والرصد الحضوري وتقاريرهما.","التطوير المهني":"الاطلاع على قرارات تشكيل اللجان وجاهزية الاختبارات."};
+function finSynth(t,w,used){ used=used||new Set(); const S0=finStudy(t), last=S0[S0.length-1]&&S0[S0.length-1].w, ph=w===last?"pre":w===last-1?"rev":"";
+  if(ph) return DOMAINS.map(d=>{ const z=FIN_PRE[ph][d]; return z?{d,el:z[0],proc:z.slice(1).join("\n"),comm:FIN_PRE_C[d],sup:FIN_PRE_S[d]}:null; }).filter(Boolean); const k=t+"-"+w; let P=null, due=[]; try{ P=weekProfile(t,w,ST.stage); }catch(e){} try{ due=schoolDueThisWeek(k)||[]; }catch(e){}
   return DOMAINS.map(d=>{ let els=due.filter(it=>{ try{ return rowDomain(it)===d; }catch(e){ return false; } }).map(it=>String(schoolElLine(it)).split("\n")[0].trim()).filter(Boolean).slice(0,2);
     if(!els.length){ const pr=(P&&P.prio&&P.prio[d])||[], fr=pr.filter(e=>!used.has(norm(e))); els=(fr.length?fr:pr).slice(0,2); } if(!els.length) return null; els.forEach(e=>used.add(norm(e))); let g={}; try{ g=generate(d,els.join("\n"),w)||{}; }catch(e){}
     return {d,el:els.join("\n"),proc:g.proc||"",comm:g.comm||"",sup:g.sup||""}; }).filter(Boolean); }
@@ -5754,7 +5770,7 @@ function finPages(t){ const D=finData(t), s=ST, nW=D.W.filter(w=>!w.prep).length
   const summ=`<div style="border-inline-start:5px solid ${C};background:#f3f9ec;border-radius:6px;padding:8px 12px;font-size:15px;line-height:1.85;font-weight:700">نفّذت المدرسة خلال ${esc(name)} خطة التحسين في مجالات الممارسات الإشرافية عبر ${finWW(nW)}، شملت ${D.total} عنصراً منفذاً في ${covD.length===5?"المجالات الخمسة":covD.length+" مجالات"}${covS?`، وغطّت ${covS} من معايير إطار التقويم والتميز المدرسي`:""}. وكان المجال الأكثر حضوراً «${esc(topD[0]||"—")}»، ومن أبرز ما نُفّذ: ${topEl.slice(0,4).map(o=>"«"+esc(o.t.slice(0,70))+"»").join("، ")}. واختُتم الفصل بحزمة إجراءات للاستعداد لاختباراته النهائية شملت الانضباط، وتفعيل منصة مدرستي والرصد الحضوري، واستكمال المناهج ورصد أعمال السنة، وتشكيل لجان الاختبارات وتوزيع مهامها.</div>`;
   const foot=`<div class="foot"><div>مدير المدرسة: ${esc(s.principal)}<br>التوقيع: ................................</div><div>مشرف الدعم: ${esc(s.supervisor)}<br>التوقيع: ................................</div><div style="align-self:center">ختم المدرسة</div></div>`;
   const wk=o=>{ const a=[...o.w].sort((x,y)=>x-y); return a.length>4?`${a.length} أسابيع`:a.map(x=>x===0?"ت":x).join("، "); };
-  const li=(arr,n)=>arr.length?`<ul style="margin:0;padding-inline-start:16px;font-size:13px;line-height:1.55;font-weight:700;text-align:right">${arr.slice(0,n).map(o=>`<li>${esc(o.t.length>150?o.t.slice(0,148)+"…":o.t)}${o.w?` <span style="color:#3f7d17;font-size:11px">(${wk(o)})</span>`:""}</li>`).join("")}</ul>`:"—";
+  const li=(arr,n)=>arr.length?finUL(arr.slice(0,n).map(o=>`${esc(o.t.length>150?o.t.slice(0,148)+"…":o.t)}${o.w&&FIN_OPT.wkn!==0?` <span style="color:#3f7d17;font-size:11px">(${wk(o)})</span>`:""}`),{fs:13,lh:1.55}):"—";
   const domRow=d=>{ const X=D.dom[d]; return `<tr><td class="d" style="width:11%;font-size:15px">${esc(d)}<div style="font-size:11px;color:#3f7d17">${X.wk.size} ${X.wk.size<=10&&X.wk.size>2?"أسابيع":"أسبوعاً"}</div></td><td style="width:30%;vertical-align:top">${li(D.top(X.el,7),7)}</td><td style="width:33%;vertical-align:top">${li(D.top(X.pr,5).map(o=>({t:o.t})),5)}</td><td style="width:11%;font-size:12.5px">${D.top(X.cm,4).map(o=>esc(o.t)).join("<br>")||"—"}</td><td style="width:15%;vertical-align:top">${li(D.top(X.sp,2).map(o=>({t:o.t})),2)}</td></tr>`; };
   const domHead=`<tr><th>المجال</th><th>أبرز العناصر المنفذة</th><th>أبرز الإجراءات</th><th>اللجان المنفذة</th><th>دور مقدم الدعم</th></tr>`;
   const DD=covD;
@@ -5770,7 +5786,7 @@ function finPages(t){ const D=finData(t), s=ST, nW=D.W.filter(w=>!w.prep).length
   strong.push("الشراكة الفاعلة مع مقدم خدمات دعم التميز المدرسي في الزيارات الصفية والتغذية الراجعة ومتابعة التنفيذ."); strong.push("توثيق الإجراءات بالشواهد وربطها بقياس الأثر على الطلاب.");
   const nextP=[]; D.stds.filter(x=>!x.w.size).slice(0,3).forEach(x=>nextP.push(`إدراج عناصر لمعيار «${x.s}» (${x.g}) ضمن خطة الفصل القادم.`)); DOMAINS.filter(d=>nW&&D.dom[d].wk.size/nW<.5).forEach(d=>nextP.push(`تكثيف عناصر مجال «${d}» وتوزيعها بانتظام على أسابيع الفصل القادم.`));
   const recs=["الاستمرار في قياس أثر الإجراءات المنفذة على نواتج التعلم بأدوات مقننة قبلية وبعدية.","تحليل نتائج اختبارات نهاية الفصل وبناء الخطط العلاجية والإثرائية في بداية الفصل التالي.","توظيف مخرجات مجتمعات التعلم المهنية في معالجة الفاقد التعليمي ونقل الممارسات المتميزة.","استمرار الشراكة مع مقدم خدمات دعم التميز في المتابعة والزيارات التشاركية.","تعزيز الشراكة مع الأسرة في متابعة انضباط الطلاب وتحصيلهم."];
-  const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const ul=a=>finUL(a.map(x=>esc(x)),{fs:14.5,lh:1.7});
   const stdT=D.stds.length?`<table><tr><th>مجال إطار التميز</th><th>المعايير المغطاة</th><th>نسبة التغطية</th></tr>${EXC.map(G=>{ const ss=D.stds.filter(x=>x.g===G.g), c=ss.filter(x=>x.w.size).length, p=ss.length?Math.round(c/ss.length*100):0; return `<tr><td class="d">${G.ic} ${esc(G.g)}</td><td>${c} / ${ss.length}</td><td style="width:40%"><div class="bar"><i style="width:${p}%;background:${p>=50?C:"#d4a017"}"></i></div></td></tr>`; }).join("")}</table>`:"";
   const pEnd=`${head("خامساً: الخلاصة والتوصيات")}<h4>خامساً: تغطية معايير إطار التقويم والتميز المدرسي:</h4>${stdT}<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><h4>سادساً: أبرز نقاط القوة:</h4>${ul(strong.slice(0,5))}</div><div><h4>سابعاً: أولويات الفصل القادم:</h4>${ul(nextP.length?nextP.slice(0,5):["المحافظة على انتظام التغطية وتنوع العناصر في المجالات الخمسة."])}</div></div><h4>ثامناً: التوصيات:</h4>${ul(recs)}${foot}`;
   const cols=["#16a34a","#2563eb","#d97706","#7c3aed","#0891b2"], mx=Math.max(1,...DOMAINS.map(d=>D.dom[d].el.size));
@@ -5780,7 +5796,7 @@ function finPages(t){ const D=finData(t), s=ST, nW=D.W.filter(w=>!w.prep).length
   return [p1].concat(pDom,pW,[pEx],opt,[pEnd]);
 }
 /* ---------- الإضافات الاختيارية: قياس الأثر · نماذج الشواهد · المقارنة بالفصل الأول · ملخص صفحة واحدة ---------- */
-const FIN_OPT=Object.assign({imp:1,ev:1,cmp:1,fill:1,mode:"full"},LS.get("ipf2.finOpt",{}));
+const FIN_OPT=Object.assign({imp:1,ev:1,cmp:1,fill:1,wkn:1,mode:"full"},LS.get("ipf2.finOpt",{}));
 const finOptSave=()=>LS.set("ipf2.finOpt",FIN_OPT);
 function finImp(){ try{ if(!SCHOOL.items.length) return null; const A=fuAll(), I=fuInd(A), rows=A.map(p=>({p,k:fuKpi(p.it,A)})).filter(x=>x.k.post!==null); let ext=[]; try{ ext=fuExt().filter(x=>x.d>=0); }catch(e){} return (rows.length||ext.length||I.exe!==null)?{I,rows,ext}:null; }catch(e){ return null; } }
 function finEv(t){ const out=[], seen=new Set(); CAL[t].items.filter(x=>!x.brk).forEach(x=>{ const k=t+"-"+x.w; ((DB[k]&&DB[k].ev)||[]).forEach(e=>{ if(e&&e.id&&!seen.has(e.id)){ seen.add(e.id); out.push(Object.assign({w:x.w},e)); } }); });
@@ -5802,14 +5818,14 @@ function finSumPage(t){ const D=finData(t), s=ST, name=CAL[t].name, nW=D.W.filte
   const ex=D.exam.map(x=>x.t.split(/[:،]/)[0]);
   return `${head}<div class="kp">${kpi.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
     <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:12px"><div><h4>🏆 أبرز الإنجازات في المجالات الخمسة:</h4><table>${top.map(x=>`<tr><td class="d" style="width:24%">${esc(x.d)}</td><td style="text-align:right;font-size:13.5px">${esc(fuShort(x.o.t,110))}</td></tr>`).join("")}</table></div>
-    <div><h4>📝 الاستعداد لاختبارات نهاية الفصل:</h4><ul style="font-size:13px;line-height:1.6;margin:0">${ex.map(x=>`<li>${esc(x)} ✓</li>`).join("")}</ul></div></div>
+    <div><h4>📝 الاستعداد لاختبارات نهاية الفصل:</h4>${finUL(ex.map(x=>esc(x)),{fs:13,m:"✓",c:"#16a34a"})}</div></div>
     ${X&&X.ext.length?`<p style="font-weight:700;margin:6px 0;font-size:14px">📈 ${X.ext.map(x=>`${esc(x.n)}: ${x.a} ← ${x.b}`).join(" · ")}</p>`:""}
-    <h4>💡 التوصيات:</h4><ul style="font-size:13.5px;margin:0"><li>الاستمرار في قياس أثر الإجراءات على نواتج التعلم بأدوات قبلية وبعدية.</li><li>تحليل نتائج اختبارات نهاية الفصل وبناء الخطط العلاجية والإثرائية مبكراً.</li><li>استمرار الشراكة مع مقدم خدمات دعم التميز في المتابعة والزيارات التشاركية.</li></ul>
+    <h4>💡 التوصيات:</h4>${finUL(["الاستمرار في قياس أثر الإجراءات على نواتج التعلم بأدوات قبلية وبعدية.","تحليل نتائج اختبارات نهاية الفصل وبناء الخطط العلاجية والإثرائية مبكراً.","استمرار الشراكة مع مقدم خدمات دعم التميز في المتابعة والزيارات التشاركية."],{fs:13.5})}
     <div class="foot"><div>مدير المدرسة: ${esc(s.principal)}<br>التوقيع: ................................</div><div>مشرف الدعم: ${esc(s.supervisor)}<br>التوقيع: ................................</div><div style="align-self:center">ختم المدرسة</div></div>`; }
 async function finHydrate(root){ const ims=[...root.querySelectorAll("img[data-evi]")]; for(const im of ims){ try{ const u=await evURL(im.dataset.evi); if(u){ im.src=u; try{ await im.decode(); }catch(e){} } }catch(e){} } }
 function finOptBar(){ const el=$("#finOpts"); if(!el) return; const X=finImp(), E=finEv(FIN_T), c=(k,lab,sub,dis)=>`<label class="fin-o${FIN_OPT[k]&&!dis?" on":""}${dis?" dis":""}"><input type="checkbox" data-fo="${k}"${FIN_OPT[k]&&!dis?" checked":""}${dis?" disabled":""}><span><b>${lab}</b><small>${sub}</small></span></label>`;
   const DM=finData(FIN_T), mw=DM.miss; el.innerHTML=`<div class="fin-m"><button type="button" data-fm="full" class="${FIN_OPT.mode!=="sum"?"on":""}">📘 التقرير الكامل</button><button type="button" data-fm="sum" class="${FIN_OPT.mode==="sum"?"on":""}">📄 ملخص صفحة واحدة</button></div>
-    <div class="fin-os">${mw.length?c("fill","🧩 إكمال الأسابيع غير المعبأة",`${mw.length===1?"الأسبوع":"الأسابيع"} ${mw.join("، ")} — من التقويم الخاص وخطة المدرسة`,false):""}${c("imp","🎯 نتائج قياس الأثر",X?`${X.rows.length} مؤشراً مقيساً`:"لا توجد قياسات بعد",!X)}${FIN_OPT.mode==="sum"?"":c("ev","📷 نماذج من الشواهد",E.all?`${E.all} شاهداً مصوراً`:"لا صور شواهد لهذا الفصل",!E.all)}${FIN_T===2&&FIN_OPT.mode!=="sum"?c("cmp","📊 مقارنة بالفصل الأول","التطور خلال العام",!finData(1).W.length):""}</div>`; }
+    <div class="fin-os">${FIN_OPT.mode==="sum"?"":c("wkn","🔢 أرقام الأسابيع أمام العناصر","تظهر بين قوسين بعد كل عنصر",false)}${mw.length?c("fill","🧩 إكمال الأسابيع غير المعبأة",`${mw.length===1?"الأسبوع":"الأسابيع"} ${mw.join("، ")} — من التقويم الخاص وخطة المدرسة`,false):""}${c("imp","🎯 نتائج قياس الأثر",X?`${X.rows.length} مؤشراً مقيساً`:"لا توجد قياسات بعد",!X)}${FIN_OPT.mode==="sum"?"":c("ev","📷 نماذج من الشواهد",E.all?`${E.all} شاهداً مصوراً`:"لا صور شواهد لهذا الفصل",!E.all)}${FIN_T===2&&FIN_OPT.mode!=="sum"?c("cmp","📊 مقارنة بالفصل الأول","التطور خلال العام",!finData(1).W.length):""}</div>`; }
 
 function finDraw(){ $$("#finTabs button").forEach(b=>b.classList.toggle("on",+b.dataset.ft===FIN_T)); const D=finData(FIN_T); const fw=n=>n===1?"استمارة واحدة محفوظة":n===2?"استمارتان محفوظتان":n<=10?n+" استمارات محفوظة":n+" استمارة محفوظة"; $("#finNote").textContent=D.W.length?`المصدر: ${fw(D.W.filter(w=>w.src==="db").length)}${D.W.some(w=>w.src==="lib")?` + ${D.W.filter(w=>w.src==="lib").length} من «مكتبتي»`:""}${D.W.some(w=>w.src==="plan")?` + ${D.W.filter(w=>w.src==="plan").length} مكمّلة من الخطة — راجعها`:""}${D.ex&&D.ex.com?" + بيانات الاختبارات":""}`:"لا توجد استمارات لهذا الفصل بعد";
   ["#finPdfB","#finWordB","#finPrintB"].forEach(id=>{ const x=$(id); if(x) x.disabled=!D.W.length; });
