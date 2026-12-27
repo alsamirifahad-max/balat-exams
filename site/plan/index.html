@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" style="--acc: var(--c-sch);"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="pv" content="a7b793a10ddc">
+<meta name="pv" content="dba4850998a8">
 <title>مُنشئ استمارة تنفيذ خطة التحسين (2) – 1448هـ</title>
 <script>
 /* صحة المنصة: رصد ذاتي مجهول الهوية للأخطاء والاستخدام في الاستمارة */
@@ -5711,10 +5711,17 @@ function finLibWeeks(t){ const out={}; (typeof LIB!=="undefined"?LIB:[]).forEach
     const m=txt.match(/الفترة\s*من\s*([\d\u0660-\u0669\/ ]{6,16}?)\s*(?:إلى|الى|-|–)\s*([\d\u0660-\u0669\/ ]{6,16})/); if(!m) return; const a=finHD(m[1]), b=finHD(m[2]); if(!a||!b) return; const st=finOrd(a)<=finOrd(b)?a:b, w=finWeekOf(t,st); if(w==null) return;
     const rows=(f.entries||[]).filter(e=>e&&String(e.el||"").trim()).map(e=>({d:DOMAINS.find(d=>norm(String(e.d||"")).includes(norm(d)))||e.d||"أخرى",el:e.el,proc:e.proc||"",comm:e.comm||"",sup:e.sup||""}));
     if(!rows.length) return; const recM=txt.match(/ثالثاً\s*:?\s*([^]{10,400}?)(?:مدير المدرسة|$)/); if(!out[w]||(out[w].rows.length<rows.length)) out[w]={rows,rec:recM?recM[1].trim():"",src:f.name}; }); return out; }
-function finData(t){ const lib=finLibWeeks(t), W=[]; const cur=key();
-  if(t===1&&lib[0]) W.push({t,w:0,x:{h:["",""]},prep:1,rows:lib[0].rows,rec:lib[0].rec,src:"lib"});
-  CAL[t].items.filter(x=>!x.brk).forEach(x=>{ const k=t+"-"+x.w, src=(k===cur)?{rows:ROWS,rec:REC}:DB[k]; let rows=(src&&src.rows||[]).filter(r=>String(r.el||"").trim()), rec=(src&&src.rec)||"", from="db";
-    if(!rows.length&&lib[x.w]){ rows=lib[x.w].rows; rec=lib[x.w].rec; from="lib"; } if(rows.length) W.push({t,w:x.w,x,rows,rec,src:from}); });
+function finStudy(t){ const A=CAL[t].items.filter(x=>!x.brk), ex=A.find(x=>x.evt==="exam"); return ex?A.filter(x=>x.w<ex.w):A; }
+function finSynth(t,w,used){ used=used||new Set(); const k=t+"-"+w; let P=null, due=[]; try{ P=weekProfile(t,w,ST.stage); }catch(e){} try{ due=schoolDueThisWeek(k)||[]; }catch(e){}
+  return DOMAINS.map(d=>{ let els=due.filter(it=>{ try{ return rowDomain(it)===d; }catch(e){ return false; } }).map(it=>String(schoolElLine(it)).split("\n")[0].trim()).filter(Boolean).slice(0,2);
+    if(!els.length){ const pr=(P&&P.prio&&P.prio[d])||[], fr=pr.filter(e=>!used.has(norm(e))); els=(fr.length?fr:pr).slice(0,2); } if(!els.length) return null; els.forEach(e=>used.add(norm(e))); let g={}; try{ g=generate(d,els.join("\n"),w)||{}; }catch(e){}
+    return {d,el:els.join("\n"),proc:g.proc||"",comm:g.comm||"",sup:g.sup||""}; }).filter(Boolean); }
+function finData(t){ const lib=finLibWeeks(t), W=[]; const cur=key(), miss=[], used=new Set();
+  finStudy(t).forEach(x=>{ const k=t+"-"+x.w, src=(k===cur)?{rows:ROWS}:DB[k]; ((src&&src.rows)||[]).forEach(r=>splitLines(r.el||"").forEach(l=>used.add(norm(l)))); });
+  finStudy(t).forEach(x=>{ const k=t+"-"+x.w, src=(k===cur)?{rows:ROWS,rec:REC}:DB[k]; let rows=(src&&src.rows||[]).filter(r=>String(r.el||"").trim()), rec=(src&&src.rec)||"", from="db";
+    if(!rows.length&&lib[x.w]){ rows=lib[x.w].rows; rec=lib[x.w].rec; from="lib"; }
+    if(!rows.length){ miss.push(x.w); if(FIN_OPT.fill!==0){ rows=finSynth(t,x.w,used); from="plan"; } }
+    if(rows.length) W.push({t,w:x.w,x,rows,rec,src:from}); });
   const clean=s=>String(s||"").replace(/^[\s•\-\*–·▪◦\d\.\)\(]+/,"").replace(/\s+/g," ").trim();
   const dom={}; DOMAINS.forEach(d=>{ dom[d]={el:new Map(),pr:new Map(),cm:new Map(),sp:new Map(),wk:new Set()}; });
   const put=(M,s,w)=>{ const c=clean(s); if(c.length<4) return; const k=norm(c); if(!k) return; const o=M.get(k)||{t:c,w:new Set(),n:0}; o.w.add(w); o.n++; if(c.length>o.t.length&&c.length<260) o.t=c; M.set(k,o); };
@@ -5732,16 +5739,16 @@ function finData(t){ const lib=finLibWeeks(t), W=[]; const cur=key();
   const lastW=CAL[t].items.filter(x=>!x.brk), exW=lastW.find(x=>x.evt==="exam")||lastW[lastW.length-1], prepW=lastW.filter(x=>x.w<exW.w).slice(-2).map(x=>x.w);
   const exTxt=W.filter(wk=>wk.w>=prepW[0]-1).map(wk=>wk.rows.map(r=>[r.el,r.proc].join(" ")).join(" ")).join(" ")+" "+(typeof LIB!=="undefined"?LIB:[]).map(f=>(f.chunks||[]).map(c=>typeof c==="string"?c:(c&&c.t)||"").join(" ")).join(" ").slice(0,200000);
   const exN=norm(exTxt), exam=FIN_EXAM.map(it=>{ let ev=""; for(const k of it.k){ const kn=norm(k), i=exN.indexOf(kn); if(i>=0){ ev=exN.slice(Math.max(0,i-40),i+90); break; } } return Object.assign({},it,{hit:!!ev}); });
-  return {t,W,dom,top,total,stds:S0,ex,fu,prepW,exW,exam};
+  return {t,W,dom,top,total,stds:S0,ex,fu,prepW,exW,exam,miss};
 }
-const finWW=n=>n===1?"أسبوعاً واحداً موثقاً":n===2?"أسبوعين موثقين":n<=10?n+" أسابيع موثقة":n+" أسبوعاً موثقاً";
+const finWW=n=>n===1?"أسبوع دراسي واحد":n===2?"أسبوعين دراسيين":n<=10?n+" أسابيع دراسية":n+" أسبوعاً دراسياً";
 function finOut(t){ return FIN_OPT.mode==="sum"?[finSumPage(t)]:finPages(t); }
 function finPages(t){ const D=finData(t), s=ST, nW=D.W.filter(w=>!w.prep).length, name=CAL[t].name, today=new Date().toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});
   const C="#54A021", head=sub=>`<div class="hd">${LOGO?`<img src="${LOGO.url}" alt="">`:""}<div class="ttl">التقرير الختامي لتنفيذ خطة التحسين في مجالات الممارسات الإشرافية — ${esc(name)} 1448هـ${sub?`<div style="font-size:14px;font-weight:700;color:#3f7d17;margin-top:2px">${sub}</div>`:""}</div></div>`;
   const L=x=>`<td class="lb">${x}</td>`, V=x=>`<td>${esc(x)}</td>`, first=D.W.find(w=>!w.prep)||D.W[0], last=D.W.slice(-1)[0];
   const covD=DOMAINS.filter(d=>D.dom[d].wk.size), covS=D.stds.filter(x=>x.w.size).length;
   const basic=`<table><tr>${L("اسم المدرسة:")}${V(s.school)}${L("المرحلة:")}${V(s.stage)}${L("الرقم الوزاري:")}${V(s.ministry)}${L("تاريخ التقرير:")}${V(today)}</tr><tr>${L("مدير المدرسة:")}${V(s.principal)}${L("مشرف الدعم:")}${V(s.supervisor)}${L("الفترة المشمولة:")}<td colspan="3">${first&&last?esc((first.prep?"الأسبوع التمهيدي":"الأسبوع "+first.w)+" إلى الأسبوع "+last.w+(first.x&&first.x.h[0]?" ("+first.x.h[0]+" – "+(last.x.h[1]||"")+" هـ)":"")):"—"}</td></tr></table>`;
-  const kpi=[[nW,nW>2&&nW<=10?"أسابيع موثقة":"أسبوعاً موثقاً"],[D.total,"عنصراً منفذاً"],[`${covD.length}/${DOMAINS.length}`,"مجالات مغطاة"],[covS?`${covS}/${D.stds.length}`:"—","معايير تميز مغطاة"]].concat(D.fu?[[`${D.fu.done+D.fu.run}/${D.fu.n}`,"مبادرة منفذة أو جارية"]]:[]);
+  const kpi=[[nW,nW>2&&nW<=10?"أسابيع دراسية":"أسبوعاً دراسياً"],[D.total,"عنصراً منفذاً"],[`${covD.length}/${DOMAINS.length}`,"مجالات مغطاة"],[covS?`${covS}/${D.stds.length}`:"—","معايير تميز مغطاة"]].concat(D.fu?[[`${D.fu.done+D.fu.run}/${D.fu.n}`,"مبادرة منفذة أو جارية"]]:[]);
   const kp=`<div class="kp">${kpi.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
   const topD=covD.slice().sort((a,b)=>D.dom[b].el.size-D.dom[a].el.size), topEl=DOMAINS.map(d=>D.top(D.dom[d].el,1)[0]).filter(Boolean);
   const summ=`<div style="border-inline-start:5px solid ${C};background:#f3f9ec;border-radius:6px;padding:8px 12px;font-size:15px;line-height:1.85;font-weight:700">نفّذت المدرسة خلال ${esc(name)} خطة التحسين في مجالات الممارسات الإشرافية عبر ${finWW(nW)}، شملت ${D.total} عنصراً منفذاً في ${covD.length===5?"المجالات الخمسة":covD.length+" مجالات"}${covS?`، وغطّت ${covS} من معايير إطار التقويم والتميز المدرسي`:""}. وكان المجال الأكثر حضوراً «${esc(topD[0]||"—")}»، ومن أبرز ما نُفّذ: ${topEl.slice(0,4).map(o=>"«"+esc(o.t.slice(0,70))+"»").join("، ")}. واختُتم الفصل بحزمة إجراءات للاستعداد لاختباراته النهائية شملت الانضباط، وتفعيل منصة مدرستي والرصد الحضوري، واستكمال المناهج ورصد أعمال السنة، وتشكيل لجان الاختبارات وتوزيع مهامها.</div>`;
@@ -5773,7 +5780,7 @@ function finPages(t){ const D=finData(t), s=ST, nW=D.W.filter(w=>!w.prep).length
   return [p1].concat(pDom,pW,[pEx],opt,[pEnd]);
 }
 /* ---------- الإضافات الاختيارية: قياس الأثر · نماذج الشواهد · المقارنة بالفصل الأول · ملخص صفحة واحدة ---------- */
-const FIN_OPT=Object.assign({imp:1,ev:1,cmp:1,mode:"full"},LS.get("ipf2.finOpt",{}));
+const FIN_OPT=Object.assign({imp:1,ev:1,cmp:1,fill:1,mode:"full"},LS.get("ipf2.finOpt",{}));
 const finOptSave=()=>LS.set("ipf2.finOpt",FIN_OPT);
 function finImp(){ try{ if(!SCHOOL.items.length) return null; const A=fuAll(), I=fuInd(A), rows=A.map(p=>({p,k:fuKpi(p.it,A)})).filter(x=>x.k.post!==null); let ext=[]; try{ ext=fuExt().filter(x=>x.d>=0); }catch(e){} return (rows.length||ext.length||I.exe!==null)?{I,rows,ext}:null; }catch(e){ return null; } }
 function finEv(t){ const out=[], seen=new Set(); CAL[t].items.filter(x=>!x.brk).forEach(x=>{ const k=t+"-"+x.w; ((DB[k]&&DB[k].ev)||[]).forEach(e=>{ if(e&&e.id&&!seen.has(e.id)){ seen.add(e.id); out.push(Object.assign({w:x.w},e)); } }); });
@@ -5786,10 +5793,10 @@ function finImpPage(head,X){ const I=X.I, res=k=>k.res===true?'<span class="st-o
 function finEvPage(head,E){ return `${head("نماذج من شواهد التنفيذ")}<h4>نماذج من شواهد التنفيذ خلال الفصل (${E.pick.length} من ${E.all} شاهداً مصوراً):</h4><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${E.pick.map(e=>`<figure style="margin:0;border:1px solid #cfd8c4;border-radius:8px;overflow:hidden;background:#fafcf7"><img data-evi="${esc(e.id)}" alt="" style="width:100%;height:190px;object-fit:cover;display:block;background:#eef1ea"><figcaption style="padding:5px 8px;font-size:12.5px;font-weight:700;line-height:1.5">${esc(fuShort(e.cap||e.el||"",80))}<br><span style="color:#3f7d17;font-size:11.5px">${esc(e.d||"")} · الأسبوع ${e.w}</span></figcaption></figure>`).join("")}</div>`; }
 function finCmpPage(head,A,B){ const row=(n,a,b,u)=>{ const d=b-a; return `<tr><td class="d" style="text-align:right">${n}</td><td>${a}${u||""}</td><td><b>${b}${u||""}</b></td><td>${d>0?`<span class="st-ok">▲ ${d}${u||""}</span>`:d<0?`<span style="color:#6b7280">${d}${u||""}</span>`:"="}</td></tr>`; };
   const cv=D=>DOMAINS.filter(d=>D.dom[d].wk.size).length, cs=D=>D.stds.filter(x=>x.w.size).length, nw=D=>D.W.filter(w=>!w.prep).length;
-  return `${head("مقارنة بالفصل الدراسي الأول")}<h4>التطور مقارنةً بالفصل الدراسي الأول:</h4><table><tr><th>المؤشر</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>التغيّر</th></tr>${row("الأسابيع الموثقة",nw(A),nw(B))}${row("العناصر المنفذة",A.total,B.total)}${row("المجالات المغطاة",cv(A),cv(B))}${row("معايير التميز المغطاة",cs(A),cs(B))}${DOMAINS.map(d=>row("عناصر مجال "+d,A.dom[d].el.size,B.dom[d].el.size)).join("")}</table>`; }
+  return `${head("مقارنة بالفصل الدراسي الأول")}<h4>التطور مقارنةً بالفصل الدراسي الأول:</h4><table><tr><th>المؤشر</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>التغيّر</th></tr>${row("الأسابيع الدراسية",nw(A),nw(B))}${row("العناصر المنفذة",A.total,B.total)}${row("المجالات المغطاة",cv(A),cv(B))}${row("معايير التميز المغطاة",cs(A),cs(B))}${DOMAINS.map(d=>row("عناصر مجال "+d,A.dom[d].el.size,B.dom[d].el.size)).join("")}</table>`; }
 function finSumPage(t){ const D=finData(t), s=ST, name=CAL[t].name, nW=D.W.filter(w=>!w.prep).length, covD=DOMAINS.filter(d=>D.dom[d].wk.size), covS=D.stds.filter(x=>x.w.size).length, X=FIN_OPT.imp?finImp():null;
   const head=`<div class="hd">${LOGO?`<img src="${LOGO.url}" alt="">`:""}<div class="ttl">ملخص التقرير الختامي لتنفيذ خطة التحسين — ${esc(name)} 1448هـ<div style="font-size:14px;font-weight:700;color:#3f7d17;margin-top:2px">${esc(s.school)} · ${esc(s.stage)} · الرقم الوزاري ${esc(s.ministry)}</div></div></div>`;
-  const kpi=[[nW,nW>2&&nW<=10?"أسابيع موثقة":"أسبوعاً موثقاً"],[D.total,"عنصراً منفذاً"],[`${covD.length}/${DOMAINS.length}`,"مجالات مغطاة"],[covS?`${covS}/${D.stds.length}`:"—","معايير تميز مغطاة"]];
+  const kpi=[[nW,nW>2&&nW<=10?"أسابيع دراسية":"أسبوعاً دراسياً"],[D.total,"عنصراً منفذاً"],[`${covD.length}/${DOMAINS.length}`,"مجالات مغطاة"],[covS?`${covS}/${D.stds.length}`:"—","معايير تميز مغطاة"]];
   if(X&&X.I.exe!==null) kpi.push([X.I.exe+"%","تقدم التنفيذ"]); if(X&&X.I.meas) kpi.push([`${X.I.ach}/${X.I.meas}`,"مستهدفات تحققت"]);
   const top=DOMAINS.map(d=>({d,o:D.top(D.dom[d].el,1)[0]})).filter(x=>x.o);
   const ex=D.exam.map(x=>x.t.split(/[:،]/)[0]);
@@ -5801,10 +5808,10 @@ function finSumPage(t){ const D=finData(t), s=ST, name=CAL[t].name, nW=D.W.filte
     <div class="foot"><div>مدير المدرسة: ${esc(s.principal)}<br>التوقيع: ................................</div><div>مشرف الدعم: ${esc(s.supervisor)}<br>التوقيع: ................................</div><div style="align-self:center">ختم المدرسة</div></div>`; }
 async function finHydrate(root){ const ims=[...root.querySelectorAll("img[data-evi]")]; for(const im of ims){ try{ const u=await evURL(im.dataset.evi); if(u){ im.src=u; try{ await im.decode(); }catch(e){} } }catch(e){} } }
 function finOptBar(){ const el=$("#finOpts"); if(!el) return; const X=finImp(), E=finEv(FIN_T), c=(k,lab,sub,dis)=>`<label class="fin-o${FIN_OPT[k]&&!dis?" on":""}${dis?" dis":""}"><input type="checkbox" data-fo="${k}"${FIN_OPT[k]&&!dis?" checked":""}${dis?" disabled":""}><span><b>${lab}</b><small>${sub}</small></span></label>`;
-  el.innerHTML=`<div class="fin-m"><button type="button" data-fm="full" class="${FIN_OPT.mode!=="sum"?"on":""}">📘 التقرير الكامل</button><button type="button" data-fm="sum" class="${FIN_OPT.mode==="sum"?"on":""}">📄 ملخص صفحة واحدة</button></div>
-    <div class="fin-os">${c("imp","🎯 نتائج قياس الأثر",X?`${X.rows.length} مؤشراً مقيساً`:"لا توجد قياسات بعد",!X)}${FIN_OPT.mode==="sum"?"":c("ev","📷 نماذج من الشواهد",E.all?`${E.all} شاهداً مصوراً`:"لا صور شواهد لهذا الفصل",!E.all)}${FIN_T===2&&FIN_OPT.mode!=="sum"?c("cmp","📊 مقارنة بالفصل الأول","التطور خلال العام",!finData(1).W.length):""}</div>`; }
+  const DM=finData(FIN_T), mw=DM.miss; el.innerHTML=`<div class="fin-m"><button type="button" data-fm="full" class="${FIN_OPT.mode!=="sum"?"on":""}">📘 التقرير الكامل</button><button type="button" data-fm="sum" class="${FIN_OPT.mode==="sum"?"on":""}">📄 ملخص صفحة واحدة</button></div>
+    <div class="fin-os">${mw.length?c("fill","🧩 إكمال الأسابيع غير المعبأة",`${mw.length===1?"الأسبوع":"الأسابيع"} ${mw.join("، ")} — من التقويم الخاص وخطة المدرسة`,false):""}${c("imp","🎯 نتائج قياس الأثر",X?`${X.rows.length} مؤشراً مقيساً`:"لا توجد قياسات بعد",!X)}${FIN_OPT.mode==="sum"?"":c("ev","📷 نماذج من الشواهد",E.all?`${E.all} شاهداً مصوراً`:"لا صور شواهد لهذا الفصل",!E.all)}${FIN_T===2&&FIN_OPT.mode!=="sum"?c("cmp","📊 مقارنة بالفصل الأول","التطور خلال العام",!finData(1).W.length):""}</div>`; }
 
-function finDraw(){ $$("#finTabs button").forEach(b=>b.classList.toggle("on",+b.dataset.ft===FIN_T)); const D=finData(FIN_T); const fw=n=>n===1?"استمارة واحدة محفوظة":n===2?"استمارتان محفوظتان":n<=10?n+" استمارات محفوظة":n+" استمارة محفوظة"; $("#finNote").textContent=D.W.length?`المصدر: ${fw(D.W.filter(w=>w.src==="db").length)}${D.W.some(w=>w.src==="lib")?` + ${D.W.filter(w=>w.src==="lib").length} من «مكتبتي»`:""}${D.ex&&D.ex.com?" + بيانات الاختبارات":""}`:"لا توجد استمارات لهذا الفصل بعد";
+function finDraw(){ $$("#finTabs button").forEach(b=>b.classList.toggle("on",+b.dataset.ft===FIN_T)); const D=finData(FIN_T); const fw=n=>n===1?"استمارة واحدة محفوظة":n===2?"استمارتان محفوظتان":n<=10?n+" استمارات محفوظة":n+" استمارة محفوظة"; $("#finNote").textContent=D.W.length?`المصدر: ${fw(D.W.filter(w=>w.src==="db").length)}${D.W.some(w=>w.src==="lib")?` + ${D.W.filter(w=>w.src==="lib").length} من «مكتبتي»`:""}${D.W.some(w=>w.src==="plan")?` + ${D.W.filter(w=>w.src==="plan").length} مكمّلة من الخطة — راجعها`:""}${D.ex&&D.ex.com?" + بيانات الاختبارات":""}`:"لا توجد استمارات لهذا الفصل بعد";
   ["#finPdfB","#finWordB","#finPrintB"].forEach(id=>{ const x=$(id); if(x) x.disabled=!D.W.length; });
   finOptBar(); $("#finWrap").innerHTML=D.W.length?finOut(FIN_T).map(h=>`<div class="sheet rep">${h}</div>`).join(""):`<p style="text-align:center;padding:30px;font-weight:700">لا توجد استمارات محفوظة لهذا الفصل — احفظ استمارات الأسابيع أو ارفعها في «مكتبتي» ثم أعد فتح التقرير.</p>`;
   const wr=$("#finWrap"), sc=Math.min(1,(wr.clientWidth-24)/1056); $$("#finWrap .sheet").forEach(x=>{ x.style.transform=sc<1?`scale(${sc})`:""; x.style.marginBottom=sc<1?`${-(x.offsetHeight*(1-sc))+12}px`:"12px"; x.style.marginInlineEnd=sc<1?`${-(1056*(1-sc))}px`:""; }); }
