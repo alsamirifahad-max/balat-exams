@@ -166,7 +166,7 @@ function portDomCard(d, di) {
 const PF_IC = t => /pdf/.test(t) ? '📕' : /word|document/.test(t) ? '📘' : /sheet|excel|csv/.test(t) ? '📗' : /presentation|powerpoint/.test(t) ? '📙' : /image/.test(t) ? '🖼️' : '📄';
 const pfDropHtml = () => `<label class="pf-drop" data-pa="drop"><input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip,image/*" data-pa="upload" data-dom="auto" data-prog="-2" hidden><span class="pf-dz-i">🪄</span><b>ارفع كل الملفات دفعة واحدة — أو اسحبها وأفلتها هنا</b><small>يقرأ النظام اسم كل ملف ومحتواه ويضعه تلقائياً في مجاله وبرنامجه (PDF · Word · Excel · صور · حزمة ZIP)</small></label>`;
 function portFilesHtml() {
-  const P = PO(), upl = pfDropHtml();
+  const P = PO(), upl = (typeof kzOn === 'function' && kzOn()) ? '<p class="hint">📥 لرفع شواهد جديدة استخدم شريط «ارفع الشواهد هنا» أعلى الخزانة.</p>' : pfDropHtml();
   if (!P.files.length) return upl + ((P.trash || []).length ? `<div class="acts wrap"><button type="button" class="btn sm ghost" data-pa="trashOpen">🗑 سلة المحذوفات (${P.trash.length})</button></div>` : '');
   const opts = (f) => `<select class="in sm" data-pa="fMove" data-id="${f.id}"><option value="gen"${f.dom === 'gen' ? ' selected' : ''}>📁 ملفات عامة</option>${P.doms.map(d => `<optgroup label="${esc(d.ic + ' ' + d.t)}"><option value="${d.id}|-1"${f.dom === d.id && f.prog < 0 ? ' selected' : ''}>${esc(d.t)} — عام</option>${d.pr.map((p, pi) => p.t ? `<option value="${d.id}|${pi}"${f.dom === d.id && f.prog === pi ? ' selected' : ''}>${esc(p.t)}</option>` : '').join('')}</optgroup>`).join('')}</select>`;
   const groups = ['gen', ...P.doms.map(d => d.id)].filter(g => P.files.some(f => f.dom === g));
