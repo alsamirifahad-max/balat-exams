@@ -105,9 +105,10 @@ function portKzCard() {
   return `<div class="kz${ev ? ' kzev' : ''}${ed ? ' kzedm' : ''}">
     ${tab === 'cab' ? nx : ''}
     ${tab === 'cab' && !ev && (PF_EVM_DOUBT || []).length ? `<div class="kznx wn"><span><b>🗂 ${(n3 => n3 === 1 ? 'ملف سابق واحد مكانه محل شك' : n3 === 2 ? 'ملفان سابقان مكانهما محل شك' : n3 + ' ملفات سابقة أماكنها محل شك')((PF_EVM_DOUBT || []).length)}</b><small>فحصتُ كل الملفات الموجودة؛ هذه وحدها تحتاج تأكيدك</small></span><button type="button" class="btn pri" data-kz="audit">🗂 مراجعة الملفات السابقة</button></div>` : ''}
+    ${ev ? '' : `<label class="pf-drop kzdrop" data-pa="drop"><input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip,image/*" data-pa="upload" data-dom="auto" data-prog="-2" hidden><span class="pf-dz-i">📥</span><b>ارفع الشواهد أو اسحبها هنا</b><small>دفعة واحدة · تُصنَّف تلقائياً في مجالاتها</small></label>`}
     <div class="kztabs"><button type="button" class="${tab === 'cab' ? 'on' : ''}" data-kz="tab" data-t="cab">🗄 الخزانة</button><button type="button" class="${tab === 'hub' ? 'on' : ''}" data-kz="tab" data-t="hub">🎯 المتابعة</button><button type="button" class="${tab === 'out' ? 'on' : ''}" data-kz="tab" data-t="out">🖨 المخرجات</button><button type="button" class="kzgear${KZ.set ? ' on' : ''}" data-kz="set" title="الإعدادات والأدوات">⚙️</button></div>
     ${setP}
-    ${tab === 'hub' && !ev ? khHub() : tab === 'out' ? outs : `${banner}${ev ? '' : pfDropHtml()}${kpi}
+    ${tab === 'hub' && !ev ? khHub() : tab === 'out' ? outs : `${banner}${kpi}
     <div class="kzt"><input class="in" type="search" id="kzQ" placeholder="🔎 ابحث: اسم شاهد، مسؤول، مؤشر، ملف…">${views}</div>
     ${ev ? '<p class="kzh">👁 هكذا يراها المقيّم: المميز ⭐ فقط (أو الأقوى إن لم تميّز)، بلا حالات ولا نواقص. <button type="button" class="lnk" data-kz="ev">رجوع للعرض الكامل</button></p>' : `<div class="kzfl">${KZ_F.filter(z => ['all', 'nw', 'star', 'week'].includes(z[0]) || KZ.f === z[0]).map(([f, t]) => `<button type="button" class="chip${KZ.f === f ? ' on' : ''}" data-kz="flt" data-f="${f}">${t}</button>`).join('')}</div>`}
     <div class="kzb">${body}</div>`}</div>`;
