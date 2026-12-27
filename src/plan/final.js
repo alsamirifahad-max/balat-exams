@@ -148,6 +148,49 @@ async function finPdf(print,asBlob){ busy(print?"جارٍ تجهيز الطبا�
     host.innerHTML=""; if(print) pdf.autoPrint(); busy(null); const blob=pdf.output("blob"); if(asBlob) return blob;
     const ok=await saveFile(`${FIN_OPT.mode==="sum"?"ملخص التقرير الختامي":"التقرير الختامي"} - تنفيذ خطة التحسين - ${CAL[FIN_T].name}${print?" (طباعة)":""}.pdf`,blob); if(ok&&print) toast("افتح الملف وستظهر نافذة الطباعة تلقائياً 🖨️",4500);
   }catch(e){ busy(null); $("#pdfHost").innerHTML=""; toast("تعذر تجهيز التقرير — أعد المحاولة",3500); } }
+/* ---------- Word حقيقي (.docx) يفتح على الآيفون وأي جهاز: تحويل صفحات التقرير إلى جداول وفقرات Word ---------- */
+async function finDocx(){ busy("جارٍ تجهيز ملف Word…"); const host=$("#pdfHost");
+  try{ const D=await LIBX.load("docx"), GREEN="54A021", LIGHT="E9F6D0", FONT={ascii:"Arial",hAnsi:"Arial",cs:"Sakkal Majalla",eastAsia:"Arial"}, W=15100;
+    const B={style:D.BorderStyle.SINGLE,size:6,color:"7F7F7F"}, borders={top:B,bottom:B,left:B,right:B}, NB={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"}, nob={top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB};
+    const run=(t,o={})=>new D.TextRun({text:t,rightToLeft:true,font:FONT,size:o.size||21,sizeComplexScript:o.size||21,bold:o.bold!==false,boldComplexScript:o.bold!==false,color:o.color||"000000"});
+    const P=(t,o={})=>{ const L=String(t||"").split("\n"), k=[]; L.forEach((l,i)=>{ if(i) k.push(new D.TextRun({break:1})); k.push(run(l,o)); }); return new D.Paragraph({bidirectional:true,alignment:o.align||D.AlignmentType.RIGHT,spacing:{before:o.before||0,after:o.after||0,line:o.line||240},shading:o.fill?{type:D.ShadingType.CLEAR,color:"auto",fill:o.fill}:undefined,children:k}); };
+    const txt=el=>String(el.innerText||el.textContent||"").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n{2,}/g,"\n").trim();
+    const isList=el=>el.children.length&&[...el.children].every(c=>c.children.length===2&&c.children[0].tagName==="SPAN"&&c.children[0].textContent.trim().length<=2);
+    const listP=(el,o={})=>[...el.children].map(c=>P(c.children[0].textContent.trim()+" "+txt(c.children[1]),Object.assign({size:19,after:30},o)));
+    const cellKids=(c,o)=>{ const L=[...c.querySelectorAll("div")].find(isList); if(L) return listP(L,{size:o.size||18,align:D.AlignmentType.RIGHT}); const t=txt(c); return [P(t||" ",o)]; };
+    async function imgRun(im,w,h){ try{ const r=await fetch(im.src), b=new Uint8Array(await r.arrayBuffer()); return new D.ImageRun({type:"jpg",data:b,transformation:{width:w,height:h}}); }catch(e){ return null; } }
+    const table=tb=>{ const rows=[...tb.rows]; let nc=0; rows.forEach(r=>{ let n=0; [...r.cells].forEach(c=>n+=c.colSpan||1); nc=Math.max(nc,n); });
+      const first=rows.find(r=>[...r.cells].reduce((a,c)=>a+(c.colSpan||1),0)===nc)||rows[0], pc=[...first.cells].map(c=>{ const m=String(c.getAttribute("style")||"").match(/width:\s*([\d.]+)%/); return m?+m[1]:0; });
+      const full=rows.filter(r=>r.cells.length===nc), len=Array.from({length:nc},(_,i)=>Math.max(3,...full.map(r=>Math.min(70,txt(r.cells[i]).length))));
+      const known=pc.reduce((a,b)=>a+b,0), freeLen=len.reduce((a,v,i)=>a+(pc[i]?0:v),0)||1, cw=[]; [...first.cells].forEach((c,i)=>{ const p=pc[i]||(first.cells.length===nc?Math.max(5,(100-known)*len[i]/freeLen):100/nc); for(let j=0;j<(c.colSpan||1);j++) cw.push(p/(c.colSpan||1)); });
+      while(cw.length<nc) cw.push(100/nc); const tot=cw.reduce((a,b)=>a+b,0), dx=cw.map(p=>Math.round(p/tot*W));
+      let ci; return new D.Table({visuallyRightToLeft:true,width:{size:W,type:D.WidthType.DXA},columnWidths:dx,rows:rows.map(r=>{ ci=0; return new D.TableRow({cantSplit:true,tableHeader:r.cells[0]&&r.cells[0].tagName==="TH",children:[...r.cells].map(c=>{ const th=c.tagName==="TH", lb=c.classList.contains("lb")||c.classList.contains("d"), sp=c.colSpan||1, w=dx.slice(ci,ci+sp).reduce((a,b)=>a+b,0); ci+=sp;
+        const o={size:th?20:18,color:th?"FFFFFF":"000000",align:th||lb||/center/.test(c.getAttribute("style")||"")||!/right/.test(c.getAttribute("style")||"")&&txt(c).length<40?D.AlignmentType.CENTER:D.AlignmentType.RIGHT};
+        return new D.TableCell({children:cellKids(c,o),columnSpan:sp>1?sp:undefined,rowSpan:c.rowSpan>1?c.rowSpan:undefined,width:{size:w,type:D.WidthType.DXA},borders,verticalAlign:D.VerticalAlign.CENTER,shading:th?{type:D.ShadingType.CLEAR,color:"auto",fill:GREEN}:lb?{type:D.ShadingType.CLEAR,color:"auto",fill:LIGHT}:undefined,margins:{top:30,bottom:30,left:70,right:70}}); })}); })}); };
+    const boxes=(cells,o={})=>{ const n=cells.length, w=Math.round(W/n); return new D.Table({visuallyRightToLeft:true,width:{size:W,type:D.WidthType.DXA},columnWidths:cells.map(()=>w),rows:[new D.TableRow({children:cells.map(k=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},borders:o.nob?nob:borders,verticalAlign:D.VerticalAlign.CENTER,margins:{top:40,bottom:40,left:60,right:60},children:k}))})]}); };
+    async function conv(root,out){ for(const el of [...root.children]){ const tag=el.tagName, st=String(el.getAttribute("style")||"");
+        if(el.classList.contains("hd")){ const t=el.querySelector(".ttl"), sub=t&&t.querySelector("div"), main=t?txt(t).replace(sub?txt(sub):"","").trim():""; const lg=logoBytes(); const tp=[P(main,{size:28,align:D.AlignmentType.CENTER,after:20})].concat(sub?[P(txt(sub),{size:22,color:"3F7D17",align:D.AlignmentType.CENTER})]:[]);
+          out.push(lg?boxes([[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({type:lg.type,data:lg.data,transformation:{width:lg.w,height:lg.h}})]})],tp],{nob:1}):boxes([tp],{nob:1})); continue; }
+        if(tag==="H4"||tag==="H3"){ out.push(P(txt(el),{size:24,color:"2F5F12",before:140,after:60})); continue; }
+        if(tag==="TABLE"){ out.push(table(el)); out.push(P("",{after:40})); continue; }
+        if(el.classList.contains("kp")){ out.push(boxes([...el.children].map(c=>{ const b=c.querySelector("b"), sp=c.querySelector("span"); return [P(b?txt(b):"",{size:30,color:"3F7D17",align:D.AlignmentType.CENTER}),P(sp?txt(sp):"",{size:18,align:D.AlignmentType.CENTER})]; }))); out.push(P("",{after:40})); continue; }
+        if(el.classList.contains("foot")){ out.push(P("",{after:200})); out.push(boxes([...el.children].map(c=>[P(txt(c),{size:22,line:300})]),{nob:1})); continue; }
+        if(isList(el)){ out.push(...listP(el)); continue; }
+        if(/display:\s*grid/.test(st)){ const kids=[...el.children]; if(kids.some(k=>k.tagName==="FIGURE")){ const cells=[]; for(const f of kids){ const im=f.querySelector("img"), r=im&&im.src?await imgRun(im,210,140):null; cells.push([r?new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[r]}):P(" "),P(txt(f.querySelector("figcaption")||f),{size:17,align:D.AlignmentType.CENTER})]); } for(let i=0;i<cells.length;i+=3) out.push(boxes(cells.slice(i,i+3))); continue; }
+          const cols=[]; for(const k of kids){ const tmp=[]; await conv(k,tmp); cols.push(tmp.length?tmp:[P(" ")]); } out.push(boxes(cols,{nob:1})); continue; }
+        if(tag==="P"){ out.push(P(txt(el),{size:20,after:60})); continue; }
+        if(/border-inline-start|background/.test(st)&&!el.children.length){ out.push(P(txt(el),{size:21,fill:"F3F9EC",line:320,after:80})); continue; }
+        if(el.children.length){ await conv(el,out); continue; }
+        const t=txt(el); if(t) out.push(P(t,{size:20,after:40})); } }
+    const pages=finOut(FIN_T), sections=[];
+    for(const pg of pages){ host.innerHTML=`<div class="sheet rep">${pg}</div>`; await finHydrate(host); const kids=[]; await conv(host.firstElementChild,kids);
+      sections.push({properties:{page:{size:{width:11906,height:16838,orientation:D.PageOrientation.LANDSCAPE},margin:{top:500,bottom:450,left:700,right:700}}},children:kids}); }
+    host.innerHTML=""; const doc=new D.Document({creator:"مُنشئ استمارة تنفيذ خطة التحسين",styles:{default:{document:{run:{font:FONT,rightToLeft:true}}}},sections});
+    const blob=await D.Packer.toBlob(doc); busy(null);
+    const ok=await saveFile(`${FIN_OPT.mode==="sum"?"ملخص التقرير الختامي":"التقرير الختامي"} - تنفيذ خطة التحسين - ${CAL[FIN_T].name}.docx`,blob); if(ok) toast("تم تنزيل ملف Word ✓");
+    return blob;
+  }catch(e){ busy(null); host.innerHTML=""; console.error(e); toast("تعذر تجهيز ملف Word — تحقق من الاتصال وأعد المحاولة",3500); } }
+
 async function finWord(){ const css="table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1px solid #7f7f7f;padding:3pt 4pt;text-align:center;font-size:11pt;font-weight:bold;vertical-align:top}th{background:#54A021;color:#fff}td.lb,td.d{background:#e9f6d0}.ttl{text-align:center;font-size:16pt;font-weight:bold;margin:4pt 0 8pt}h4{font-size:13pt;margin:8pt 0 3pt}ul{font-size:11.5pt;font-weight:bold}.st-ok{color:#2f7d17}.kp div{display:inline-block;width:18%;border:1px solid #7f7f7f;text-align:center;margin:2pt}.kp b{display:block;font-size:16pt;color:#3f7d17}.foot div{display:inline-block;width:32%;font-weight:bold}.bar{display:none}";
   const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ar" dir="rtl"><head><meta charset="utf-8"><style>@page{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1cm}${css}body{font-family:'Sakkal Majalla','Traditional Arabic',Tahoma;direction:rtl}.pb{page-break-before:always}</style></head><body>${finOut(FIN_T).map((h,i)=>`<div class="${i?"pb":""}">${h}</div>`).join("").replace(/<table(?![^>]*border=)/g,'<table border="1" cellspacing="0" cellpadding="4"')}</body></html>`;
   const ok=await saveFile(`التقرير الختامي - تنفيذ خطة التحسين - ${CAL[FIN_T].name}.doc`,new Blob(["\ufeff"+html],{type:"application/msword"})); if(ok) toast("تم تنزيل ملف Word ✓"); }
@@ -163,7 +206,7 @@ async function finWord(){ const css="table{border-collapse:collapse;width:100%;m
   $("#finOpts").addEventListener("click",e=>{ const m=e.target.closest("[data-fm]"); if(m){ FIN_OPT.mode=m.dataset.fm; finOptSave(); finDraw(); } });
   $("#finOpts").addEventListener("change",e=>{ const x=e.target.closest("[data-fo]"); if(x){ FIN_OPT[x.dataset.fo]=x.checked?1:0; finOptSave(); finDraw(); } });
   document.head.insertAdjacentHTML("beforeend",`<style>.fin-opts{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}.fin-m{display:flex;gap:6px;flex-wrap:wrap}.fin-m button{border:1.5px solid #cfd8c4;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;cursor:pointer}.fin-m button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.fin-os{display:flex;gap:8px;flex-wrap:wrap}.fin-o{display:flex;gap:8px;align-items:flex-start;border:1.5px solid #cfd8c4;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;min-width:180px}.fin-o.on{border-color:#54A021;background:#f3f9ec}.fin-o.dis{opacity:.55;cursor:default}.fin-o input{width:18px;height:18px;margin-top:2px}.fin-o b{display:block;font-size:14px}.fin-o small{color:#5b6652;font-size:12px}</style>`);
-  $("#finPdfB").onclick=()=>finPdf(false); $("#finPrintB").onclick=()=>finPdf(true); $("#finWordB").onclick=finWord;
+  $("#finPdfB").onclick=()=>finPdf(false); $("#finPrintB").onclick=()=>finPdf(true); $("#finWordB").onclick=()=>finDocx();
   $("#ovFin").addEventListener("click",e=>{ if(e.target.closest("[data-close]")||e.target.id==="ovFin") hide("#ovFin"); });
   addEventListener("resize",()=>{ if($("#ovFin").classList.contains("on")) finDraw(); }); })();
-window.IPF_FIN={impPage:finImpPage,opt:FIN_OPT,evput:(id,b)=>evPut(id,{b,up:1}),data:finData,pages:finPages,pdf:finPdf,set:t=>{FIN_T=t;},hd:finHD,ord:finOrd,weekOf:finWeekOf,db:()=>DB,lib:()=>LIB};
+window.IPF_FIN={docx:finDocx,impPage:finImpPage,opt:FIN_OPT,evput:(id,b)=>evPut(id,{b,up:1}),data:finData,pages:finPages,pdf:finPdf,set:t=>{FIN_T=t;},hd:finHD,ord:finOrd,weekOf:finWeekOf,db:()=>DB,lib:()=>LIB};
