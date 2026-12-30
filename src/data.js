@@ -103,6 +103,13 @@ const DEFAULT_STATE = {
 /* ===== تعليم الكبار (المسائي): نفس الأقسام، ببيانات افتراضية من ملفات المدرسة — كلها قابلة للتعديل =====
    لا تُحفظ هنا أسماء أو جوالات أو سجلات مدنية: تُرفع من صفحة «الملفات الأساسية» داخل قسم تعليم الكبار */
 let ADULT_DEF_C = null;
+/* توزيع الطلاب على اللجان المعتمد في المجمع: [رقم الصف في النظام، العدد] بترتيب اللجان
+   (الصفوف: 1–3 ثانوي، 4–6 متوسط، 7–9 ابتدائي) — الابتدائي أولاً ثم المتوسط ثم الثانوي */
+const ADULT_COM_V = 2, ADULT_COM = [[7, 9], [8, 13], [9, 5], [4, 27], [5, 25], [6, 26], [1, 49], [2, 57], [3, 58]];
+function adultComAppr(old) { old = old || []; const same = old.length === ADULT_COM.length; return ADULT_COM.map(([g, n], i) => { const o = same ? old[i] || {} : {}; /* مقر كل لجنة: الصف الدراسي نفسه (فصل ذلك الصف) — يُحفظ أي مقر عدّله المستخدم */
+    const gl = typeof GLONG !== 'undefined' && GLONG[g] ? GLONG[g] : 'الصف ' + g;
+    return { no: i + 1, fl: o.fl && o.fl !== 'الدور الأول' ? o.fl : 'الصف الدراسي', rm: o.rm && o.rm !== 'المبنى' ? o.rm : gl, cap: n, c: Object.assign(G9(0), { [g]: n }) }; }); }
+function adultTotAppr() { const t = G9(0); ADULT_COM.forEach(([g, n]) => { t[g] += n; }); return t; }
 /* مجمع التعليم المستمر: كل المراحل في ملف واحد — الصفوف 1–3 ثانوي، 4–6 متوسط، 7–9 ابتدائي */
 function adultDef() { const b = adultBase(); return b; }
 function G9(v) { const o = {}; for (let g = 1; g <= 9; g++) o[g] = v; return o; }
@@ -128,8 +135,9 @@ function adultBase() { if (ADULT_DEF_C) return ADULT_DEF_C; ADULT_DEF_C = (() =>
     { h: [1448, 1, 8], txt: '', p: [{ n: 'الأولى', t: P1, s: { 1: 'أحياء', 2: 'مقدمة الأعمال', 3: 'تخطيط الحملات التسويقية' } }] },
     { h: [1448, 1, 9], txt: '', p: [{ n: 'الأولى', t: P1, s: { 1: 'انجليزي', 2: 'انجليزي', 3: 'انجليزي' } }] }
   ];
-  /* اللجان (من ملف توزيع الأسئلة): ثلاث لجان في الدور الأول */
-  d.com = [[5, 8, 10], [4, 9, 10], [4, 9, 10]].map((c, i) => ({ no: i + 1, fl: 'الدور الأول', rm: 'المبنى', cap: c[0] + c[1] + c[2], c: Object.assign(G9(0), { 1: c[0], 2: c[1], 3: c[2] }) }));
+  /* اللجان: التوزيع المعتمد من المجمع للفصل الأول 1448 — لجنة مستقلة لكل صف */
+  d.com = adultComAppr();
+  d.s.manualTot = adultTotAppr();
   d.days.forEach(day => day.p.forEach(p => { p.s = Object.assign(G9(''), p.s); }));
   d.teachers = []; d.st = []; d.ta = []; d.students = []; d.obs = {}; d.obsN = {};
   d.special = [];

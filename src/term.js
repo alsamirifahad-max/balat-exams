@@ -453,13 +453,13 @@ function comCountCtl() {
 function obsNamesPages(o) {
   const out = [];
   sesOpt(o || {}).forEach(se => {
-    const rows = []; comsOrdered().forEach(c => { const l = obsList(`${se.key}_${c.no}`).filter(Boolean); const n = Math.max(1, l.length); for (let i = 0; i < n; i++) rows.push({ c, n: l[i] || '' }); });
+    const rows = []; comsFor(se.per, comsOrdered()).forEach(c => { const l = obsList(`${se.key}_${c.no}`).filter(Boolean); const n = Math.max(1, l.length); for (let i = 0; i < n; i++) rows.push({ c, n: l[i] || '' }); });
     const res = obsList(`${se.key}_R`).filter(Boolean);
     const plc = c => bldOf(c), freq = {}; S.com.forEach(c => { const k = plc(c); freq[k] = (freq[k] || 0) + 1; });
     const main = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
     const lab = c => { const p = plc(c), red = /صال|مسرح|مكتب|مصل|معمل|قاع/.test(p); return { v: `<span style="white-space:nowrap;${red ? 'color:#c0392b;' : ''}">( ${c.no} ) ${esc(p)}</span>`, fs: '8.5pt' }; };
     const n = rows.length, nr = Math.max(res.length, resNeed());
-    const R = Math.max(26, Math.ceil((n + 1 + nr) / 2)), leftObs = Math.max(n - R, Math.min(10, R - 1 - nr));
+    const R = Math.max(IS_ADULT ? 16 : 26, Math.ceil((n + 1 + nr) / 2)), leftObs = Math.max(n - R, Math.min(10, R - 1 - nr));
     const HG = '#d9ead3', hd = t => ({ v: `<b>${t}</b>`, bg: HG });
     const head = [hd('م'), hd('اسم المعلم'), hd('اللجنة'), hd('التوقيع'), hd('م'), hd('اسم المعلم'), hd('اللجنة'), hd('التوقيع')];
     const nm = t => `<b style="white-space:nowrap">${esc(triName(t))}</b>`;
@@ -545,7 +545,8 @@ function boardHtml(di) {
   const sk = `${di}_${BOARD_PI}`, att = attOf(sk), canEdit = !exReadOnly();
   const res = obsList(`${sk}_R`).filter(Boolean);
   let tot = 0, here = 0, emptyC = 0;
-  const cards = comsOrdered().map(c => {
+  const CB = comsFor(day.p[BOARD_PI], comsOrdered());
+  const cards = CB.map(c => {
     const key = `${sk}_${c.no}`, L = obsList(key), n = Math.max(L.length, obsNeed(c.no)); let ok = 0, cnt = 0;
     const people = Array.from({ length: n }, (_, i) => { const nm = L[i]; if (!nm) { emptyC++; return canEdit ? `<button type="button" class="bob bfill" data-tact="bFill" data-k="${key}" data-i="${i}">＋ من الاحتياط</button>` : '<div class="bob bfill">— لا يوجد ملاحظ —</div>'; }
       cnt++; tot++; const a = att[`${c.no}_${i}`]; if (a && a.n === nm) { ok++; here++; }
@@ -555,7 +556,7 @@ function boardHtml(di) {
     if (BOARD_F === 'todo' && st === 'ok') return ''; if (BOARD_F === 'empty' && st !== 'none' && !people.some(x => x.includes('bfill'))) return '';
     return `<article class="bcard ${st}"><header><b>${c.no}</b><span>${esc(bldOf(c))}</span><small>${comSum(c)} طالب</small><i class="bst"></i></header>${people.join('')}</article>`;
   }).join('');
-  const cnt = { all: S.com.length }; { let t = 0, e = 0; comsOrdered().forEach(c => { const L = obsList(`${sk}_${c.no}`), nm = L.filter(Boolean).length, ok = L.filter((x, i) => x && (att[`${c.no}_${i}`] || {}).n === x).length; if (nm < obsNeed(c.no)) e++; if (!nm || ok < nm) t++; }); cnt.todo = t; cnt.empty = e; }
+  const cnt = { all: CB.length }; { let t = 0, e = 0; CB.forEach(c => { const L = obsList(`${sk}_${c.no}`), nm = L.filter(Boolean).length, ok = L.filter((x, i) => x && (att[`${c.no}_${i}`] || {}).n === x).length; if (nm < obsNeed(c.no)) e++; if (!nm || ok < nm) t++; }); cnt.todo = t; cnt.empty = e; }
   const fl = `<div class="bflt" role="group" aria-label="عرض اللجان">${[['all', 'كل اللجان'], ['todo', 'لم يكتمل حضورها'], ['empty', 'بلا ملاحظ']].map(([k, t]) => `<button type="button" class="${BOARD_F === k ? 'on' : ''}" data-tact="bF" data-v="${k}">${t} <b>${cnt[k]}</b></button>`).join('')}</div>`;
   const pct = tot ? Math.round(100 * here / tot) : 0;
   return `<section class="card board"><div class="bhead"><div><h2>لوحة الملاحظين — ${dayName(day)} ${dateShort(day)}</h2><p class="hint">المس اسم الملاحظ عند حضوره فيصبح أخضر. ↺ يستبدل الغائب بأول اسم في الاحتياط. التحديث يظهر على أجهزة الجميع.</p></div>

@@ -105,6 +105,11 @@ function adultMigrate() {
     (o.days || []).forEach((d, di) => { const D0 = S.days[di]; if (!D0) return; (d.p || []).forEach((p, pi) => { const P = D0.p[pi]; if (!P) return; [1, 2, 3].forEach(g => { const v = (p.s || {})[g]; if (v && !P.s[mv(g)]) P.s[mv(g)] = v; }); }); });
     try { localStorage.removeItem(k); } catch (e) { } });
   try { localStorage.removeItem(BASE_KEY + '-adult-shared'); localStorage.removeItem(BASE_KEY + '-adult-stage'); } catch (e) { }
+  /* تطبيق توزيع اللجان المعتمد مرة واحدة (يُحفظ مكان كل لجنة إن كان مُعدّلاً) — بعدها تبقى اللجان قابلة للتعديل يدوياً */
+  const apprSame = S.com.length === ADULT_COM.length && ADULT_COM.every(([g, n], i) => +S.com[i].c[g] === n && comSum(S.com[i]) === n);
+  if ((+S.s.comAppr || 0) < ADULT_COM_V && apprSame) { S.com = adultComAppr(S.com); S.s.comAppr = ADULT_COM_V; }
+  if ((+S.s.comAppr || 0) < ADULT_COM_V) { S.com = adultComAppr(S.com); S.s.manualTot = Object.assign(S.s.manualTot || {}, adultTotAppr()); S.s.comAppr = ADULT_COM_V; S.distributed = false; (S.students || []).forEach(x => { x.com = null; x.seat = null; });
+    setTimeout(() => { try { let m = ''; if (S.students.length) { const r = distributeStudents(); m = r.ok ? ' ووُزّع الطلاب بأسمائهم' : ' — أعداد كشف الطلاب تختلف عن المعتمد، راجعها في تبويب اللجان'; } save(true); toast('✓ طُبّق توزيع اللجان المعتمد: ' + ADULT_COM.length + ' لجان، لكل صف لجنته' + m); } catch (e) { } }, 700); }
 }
 function save(now) {
   window.__thumbs = {};
@@ -443,18 +448,33 @@ function scheduleTable(o = {}) {
   GG.forEach(g => head1.push({ v: `${GNAME[g]}${S.s.gsub[g] ? `<br><span style="font-size:8pt;color:#1f3864">${esc(S.s.gsub[g])}</span>` : ''}`, bg: GCOL[g], b: true }));
   const head2 = GG.map(g => H('المادة', { fs: '9pt' }));
   const rows = [head1, head2];
+  /* only: أيام وفترات صفوف الجدول فقط (جدول باب لجنة الصف الواحد في المجمع) */
+  const has = p => GG.some(g => ((p.s || {})[g] || '').trim()), anyD = !o.only || S.days.some(d => d.p.some(has));
+  if (!anyD) { rows.push([{ v: `<b style="color:#c00000">لم يُدخل جدول اختبارات ${GG.map(g => esc(GNAME[g])).join(' و')} في الإعدادات بعد</b>`, cs: 2 + GG.length, h: '60px' }]); return T(rows, { cls: 'sched' }); }
+  const nP = o.only ? S.days.reduce((a, d) => a + d.p.filter(has).length, 0) : 0, tall = o.only && nP <= 6, fsz = tall ? '16pt' : o.big ? '13pt' : '11pt';
   S.days.forEach(d => {
-    d.p.forEach((p, pi) => {
+    const PP = o.only ? d.p.filter(has) : d.p;
+    PP.forEach((p, pi) => {
       const r = [];
-      if (pi === 0) r.push({ v: `<b>${dayName(d)}</b><br><span style="color:#c00000;font-weight:bold">${dateTxt(d)}</span>`, rs: d.p.length, bg: LCOL });
+      if (pi === 0) r.push({ v: `<b>${dayName(d)}</b><br><span style="color:#c00000;font-weight:bold">${dateTxt(d)}</span>`, rs: PP.length, bg: LCOL });
       r.push({ v: `<b>${esc(p.n)}</b><br><span style="font-size:9pt">${esc(p.t)}</span>`, bg: '#f7f9fc' });
-      GG.forEach(g => { const s = (p.s[g] || '').trim(); r.push(s ? Gc(g, `<b style="font-size:${o.big ? '13pt' : '11pt'}">${esc(s)}</b>`) : { v: '', bg: EMPTY }); });
+      GG.forEach(g => { const s = (p.s[g] || '').trim(); r.push(s ? Gc(g, `<b style="font-size:${fsz}">${esc(s)}</b>`, tall ? { h: '62px' } : {}) : { v: '', bg: EMPTY }); });
       rows.push(r);
     });
   });
   return T(rows, { cls: 'sched' });
 }
+/* المجمع: لجنة لكل صف — أعمدة/صفوف الصف الفعلي فقط، مع مدى أرقام الجلوس */
+function comG(c) { return G.filter(g => (+(c.c || {})[g] || 0) > 0); }
+function comSingle() { return IS_ADULT && S.com.length > 0 && S.com.some(c => comSum(c) > 0) && S.com.every(c => comG(c).length <= 1); }
+/* المجمع: اللجان التي فيها اختبار في هذه الفترة فقط (لجنة الصف الذي لا يختبر لا تحتاج ملاحظاً ولا تظهر في كشوف الفترة) */
+function comHasExam(c, per) { return !IS_ADULT || !per || G.some(g => ((per.s || {})[g] || '').trim() && (+c.c[g] || 0) > 0); }
+function comsFor(per, L) { L = L || S.com; if (!IS_ADULT || !per) return L; const f = L.filter(c => comHasExam(c, per)); return f.length ? f : L; }
+function comSchOpt(c) { const gs = IS_ADULT ? comG(c) : []; return gs.length ? { gs, big: gs.length <= 4, only: true } : {}; }
+function seatRange(c, g) { const n = +c.c[g] || 0; if (!n) return ''; const st = S.students.filter(x => x.com === c.no && x.g === g && x.seat).map(x => +x.seat); if (st.length) return Math.min(...st) + ' – ' + Math.max(...st);
+  let a = +S.s.seatStart[g] || g * 1000 + 1; for (const k of S.com) { if (k === c) break; a += +k.c[g] || 0; } return a + ' – ' + (a + n - 1); }
 function countsMini(c) {
+  if (IS_ADULT && comG(c).length) { const rows = [[H('الصف'), H('العدد')]]; comG(c).forEach(g => rows.push([Gc(g, `<b>${GNAME[g]}</b>`), Gc(g, `<b>${+c.c[g]}</b>`)])); if (comG(c).length > 1) rows.push([L('مجموع الطلاب'), L(comSum(c))]); return T(rows, { cls: 'mini' }); }
   const rows = [[H('الصف'), H('العدد')]];
   GA().forEach(g => rows.push([Gc(g, `<b>${GSHORT[g]}</b>`), Gc(g, `<b>${+c.c[g] || 0}</b>`)]));
   rows.push([L('مجموع الطلاب'), L(comSum(c))]);
@@ -2271,7 +2291,8 @@ function vCommittees() {
       <small class="cmh">💡 لجان الفائض تُعرف تلقائياً من مقرها (الصالة الرياضية…)، ويمكنك تحديدها بنفسك من عمود «فائض». تُطبَّق الإعدادات فوراً ويُعاد التوزيع وأرقام الجلوس تلقائياً.</small>
     </div>
     <div class="acts wrap">
-      <button class="btn sm pri" data-act="autoCounts" type="button">توزيع الأعداد تلقائياً${comMax() ? ` (حد ${comMax()} والزائد للفائض)` : ' حسب سعة كل لجنة'}</button>
+      ${IS_ADULT ? `<button class="btn sm pri" data-act="apprCom" type="button" title="لجنة مستقلة لكل صف بالأعداد المعتمدة من المجمع">📌 التوزيع المعتمد: لجنة لكل صف (${ADULT_COM.reduce((a, x) => a + x[1], 0)} طالباً)</button>` : ''}
+      <button class="btn sm${IS_ADULT ? '' : ' pri'}" data-act="autoCounts" type="button">توزيع الأعداد تلقائياً${comMax() ? ` (حد ${comMax()} والزائد للفائض)` : ' حسب سعة كل لجنة'}</button>
       <button class="btn sm" data-act="distribute" type="button"${S.students.length ? '' : ' disabled'}>توزيع الطلاب بالأسماء وإعطاء أرقام الجلوس</button>
       <label class="inl">ترتيب الطلاب داخل الصف:
         <select class="in" data-k="s.stuSort" id="f_stuSort"><option value="section"${S.s.stuSort === 'section' ? ' selected' : ''}>حسب الشعبة ثم الاسم</option><option value="name"${S.s.stuSort === 'name' ? ' selected' : ''}>حسب الاسم أبجدياً</option></select></label>
@@ -2773,7 +2794,7 @@ function vStaff() {
   if (se) {
     const busy = new Set(sessionSubjects(se).flatMap(x => teachersOfSubject(x.sub, x.g).concat(teacherOf(x.sub, x.g))).filter(Boolean).map(normName)); if (typeof exSet === 'function') exSet(se.key).forEach(n => busy.add(n));
     const cnt = {}; S.com.map(c => c.no).concat(['R']).forEach(no => obsList(`${se.key}_${no}`).forEach(n => { if (n) cnt[normName(n)] = (cnt[normName(n)] || 0) + 1; }));
-    obsHtml = `<div class="tw"><table class="et obs"><tr><th>اللجنة</th><th>المقر</th><th>الطلاب</th><th title="عدد الملاحظين المطلوب">العدد المطلوب</th><th>الملاحظون</th></tr>${S.com.map(c => {
+    obsHtml = `<div class="tw"><table class="et obs"><tr><th>اللجنة</th><th>المقر</th><th>الطلاب</th><th title="عدد الملاحظين المطلوب">العدد المطلوب</th><th>الملاحظون</th></tr>${comsFor(se.per).map(c => {
       const key = `${se.key}_${c.no}`, list = obsList(key);
       const ci = S.com.indexOf(c);
       return `<tr><td><b>${c.no}</b></td><td class="tnames">${obsPlaceCell(c, ci)}</td><td>${obsStuCell(c, ci)}</td>
@@ -2925,9 +2946,9 @@ function autoObservers() {
   let rot = 0;
   ses.forEach(se => {
     const busy = new Set(sessionSubjects(se).flatMap(x => teachersOfSubject(x.sub, x.g).concat(teacherOf(x.sub, x.g))).filter(Boolean).map(normName)); if (typeof exSet === 'function') exSet(se.key).forEach(n => busy.add(n));
-    const used = new Set();
+    const used = new Set(), act = comsFor(se.per);
     S.com.forEach(c => {
-      const list = [];
+      const list = []; if (!act.includes(c)) { S.obs[`${se.key}_${c.no}`] = []; return; }
       for (let k = 0; k < obsNeed(c.no); k++) {
         const cand = S.teachers.filter(t => !used.has(t) && !busy.has(normName(t)));
         const pool = cand.length ? cand : S.teachers.filter(t => !used.has(t));
@@ -3003,8 +3024,8 @@ const FORMS = [
     title(`جدول الاختبارات العام ${P.t} – الفصل الدراسي ${esc(S.s.sem)} ${esc(S.s.yearTxt)} – الدور ${esc(S.s.round)}`) + scheduleTable({ big: P.gs.length <= 4, gs: P.gs }) + sp(8) +
     `<div class="insbox"><p class="ih">تعليمات مهمة للاختبار</p><ul class="ins">${instrLines().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` + sp(10) +
     `<table class="sg" dir="rtl" border="0" width="100%"><tr><td style="text-align:center;width:33%"><div class="sbox"><b>وكيل الشؤون التعليمية</b><br><br>${esc(S.s.eduDep)}</div></td><td style="text-align:center;width:34%"><b>ختم المدرسة</b><div class="stamp"></div></td><td style="text-align:center;width:33%"><div class="sbox"><b>مدير المدرسة</b><br><br>${esc(S.s.principal)}</div></td></tr></table>`) },
-  { id: 'comSchedule', grp: 'الجداول', t: 'جدول اللجنة (يُعلّق على باب كل لجنة)', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c) + sp(8) + scheduleTable()) },
-  { id: 'qFile', grp: 'الجداول', t: 'ملف توزيع الأسئلة ونماذج الإجابة على اللجان', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c, true) + sp(8) + scheduleTable()) },
+  { id: 'comSchedule', grp: 'الجداول', t: 'جدول اللجنة (يُعلّق على باب كل لجنة)', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c) + sp(8) + scheduleTable(comSchOpt(c))) },
+  { id: 'qFile', grp: 'الجداول', t: 'ملف توزيع الأسئلة ونماذج الإجابة على اللجان', land: 1, opts: ['com'], build: o => comOpt(o).map(c => comHead(c, true) + sp(8) + scheduleTable(comSchOpt(c))) },
   // ===== اللجان
   { id: 'comCounts', grp: 'اللجان', t: 'أعداد الطلاب في اللجان', build: () => [title('أعداد الطلاب في اللجان', yearLine()) + comCountsTable()] },
   { id: 'comPlaces', grp: 'اللجان', t: 'مقرات لجان الاختبارات', build: () => [title('مقرات لجان الاختبارات', yearLine()) + comPlacesTable()] },
@@ -3134,7 +3155,11 @@ function vgPages(o, kind, p) {
     L0.forEach((i, k) => rows.push([...(k ? [] : [{ v: n, rs: L0.length }, { v: `<b>${esc(x.n)}</b>${stuSeat(x, M) ? `<br><small style="color:#555">رقم الجلوس ${stuSeat(x, M)}</small>` : ''}`, rs: L0.length, al: 'right' }, Gc(x.g, GSHORT[x.g], { rs: L0.length })]), { v: `<b>${esc(i.sub)}</b>`, al: 'right' }, vgWhen(i.se), esc(i.se.per.n || ''), ...GC.blank(x)])); used += L0.length; });
   flush(); return pages;
 }
-OPT.cols = o => `<label class="inl">عدد المسارات في الكروكي <input class="in fo" type="number" min="2" max="10" data-o="cols" id="fo_cols" value="${o.cols || 6}" style="width:4.5rem"></label>`;
+OPT.cols = o => IS_ADULT ? `<label class="inl">أعمدة الكروكي <select class="in fo" data-o="cols" id="fo_cols"><option value=""${!o.cols ? ' selected' : ''}>حسب إعداد كل لجنة</option>${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${+o.cols === n ? ' selected' : ''}>${STK_CN[n]} لكل اللجان</option>`).join('')}</select></label>`
+  : `<label class="inl">عدد المسارات في الكروكي <input class="in fo" type="number" min="2" max="10" data-o="cols" id="fo_cols" value="${o.cols || 6}" style="width:4.5rem"></label>`;
+const STK_CN = { 1: 'عمود واحد', 2: 'عمودان', 3: '3 أعمدة', 4: '4 أعمدة', 5: '5 أعمدة', 6: '6 أعمدة' };
+/* المجمع: عدد أعمدة الكروكي لكل لجنة (اختيارك) ← وإلا الإعداد العام ← وإلا 3 */
+function stkCols(c, o) { const K = S.s.stk || {}; if (IS_ADULT) return Math.max(1, Math.min(10, +(o || {}).cols || +((K.cn || {})[c.no]) || +K.cols || 3)); return Math.max(2, Math.min(10, +(o || {}).cols || +K.cols || 6)); }
 OPT.door = o => `<label class="inl">موقع باب الفصل <select class="in fo" data-o="door" id="fo_door"><option value="right"${o.door !== 'left' ? ' selected' : ''}>يمين القاعة</option><option value="left"${o.door === 'left' ? ' selected' : ''}>يسار القاعة</option></select></label>`;
 OPT.day = o => `<label class="inl">اليوم <select class="in fo" data-o="ses" id="fo_day"><option value="all">جميع الأيام</option>${S.days.map((d, i) => `<option value="${i}_0"${o.ses === i + '_0' ? ' selected' : ''}>${dayName(d)} ${dateShort(d)}</option>`).join('')}</select></label>`;
 OPT.gs = o => { const g = S.s.gs || {}; return `<label class="ck"><input type="checkbox" data-k="s.gs.include" ${g.include ? 'checked' : ''}> إرفاق بيان توزيع الدرجات</label><label class="inl">موضعه <select class="in" data-k="s.gs.place" id="fo_gsp"><option value="page"${g.place !== 'inside' ? ' selected' : ''}>صفحة مستقلة</option><option value="inside"${g.place === 'inside' ? ' selected' : ''}>داخل الخطاب</option></select></label><label class="inl">المصدر <select class="in" data-k="s.gs.src" id="fo_gss"><option value="builtin"${g.src !== 'file' ? ' selected' : ''}>البيان المعتمد</option><option value="file"${g.src === 'file' ? ' selected' : ''}${g.file ? '' : ' disabled'}>الملف المرفوع</option></select></label>`; };
@@ -3154,6 +3179,9 @@ function comHead(c, qfile) {
 /* عنوان عمود الصف في الجداول المطبوعة: سطران مختصران في المجمع (أول / متوسط) حتى تتسع الصفحة لصفوف المراحل كلها */
 function gColLbl(g) { return IS_ADULT ? `${GS_[gNo(g)]}<br><span style="font-size:7.5pt;font-weight:600">${EDU_STAGES[gStage(g)].a}</span>` : GSHORT[g]; }
 function comCountsTable() {
+  if (comSingle()) { const own = S.com.every(c => { const g = comG(c)[0]; return !g || (c.fl === 'الصف الدراسي' && c.rm === GLONG[g]); }), rows = [[H('رقم اللجنة', { w: '14%' }), H('الصف'), H('عدد الطلاب', { w: '16%' }), H('مقر اللجنة', { w: '28%' })]];
+    S.com.forEach((c, i) => { const g = comG(c)[0]; rows.push([{ v: `<b>${c.no}</b>` }, g ? Gc(g, `<b>${GNAME[g]}</b>`) : { v: '—' }, { v: `<b>${comSum(c)}</b>` }, ...(own ? (i ? [] : [L('<b>في الصف الدراسي<br>لكل صف</b>', { rs: S.com.length })]) : [{ v: esc(comPlace(c)) }])]); });
+    rows.push([L('المجموع', { cs: 2 }), L(comTotals().all), L('')]); return T(rows, { cls: 'dense' }); }
   const rows = IS_ADULT ? [[H('الدور', { rs: 2 }), H('رقم اللجنة', { rs: 2 }), H('المقر', { rs: 2 }), H('عدد الطلاب حسب الصف', { cs: GA().length }), H('المجموع', { rs: 2 })], GA().map(g => Gc(g, `<b>${gColLbl(g)}</b>`, { fs: '8.5pt' }))]
     : [[H('الدور', { rs: 2 }), H('رقم اللجنة', { rs: 2 }), H('المقر', { rs: 2 }), ...GA().map(g => Gc(g, `<b>${GSHORT[g] + ' ث'}</b>`)), H('المجموع بحسب اللجنة', { rs: 2 })], GA().map(g => Gc(g, 'عدد الطلاب', { fs: '8pt' }))];
   const grp = groupRuns(S.com, c => c.fl);
@@ -3177,16 +3205,16 @@ function stkManual(c) { const v = ((S.s.stk || {}).man || {})[c.no]; if (!v) ret
 const STK_ORD_A = [['789456123', 'ابتدائي ← متوسط ← ثانوي'], ['123456789', 'ثانوي ← متوسط ← ابتدائي'], ['456789123', 'متوسط ← ابتدائي ← ثانوي'], ['456123789', 'متوسط ← ثانوي ← ابتدائي']];
 const STK_ORD = [['123', 'أول ← ثاني ← ثالث'], ['132', 'أول ← ثالث ← ثاني'], ['213', 'ثاني ← أول ← ثالث'], ['231', 'ثاني ← ثالث ← أول'], ['312', 'ثالث ← أول ← ثاني'], ['321', 'ثالث ← ثاني ← أول']];
 function stkPanel() {
-  const K = S.s.stk || {}, man = K.man || {}, N = +K.cols || 6;
-  const rows = S.com.map(c => { const v = man[c.no] || '', a = stkManual(c), sum = a ? a.reduce((x, y) => x + y, 0) : 0, tot = comSum(c), bad = a && (sum !== tot || a.length !== N);
-    return `<tr><td><b>${c.no}</b></td><td>${esc(c.rm || '')}</td><td>${tot}</td><td><input class="in" data-k="s.stk.man.${c.no}" value="${esc(v)}" placeholder="تلقائي" inputmode="numeric" style="min-width:8rem"></td><td>${a ? (bad ? `<span class="warnt">${sum} من ${tot}${a.length !== N ? ` · ${a.length} مسارات` : ''}</span>` : '<span class="okt">✓</span>') : ''}</td></tr>`; }).join('');
+  const K = S.s.stk || {}, man = K.man || {}, N = +K.cols || (IS_ADULT ? 3 : 6), cn = K.cn || {};
+  const rows = S.com.map(c => { const v = man[c.no] || '', a = stkManual(c), sum = a ? a.reduce((x, y) => x + y, 0) : 0, tot = comSum(c), Nc = IS_ADULT ? stkCols(c) : N, bad = a && (sum !== tot || a.length !== Nc);
+    return `<tr><td><b>${c.no}</b></td><td>${esc(c.rm || '')}</td><td>${tot}</td>${IS_ADULT ? `<td><select class="in" data-k="s.stk.cn.${c.no}" aria-label="أعمدة كروكي اللجنة ${c.no}"><option value=""${!cn[c.no] ? ' selected' : ''}>افتراضي (${N})</option>${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${+cn[c.no] === n ? ' selected' : ''}>${STK_CN[n]}</option>`).join('')}</select></td>` : ''}<td><input class="in" data-k="s.stk.man.${c.no}" value="${esc(v)}" placeholder="تلقائي" inputmode="numeric" style="min-width:8rem"></td><td>${a ? (bad ? `<span class="warnt">${sum} من ${tot}${a.length !== Nc ? ` · ${a.length} ${IS_ADULT ? 'أعمدة' : 'مسارات'}` : ''}</span>` : '<span class="okt">✓</span>') : ''}</td></tr>`; }).join('');
   return `<div class="stkp"><div class="stf">
-    <label><span>عدد المسارات</span><input class="in" type="number" min="2" max="10" data-k="s.stk.cols" data-num="1" value="${N}"></label>
+    <label><span>${IS_ADULT ? 'أعمدة الكروكي (العام)' : 'عدد المسارات'}</span><input class="in" type="number" min="${IS_ADULT ? 1 : 2}" max="10" data-k="s.stk.cols" data-num="1" value="${N}"></label>
     <label class="w2"><span>ترتيب الصفوف من المسار الأول</span><select class="in" data-k="s.stk.gord">${(IS_ADULT ? STK_ORD_A : STK_ORD).map(([v, t]) => `<option value="${v}"${(IS_ADULT ? (String(K.gord || '').length === 9 ? K.gord : G.join('')) : (K.gord || '123')) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     <label><span>باب الفصل</span><select class="in" data-k="s.stk.door"><option value="right"${K.door !== 'left' ? ' selected' : ''}>يمين</option><option value="left"${K.door === 'left' ? ' selected' : ''}>يسار</option></select></label></div>
     <p class="hint">التوزيع التلقائي يجعل المسار الأول الأقل عدداً، والزيادة في المسارات الأخيرة.</p>
-    <details class="fold"><summary>✎ تقسيم يدوي لكل لجنة (اختياري)</summary><p class="hint">اكتب عدد الطلاب في كل مسار بالترتيب مفصولة بفاصلة، مثل: 5،5،6،5،6،6 — اترك الخانة فارغة للتوزيع التلقائي.</p>
-    <div class="tw"><table class="et"><tr><th>اللجنة</th><th>المقر</th><th>العدد</th><th>أعداد المسارات</th><th></th></tr>${rows}</table></div>
+    <details class="fold"><summary>✎ ${IS_ADULT ? 'أعمدة الكروكي والتقسيم لكل لجنة' : 'تقسيم يدوي لكل لجنة (اختياري)'}</summary><p class="hint">اكتب عدد الطلاب في كل مسار بالترتيب مفصولة بفاصلة، مثل: 5،5،6،5،6،6 — اترك الخانة فارغة للتوزيع التلقائي.</p>
+    <div class="tw"><table class="et"><tr><th>اللجنة</th><th>المقر</th><th>العدد</th>${IS_ADULT ? '<th>أعمدة الكروكي</th>' : ''}<th>${IS_ADULT ? 'توزيع يدوي على الأعمدة' : 'أعداد المسارات'}</th><th></th></tr>${rows}</table></div>
     ${Object.keys(man).some(k => man[k]) ? '<div class="acts"><button type="button" class="btn sm ghost" data-act="stkReset">إلغاء التقسيم اليدوي للكل</button></div>' : ''}</details></div>`;
 }
 function stickerPage(c, o) {
@@ -3194,7 +3222,7 @@ function stickerPage(c, o) {
   const gord = String(IS_ADULT && String(K.gord || '').length !== 9 ? G.join('') : (K.gord || G.join(''))).split('').map(Number).filter(g => G.includes(g)); G.forEach(g => { if (!gord.includes(g)) gord.push(g); });
   const order = gord.filter(g => (+c.c[g] || 0) > 0); const pat = order.length ? order : gord.slice(0, 3);
   /* كل صف موجود في اللجنة له مسار واحد على الأقل (مهم في المجمع متعدد المراحل) */
-  const N = Math.max(2, Math.min(10, Math.max(+o.cols || +K.cols || 6, order.length)));
+  const N = Math.max(IS_ADULT ? 1 : 2, Math.min(10, Math.max(stkCols(c, o), order.length)));
   const laneG = Array.from({ length: N }, (_, i) => pat[i % pat.length]);
   const lanesOf = {}; laneG.forEach((g, i) => (lanesOf[g] = lanesOf[g] || []).push(i));
   const counts = new Array(N).fill(0), seats = new Array(N).fill('');
@@ -3232,12 +3260,16 @@ function stickerPage(c, o) {
     const g = laneG[li];
     if (k > 0) { r2.push(Object.assign(gap(), { rs: 3, w: gapW + '%' })); }
     r2.push(Gc(g, `<b style="font-size:${fz}pt">${IS_ADULT ? GS_[gNo(g)] + '<br>' + EDU_STAGES[gStage(g)].a : GSHORT[g]}</b>`, { w: laneW + '%', h: '60px' }));
-    r3.push(Gc(g, `<b style="font-size:${fz}pt">مسار<br>${li + 1}</b>${seats[li] ? `<br><span style="font-size:${fs2}pt">أرقام الجلوس<br>${String(seats[li]).replace(' – ', ' –<br>')}</span>` : ''}`, { h: '230px' }));
+    r3.push(Gc(g, `<b style="font-size:${fz}pt">${IS_ADULT ? 'عمود' : 'مسار'}<br>${li + 1}</b>${seats[li] ? `<br><span style="font-size:${fs2}pt">أرقام الجلوس<br>${String(seats[li]).replace(' – ', ' –<br>')}</span>` : ''}`, { h: '230px' }));
     r4.push({ v: `<b style="font-size:${fc}pt">العدد: ${counts[li]}</b>`, h: '34px' });
   });
   r3.cls = 'gr';
-  const rows = doorLeft ? [[...head, door], [...r2, arrow], r3, r4] : [[door, ...head], [arrow, ...r2], r3, r4];
-  return center(cnt, cg.length > 4 ? 100 : 56) + sp(28) + center(ttl, 64) + sp(22) + T(rows, { cls: 'kroki grow' }) + sp(10) +
+  let rows, pre = '';
+  if (N < 3 || (IS_ADULT && N <= 4)) { /* أعمدة قليلة: رأس الكروكي في جدول مستقل حتى تتسع خاناته */
+    const hw = [13, 11, 32, 13, 31]; pre = T([head.map((x, i) => Object.assign({}, x, { cs: 1, w: hw[i] + '%' }))]); const ar = Object.assign({}, arrow, { rs: 2 });
+    rows = doorLeft ? [[...r2, door], [...r3, ar], r4] : [[door, ...r2], [ar, ...r3], r4]; r3.cls = 'gr'; }
+  else rows = doorLeft ? [[...head, door], [...r2, arrow], r3, r4] : [[door, ...head], [arrow, ...r2], r3, r4];
+  return center(cnt, cg.length > 4 ? 100 : 56) + sp(28) + center(ttl, 64) + sp(22) + pre + T(rows, { cls: 'kroki grow' }) + sp(10) +
     `<p class="ds">مقدمة القاعة (السبورة) في الأعلى — جميع أماكن الطلاب ثابتة طوال فترة الاختبارات حسب أرقام الجلوس</p>`;
 }
 function callSheetPages(c) {
@@ -3258,10 +3290,13 @@ function deliverPages(size) {
   return out;
 }
 function dailyTable(se) {
+  if (comSingle()) { const sub = g => (se.per.s[g] || '').trim(); let tot = 0; const rows = [[H('رقم اللجنة', { w: '10%' }), H('المقر', { w: '16%' }), H('الصف', { w: '18%' }), H('المادة', { w: '18%' }), H('عدد الطلاب', { w: '10%' }), H('توقيع الملاحظ')]];
+    comsFor(se.per).forEach(c => { const g = comG(c)[0], n = g && sub(g) ? comN(c, g, se) : 0; tot += n; rows.push([{ v: `<b>${c.no}</b>` }, { v: esc(comPlace(c)), fs: '9.5pt' }, g ? Gc(g, `<b>${GNAME[g]}</b>`) : { v: '—' }, { v: g && sub(g) ? `<b>${esc(sub(g))}</b>` : '–' }, { v: `<b>${n}</b>` }, '']); });
+    rows.push([L('المجموع', { cs: 4 }), L(tot), L('')]); return T(rows, { cls: 'dense' }); }
   const GG = IS_ADULT ? (G.filter(g => (se.per.s[g] || '').trim()).length ? G.filter(g => (se.per.s[g] || '').trim()) : GA()) : G; const sub = g => (se.per.s[g] || '').trim();
   const rows = [[H('رقم اللجنة', { rs: 2, w: '11%' }), H('المقر', { rs: 2, w: '17%' }), H('عدد الطلاب', { cs: GG.length }), H('العدد الكلي', { rs: 2, w: '12%' }), H('توقيع الملاحظ', { rs: 2, w: '26%' })], GG.map(g => Gc(g, `<b>${gColLbl(g)}</b>`, IS_ADULT ? { fs: '8.5pt' } : {}))];
   const t = {}; G.forEach(g => t[g] = 0);
-  S.com.forEach(c => {
+  comsFor(se.per).forEach(c => {
     const n = GG.map(g => sub(g) ? comN(c, g, se) : 0); GG.forEach((g, i) => t[g] += n[i]);
     rows.push([{ v: `<b>${c.no}</b>` }, { v: esc(comPlace(c)), fs: '9.5pt' }, ...GG.map((g, i) => Gc(g, sub(g) ? n[i] : '–')), { v: `<b>${n.reduce((a, b) => a + b, 0)}</b>` }, '']);
   });
@@ -3272,7 +3307,7 @@ function obsTablePages(o) {
   const out = [];
   sesOpt(o || {}).forEach(se => {
     const rows = [];
-    (typeof comsOrdered === 'function' ? comsOrdered() : S.com).forEach(c => { const l = obsList(`${se.key}_${c.no}`).filter(Boolean); const n = Math.max(1, l.length); for (let i = 0; i < n; i++) rows.push({ c, name: l[i] || '', first: i === 0, n }); });
+    comsFor(se.per, typeof comsOrdered === 'function' ? comsOrdered() : S.com).forEach(c => { const l = obsList(`${se.key}_${c.no}`).filter(Boolean); const n = Math.max(1, l.length); for (let i = 0; i < n; i++) rows.push({ c, name: l[i] || '', first: i === 0, n }); });
     const per = fitPer(rows.length, 32);
     for (let k = 0; k < rows.length; k += per) {
       const part = rows.slice(k, k + per);
@@ -4955,6 +4990,7 @@ document.addEventListener('click', async e => {
     case 'genDates': { const st = $('#genStart').value; if (!st) return toast('اختر تاريخ أول يوم', true); const skip = $('#genSkip').checked; let cur = st; if (skip) cur = nextWorkDay(dateToIso(new Date(isoToDate(st).getTime() - 86400000)), true); S.days.forEach((d, k) => { if (k > 0) cur = nextWorkDay(cur, skip); d.g = cur; d.h = toHijri(cur); }); toast('تم ترقيم التواريخ'); return re(); }
     case 'addCom': { const n = S.com.length ? Math.max(...S.com.map(c => +c.no || 0)) + 1 : 1; const l = S.com[S.com.length - 1]; S.com.push({ no: n, fl: l ? l.fl : '', rm: '', cap: l ? l.cap : 30, c: G9o(0) }); return re(); }
     case 'delCom': if (await confirmBox('حذف اللجنة رقم ' + S.com[i].no + '؟' + (comLockTot() && comSum(S.com[i]) ? `\nطلابها (${comSum(S.com[i])}) ينتقلون تلقائياً إلى اللجان الأخرى.` : ''))) { S.com.splice(i, 1); let mv = []; if (comLockTot()) mv = comFix(); const wasDist = S.distributed; S.distributed = false; if (wasDist && comLockTot()) distributeStudents(); re(); if (mv.length) toast('🔒 المجموع ثابت: ' + comFixMsg(mv)); } return;
+    case 'apprCom': { S.com = adultComAppr(S.com); S.s.manualTot = Object.assign(S.s.manualTot || {}, adultTotAppr()); S.s.comAppr = ADULT_COM_V; S.distributed = false; S.students.forEach(x => { x.com = null; x.seat = null; }); let m = ''; if (S.students.length) { const r = distributeStudents(); m = r.ok ? ' ووُزّع الطلاب بأسمائهم' : ' — ' + r.msg; } save(true); toast('✓ أُعيد التوزيع المعتمد: لجنة لكل صف' + m, !!(m && m.startsWith(' —'))); return re(); }
     case 'autoCounts': autoCounts(); toast('تم توزيع الأعداد على اللجان حسب السعة'); return re();
     case 'distribute': { const r = distributeStudents(); if (!r.ok) toast(r.msg, true); else toast('تم توزيع الطلاب وإعطاء أرقام الجلوس'); return render(); }
     case 'pick': $('#file_' + b.dataset.slot).click(); return;
