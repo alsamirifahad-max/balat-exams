@@ -1811,7 +1811,8 @@ details summary{color:var(--pri)}
 .hytop{font:inherit;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,214,120,.55);background:linear-gradient(135deg,rgba(255,214,120,.22),rgba(255,255,255,.08));color:#fff;cursor:pointer;font-weight:800;font-size:.86rem;white-space:nowrap;box-shadow:0 0 0 0 rgba(255,214,120,.5);flex:none}
 .hytop span{font-size:1.05rem;line-height:1}.hytop:hover{background:linear-gradient(135deg,rgba(255,214,120,.34),rgba(255,255,255,.12))}
 @media(max-width:560px){.hytop{padding:6px 9px;font-size:.78rem;gap:4px}}
-html.hyon,html.hyon body{overflow:hidden}html.hyon .pvmodal{z-index:9100}html.hyon .pdfprog{z-index:9200}html.hyon .toast{z-index:9300}html.hyon #confModal{z-index:9250}
+.pf-out>.btn{order:2}.pf-out>.btn.pri,.pf-out>.btn[data-pa="show"]{order:0}.pf-out>.btn.pf-wq{order:1;flex:1 1 100%;font-weight:800}
+.pfws{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}.pfws[hidden]{display:none}.pfws-b{background:var(--surface);color:var(--ink);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);text-align:center;box-shadow:0 -10px 30px rgba(0,0,0,.25);max-height:92vh;overflow:auto}@media(min-width:700px){.pfws{align-items:center}.pfws-b{border-radius:24px}}.pfws-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.pfws-h b{font-size:1.05rem}.pfws-h button{font:inherit;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.pfws-q{display:inline-block;padding:12px;background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}.pfws-q svg{display:block;width:210px;height:210px}.pfws-u{font-size:.74rem;color:var(--muted);word-break:break-all;margin:10px 0 2px}.pfws-t{display:block;color:var(--muted);font-size:.72rem;margin-bottom:10px}.pfws-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 10px}.pfws-a .btn{border-radius:12px}.pfws-n{font-size:.9rem;line-height:1.8;color:var(--muted);margin:4px 0 10px}.pfws-w{color:#b45309;font-weight:700;font-size:.86rem}html.hyon,html.hyon body{overflow:hidden}html.hyon .pvmodal{z-index:9100}html.hyon .pdfprog{z-index:9200}html.hyon .toast{z-index:9300}html.hyon #confModal{z-index:9250}
 #hyOv{position:fixed;inset:0;z-index:9000;background:var(--bg,#f2f5fa);display:flex;flex-direction:column;direction:rtl}
 #hyOv[hidden]{display:none}
 #hyOv .hybar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;background:linear-gradient(135deg,#0f2a4d,#0f5a6b 60%,#0e9f8a);color:#fff;box-shadow:0 6px 18px -8px rgba(15,42,77,.6)}
@@ -10263,7 +10264,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== تنبيه نسخة جديدة من الموقع ===================== */
-var BUILD_ID = '1798609893';
+var BUILD_ID = '1798711963';
 /* التحديث التلقائي: يُطبَّق الإصدار الجديد وحده متى كان آمناً (لا كتابة جارية ولا نافذة مفتوحة) */
 var VER_RELOADING = false;
 function verSafe() { if (VER_RELOADING) return false; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button';
@@ -12083,7 +12084,7 @@ function vPort() {
     <div class="acts wrap"><button type="button" class="btn sm pri" data-pa="add" data-l="${key}">＋ إضافة</button>${portPeopleList().length ? `<select class="in sm" data-pa="pick" data-l="${key}"><option value="">＋ من منسوبي المدرسة…</option>${portPeopleList().filter(p => !L.some(x => normName(x.n) === normName(p.n))).map(p => `<option value="${esc(p.n)}|${esc(p.w)}">${esc(p.n)}${p.w ? ' — ' + esc(p.w) : ''}</option>`).join('')}</select>` : ''}${key === 'admin' ? '<button type="button" class="btn sm ghost" data-pa="adminSeed">↻ تحديث من بيانات المنصة</button>' : ''}</div>`;
   const hero = `<div class="pf-hero"><div class="pf-hl"><small>${esc(S.s.school || '')}</small><h1>🏆 ${esc(P.title)}</h1><p>${esc(P.slogan)} · ${esc(P.year)}</p>
       <div class="pf-kpi"><span><b>${totS}</b>طالباً</span><span><b>${C.t}</b>معلماً</span><span><b>${D.length}</b>مجالات</span><span><b>${totP}</b>برنامجاً</span><span><b>${nF}</b>شاهداً</span></div></div>
-    <div class="pf-out"><button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة وطباعة</button><button type="button" class="btn show" data-pa="show">🎬 عرض تقديمي</button><button type="button" class="btn" data-pa="out" data-op="pdf">PDF</button><button type="button" class="btn" data-pa="out" data-op="word">Word</button><button type="button" class="btn" data-pa="out" data-op="xls">Excel</button></div></div>`;
+    <div class="pf-out"><button type="button" class="btn pri" data-pa="out" data-op="pv">👁 معاينة وطباعة</button><button type="button" class="btn show" data-pa="show">🎬 عرض تقديمي</button><button type="button" class="btn show pf-wq" data-pa="webQuick">📱 الرابط التفاعلي</button><button type="button" class="btn" data-pa="out" data-op="pdf">PDF</button><button type="button" class="btn" data-pa="out" data-op="word">Word</button><button type="button" class="btn" data-pa="out" data-op="xls">Excel</button></div></div>`;
   const card = (k, t, body, sub) => `<section class="card pf-c" data-pf="${k}"><h2>${t}</h2>${sub ? `<p class="hint">${sub}</p>` : ''}${body}</section>`;
   const histYears = P.hist.slice().sort((a, b) => a.y - b.y);
   return portStaged(hero, 
@@ -13495,6 +13496,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'font') { P.font = b.dataset.k; save(); render(); }
   if (a === 'covNone') { const k = b.dataset.k; if (k === 'main') P.cover = ''; else { const d = P.doms.find(x => x.id === k); if (d) d.cov = 'none'; } save(); render(); }
   if (a === 'webPub') portWebPublish();
+  if (a === 'webQuick') portWebSheet();
   if (a === 'webCopy') { const u = portWebUrl(); try { navigator.clipboard.writeText(u); toast('📋 نُسخ الرابط'); } catch (err) { prompt('الرابط:', u); } }
   if (a === 'pptx') portPptx();
   if (a === 'snap') { const n = (document.getElementById('pfSnapNm') || {}).value; portSnap((n || '').trim() || 'نسخة'); }
@@ -18167,6 +18169,25 @@ document.addEventListener('change', async e => { const el = e.target; if (!el.da
 if (typeof pfEvmPayload === 'function') { const _khPP = pfEvmPayload; pfEvmPayload = function (w) { const d = _khPP(w); try { const { L } = kzData(), M = new Map(pfEvmOf(L, w).map(it => [it.k, it]));
   d.items.forEach(x => { const it = M.get(x.k); if (!it) return; x.st = khSt(it); x.n = it.F.length; x.min = it.min; x.need = khSt(it) === 'part' ? khNeedTxt(it) : ''; x.fix = it.fixF && it.fixF.length ? it.fixF.map(f => (f.fix && f.fix.n) || 'يحتاج تعديل').join('، ').slice(0, 300) : ''; });
   const R = khStats([...M.values()]); d.sum = { have: R.have, done: R.done, n: R.n }; } catch (e) { } return d; }; }
+
+/* ================= 📱 الرابط السريع التفاعلي (من رأس الملف مباشرة) ================= */
+function portWebCol() { try { const T = portTheme(); return T.th === 'moe' ? '#0b3b5c' : PF_THEMES.find(x => x.k === T.th).c[1]; } catch (e) { return '#0b3b5c'; } }
+async function portWebSheet(busy) { try { await portQRLib(); } catch (e) { }
+  let ov = document.getElementById('pfWS'); if (!ov) { ov = document.createElement('div'); ov.id = 'pfWS'; ov.className = 'pfws'; document.body.appendChild(ov);
+    ov.addEventListener('click', async e => { const b = e.target.closest('[data-ws]'); if (e.target === ov || (b && b.dataset.ws === 'x')) { ov.hidden = true; return; } if (!b) return; const a = b.dataset.ws, u = portWebUrl();
+      if (a === 'pub') { b.disabled = true; b.textContent = '⏳ يُنشر…'; const ok = await portWebPublish(); portWebSheet(); if (ok) toast('📱 الرابط جاهز'); return; }
+      if (a === 'cp') { try { await navigator.clipboard.writeText(u); toast('📋 نُسخ الرابط'); } catch (err) { prompt('الرابط:', u); } return; }
+      if (a === 'sh') { try { await navigator.share({ title: PO().title || 'ملف الإنجاز', text: 'ملف الإنجاز التفاعلي — ' + (S.s.school || ''), url: u }); } catch (err) { } return; }
+      if (a === 'wa') { const t = 'ملف الإنجاز التفاعلي — ' + (S.s.school || '') + '\n' + u, w = 'https://wa.me/?text=' + encodeURIComponent(t); if (!window.open(w, '_blank')) location.href = w; return; }
+      if (a === 'card') { ov.hidden = true; const q = portQR(u, 520, portWebCol()), P = PO(); return openPreview([{ t: 'بطاقة الملف التفاعلي', pages: [`<div style="text-align:center;padding-top:14mm"><p style="font-size:22pt;font-weight:800;color:#0b3b5c;margin:0 0 4mm">${esc(P.title || 'ملف الإنجاز')}</p><p style="font-size:13pt;margin:0 0 10mm;color:#475569">${esc(S.s.school || '')} · ${esc(P.year || '')}</p><div style="display:inline-block;padding:6mm;border:2px solid #cbd5e1;border-radius:6mm">${q.replace(/width="\d+" height="\d+"/, 'width="460" height="460"')}</div><p style="font-size:15pt;font-weight:700;margin:9mm 0 2mm">📱 امسح الرمز لتصفّح ملف الإنجاز التفاعلي</p><p style="font-size:9.5pt;color:#64748b;direction:ltr">${esc(u)}</p></div>`] }], 'بطاقة الملف التفاعلي'); }
+    }); ov.addEventListener('change', e => { if (e.target.dataset.ws === 'qr') { const P = PO(); P.sec = P.sec || {}; P.sec.qr = e.target.checked ? 1 : 0; save(); toast(e.target.checked ? '✓ سيظهر الباركود على غلاف الملف' : 'أُخفي الباركود من الغلاف'); } }); }
+  const P = PO(), u = portWebUrl(), col = portWebCol(), code = typeof pfCode === 'function' && pfCode();
+  ov.innerHTML = `<div class="pfws-b" role="dialog" aria-label="الرابط التفاعلي"><div class="pfws-h"><b>📱 الرابط التفاعلي لملف الإنجاز</b><button type="button" data-ws="x" aria-label="إغلاق">✕</button></div>${u ? `
+    <div class="pfws-q">${portQR(u, 210, col)}</div><p class="pfws-u" dir="ltr">${esc(u)}</p><small class="pfws-t">آخر تحديث: ${new Date(P.webTs || Date.now()).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })} · يتحدث تلقائياً مع كل نشر للشواهد</small>
+    <div class="pfws-a"><button type="button" class="btn pri" data-ws="cp">📋 نسخ الرابط</button><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">↗ فتح</a>${navigator.share ? '<button type="button" class="btn" data-ws="sh">📤 مشاركة</button>' : ''}<button type="button" class="btn" data-ws="wa">💬 واتساب</button><button type="button" class="btn" data-ws="card">🖨 بطاقة الباركود</button><button type="button" class="btn ghost" data-ws="pub">↻ تحديث المحتوى الآن</button></div>
+    <label class="pf-chk"><input type="checkbox" data-ws="qr" ${portSecOn('qr') ? 'checked' : ''}> إظهار الباركود على غلاف الملف المطبوع</label>`
+    : `<p class="pfws-n">صفحة ويب أنيقة لملف الإنجاز كاملاً: الرؤية والأهداف والمجالات والبرامج والشواهد، يفتحها المشرف أو المقيّم من الجوال بالرابط أو الباركود.</p>${code ? '<div class="pfws-a"><button type="button" class="btn pri" data-ws="pub">📱 انشر الرابط الآن</button></div>' : '<p class="pfws-w">⚠ النشر يحتاج تفعيل المزامنة أولاً من «الحفظ والنسخ».</p>'}`}</div>`;
+  ov.hidden = false; }
 
 /* ================= 👋 حيَّـاك — أسقط أي ملف، ونخدمك بلغة مدرستنا =================
    كل القراءة تتم داخل الجهاز فقط: لا يُرفع أي ملف أو اسم لأي خادم. */

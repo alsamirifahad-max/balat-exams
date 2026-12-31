@@ -299,6 +299,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (a === 'font') { P.font = b.dataset.k; save(); render(); }
   if (a === 'covNone') { const k = b.dataset.k; if (k === 'main') P.cover = ''; else { const d = P.doms.find(x => x.id === k); if (d) d.cov = 'none'; } save(); render(); }
   if (a === 'webPub') portWebPublish();
+  if (a === 'webQuick') portWebSheet();
   if (a === 'webCopy') { const u = portWebUrl(); try { navigator.clipboard.writeText(u); toast('📋 نُسخ الرابط'); } catch (err) { prompt('الرابط:', u); } }
   if (a === 'pptx') portPptx();
   if (a === 'snap') { const n = (document.getElementById('pfSnapNm') || {}).value; portSnap((n || '').trim() || 'نسخة'); }
