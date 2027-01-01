@@ -3,7 +3,7 @@
    سلسلة واحدة: برامج الخطة ← الاستمارات الأسبوعية ← شواهد التنفيذ ← الأثر. كل الأرقام من الاستمارات المحفوظة وخطة المدرسة
    والصور الحقيقية في «الشواهد» — لا رقم ولا صورة مخترعة. الإعدادات في ST.ops فتُزامن وتُحفظ في النسخة الاحتياطية مع بيانات المدرسة. */
 const OPS=()=>{ ST.ops=ST.ops||{}; const o=ST.ops; o.p=o.p||{}; o.g=o.g||{}; o.c=o.c||{}; return o; };
-let OPS_TAB="tbl", OPS_K=null, OPS_NC=0, OPS_W=0, OPS_F="all", OPS_OPEN="", OPS_PVK="";
+let OPS_TAB="rd", OPS_K=null, OPS_NC=0, OPS_W=0, OPS_F="all", OPS_OPEN="", OPS_PVK="";
 const opsSave=()=>{ try{ saveSet(); }catch(e){} };
 const opsNW=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?n+" "+few:n+" "+many;
 const opsE=s=>esc(String(s==null?"":s));
@@ -54,10 +54,10 @@ function opsThread(){ let A=[]; try{ A=fuAll(); }catch(e){} return A.map(P=>{ le
   return {P,K,pl,ex,ev,pfv,ms,ok,gap,full:ex>0&&ev>0&&ms}; }); }
 /* صور ملف الإنجاز المعتمدة في بطاقات أسابيع تنفيذ البرنامج تُحسب توثيقاً له */
 function opsPfDoc(P){ if(!pfxOn()) return 0; let n=0; try{ P.done.forEach(k=>opsCardsOf(k).forEach(c=>{ if(!c.on) return; let it=null; try{ it=schoolItemFor(c.l,c.d); }catch(e){} if(it&&it.id===P.it.id) n+=c.ph.filter(e=>e.pf).length; })); }catch(e){} return n; }
-function opsPlanNotes(){ const out=[]; (typeof fuItems==="function"?fuItems():[]).forEach(it=>{ const o=OPS().p[fuK(it)]||{}, ind=o.ind||it.target||"", nm=String(schoolElLine(it)||it.el||"").split("\n")[0].slice(0,60);
+function opsPlanNotes(){ const out=[], CMx=(()=>{ try{ return opsCommMap(); }catch(e){ return {}; } })(); (typeof fuItems==="function"?fuItems():[]).forEach(it=>{ const o=OPS().p[fuK(it)]||{}, ind=o.ind||it.target||"", nm=String(schoolElLine(it)||it.el||"").split("\n")[0].slice(0,60);
     if(!ind.trim()) out.push(["warn",`«${nm}»: لا يوجد مؤشر إنجاز — اكتبه في جدول البرامج.`]);
     else if(!/\d|٪|%/.test(AR_DIG(ind))) out.push(["tip",`«${nm}»: المؤشر «${ind.slice(0,40)}» بلا رقم — أضف نسبة أو عدداً ليكون قابلاً للقياس.`]);
-    if(!String(o.lead||it.comm||"").trim()) out.push(["warn",`«${nm}»: لم يُحدد المسؤول عن التنفيذ.`]);
+    if(!String(o.lead||it.comm||(CMx[it.id]||"")).trim()) out.push(["warn",`«${nm}»: لم يُحدد المسؤول عن التنفيذ.`]);
     let s=null; try{ s=itemWeeks(it); }catch(e){} if(!s||!s.keys||!s.keys.length) out.push(["tip",`«${nm}»: بلا مدة تنفيذ مجدولة — اكتب المدة في الخطة ليُتابع موعده.`]); }); return out; }
 function opsThreadV(){ const L=opsThread(); if(!L.length) return `<div class="ops-empty">🧵 ارفع خطة المدرسة من «🏫 التقويم الخاص» ليظهر الخيط الذهبي لكل برنامج.</div>`;
   const c={all:L.length,exe:L.filter(x=>x.gap==="exe").length,doc:L.filter(x=>x.gap==="doc").length,imp:L.filter(x=>x.gap==="imp").length,full:L.filter(x=>x.full).length};
@@ -195,7 +195,7 @@ async function opsPre(keys){ if(!OPS().evOn) return; const C=[]; (keys||[]).forE
 function opsDraw(){ const b=$("#opsBody"); if(!b) return; const nR=opsOpenNotes().length;
   $$("#opsTabs [data-ot]").forEach(x=>x.classList.toggle("on",x.dataset.ot===OPS_TAB)); const rb=$('#opsTabs [data-ot="rec"]'); if(rb) rb.innerHTML=`🔁 التوصيات${nR?` <i class="ops-bd">${nR}</i>`:""}`;
   const acts=$("#opsActs"); if(acts) acts.innerHTML=OPS_TAB==="tbl"||OPS_TAB==="th"?`<button class="btn pri" data-oo="pdf">⬇️ PDF</button><button class="btn" data-oo="word">📄 Word</button><button class="btn" data-oo="print">🖨️ طباعة</button><button class="btn" data-oo="pv">👁 معاينة</button>`:"";
-  b.innerHTML=OPS_TAB==="tbl"?opsTblV():OPS_TAB==="th"?opsThreadV():OPS_TAB==="ev"?opsCardsV():opsRecV();
+  b.innerHTML=OPS_TAB==="rd"?rdV():OPS_TAB==="tbl"?opsTblV():OPS_TAB==="th"?opsThreadV():OPS_TAB==="ev"?opsCardsV():opsRecV();
   b.querySelectorAll("img[data-evid]").forEach(async im=>{ try{ const id=im.dataset.evid; if(id.startsWith("pf:")){ const t=(await pfxThumbs())[id.slice(3)], u=Array.isArray(t)?t[0]:t; if(typeof u==="string"&&u.startsWith("data:image")){ im.src=u; return; } } im.src=await evURL(id); }catch(e){} });
   b.querySelectorAll(".ops-pv img").forEach(()=>{}); if(OPS_TAB==="ev"&&OPS_PVK){ const c=opsCardsOf(OPS_K).find(x=>x.ck===OPS_PVK); if(c) opsHydrate([c]).then(()=>{ const pv=b.querySelector(".ops-pv .sheet"); if(pv) pv.innerHTML=opsCardHTML(c); opsFit(); }); }
   opsFit(); opsBadge(); }
@@ -255,9 +255,9 @@ function opsCurName(){ return OPS_TAB==="tbl"?"برامج ومبادرات وم�
 </style>`);
   const rb=$("#bFin")||$("#bRep"); if(rb) rb.insertAdjacentHTML("afterend",`<button class="act" id="bOps" style="--c:#0f766e"><span class="ai">🧭</span><b>الخطة التشغيلية</b><small>البرامج والخيط الذهبي وشواهد التنفيذ</small></button>`);
   document.body.insertAdjacentHTML("beforeend",`<div class="ov" id="ovOps"><div class="card dlg" style="width:min(1120px,100%)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">🧭 الخطة التشغيلية والخيط الذهبي</h3><p class="sub" style="margin:4px 0 0">سلسلة واحدة: برامج الخطة ← الاستمارات الأسبوعية ← شواهد التنفيذ ← الأثر — من بياناتك الفعلية.</p></div><button class="btn sm" data-close="">إغلاق</button></div>
-    <div class="xtabs" id="opsTabs"><button data-ot="tbl">📋 برامج الخطة</button><button data-ot="th">🧵 الخيط الذهبي</button><button data-ot="ev">📷 شواهد التنفيذ</button><button data-ot="rec">🔁 التوصيات</button></div>
+    <div class="xtabs" id="opsTabs"><button data-ot="rd">🎯 الجاهزية</button><button data-ot="tbl">📋 برامج الخطة</button><button data-ot="th">🧵 الخيط الذهبي</button><button data-ot="ev">📷 شواهد التنفيذ</button><button data-ot="rec">🔁 التوصيات</button></div>
     <div class="acts" id="opsActs" style="margin-top:10px;justify-content:flex-start"></div><div id="opsPvWrap"></div><div id="opsBody" style="margin-top:10px"></div></div></div>`);
-  const fc=$("#finCard")||$("#moreOpts"); if(fc&&!$("#opsCard")) fc.insertAdjacentHTML(fc.id==="finCard"?"afterend":"beforebegin",`<button type="button" id="opsCard" style="display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:18px;cursor:pointer;font:inherit;text-align:start;color:#fff;background:linear-gradient(135deg,#0f3d4c,#0f766e);box-shadow:0 10px 24px -12px #0f3d4c"><span style="font-size:30px">🧭</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:17px">الخطة التشغيلية والخيط الذهبي</b><small style="opacity:.92;font-size:13px">جدول البرامج · متابعة التنفيذ والتوثيق والأثر · شواهد التنفيذ</small><small id="opsCardN" style="font-size:12.5px;font-weight:800;color:#fde68a"></small></span><span style="font-size:20px;font-weight:900">←</span></button>`);
+  const fc=$("#finCard")||$("#moreOpts"); if(fc&&!$("#opsCard")) fc.insertAdjacentHTML(fc.id==="finCard"?"afterend":"beforebegin",`<button type="button" id="opsCard" style="display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:18px;cursor:pointer;font:inherit;text-align:start;color:#fff;background:linear-gradient(135deg,#0f3d4c,#0f766e);box-shadow:0 10px 24px -12px #0f3d4c"><span style="font-size:30px">🧭</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:17px">الخطة التشغيلية والخيط الذهبي</b><small style="opacity:.92;font-size:13px">الجاهزية · البرامج · التنفيذ والتوثيق والأثر · رابط المشرف · حزمة الاعتماد</small><small id="opsCardN" style="font-size:12.5px;font-weight:800;color:#fde68a"></small></span><span style="font-size:20px;font-weight:900">←</span></button>`);
   const open=()=>{ $("#opsPvWrap").innerHTML=""; show("#ovOps"); opsDraw(); }; $("#bOps")&&($("#bOps").onclick=open); $("#opsCard")&&($("#opsCard").onclick=open);
   const ov=$("#ovOps");
   ov.addEventListener("click",async e=>{ if(e.target.closest("[data-close]")||e.target===ov){ hide("#ovOps"); return; } const t=e.target.closest("button,[data-of]"); if(!t) return; const d=t.dataset;
