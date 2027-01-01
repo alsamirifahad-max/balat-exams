@@ -49,9 +49,11 @@ function opsTblV(){ const R=opsRows(); if(!R.length) return `<div class="ops-emp
 
 /* ---------- 🧵 الخيط الذهبي: مخطط ← منفذ ← موثق ← أثر ---------- */
 function opsThread(){ let A=[]; try{ A=fuAll(); }catch(e){} return A.map(P=>{ let K=null; try{ K=fuKpi(P.it,A); }catch(e){}
-  const pl=P.keys.length, ex=P.done.length, ev=P.m.ev||0, ms=!!(K&&K.post!=null), ok=!!(K&&K.res===true);
+  const pl=P.keys.length, ex=P.done.length, ev0=P.m.ev||0, pfv=ev0||!ex?0:opsPfDoc(P), ev=ev0+pfv, ms=!!(K&&K.post!=null), ok=!!(K&&K.res===true);
   const gap=P.due.length&&!ex?"exe":ex&&!ev?"doc":ex&&!ms?"imp":null;
-  return {P,K,pl,ex,ev,ms,ok,gap,full:ex>0&&ev>0&&ms}; }); }
+  return {P,K,pl,ex,ev,pfv,ms,ok,gap,full:ex>0&&ev>0&&ms}; }); }
+/* صور ملف الإنجاز المعتمدة في بطاقات أسابيع تنفيذ البرنامج تُحسب توثيقاً له */
+function opsPfDoc(P){ if(!pfxOn()) return 0; let n=0; try{ P.done.forEach(k=>opsCardsOf(k).forEach(c=>{ if(!c.on) return; let it=null; try{ it=schoolItemFor(c.l,c.d); }catch(e){} if(it&&it.id===P.it.id) n+=c.ph.filter(e=>e.pf).length; })); }catch(e){} return n; }
 function opsPlanNotes(){ const out=[]; (typeof fuItems==="function"?fuItems():[]).forEach(it=>{ const o=OPS().p[fuK(it)]||{}, ind=o.ind||it.target||"", nm=String(schoolElLine(it)||it.el||"").split("\n")[0].slice(0,60);
     if(!ind.trim()) out.push(["warn",`«${nm}»: لا يوجد مؤشر إنجاز — اكتبه في جدول البرامج.`]);
     else if(!/\d|٪|%/.test(AR_DIG(ind))) out.push(["tip",`«${nm}»: المؤشر «${ind.slice(0,40)}» بلا رقم — أضف نسبة أو عدداً ليكون قابلاً للقياس.`]);
@@ -66,7 +68,7 @@ function opsThreadV(){ const L=opsThread(); if(!L.length) return `<div class="op
   <div class="ops-th">${F.map(x=>{ const P=x.P, K=x.K, nm=String(schoolElLine(P.it)||P.it.el||"").split("\n")[0];
     const kv=K&&K.post!=null?`${K.pre!=null?K.pre+" ← ":""}${K.post}${K.mode==="num"?"":"%"}${K.tv!=null?" (المستهدف "+K.tv+(K.mode==="num"?"":"%")+")":""}`:"لم يُقس";
     return `<div class="ops-tc${x.gap?" g-"+x.gap:x.full?" g-full":""}"><div class="ops-tch"><span class="ops-no">${P.it.no||"•"}</span><b>${opsE(nm)}</b><em class="${(FU_ST[P.st]||[])[1]||""}">${(FU_ST[P.st]||["—"])[0]}</em></div>
-      <div class="ops-pipe">${node(x.pl>0,"مخطط",x.pl?opsWeeks(P.keys).wk:"بلا جدولة")}<i>←</i>${node(x.ex>0,"منفذ",x.ex?opsNW(x.ex,"أسبوع واحد","أسبوعان","أسابيع","أسبوعاً"):"لم يُنفذ")}<i>←</i>${node(x.ev>0,"موثق",x.ev?opsNW(x.ev,"شاهد واحد","شاهدان","شواهد","شاهداً"):"بلا شاهد")}<i>←</i>${node(x.ms,"أثر",kv,x.ok?"ok":"mid")}</div>
+      <div class="ops-pipe">${node(x.pl>0,"مخطط",x.pl?opsWeeks(P.keys).wk:"بلا جدولة")}<i>←</i>${node(x.ex>0,"منفذ",x.ex?opsNW(x.ex,"أسبوع واحد","أسبوعان","أسابيع","أسبوعاً"):"لم يُنفذ")}<i>←</i>${node(x.ev>0,"موثق",x.ev?opsNW(x.ev,"شاهد واحد","شاهدان","شواهد","شاهداً")+(x.pfv?" 📁":""):"بلا شاهد")}<i>←</i>${node(x.ms,"أثر",kv,x.ok?"ok":"mid")}</div>
       ${x.gap?`<p class="ops-act">💡 ${act[x.gap]}</p>`:""}</div>`; }).join("")||'<p class="sub">لا توجد برامج بهذه التصفية ✓</p>'}</div>
   ${N.length?`<details class="ops-notes"${N.some(n=>n[0]==="warn")?" open":""}><summary>🩺 ملاحظات على صياغة الخطة (${N.length})</summary>${N.map(n=>`<div class="qi ${n[0]}"><span class="ic">${n[0]==="warn"?"⚠️":"💡"}</span><span>${opsE(n[1])}</span></div>`).join("")}</details>`:""}`; }
 function opsThreadPages(){ const L=opsThread(); if(!L.length) return []; const P=[], per=12; for(let i=0;i<L.length;i+=per) P.push(L.slice(i,i+per));
@@ -79,16 +81,51 @@ const opsCk=l=>norm(l).slice(0,70);
 /* هدف الشاهد من صياغة المؤشر: «تدعم المدرسة…» ← «الإسهام في أن تدعم المدرسة…»، و«تكافؤ فرص التعلم» ← «تعزيز تكافؤ فرص التعلم» */
 const opsGoal=l=>{ const n=norm(l); return /^[تي]\S+\s+(ال)?(مدرس|معلم|طلاب|طالب|اسر|اداره|قياد|منسوب)/.test(n)?"الإسهام في أن "+l:/^(تعزيز|تحسين|رفع|تطوير|دعم|تنميه|تفعيل|بناء|اعداد|متابعه)/.test(n)?l:"تعزيز "+l; };
 function opsWeekRows(k){ const src=(k===key())?{rows:ROWS}:DB[k]; return ((src&&src.rows)||[]).filter(r=>String(r.el||"").trim()); }
+/* ---------- 📁 جسر ملف الإنجاز: قراءة فقط — لا كتابة ولا حذف ولا نسخ في ملف الإنجاز إطلاقاً ----------
+   يقرأ فهرس صور الخزانة من حالة الموقع المحفوظة، والصورة نفسها من مخزنها عند الحاجة فقط (مصغّرة في الذاكرة، لا تُحفظ في أي مكان) */
+const PFX={m:null,at:0,raw:0,db:null,th:null,bl:{}};
+const pfxOn=()=>OPS().pfOn!==false;
+function pfxMeta(){ const now=Date.now(); if(PFX.m!==null&&now-PFX.at<4000) return PFX.m; PFX.at=now; let raw=""; try{ raw=localStorage.getItem("balat-exams-v1")||""; }catch(e){}
+  if(raw.length===PFX.raw&&PFX.m!==null) return PFX.m; PFX.raw=raw.length; PFX.m=false; if(!raw) return PFX.m;
+  try{ const P=(JSON.parse(raw)||{}).port; if(P&&Array.isArray(P.files)&&Array.isArray(P.doms)){ const img=f=>f&&f.id&&(/^image\/(jpe?g|png|webp|gif)$/i.test(f.type||"")||(!f.type&&/\.(jpe?g|png|webp|gif)$/i.test(f.name||"")));
+    PFX.m={doms:P.doms.map(d=>({id:d.id,t:d.t||"",pr:(d.pr||[]).map(x=>typeof x==="string"?x:(x&&x.t)||"")})),files:P.files.filter(img).map(f=>({id:f.id,n:f.name||"",dom:f.dom,prog:f.prog,dt:+f.dt||0,lm:+f.lm||0,up:!!f.up}))}; } }catch(e){ PFX.m=false; }
+  return PFX.m; }
+addEventListener("storage",e=>{ if(e.key==="balat-exams-v1"){ PFX.at=0; PFX.raw=-1; } });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ PFX.at=0; } });
+function pfxDB(){ if(!PFX.db) PFX.db=new Promise((res,rej)=>{ const o=indexedDB.open("port-files",1); o.onupgradeneeded=()=>{ if(!o.result.objectStoreNames.contains("f")) o.result.createObjectStore("f"); }; o.onsuccess=()=>res(o.result); o.onerror=()=>rej(o.error); }).catch(()=>null); return PFX.db; }
+async function pfxGet(k){ const d=await pfxDB(); if(!d) return null; return new Promise(r=>{ try{ const q=d.transaction("f","readonly").objectStore("f").get(k); q.onsuccess=()=>r(q.result||null); q.onerror=()=>r(null); }catch(e){ r(null); } }); }
+async function pfxThumbs(){ if(PFX.th) return PFX.th; const t=await pfxGet("__thumbs"); PFX.th=t&&typeof t==="object"?t:{}; return PFX.th; }
+async function pfxBlob(id){ if(PFX.bl[id]) return PFX.bl[id]; const m=pfxMeta(), f=m&&m.files.find(x=>x.id===id); let b=await pfxGet(id);
+  if(!b&&f&&f.up&&navigator.onLine){ try{ const r=await fetch("/api/sync?pf="+encodeURIComponent(id)); if(r.ok&&/image/.test(r.headers.get("content-type")||"")) b=await r.blob(); }catch(e){} }
+  if(!b) return null; try{ const s=await evShrink(b); if(s&&s.b) b=s.b; }catch(e){} return PFX.bl[id]=b; }
+{ const _eb=evBlob; evBlob=async function(id){ return String(id).startsWith("pf:")?pfxBlob(String(id).slice(3)):_eb.apply(this,arguments); }; }
+const pfxTok=s=>new Set(norm(s).split(" ").map(w=>w.replace(/^(وال|بال|فال|كال|لل|ال)/,"").replace(/(ات|ين|ون|يه|ه|ي)$/,"")).filter(w=>w.length>2).map(w=>w.slice(0,5)));
+const PFX_STOP=new Set(["متابع","تنفيذ","برنام","خلال","الطل","طلاب","مدرس","تعزيز","تفعيل","رصد","توثيق","شواه","شاهد"].map(w=>w.slice(0,5)));
+function pfxDom(m,d){ const n=norm(d||""); if(!n) return null; return m.doms.find(x=>norm(x.t)===n)||m.doms.find(x=>{ const t=norm(x.t); return t&&(t.includes(n)||n.includes(t)); })||null; }
+/* مطابقة صور الخزانة لعناصر أسبوع واحد: المجال شرط، ثم تاريخ التصوير داخل الأسبوع، ثم تقارب الكلمات؛ وكل صورة تذهب لعنصر واحد فقط (الأنسب) */
+const PFX_WK={};
+function pfxWeek(k,items){ const m=pfxOn()&&pfxMeta(); if(!m||!m.files.length) return {}; const [t,w]=String(k).split("-").map(Number), x=weekOf(t,w); if(!x||!x.gs) return {};
+  const sig=k+"|"+PFX.raw+"|"+items.map(i=>i.ck).join(","); if(PFX_WK[k]&&PFX_WK[k].sig===sig) return PFX_WK[k].r;
+  const a=new Date(x.gs+"T00:00:00").getTime(), b=a+7*864e5, out={};
+  m.files.forEach(f=>{ const inE=f.dt&&f.dt>=a&&f.dt<b, inL=!f.dt&&f.lm&&f.lm>=a&&f.lm<b; let best=null;
+    items.forEach(it=>{ const D=pfxDom(m,it.d); if(!D||D.id!==f.dom) return; const TL=pfxTok(it.l), TP=pfxTok(it.p||""); let kw=0, kp=0; pfxTok(f.n+" "+(D.pr[f.prog]||"")).forEach(z=>{ if(PFX_STOP.has(z)) return; if(TL.has(z)) kw++; else if(TP.has(z)) kp++; }); kw+=Math.floor(kp/2);
+      const sc=(inE?10:inL?4:0)+kw*3+kp; if(!(inE||inL||kw>=2)) return; if(!best||sc>best.sc) best={ck:it.ck,sc,strong:!!inE&&(kw>=1||items.filter(j=>{ const Dj=pfxDom(m,j.d); return Dj&&Dj.id===f.dom; }).length===1)}; });
+    if(best) (out[best.ck]=out[best.ck]||[]).push({id:"pf:"+f.id,pf:1,strong:best.strong,sc:best.sc,el:"",cap:""}); });
+  Object.values(out).forEach(L=>L.sort((p,q)=>q.sc-p.sc)); PFX_WK[k]={sig,r:out}; return out; }
+/* عنوان البطاقة: خطوة الإجراء الأقرب لنص العنصر نفسه (لا أول خطوة في الصف دائماً) */
+function opsBestStep(steps,l){ if(!steps.length) return ""; const T=pfxTok(l); let b=steps[0], bs=-1; steps.forEach(z=>{ let n=0; pfxTok(z).forEach(w=>{ if(T.has(w)&&!PFX_STOP.has(w)) n++; }); if(n>bs){ bs=n; b=z; } }); return b; }
 function opsCardsOf(k){ const [t,w]=String(k).split("-").map(Number), x=weekOf(t,w); if(!x) return []; const out=[], C=OPS().c[k]||{};
+  const its=[]; opsWeekRows(k).forEach(r=>splitLines(r.el||"").forEach(l=>{ l=stripNo(l).trim(); if(l.length>=4) its.push({ck:opsCk(l),l,d:r.d,p:r.proc||""}); })); const PM=pfxWeek(k,its);
   opsWeekRows(k).forEach((r,ri)=>splitLines(r.el||"").forEach(l=>{ l=stripNo(l).trim(); if(l.length<4) return; const ck=opsCk(l), o=C[ck]||{};
-    const all=evList(k).filter(e=>evNz(e.el)===evNz(l)), rowEv=all.length?all:(splitLines(r.el||"").length===1?evOfRow(r,k):[]), ph=(o.ph&&o.ph.length?o.ph.map(id=>rowEv.find(e=>e.id===id)).filter(Boolean):rowEv).slice(0,4);
+    const all=evList(k).filter(e=>evNz(e.el)===evNz(l)), own=all.length?all:(splitLines(r.el||"").length===1?evOfRow(r,k):[]), pfs=PM[ck]||[], rowEv=own.concat(pfs);
+    const ch=(o.ph||[]).map(id=>rowEv.find(e=>e.id===id)).filter(Boolean), ph=(ch.length?ch:(own.length?own:pfs.filter(e=>e.strong))).slice(0,4);
     const steps=cleanLines(r.proc||"").filter(s=>!/^الشواهد/.test(s)).map(s=>s.replace(/[.،؛]\s*$/,"")).slice(0,4);
     let it=null; try{ it=schoolItemFor(l,r.d); }catch(e){} let K=null; try{ if(it) K=fuKpi(it); }catch(e){}
     const imp=o.im!=null?o.im:(K&&K.post!=null?`${K.ind?K.ind+": ":""}${K.pre!=null?K.pre+(K.mode==="num"?"":"%")+" ← ":""}${K.post}${K.mode==="num"?"":"%"}`:"");
     const sd=opsStd(l), cm=String(r.comm||"").split(/\s*[\/،,+]\s*|\n/).map(s=>s.trim()).filter(Boolean);
-    out.push({k,t,w,x,r,ri,l,ck,o,ev:rowEv,ph, on:o.on!=null?!!o.on:ph.length>0,
-      ttl:o.tt||(steps[0]||l).slice(0,110), d:r.d, g:sd.g, s:sd.s, dt:o.dt!=null?o.dt:(x.h[0]+" هـ"), pl:o.pl||"", ben:o.ben||opsBen([l,r.proc].join(" ")),
-      gl:o.gl!=null?o.gl:opsGoal(l), st:o.st!=null?o.st:(o.tt?steps:(steps.length>1?steps.slice(1):steps)).join("\n"), im:imp, ex:o.ex!=null?o.ex:(cm[0]||""), }); })); return out; }
+    out.push({k,t,w,x,r,ri,l,ck,o,ev:rowEv,own,pfs,ph, on:o.on!=null?!!o.on:ph.length>0,
+      ttl:o.tt||(opsBestStep(steps,l)||l).slice(0,110), d:r.d, g:sd.g, s:sd.s, dt:o.dt!=null?o.dt:(x.h[0]+" هـ"), pl:o.pl||"", ben:o.ben||opsBen([l,r.proc].join(" ")),
+      gl:o.gl!=null?o.gl:opsGoal(l), st:o.st!=null?o.st:(o.tt?steps:(steps.length>1?steps.filter(z=>z!==opsBestStep(steps,l)):steps)).join("\n"), im:imp, ex:o.ex!=null?o.ex:(cm[0]||""), }); })); return out; }
 function opsCardHTML(c){ const gl=String(c.gl||"").split("\n").map(s=>s.trim()).filter(Boolean), st=String(c.st||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,6), ph=c.ph||[];
   const meta=[["📅","التاريخ",c.dt],["📍","المكان",c.pl],["👥","المستهدفون",c.ben]].filter(m=>String(m[2]||"").trim());
   const img=e=>{ const u=(typeof EVX!=="undefined"&&EVX.url&&EVX.url[e.id])||""; return `<figure>${u?`<img src="${u}" alt="">`:`<div class="ops-ph0">📷</div>`}${e.cap?`<figcaption>${opsE(e.cap)}</figcaption>`:""}</figure>`; };
@@ -104,11 +141,12 @@ async function opsHydrate(cards){ for(const c of cards) for(const e of (c.ph||[]
 function opsCardsV(){ const ks=[...new Set([key(),...savedKeys()])].filter(k=>{ const [t,w]=k.split("-").map(Number); return weekOf(t,w); }).sort((a,b)=>{ const [a1,a2]=a.split("-").map(Number),[b1,b2]=b.split("-").map(Number); return b1-a1||b2-a2; });
   if(!OPS_K||!ks.includes(OPS_K)) OPS_K=key(); const L=opsCardsOf(OPS_K), on=L.filter(c=>c.on).length, o=OPS();
   return `<div class="ops-cfg"><label class="ops-sw"><input type="checkbox" data-evon${o.evOn?" checked":""}><span></span><b>إرفاق شواهد التنفيذ مع الاستمارة عند التنزيل والطباعة</b></label><small>${o.evOn?"مُفعّل: تُضاف بطاقات العناصر المفعّلة بعد استمارة كل أسبوع في PDF والطباعة.":"غير مُفعّل: الاستمارة تخرج كما هي دون بطاقات — ويمكنك طباعة البطاقات منفصلة من هنا."}</small></div>
+  ${(()=>{ const m=pfxMeta(), n=L.reduce((a,c)=>a+c.pfs.length,0); if(!m||!m.files.length) return ""; return `<div class="ops-cfg pfx"><label class="ops-sw"><input type="checkbox" data-pfon${pfxOn()?" checked":""}><span></span><b>📁 ربط صور ملف الإنجاز</b></label><small>${pfxOn()?(n?`${opsNW(n,"صورة مطابقة","صورتان مطابقتان","صور مطابقة","صورة مطابقة")} لهذا الأسبوع (حسب المجال وتاريخ التصوير) — تظهر بعلامة 📁 ويمكنك اختيارها أو إزالتها. ملف الإنجاز يبقى كما هو دون أي تغيير.`:"لا توجد صور في الخزانة تطابق عناصر هذا الأسبوع (المجال وتاريخ التصوير). ملف الإنجاز يبقى كما هو دون أي تغيير."):"الربط متوقف — البطاقات تستخدم صور الخطة فقط."}</small></div>`; })()}
   <div class="ops-wk"><label>الأسبوع <select class="in" data-opk>${ks.map(k=>{ const [t,w]=k.split("-").map(Number); return `<option value="${k}"${k===OPS_K?" selected":""}>${CAL[t].name} — الأسبوع ${w}${k===key()?" (الحالي)":""}</option>`; }).join("")}</select></label><span class="ops-cnt">${on} من ${L.length} مُفعّلة</span></div>
   ${L.length?`<div class="acts" style="justify-content:flex-start;margin:6px 0 10px"><button class="btn pri" data-oc="pdf"${on?"":" disabled"}>⬇️ PDF لبطاقات الأسبوع</button><button class="btn" data-oc="print"${on?"":" disabled"}>🖨️ طباعة</button><button class="btn" data-oc="word"${on?"":" disabled"}>📄 Word</button></div>`:""}
-  ${L.map((c,i)=>{ const op=OPS_OPEN==="c:"+c.ck; return `<div class="ops-card${c.on?" on":""}"><div class="ops-ch"><label class="ops-sw sm"><input type="checkbox" data-con="${opsE(c.ck)}"${c.on?" checked":""}><span></span></label><div class="ops-chb"><b>${opsE(c.l)}</b><small>${opsE(c.d)} · ${c.ev.length?`📷 ${opsNW(c.ev.length,"صورة واحدة","صورتان","صور","صورة")}`:"بلا صور — أضفها من «📷 الشواهد»"}</small></div><button class="btn sm" data-oe="${opsE(c.ck)}">${op?"إغلاق":"✏️ تعديل"}</button><button class="btn sm" data-ov="${opsE(c.ck)}">👁</button></div>
+  ${L.map((c,i)=>{ const op=OPS_OPEN==="c:"+c.ck; return `<div class="ops-card${c.on?" on":""}"><div class="ops-ch"><label class="ops-sw sm"><input type="checkbox" data-con="${opsE(c.ck)}"${c.on?" checked":""}><span></span></label><div class="ops-chb"><b>${opsE(c.l)}</b><small>${opsE(c.d)} · ${c.own.length?`📷 ${opsNW(c.own.length,"صورة واحدة","صورتان","صور","صورة")}`:""}${c.own.length&&c.pfs.length?" · ":""}${c.pfs.length?`📁 ${opsNW(c.pfs.length,"صورة","صورتان","صور","صورة")} من ملف الإنجاز`:""}${c.ev.length?"":"بلا صور — أضفها من «📷 الشواهد» أو خزانة ملف الإنجاز"}</small></div><button class="btn sm" data-oe="${opsE(c.ck)}">${op?"إغلاق":"✏️ تعديل"}</button><button class="btn sm" data-ov="${opsE(c.ck)}">👁</button></div>
     ${op?`<div class="ops-ed">${[["tt","عنوان الشاهد (الإجراء)",c.ttl,0],["dt","التاريخ",c.dt,0],["pl","المكان",c.pl,0],["ben","المستهدفون",c.ben,0],["gl","الأهداف (سطر لكل هدف)",c.gl,1],["st","آلية التنفيذ (سطر لكل خطوة)",c.st,1],["im","الأثر (اتركه فارغاً إن لم يُقس بعد)",c.im,0],["ex","اسم المنفذ",c.ex,0]].map(([f,l,v,ta])=>`<label>${l}${ta?`<textarea class="in" rows="3" data-cf="${f}" data-ck="${opsE(c.ck)}">${opsE(v)}</textarea>`:`<input class="in" data-cf="${f}" data-ck="${opsE(c.ck)}" value="${opsE(v)}">`}</label>`).join("")}
-      ${c.ev.length?`<div class="ops-pk"><small>اختر حتى 4 صور للبطاقة:</small><div>${c.ev.map(e=>`<button class="${c.ph.some(p=>p.id===e.id)?"on":""}" data-cph="${opsE(e.id)}" data-ck="${opsE(c.ck)}"><img data-evid="${opsE(e.id)}" alt=""></button>`).join("")}</div></div>`:""}
+      ${c.ev.length?`<div class="ops-pk"><small>اختر حتى 4 صور للبطاقة:</small><div>${c.ev.map(e=>`<button class="${c.ph.some(p=>p.id===e.id)?"on":""}${e.pf?" pf":""}" data-cph="${opsE(e.id)}" data-ck="${opsE(c.ck)}"${e.pf?' title="من ملف الإنجاز"':""}><img data-evid="${opsE(e.id)}" alt="">${e.pf?"<i>📁</i>":""}</button>`).join("")}</div></div>`:""}
       <button class="btn sm ghost" data-crs="${opsE(c.ck)}">↺ الصياغة التلقائية</button></div>`:""}
     ${OPS_PVK===c.ck?`<div class="ops-pv"><div class="ops-pvb"><div class="sheet ops-sheet">${opsCardHTML(c)}</div></div></div>`:""}</div>`; }).join("")||'<div class="ops-empty">لا توجد عناصر في استمارة هذا الأسبوع بعد.</div>'}`; }
 
@@ -158,7 +196,7 @@ function opsDraw(){ const b=$("#opsBody"); if(!b) return; const nR=opsOpenNotes(
   $$("#opsTabs [data-ot]").forEach(x=>x.classList.toggle("on",x.dataset.ot===OPS_TAB)); const rb=$('#opsTabs [data-ot="rec"]'); if(rb) rb.innerHTML=`🔁 التوصيات${nR?` <i class="ops-bd">${nR}</i>`:""}`;
   const acts=$("#opsActs"); if(acts) acts.innerHTML=OPS_TAB==="tbl"||OPS_TAB==="th"?`<button class="btn pri" data-oo="pdf">⬇️ PDF</button><button class="btn" data-oo="word">📄 Word</button><button class="btn" data-oo="print">🖨️ طباعة</button><button class="btn" data-oo="pv">👁 معاينة</button>`:"";
   b.innerHTML=OPS_TAB==="tbl"?opsTblV():OPS_TAB==="th"?opsThreadV():OPS_TAB==="ev"?opsCardsV():opsRecV();
-  b.querySelectorAll("img[data-evid]").forEach(async im=>{ try{ im.src=await evURL(im.dataset.evid); }catch(e){} });
+  b.querySelectorAll("img[data-evid]").forEach(async im=>{ try{ const id=im.dataset.evid; if(id.startsWith("pf:")){ const t=(await pfxThumbs())[id.slice(3)], u=Array.isArray(t)?t[0]:t; if(typeof u==="string"&&u.startsWith("data:image")){ im.src=u; return; } } im.src=await evURL(id); }catch(e){} });
   b.querySelectorAll(".ops-pv img").forEach(()=>{}); if(OPS_TAB==="ev"&&OPS_PVK){ const c=opsCardsOf(OPS_K).find(x=>x.ck===OPS_PVK); if(c) opsHydrate([c]).then(()=>{ const pv=b.querySelector(".ops-pv .sheet"); if(pv) pv.innerHTML=opsCardHTML(c); opsFit(); }); }
   opsFit(); opsBadge(); }
 function opsFit(){ $$("#ovOps .ops-pvb>.sheet").forEach(s=>{ const W=s.parentElement.clientWidth-4, sc=Math.min(1,W/1056); s.style.transform=sc<1?`scale(${sc})`:""; s.style.transformOrigin="top right"; s.parentElement.style.height=(s.offsetHeight*sc+6)+"px"; }); }
@@ -208,7 +246,7 @@ function opsCurName(){ return OPS_TAB==="tbl"?"برامج ومبادرات وم�
 .ops-wk{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:4px}.ops-wk label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#475569;flex:1;min-width:220px}.ops-cnt{font-size:12.5px;font-weight:800;color:#0f766e;padding-bottom:8px}
 .ops-card{border:1px solid #e2e8f0;border-radius:14px;margin-bottom:8px;background:#fff;opacity:.72}.ops-card.on{opacity:1;border-color:#9cc7c4;box-shadow:0 2px 10px -6px #0f766e}
 .ops-ch{display:flex;align-items:center;gap:8px;padding:9px 10px}.ops-chb{flex:1;min-width:0;display:flex;flex-direction:column}.ops-chb b{font-size:13.5px}.ops-chb small{font-size:11.5px;color:#64748b}
-.ops-pk{grid-column:1/-1}.ops-pk div{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.ops-pk button{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;width:74px;height:74px;cursor:pointer;background:#f1f5f9}.ops-pk button.on{border-color:#0f766e}.ops-pk img{width:100%;height:100%;object-fit:cover;display:block}
+.ops-pk{grid-column:1/-1}.ops-pk div{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.ops-pk button{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;width:74px;height:74px;cursor:pointer;background:#f1f5f9}.ops-pk button.on{border-color:#0f766e}.ops-pk button{position:relative}.ops-pk button i{position:absolute;bottom:2px;left:2px;font-style:normal;font-size:13px;background:#fff;border-radius:6px;padding:0 3px;line-height:1.4}.ops-pk button.pf:not(.on){border-color:#cbd5e1;border-style:dashed}.ops-cfg.pfx{background:#f0f9ff;border-color:#bae6fd}.ops-pk img{width:100%;height:100%;object-fit:cover;display:block}
 .ops-pv{padding:8px;border-top:1px dashed #cfe3e1;overflow:hidden}.ops-pv .sheet{box-shadow:0 2px 12px rgba(0,0,0,.15)}
 .ops-rc{border:1px solid #e2e8f0;border-inline-start:5px solid #dc2626;border-radius:14px;padding:9px 11px;margin-bottom:8px;background:#fff}.ops-rc.s-w{border-inline-start-color:#ca8a04}.ops-rc.s-d{border-inline-start-color:#16a34a;opacity:.8}
 .ops-rch{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.ops-rch b{font-size:13.5px}.ops-rch small{color:#64748b;font-size:11.5px}
@@ -238,6 +276,7 @@ function opsCurName(){ return OPS_TAB==="tbl"?"برامج ومبادرات وم�
       if(d.oo==="word") return opsWord(opsCurPages,opsCurName()); return opsPdf(P,opsCurName(),d.oo==="print"); } });
   ov.addEventListener("change",e=>{ const x=e.target, d=x.dataset;
     if(d.evon!==undefined){ OPS().evOn=x.checked; opsSave(); toast(x.checked?"✓ ستُرفق بطاقات شواهد التنفيذ المفعّلة مع الاستمارة":"الاستمارة تُنزَّل وحدها دون بطاقات"); return opsDraw(); }
+    if(d.pfon!==undefined){ OPS().pfOn=x.checked; opsSave(); toast(x.checked?"✓ ربط صور ملف الإنجاز مُفعّل (قراءة فقط)":"أُوقف الربط — ملف الإنجاز لم يتأثر"); return opsDraw(); }
     if(d.opk){ OPS_K=x.value; OPS_OPEN=""; OPS_PVK=""; return opsDraw(); }
     if(d.con){ const C=OPS().c[OPS_K]=OPS().c[OPS_K]||{}; (C[d.con]=C[d.con]||{}).on=x.checked; opsSave(); return opsDraw(); }
     if(d.pf==="fin"){ const o=OPS().p[d.pk]=OPS().p[d.pk]||{}; o.fin=x.checked?1:0; opsSave(); return; } });
